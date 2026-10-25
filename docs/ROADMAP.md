@@ -24,7 +24,7 @@
 | D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | D6a 완료([기록](D6A_WALK_INGEST.md)): 계약 기반 8방향 걷기 빌드(반전), 계약 Pivot, 치이카와 새 걷기 연결(NE는 이전 후보로 대체). D6b 완료([기록](D6B_ACTION_CLIPS.md)): 캐릭터별 클립 인덱스로 행동 클립 재생(없으면 기존 모션), Godot 후처리 도구(기존 Python 결과와 IoU 0.99) |
 | D7 | 개발 | 에이전트별 표시·숨기기, 이벤트·애니메이션 디버그 패널 | 완료([기록](D7_VISIBILITY_DEBUG.md)): `V` 표시·숨기기(목록 눈 아이콘), `F2` 디버그 패널(실제 이벤트·연출 구분, 클립 출처, confidence, 고증 상태) |
 | D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 일부: D3 후 실제 Bridge 읽기 전용 확인에서 메인 Claude 세션→0번 슬롯, Claude 서브에이전트→임시 주민 배정 확인(2026-10-25). 장시간: 실제 Bridge 읽기 전용 16분 실행에서 메모리 290.6→290.7MB, 노드 495개 고정, 슬롯·주민 유지, 스크립트 오류 없음(2026-10-25). 남은 것: Orca 자식 Worker(깊이 2 필요), 실제 승인 요청 |
-| R1 | 개발 | 성격(cautious·cheerful·energetic) 수치 데이터화: 4개 파일 약 30곳의 인라인 분기를 성격별 데이터 표로 모음 | 대기(클립 연결 작업 후) |
+| R1 | 개발 | 성격(cautious·cheerful·energetic) 수치 데이터화: 4개 파일 약 30곳의 인라인 분기를 성격별 데이터 표로 모음 | 진행 중(agy Gemini 4 Argon이 편집, 검증·커밋은 메인) |
 | R2 | 개발 | 순수 함수 추출: Orca 상태 판정·주민 목적지·모니터 필터·카메라 계산을 `rules/`의 상태 없는 함수로, 씬 없는 단위 테스트 | 완료: `rules/` 4개 모듈과 `test_rules_unit`(Orca 상태 전 분기) |
 | R3 | 개발 | `village_world.gd` 남은 분리(현황판·알림, 캐릭터 생성·행동 배정, 월드 구성, 입력, 지도 비교) | 대기 |
 | R4 | 개발 | `agent_monitor_panel.gd`(827줄) 분리: 목록·필터·상세·History | 완료: 827→117줄, 부품 4개(`monitor_filters`·`monitor_live_list`·`monitor_detail`·`monitor_history`), 판정 14개를 `rules/monitor_rules.gd`로 |
