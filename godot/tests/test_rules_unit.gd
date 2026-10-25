@@ -1,0 +1,154 @@
+extends SceneTree
+
+# Scene-free unit tests for scripts/rules/*. Run: godot --headless --path godot --script res://tests/test_rules_unit.gd
+const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
+const ResidentRules := preload("res://scripts/rules/resident_rules.gd")
+const MonitorRules := preload("res://scripts/rules/monitor_rules.gd")
+const CameraMath := preload("res://scripts/rules/camera_math.gd")
+
+var failures := 0
+
+
+func _eq(label: String, got: Variant, want: Variant) -> void:
+	if got != want:
+		failures += 1
+		push_error("RULES FAIL %s: got %s want %s" % [label, str(got), str(want)])
+
+
+func _initialize() -> void:
+	_orca()
+	_resident()
+	_monitor()
+	_camera()
+	if failures > 0:
+		quit(1)
+		return
+	print("RULES UNIT PASS")
+	quit(0)
+
+
+# Mirrors agent_slots.on_orca_snapshot: worker fields -> lifecycle + event.
+func _classify(worker: Dictionary, first_seen: bool = true) -> Array:
+	var categories: Array = worker.get("attentionCategories", [])
+	var waiting := OrcaRules.is_waiting(String(worker.get("workerState", "unknown")), OrcaRules.needs_user(bool(worker.get("requiresAction", false)), categories))
+	var lifecycle := OrcaRules.lifecycle(String(worker.get("outcome", "unknown")), String(worker.get("workerState", "unknown")), waiting)
+	return [lifecycle, OrcaRules.event_name(lifecycle, first_seen)]
+
+
+func _orca() -> void:
+	var cases := [
+		["succeeded", {"outcome": "succeeded", "workerState": "idle"}, ["completed", "worker_completed"]],
+		["succeeded beats blocked", {"outcome": "succeeded", "workerState": "blocked"}, ["completed", "worker_completed"]],
+		["outcome failed", {"outcome": "failed", "workerState": "running"}, ["failed", "worker_failed"]],
+		["state failed", {"outcome": "unknown", "workerState": "failed"}, ["failed", "worker_failed"]],
+		["outcome stopped", {"outcome": "stopped", "workerState": "running"}, ["interrupted", "worker_interrupted"]],
+		["outcome abandoned", {"outcome": "abandoned"}, ["interrupted", "worker_interrupted"]],
+		["outcome cancelled", {"outcome": "cancelled"}, ["interrupted", "worker_interrupted"]],
+		["state stopped", {"workerState": "stopped"}, ["interrupted", "worker_interrupted"]],
+		["state abandoned", {"workerState": "abandoned"}, ["interrupted", "worker_interrupted"]],
+		["state cancelled", {"workerState": "cancelled"}, ["interrupted", "worker_interrupted"]],
+		["blocked", {"workerState": "blocked"}, ["waiting", "worker_blocked"]],
+		["question", {"workerState": "running", "requiresAction": true, "attentionCategories": ["question"]}, ["waiting", "worker_blocked"]],
+		["approval", {"workerState": "running", "requiresAction": true, "attentionCategories": ["approval"]}, ["waiting", "worker_blocked"]],
+		["input_required", {"workerState": "running", "requiresAction": true, "attentionCategories": ["input_required"]}, ["waiting", "worker_blocked"]],
+		["unverifiable is not user action", {"workerState": "running", "requiresAction": true, "attentionCategories": ["unverifiable"]}, ["running", "worker_started"]],
+		["category without requiresAction", {"workerState": "running", "requiresAction": false, "attentionCategories": ["question"]}, ["running", "worker_started"]],
+		["running", {"workerState": "running"}, ["running", "worker_started"]],
+		["empty worker", {}, ["running", "worker_started"]],
+	]
+	for item in cases:
+		_eq("orca " + item[0], _classify(item[1]), item[2])
+	_eq("running again is activity", _classify({"workerState": "running"}, false), ["running", "worker_activity"])
+	_eq("waiting again stays blocked", _classify({"workerState": "blocked"}, false), ["waiting", "worker_blocked"])
+	_eq("user_action_category order", OrcaRules.user_action_category(["input_required", "approval"]), "approval")
+	_eq("user_action_category none", OrcaRules.user_action_category(["unverifiable"]), "")
+	_eq("terminal completed", OrcaRules.is_terminal("completed"), true)
+	_eq("terminal waiting", OrcaRules.is_terminal("waiting"), false)
+	_eq("active connected running", OrcaRules.is_active({"connectionStatus": "connected", "lifecycle": "running"}), true)
+	_eq("active disconnected", OrcaRules.is_active({"connectionStatus": "disconnected", "lifecycle": "running"}), false)
+	_eq("active failed", OrcaRules.is_active({"connectionStatus": "connected", "lifecycle": "failed"}), false)
+
+
+func _resident() -> void:
+	var resident := {"provider": "orca", "worldRole": "resident", "connectionStatus": "connected"}
+	_eq("resource researching", ResidentRules.confirmed_resource("running", "researching", {"worldRole": "resident", "connectionStatus": "connected"}), true)
+	_eq("resource coding orca", ResidentRules.confirmed_resource("running", "coding", resident), true)
+	_eq("resource coding non-orca", ResidentRules.confirmed_resource("running", "coding", {"provider": "claude", "worldRole": "resident", "connectionStatus": "connected"}), false)
+	_eq("resource waiting lifecycle", ResidentRules.confirmed_resource("waiting", "coding", resident), false)
+	_eq("resource requires action", ResidentRules.confirmed_resource("running", "coding", {"provider": "orca", "worldRole": "resident", "connectionStatus": "connected", "orcaRequiresAction": true}), false)
+	_eq("resource worker role", ResidentRules.confirmed_resource("running", "coding", {"provider": "orca", "worldRole": "worker", "connectionStatus": "connected"}), false)
+	_eq("resource disconnected", ResidentRules.confirmed_resource("running", "coding", {"provider": "orca", "worldRole": "resident", "connectionStatus": "disconnected"}), false)
+	for item in [["coding", "meadow", "주민 · 잡초 뽑기 (게임)"], ["testing", "exam", "주민 · 시험 필기 (게임)"], ["debugging", "battle", "주민 · 토벌 (게임)"], ["planning", "study", "주민 · 독서 (게임)"], ["researching", "forest", "주민 · 채집 (게임)"]]:
+		_eq("zone " + item[0], ResidentRules.resource_zone(item[0]), item[1])
+		_eq("label " + item[0], ResidentRules.resource_label(item[0]), item[2])
+	var zones := {"coding": "meadow", "reading": "library"}
+	for item in [["waiting", "coding", "hamlet"], ["running", "unknown", "hamlet"], ["running", "idle", "hamlet"], ["running", "waiting_approval", "hamlet"], ["running", "coding", "meadow"], ["running", "reading", "library"]]:
+		_eq("target %s/%s" % [item[0], item[1]], ResidentRules.target_zone(item[0], item[1], zones), item[2])
+	_eq("status waiting", ResidentRules.status_text("waiting", "coding", "코딩"), "임시 주민 · 조치 필요")
+	_eq("status unknown", ResidentRules.status_text("running", "unknown", ""), "임시 주민 · 상태 미확인")
+	_eq("status activity", ResidentRules.status_text("running", "coding", "코딩"), "임시 주민 · 코딩")
+	_eq("neutral idle", ResidentRules.is_neutral("running", "idle"), true)
+	_eq("neutral unknown", ResidentRules.is_neutral("running", "unknown"), true)
+	_eq("neutral waiting", ResidentRules.is_neutral("waiting", "idle"), false)
+	_eq("neutral coding", ResidentRules.is_neutral("running", "coding"), false)
+	_eq("indoor yes", ResidentRules.indoor_return(true, "idle", 0, true, false, false), true)
+	_eq("indoor not neutral", ResidentRules.indoor_return(false, "idle", 0, true, false, false), false)
+	_eq("indoor unknown activity", ResidentRules.indoor_return(true, "unknown", 0, true, false, false), false)
+	_eq("indoor other home", ResidentRules.indoor_return(true, "idle", 1, true, false, false), false)
+	_eq("indoor not expanded", ResidentRules.indoor_return(true, "idle", 0, false, false, false), false)
+	_eq("indoor pending map", ResidentRules.indoor_return(true, "idle", 0, true, true, false), false)
+	_eq("indoor requires action", ResidentRules.indoor_return(true, "idle", 0, true, false, true), false)
+
+
+func _monitor() -> void:
+	var orca := {"provider": "orca", "dispatchId": "Disp-ABC", "orcaTaskId": "task-1", "runId": "run-9", "connectionStatus": "connected", "lifecycle": "running", "orcaWorkerState": "running"}
+	_eq("search empty", MonitorRules.matches_live_search(orca, ""), true)
+	_eq("search dispatch ci", MonitorRules.matches_live_search(orca, "disp-a"), true)
+	_eq("search run", MonitorRules.matches_live_search(orca, "run-9"), true)
+	_eq("search miss", MonitorRules.matches_live_search(orca, "zzz"), false)
+	_eq("search orca task id", MonitorRules.matches_live_search(orca, "task-1"), true)
+	var live := {"provider": "claude", "key": "claude:s1", "taskProgress": {"taskId": "T-77"}}
+	_eq("search live task", MonitorRules.matches_live_search(live, "t-77"), true)
+	_eq("search fallback key ignored", MonitorRules.matches_live_search({"provider": "claude", "key": "k1", "taskProgress": {"taskId": "k1"}}, "k1"), false)
+	_eq("search null fields", MonitorRules.matches_live_search({"provider": "claude"}, "x"), false)
+	_eq("running orca", MonitorRules.is_running(orca), true)
+	_eq("running orca unknown state", MonitorRules.is_running({"provider": "orca", "connectionStatus": "connected", "lifecycle": "running", "orcaWorkerState": "unknown"}), false)
+	_eq("running mock", MonitorRules.is_running({"provider": "mock", "connectionStatus": "connected", "lifecycle": "running"}), false)
+	_eq("running claude", MonitorRules.is_running({"provider": "claude", "connectionStatus": "connected", "lifecycle": "running"}), true)
+	_eq("running claude waiting", MonitorRules.is_running({"provider": "claude", "connectionStatus": "connected", "lifecycle": "waiting"}), false)
+	_eq("running terminal", MonitorRules.is_running({"provider": "claude", "connectionStatus": "connected", "lifecycle": "completed"}), false)
+	_eq("running disconnected", MonitorRules.is_running({"provider": "claude", "connectionStatus": "disconnected", "lifecycle": "running"}), false)
+	var base := {"provider": "orca", "connectionStatus": "connected", "lifecycle": "waiting", "orcaRequiresAction": true}
+	var with_cats := func(cats: Array) -> Dictionary:
+		var record := base.duplicate()
+		record["orcaAttentionCategories"] = cats
+		return record
+	_eq("attention question", MonitorRules.confirmed_attention(with_cats.call(["question"])), "question")
+	_eq("attention approval", MonitorRules.confirmed_attention(with_cats.call(["approval"])), "approval")
+	_eq("attention input_required", MonitorRules.confirmed_attention(with_cats.call(["input_required"])), "input_required")
+	_eq("attention unverifiable", MonitorRules.confirmed_attention(with_cats.call(["unverifiable"])), "")
+	_eq("attention terminal", MonitorRules.confirmed_attention({"provider": "orca", "connectionStatus": "connected", "lifecycle": "failed", "orcaRequiresAction": true, "orcaAttentionCategories": ["question"]}), "")
+	_eq("attention disconnected", MonitorRules.confirmed_attention({"provider": "orca", "connectionStatus": "disconnected", "lifecycle": "waiting", "orcaRequiresAction": true, "orcaAttentionCategories": ["question"]}), "")
+	_eq("attention claude approval", MonitorRules.confirmed_attention({"provider": "claude", "connectionStatus": "connected", "lifecycle": "waiting", "currentActivity": "waiting_approval", "lastEvent": "approval"}), "approval")
+	_eq("attention codex other event", MonitorRules.confirmed_attention({"provider": "codex", "connectionStatus": "connected", "lifecycle": "waiting", "currentActivity": "waiting_approval", "lastEvent": "tool"}), "")
+	_eq("action input", MonitorRules.orca_action_label(true, ["question"]), "입력 필요")
+	_eq("action recommend", MonitorRules.orca_action_label(true, ["unverifiable"]), "상태 확인 권장")
+	_eq("action none", MonitorRules.orca_action_label(false, ["question"]), "없음")
+
+
+func _camera() -> void:
+	var bounds := CameraMath.group_bounds([Vector2(100, 200), Vector2(300, 260)])
+	_eq("bounds", bounds, Rect2(36, 80, 328, 220))
+	_eq("bounds single", CameraMath.group_bounds([Vector2(10, 10)]), Rect2(-54, -110, 128, 160))
+	var screen := Rect2(16, 88, 800, 600)
+	var wide := CameraMath.group_target(Rect2(0, 0, 400, 300), screen, Vector2(832, 704), 3, false)
+	_eq("fit zoom capped at 1.55", wide["zoom"], Vector2.ONE * 1.55)
+	_eq("fits", wide["fits"], true)
+	_eq("pair cap 1.4", CameraMath.group_target(Rect2(0, 0, 400, 300), screen, Vector2(832, 704), 2, false)["zoom"], Vector2.ONE * 1.4)
+	_eq("pair with social cap 1.55", CameraMath.group_target(Rect2(0, 0, 400, 300), screen, Vector2(832, 704), 2, true)["zoom"], Vector2.ONE * 1.55)
+	var huge := CameraMath.group_target(Rect2(0, 0, 4000, 3000), screen, Vector2(832, 704), 3, false)
+	_eq("min zoom floor", huge["zoom"], Vector2.ONE * 0.8)
+	_eq("does not fit", huge["fits"], false)
+	# Centered target: screen centre lands where the viewport centre is, so position == bounds centre when they coincide.
+	var centered := CameraMath.group_target(Rect2(0, 0, 400, 300), Rect2(0, 0, 800, 600), Vector2(800, 600), 3, false)
+	_eq("centered position", centered["position"], Vector2(200, 150))

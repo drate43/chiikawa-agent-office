@@ -4,6 +4,7 @@ extends Node
 # hamlet entry/exit passage, district home assignment and the resident greeting. Deciding who
 # is a resident (parentDispatchId / parentAgentId matching) is agent_slots.gd; the resident
 # actor itself is temporary_resident.gd.
+const ResidentRules := preload("res://scripts/rules/resident_rules.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
 var world: Node2D
 var orca_residents := {}
@@ -282,22 +283,22 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 		resident.passage_paused = false
 		resident.status_label.text = "임시 주민 · 입장 (게임)"
 		return
-	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing", "debugging", "planning"] and world.registry.records[key].get("provider") == "orca")) and world.registry.records[key].get("worldRole") == "resident" and world.registry.records[key].get("connectionStatus") == "connected" and not world.registry.records[key].get("orcaRequiresAction", false)
-	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "battle" if activity == "debugging" else "study" if activity == "planning" else "forest"
+	var confirmed_resource := ResidentRules.confirmed_resource(lifecycle, activity, world.registry.records[key])
+	var resource_zone := ResidentRules.resource_zone(activity)
 	resident.set_foraging(confirmed_resource, world.interactions[resource_zone], world.path_graph, world.zone_ids[resource_zone], activity)
 	if confirmed_resource:
 		resident.zone_name = resource_zone
-		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 토벌 (게임)" if activity == "debugging" else "주민 · 독서 (게임)" if activity == "planning" else "주민 · 채집 (게임)"
+		resident.status_label.text = ResidentRules.resource_label(activity)
 		return
-	var zone_name: String = "hamlet" if lifecycle == "waiting" or activity in ["unknown", "idle", "waiting_approval"] else world.STATE_ZONES[activity]
-	resident.status_label.text = "임시 주민 · " + ("조치 필요" if lifecycle == "waiting" else "상태 미확인" if activity == "unknown" else world.STATE_LABELS[world.STATES.find(activity)])
-	var neutral: bool = lifecycle == "running" and activity in ["unknown", "idle"]
+	var zone_name := ResidentRules.target_zone(lifecycle, activity, world.STATE_ZONES)
+	resident.status_label.text = ResidentRules.status_text(lifecycle, activity, "" if activity == "unknown" or lifecycle == "waiting" else world.STATE_LABELS[world.STATES.find(activity)])
+	var neutral := ResidentRules.is_neutral(lifecycle, activity)
 	if resident.greeting_active and neutral:
 		return
 	# Returning from a work zone uses the existing route before local strolling resumes.
 	if not neutral:
 		resident.set_strolling(false)
-	var indoor_return: bool = neutral and activity == "idle" and resident.home_index == 0 and world.expanded_map and not world.pending_existing_map and not world.registry.records[key].get("orcaRequiresAction", false)
+	var indoor_return := ResidentRules.indoor_return(neutral, activity, resident.home_index, world.expanded_map, world.pending_existing_map, world.registry.records[key].get("orcaRequiresAction", false))
 	if indoor_return:
 		resident.set_strolling(false)
 	resident.stroll_when_arrived = neutral and not indoor_return

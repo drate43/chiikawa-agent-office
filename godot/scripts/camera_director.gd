@@ -2,6 +2,8 @@ extends Node
 
 # Owns camera intent only: zoom/drag/follow, Quick Focus, G group camera, T auto tour,
 # social moment emphasis and offscreen companion labels. Reads world state, never changes actors.
+const CameraMath := preload("res://scripts/rules/camera_math.gd")
+const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const TOUR_DWELL_SECONDS := 10.0
 var world: Node2D
 var drag_camera := false
@@ -190,7 +192,7 @@ func tour_worker_keys() -> Array[String]:
 				continue
 			var index: int = world.orca_slots[key]
 			var record: Dictionary = world.registry.records.get(key, {})
-			if index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and record.get("provider", "") == "orca" and record.get("connectionStatus", "") == "connected" and record.get("lifecycle", "") not in ["completed", "failed", "interrupted"]:
+			if index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and record.get("provider", "") == "orca" and OrcaRules.is_active(record):
 				keys.append(key)
 	keys.sort_custom(func(a: String, b: String) -> bool: return world.orca_slots[a] < world.orca_slots[b])
 	return keys
@@ -291,19 +293,13 @@ func update_group_camera(delta: float = 0.0) -> void:
 			indices = social_focus_indices.duplicate()
 		else:
 			social_focus_indices.clear()
-	var bounds := Rect2(agents[indices[0]].global_position, Vector2.ZERO)
+	var points := []
 	for index in indices:
-		bounds = bounds.expand(agents[index].global_position)
-	# Include the sprite above its feet and a margin on every side.
-	bounds.position -= Vector2(64, 120)
-	bounds.size += Vector2(128, 160)
-	var screen := group_world_screen_rect()
-	var fit_zoom := minf(screen.size.x / bounds.size.x, screen.size.y / bounds.size.y)
-	group_camera_fits = fit_zoom >= 0.8
-	# Reserve a little room for social emphasis even when the whole Run is a pair.
-	var max_zoom := 1.4 if indices.size() == 2 and social_focus_remaining <= 0.0 else 1.55
-	var target_zoom := Vector2.ONE * clampf(fit_zoom, 0.8, max_zoom)
-	var target_position := bounds.get_center() - (screen.get_center() - world.get_viewport_rect().size * 0.5) / target_zoom
+		points.append(agents[index].global_position)
+	var target := CameraMath.group_target(CameraMath.group_bounds(points), group_world_screen_rect(), world.get_viewport_rect().size, indices.size(), social_focus_remaining > 0.0)
+	group_camera_fits = target["fits"]
+	var target_zoom: Vector2 = target["zoom"]
+	var target_position: Vector2 = target["position"]
 	if social_focus_returning:
 		var weight := 1.0 - exp(-8.0 * delta)
 		camera.zoom = camera.zoom.lerp(target_zoom, weight)

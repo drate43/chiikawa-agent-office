@@ -5,6 +5,8 @@ signal follow_changed(enabled: bool)
 signal closed
 signal visibility_toggled(key: String)
 
+const MonitorRules := preload("res://scripts/rules/monitor_rules.gd")
+const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const PROVIDERS := ["all", "claude", "codex", "orca", "mock"]
 const STATUSES := ["all", "working", "waiting_approval", "completed", "failed", "interrupted", "disconnected", "unknown"]
 const QUICK_FILTERS := ["전체", "실행 중", "조치 필요"]
@@ -392,9 +394,9 @@ func refresh(behavior: String = "정보 없음", zone: String = "정보 없음")
 			continue
 		if STATUSES[status_filter.selected] != "all" and registry.status(key) != STATUSES[status_filter.selected]:
 			continue
-		if not _matches_live_search(record, query):
+		if not MonitorRules.matches_live_search(record, query):
 			continue
-		var matches := [true, _is_running(record), not _confirmed_attention(record).is_empty()]
+		var matches := [true, MonitorRules.is_running(record), not MonitorRules.confirmed_attention(record).is_empty()]
 		for index in range(matches.size()):
 			if matches[index]:
 				quick_filter_counts[index] += 1
@@ -439,44 +441,6 @@ func _on_reset_filters_pressed() -> void:
 	refresh()
 
 
-func _matches_live_search(record: Dictionary, query: String) -> bool:
-	if query.is_empty():
-		return true
-	var task_id: Variant = record.get("orcaTaskId")
-	if record.get("provider") != "orca":
-		task_id = record.get("taskProgress", {}).get("taskId")
-		# Registry fallback keys and provider session IDs are not observed Task/Worker IDs.
-		if task_id == record.get("key"):
-			task_id = null
-	for value in [record.get("dispatchId"), task_id, record.get("runId")]:
-		if value != null and not String(value).is_empty() and String(value).to_lower().contains(query):
-			return true
-	return false
-
-
-func _is_running(record: Dictionary) -> bool:
-	if record.get("connectionStatus", "") != "connected" or record.get("lifecycle", "unknown") in ["completed", "failed", "interrupted"]:
-		return false
-	if record.get("provider") == "mock":
-		return false
-	if record.get("provider") == "orca":
-		# Orca's fallback lifecycle can be running even when Worker state is unknown.
-		return record.get("orcaWorkerState", "unknown") in ["running", "working", "busy"]
-	return record.get("lifecycle", "unknown") == "running"
-
-
-func _confirmed_attention(record: Dictionary) -> String:
-	if record.get("connectionStatus", "") != "connected" or record.get("lifecycle", "unknown") in ["completed", "failed", "interrupted"]:
-		return ""
-	if record.get("provider") == "orca" and bool(record.get("orcaRequiresAction", false)):
-		for category in ["question", "approval", "input_required"]:
-			if record.get("orcaAttentionCategories", []).has(category):
-				return category
-	elif record.get("provider") in ["claude", "codex"] and record.get("currentActivity") == "waiting_approval" and record.get("lastEvent") in ["approval", "input_required"]:
-		return String(record.get("lastEvent"))
-	return ""
-
-
 func _observe_states() -> void:
 	var now := Time.get_ticks_msec()
 	for key in registry.records:
@@ -487,7 +451,7 @@ func _observe_states() -> void:
 		var lifecycle := String(record.get("lifecycle", "unknown"))
 		var worker_state := String(record.get("orcaWorkerState", "unknown")) if provider == "orca" else "unknown"
 		var outcome := String(record.get("orcaOutcome", "unknown")) if provider == "orca" else "unknown"
-		var attention := _confirmed_attention(record)
+		var attention := MonitorRules.confirmed_attention(record)
 		var current := {"connected": record.get("connectionStatus", "connected") == "connected",
 			"lifecycle": lifecycle, "workerState": worker_state, "outcome": outcome,
 			"attention": attention}
@@ -769,8 +733,7 @@ func _render_orca_detail(record: Dictionary) -> void:
 	var categories := PackedStringArray()
 	for category in record.get("orcaAttentionCategories", []):
 		categories.append(String(category))
-	var needs_input: bool = bool(record.get("orcaRequiresAction", false)) and (categories.has("question") or categories.has("approval") or categories.has("input_required"))
-	var action := "입력 필요" if needs_input else "상태 확인 권장" if record.get("orcaRequiresAction", false) else "없음"
+	var action := MonitorRules.orca_action_label(bool(record.get("orcaRequiresAction", false)), record.get("orcaAttentionCategories", []))
 	var role := "세계관 주민 (확인된 자식 Worker)" if record.get("worldRole") == "resident" else "Worker"
 	var detail_text := "이름: %s\n구분: Orca\n월드 역할: %s\nWorker: %s\nTask: %s\nRun: %s\n현재 작업: %s\nWorker 상태: %s\n결과: %s\n조치 필요: %s\n주의 항목: %s\n마지막 활동: %s\n연결: %s" % [
 		_value(record.get("characterName")), role, _value(record.get("dispatchId")),

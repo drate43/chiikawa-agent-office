@@ -6,6 +6,7 @@ extends Node
 # lifecycle from Orca snapshots, starts Run social scenes and reacts to Bridge connection changes.
 # `live_sessions`/`orca_slots`/`orca_runs`/`orca_connection` stay on the world because camera,
 # social, resident, mock-demo and place modules read them.
+const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const BRIDGE_DISCONNECTED_STATUS := "브리지 연결 끊김 · Mock 조작은 계속 가능합니다."
 var world: Node2D
 var live_records := {}
@@ -86,10 +87,10 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			var outcome := String(worker.get("outcome", "unknown"))
 			var requires_action: bool = bool(worker.get("requiresAction", false))
 			var attention_categories: Array = worker.get("attentionCategories", [])
-			var needs_user := requires_action and (attention_categories.has("question") or attention_categories.has("approval") or attention_categories.has("input_required"))
-			var worker_waiting := worker_state == "blocked" or needs_user
-			var lifecycle := "completed" if outcome == "succeeded" else "failed" if outcome == "failed" or worker_state == "failed" else "interrupted" if outcome in ["stopped", "abandoned", "cancelled"] or worker_state in ["stopped", "abandoned", "cancelled"] else "waiting" if worker_waiting else "running"
-			if previous.get("lifecycle", "") in ["completed", "failed", "interrupted"] and lifecycle != previous.get("lifecycle"):
+			var needs_user := OrcaRules.needs_user(requires_action, attention_categories)
+			var worker_waiting := OrcaRules.is_waiting(worker_state, needs_user)
+			var lifecycle := OrcaRules.lifecycle(outcome, worker_state, worker_waiting)
+			if OrcaRules.is_terminal(previous.get("lifecycle", "")) and lifecycle != previous.get("lifecycle"):
 				continue
 			var activity := String(worker.get("activity", "unknown"))
 			if not world.STATE_ZONES.has(activity) or activity == "completed":
@@ -98,7 +99,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			var changed: bool = previous.is_empty() or previous.get("orcaSignature", "") != signature or previous.get("connectionStatus") == "disconnected"
 			var sequence := int(previous.get("eventSequence", 0)) + (1 if changed else 0)
 			var last_event_at := float(worker.get("lastEventAt", 0.0)) if typeof(worker.get("lastEventAt")) in [TYPE_INT, TYPE_FLOAT] else 0.0
-			var event := "worker_completed" if lifecycle == "completed" else "worker_failed" if lifecycle == "failed" else "worker_interrupted" if lifecycle == "interrupted" else "worker_blocked" if lifecycle == "waiting" else "worker_started" if previous.is_empty() else "worker_activity"
+			var event := OrcaRules.event_name(lifecycle, previous.is_empty())
 			var task_id := String(worker.get("taskId", ""))
 			var parent_id := String(worker.get("parentDispatchId")) if typeof(worker.get("parentDispatchId")) == TYPE_STRING else ""
 			var run_id := String(run.get("id", ""))
