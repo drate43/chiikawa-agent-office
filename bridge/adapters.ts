@@ -1,4 +1,4 @@
-import { commandKind, withConfidence, type SafeEvent } from "./activity.ts";
+import { commandKind, safeName, withConfidence, type SafeEvent } from "./activity.ts";
 import { basename } from "node:path";
 
 export const claudeAdapter = (raw: Record<string, any>): SafeEvent | null => withConfidence(claudeEvent(raw));
@@ -9,8 +9,10 @@ function claudeEvent(raw: Record<string, any>): SafeEvent | null {
   if (typeof sessionId !== "string" || !sessionId) return null;
   const name = raw.hook_event_name;
   const agentId = typeof raw.agent_id === "string" ? raw.agent_id : undefined;
+  // agent_type is a subagent name such as "Explore"; anything that does not look like a name is dropped.
+  const agentType = typeof raw.agent_type === "string" && safeName(raw.agent_type) ? raw.agent_type : undefined;
   const base = { provider: "claude" as const, sessionId: agentId ? `${sessionId}:${agentId}` : sessionId,
-    agentId, parentAgentId: agentId ? sessionId : undefined,
+    agentId, parentAgentId: agentId ? sessionId : undefined, agentType,
     projectName: typeof raw.cwd === "string" ? basename(raw.cwd) : undefined, time: Date.now() };
   if (name === "SubagentStart" && agentId) return { ...base, kind: "session_started" };
   if (name === "SubagentStop" && agentId) return { ...base, kind: "session_end" };

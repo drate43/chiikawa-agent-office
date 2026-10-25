@@ -2,7 +2,7 @@ import { eventConfidence, resolveActivity, type Activity, type Confidence, type 
 import { advanceTaskProgress, type TaskProgress } from "./task_progress.ts";
 
 export type Session = { key: string; provider: string; sessionId: string; threadId?: string; turnId?: string;
-  agentId?: string; parentAgentId?: string; projectName?: string;
+  agentId?: string; parentAgentId?: string; agentType?: string; projectName?: string;
   state: Activity; currentActivity: Activity; lifecycle: Lifecycle; connected: boolean;
   connectionStatus: "connected" | "disconnected"; lastEvent: string; lastEventAt: number;
   eventSequence: number; updatedAt: number; testResult?: "passed" | "failed";
@@ -71,6 +71,7 @@ export class SessionRegistry {
       key, provider: event.provider, sessionId: event.sessionId,
       threadId: event.threadId ?? previous?.threadId, turnId: event.turnId ?? previous?.turnId,
       agentId: event.agentId ?? previous?.agentId, parentAgentId: event.parentAgentId ?? previous?.parentAgentId,
+      agentType: event.agentType ?? previous?.agentType,
       projectName: event.projectName ?? previous?.projectName,
       state, currentActivity: state, lifecycle, connected: lifecycle !== "disconnected",
       connectionStatus: lifecycle === "disconnected" ? "disconnected" : "connected",

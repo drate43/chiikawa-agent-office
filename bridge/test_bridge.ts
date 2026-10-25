@@ -107,6 +107,17 @@ assert.equal(resolveActivity(codexAdapter({ method: "thread/status/changed", par
 assert.equal(resolveActivity(codexAdapter({ method: "item/started", params: { threadId: "c", item: { type: "enteredReviewMode", id: "review-1" } } })!), "reviewing");
 assert.equal(codexAdapter({ method: "item/started", params: { threadId: "c", item: { type: "agentMessage", id: "message-1" } } }), null);
 assert.equal(claudeAdapter({ session_id: "parent", agent_id: "child", hook_event_name: "SubagentStart" })?.sessionId, "parent:child");
+const typedChild = claudeAdapter({ session_id: "parent", agent_id: "child", agent_type: "Explore", hook_event_name: "SubagentStart", prompt: "private prompt", cwd: "/private/path/sample" })!;
+assert.equal(typedChild.agentType, "Explore");
+assert.equal(typedChild.parentAgentId, "parent");
+assert.equal(JSON.stringify(typedChild).includes("private"), false, "agent_type carries only the name, never prompt or path");
+assert.equal(claudeAdapter({ session_id: "parent", agent_id: "child", agent_type: "review my /secret path please", hook_event_name: "SubagentStart" })?.agentType, undefined);
+const typedSessions: Array<any> = [];
+const typedRegistry = new SessionRegistry(session => typedSessions.push(session), 0);
+typedRegistry.apply(typedChild);
+typedRegistry.apply(claudeAdapter({ session_id: "parent", agent_id: "child", hook_event_name: "PreToolUse", tool_name: "Read" })!);
+assert.equal(typedSessions.at(-1).agentType, "Explore", "agent type survives later hooks without it");
+typedRegistry.close();
 const planUpdates: Array<any> = [];
 const planned = new SessionRegistry(session => planUpdates.push(session), 0);
 planned.apply({ provider: "codex", sessionId: "planned", kind: "session_started", projectName: "sample" });

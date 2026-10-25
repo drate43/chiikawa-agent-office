@@ -4,8 +4,10 @@ export type PlanStep = { step: string; status: "pending" | "in_progress" | "comp
 export type Confidence = "explicit" | "heuristic";
 export type SafeEvent = { provider: "claude" | "codex" | "mock"; sessionId: string; kind: string;
   tool?: string; commandKind?: string; success?: boolean; time?: number; eventId?: string; confidence?: Confidence;
-  threadId?: string; turnId?: string; agentId?: string; parentAgentId?: string; projectName?: string;
+  threadId?: string; turnId?: string; agentId?: string; parentAgentId?: string; agentType?: string; projectName?: string;
   taskTitle?: string; planSteps?: PlanStep[] };
+
+export const safeName = (value: unknown): value is string => typeof value === "string" && /^[\w.:-]{1,64}$/.test(value);
 
 // Only these coarse categories leave the adapter. Paths, prompts, commands and outputs do not.
 export function commandKind(command: string): string {
