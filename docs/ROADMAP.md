@@ -47,4 +47,4 @@
 
 ## 크기 기준
 
-캐릭터 표시 크기는 몸 높이로 맞춥니다(2026-10-25 결정). 값은 `godot/scripts/village_world.gd`의 `CHARACTER_CAST` 항목 `display_scale`이 원본이며(치이카와 0.82, 우사기 1.1), 발 위치는 배율에 맞춰 자동 보정됩니다. 그림을 새로 만들면 이 값만 다시 조정합니다.
+모든 캐릭터는 같은 몸 높이로 표시합니다(2026-10-25 결정). 정면 정지 자세의 실제 높이를 재서 `FrameGeometry.TARGET_BODY_HEIGHT`(85px)에 자동으로 맞추므로, 그림을 새로 넣어도 크기 숫자를 고칠 필요가 없습니다. 원본은 `godot/scripts/frame_geometry.gd`의 `fit_scale`이고, 귀처럼 몸이 아닌 부분이 높이를 크게 만드는 캐릭터만 `CHARACTER_CAST`의 `display_scale`로 직접 지정합니다(현재 우사기 1.1). 발 위치는 배율에 맞춰 자동 보정됩니다.

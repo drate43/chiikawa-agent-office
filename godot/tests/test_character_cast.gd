@@ -70,8 +70,13 @@ func _run() -> void:
 		return
 	for index in range(world.CHARACTER_CAST.size()):
 		var agent = world.agents[index]
-		if agent.display_scale != float(world.CHARACTER_CAST[index].get("display_scale", 1.0)) or agent.sprite.scale != Vector2.ONE * agent.display_scale:
-			_fail("Display scale does not come from the cast entry: " + str(agent.behavior_profile.character_id))
+		var entry: Dictionary = world.CHARACTER_CAST[index]
+		var expected_scale: float = float(entry.display_scale) if entry.has("display_scale") else FrameGeometry.fit_scale(entry.walk)
+		if not is_equal_approx(agent.display_scale, expected_scale) or not agent.sprite.scale.is_equal_approx(Vector2.ONE * agent.display_scale):
+			_fail("Display scale is neither the cast override nor the auto fit: " + str(agent.behavior_profile.character_id))
+			return
+		if not entry.has("display_scale") and absf(visible_heights[String(agent.behavior_profile.character_id)] - FrameGeometry.TARGET_BODY_HEIGHT) > 1.0:
+			_fail("Auto-fitted character is not shown at the target body height: " + str(visible_heights))
 			return
 	if foot_positions.max() - foot_positions.min() > 2.0:
 		_fail("Front foot pivots drifted: " + str(foot_positions))

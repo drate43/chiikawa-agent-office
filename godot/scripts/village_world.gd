@@ -1,9 +1,11 @@
 extends Node2D
 
 const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const CHARACTER_CAST := [
-	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0, "display_scale": 0.82},
-	# display_scale: on-screen size per character, matched by body height (Hachiware's 85px front); tune freely, feet stay on the pivot.
+	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0},
+	# Size: each character is auto-fitted to FrameGeometry.TARGET_BODY_HEIGHT from its standing front; an explicit
+	# "display_scale" overrides it (Usagi: long ears would otherwise shrink the body). Feet stay on the pivot.
 	{"manifest": preload("res://assets/candidates/hachiware_actions_v2/action_manifest.tres"), "profile": preload("res://assets/candidates/hachiware_actions_v2/behavior_profile.tres"), "walk": preload("res://assets/candidates/hachiware_actions_v2/walk_placeholder.res"), "speed": 125.0},
 	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_walk_runtime/walk.res"), "speed": 155.0, "display_scale": 1.1},
 ]
@@ -610,7 +612,7 @@ func _spawn_agent(index: int) -> void:
 	agent.action_manifest = character.manifest
 	agent.behavior_profile = character.profile
 	agent.get_node("Sprite").sprite_frames = character.walk
-	agent.display_scale = float(character.get("display_scale", 1.0))
+	agent.display_scale = float(character.display_scale) if character.has("display_scale") else FrameGeometry.fit_scale(character.walk)
 	agent.name = "Agent%d" % (index + 1)
 	agent.position = ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
 	agent.controlled = index == 0
