@@ -1,0 +1,28 @@
+{
+	"action_id": "waiting",
+	"behavior": "waiting",
+	"canon_status": "inspired",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.053,
+	"frame_durations_ms": [
+		900.0,
+		1000.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "loop",
+	"original_reference_url": "https://www.anime-chiikawa.jp/info.html?k=%2Fentry%2F20220728",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "75febe22fb2a5a460b67d47db191255daa318177bb6475ef352ff4d469450f06",
+	"temporary_source": "agent-office-next v1 clip hachi/look-around (field-friends row 3)",
+	"version": 1
+}

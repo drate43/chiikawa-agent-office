@@ -6,6 +6,8 @@ const IDS := ["chiikawa", "hachiware", "usagi"]
 
 
 func _initialize() -> void:
+	# These checks cover the Godot prop/tween and candidate-manifest motions; contract clips (temporary v1 art included) replace them, so search only approved clips.
+	preload("res://scripts/action_clips.gd").set_roots(["res://assets/generated/"])
 	call_deferred("_run")
 
 

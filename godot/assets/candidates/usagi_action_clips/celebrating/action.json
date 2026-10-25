@@ -1,0 +1,33 @@
+{
+	"action_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "inspired",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5.303,
+	"frame_durations_ms": [
+		320.0,
+		120.0,
+		180.0,
+		120.0,
+		180.0,
+		220.0,
+		180.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 7,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6b1f9f774a2d8bab004750be7bd02777d234b77c476cc4b4152b21f0cff0a32d",
+	"temporary_source": "agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2)",
+	"version": 1
+}

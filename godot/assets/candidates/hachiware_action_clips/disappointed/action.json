@@ -1,0 +1,28 @@
+{
+	"action_id": "disappointed",
+	"behavior": "disappointed",
+	"canon_status": "inspired",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3.846,
+	"frame_durations_ms": [
+		220.0,
+		300.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "64a10c91fa27b54ce0ebc87edcb6218ad7ca5d8c039a829b07b820b37805415e",
+	"temporary_source": "agent-office-next v1 clip hachi/signature-reaction (personality-friends row 1)",
+	"version": 1
+}

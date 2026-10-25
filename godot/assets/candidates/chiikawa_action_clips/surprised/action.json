@@ -1,0 +1,28 @@
+{
+	"action_id": "surprised",
+	"behavior": "surprised",
+	"canon_status": "inspired",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3.704,
+	"frame_durations_ms": [
+		280.0,
+		260.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "1d2fab74b86cb1b5d8817f3172f07c9f4a265caa5dc6246b4f83b1b35dc44ed0",
+	"temporary_source": "agent-office-next v1 clip chiikawa/signature-reaction (personality-friends row 0)",
+	"version": 1
+}

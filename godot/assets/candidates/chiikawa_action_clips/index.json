@@ -1,0 +1,19 @@
+{
+	"character_id": "chiikawa",
+	"clips": [
+		"grass_pull/action.json",
+		"gathering/action.json",
+		"studying/action.json",
+		"qualification_exam/action.json",
+		"eating/action.json",
+		"receive_reward/action.json",
+		"celebrating/action.json",
+		"resting/action.json",
+		"idle/action.json",
+		"waiting/action.json",
+		"surprised/action.json",
+		"disappointed/action.json",
+		"hunting/action.json"
+	],
+	"version": 1
+}

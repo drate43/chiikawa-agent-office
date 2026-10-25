@@ -1,0 +1,28 @@
+{
+	"action_id": "disappointed",
+	"behavior": "disappointed",
+	"canon_status": "inspired",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4.0,
+	"frame_durations_ms": [
+		320.0,
+		180.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "c6cb7f25859cb52411c2fd31b8df55372a03524ef6efe51ca907b0597ba86722",
+	"temporary_source": "agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2)",
+	"version": 1
+}

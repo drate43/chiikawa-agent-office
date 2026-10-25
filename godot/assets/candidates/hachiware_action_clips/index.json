@@ -1,0 +1,19 @@
+{
+	"character_id": "hachiware",
+	"clips": [
+		"grass_pull/action.json",
+		"studying/action.json",
+		"eating/action.json",
+		"resting/action.json",
+		"receive_reward/action.json",
+		"idle/action.json",
+		"gathering/action.json",
+		"qualification_exam/action.json",
+		"waiting/action.json",
+		"celebrating/action.json",
+		"surprised/action.json",
+		"disappointed/action.json",
+		"hunting/action.json"
+	],
+	"version": 1
+}

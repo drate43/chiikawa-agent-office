@@ -1,0 +1,28 @@
+{
+	"action_id": "gathering",
+	"behavior": "gathering",
+	"canon_status": "inspired",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 2.353,
+	"frame_durations_ms": [
+		200.0,
+		650.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "66d2fb6e3ca1d3dab2cfb18740ea7c9c8546009192364201e7c515c9ede5fd55",
+	"temporary_source": "agent-office-next v1 clip usagi/field-work (field-playful row 0)",
+	"version": 1
+}

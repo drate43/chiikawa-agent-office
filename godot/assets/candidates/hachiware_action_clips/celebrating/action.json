@@ -1,0 +1,29 @@
+{
+	"action_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "inspired",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3.529,
+	"frame_durations_ms": [
+		300.0,
+		350.0,
+		200.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 3,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4cf8be60f5bc02ca9c6626717e19a8d06b577491ca034978c82ea242340f347d",
+	"temporary_source": "agent-office-next v1 clip hachi/signature-reaction (personality-friends row 1)",
+	"version": 1
+}

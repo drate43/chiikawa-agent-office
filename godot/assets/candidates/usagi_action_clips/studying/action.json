@@ -1,0 +1,28 @@
+{
+	"action_id": "studying",
+	"behavior": "studying",
+	"canon_status": "verified",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.053,
+	"frame_durations_ms": [
+		900.0,
+		1000.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "loop",
+	"original_reference_url": "https://www.hulu.jp/watch/100172373",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "73a43ec862b81c5d35275c3a5b8c9ecb6164db0ba8efe02480632e1518e1360e",
+	"temporary_source": "agent-office-next v1 clip usagi/look-around (field-playful row 1)",
+	"version": 1
+}

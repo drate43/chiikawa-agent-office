@@ -1,0 +1,31 @@
+{
+	"action_id": "qualification_exam",
+	"behavior": "qualification_exam",
+	"canon_status": "inspired",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.471,
+	"frame_durations_ms": [
+		900.0,
+		450.0,
+		1000.0,
+		600.0,
+		450.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 5,
+	"loop_policy": "loop",
+	"original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "8a19dbd25357f2564388f9721853c1bac95ddf817ccc4b6de8e4b5cd9634cb9a",
+	"temporary_source": "agent-office-next v1 clip chiikawa/study-writing (daily row 0)",
+	"version": 1
+}

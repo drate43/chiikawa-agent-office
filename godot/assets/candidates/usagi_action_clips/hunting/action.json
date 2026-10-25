@@ -1,0 +1,32 @@
+{
+	"action_id": "hunting",
+	"behavior": "hunting",
+	"canon_status": "verified",
+	"character_id": "usagi",
+	"directions": [
+		"E",
+		"W"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3.175,
+	"frame_durations_ms": [
+		450.0,
+		180.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 2,
+	"loop_policy": "loop",
+	"mirrored_from": {
+		"W": "E"
+	},
+	"original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "7c77da735def4924e76b0701a9cefe193b90e0e39f33f181b2ee3fa0c8345292",
+	"temporary_source": "agent-office-next v1 clip usagi/pole (playful row 0)",
+	"version": 1
+}

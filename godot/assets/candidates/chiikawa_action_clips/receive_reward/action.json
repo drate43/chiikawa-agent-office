@@ -1,0 +1,30 @@
+{
+	"action_id": "receive_reward",
+	"behavior": "receive_reward",
+	"canon_status": "verified",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.509,
+	"frame_durations_ms": [
+		850.0,
+		400.0,
+		950.0,
+		450.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "once",
+	"original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "ef128657666f30ea371346025bc5ee12df5689ee756c81fcc931d23c5fe41897",
+	"temporary_source": "agent-office-next v1 clip chiikawa/grass-inspection (counter-actions row 0)",
+	"version": 1
+}
