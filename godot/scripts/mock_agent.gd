@@ -6,6 +6,7 @@ signal ground_motion(actor: Node2D, before: Vector2, after: Vector2, delta: floa
 
 const DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+const ActionClips := preload("res://scripts/action_clips.gd")
 const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
 const GRASS_PULL_PREVIEW := "grass_pull_N_preview"
@@ -30,6 +31,9 @@ var facing := "S"
 var action_clock := 0.0
 var behavior_style := "cautious"
 var reaction_kind := ""
+var clips # ActionClips of this character (contract clips); empty when none are delivered
+var reaction_clip := ""
+var reaction_clip_minimum := 0.0
 var stalled_seconds := 0.0
 var repath_attempts := 0
 var progress_waypoint := Vector2.INF
@@ -82,12 +86,17 @@ func _ready() -> void:
 		var rear_pose: Texture2D = sprite.sprite_frames.get_frame_texture("idle_N", 0)
 		for _frame in range(4):
 			sprite.sprite_frames.add_frame(GRASS_PULL_PREVIEW, rear_pose)
+	var character_id: String = behavior_profile.character_id if behavior_profile != null else action_manifest.character_id if action_manifest != null else ""
+	clips = ActionClips.new(character_id)
+	clips.merge_into(sprite.sprite_frames)
 	sprite.position = _base_sprite_position()
 	sprite.play("idle_" + facing)
 
 
 func bind_action_point(point: Node2D, action_type: String = "") -> void:
 	_stop_action_motion()
+	if String(sprite.animation).begins_with("clip_"):
+		sprite.play("idle_" + facing) # a finished once-clip must restart on the next visit
 	if active_action_point != null and active_action_point.action_marker.is_connected(_on_action_marker):
 		active_action_point.action_marker.disconnect(_on_action_marker)
 	active_action_point = point
@@ -102,6 +111,9 @@ func bind_action_point(point: Node2D, action_type: String = "") -> void:
 
 
 func action_animation_for(action_type: String, direction: String) -> String:
+	var clip: String = clips.animation_for(action_type, direction)
+	if not clip.is_empty():
+		return clip
 	if action_manifest == null:
 		return ""
 	var variant := action_type
@@ -113,6 +125,10 @@ func action_animation_for(action_type: String, direction: String) -> String:
 	if behavior_profile != null and not behavior_profile.available_animations.has(animation_name):
 		return ""
 	return animation_name
+
+
+func clip_minimum_duration(animation: String) -> float:
+	return clips.minimum_duration(animation)
 
 
 func _on_action_marker(interaction_id: String, marker: String) -> void:
@@ -268,7 +284,14 @@ func _physics_process(delta: float) -> void:
 		else:
 			sprite.play("idle_" + facing if sprite.sprite_frames.has_animation("idle_" + facing) else "idle_S")
 	else:
-		if task_state == "coding" and active_action_point != null and active_action_point.kind == "Weed" and active_action_point.animation_state == "working" and facing == "N":
+		if reaction_clip != "":
+			_stop_action_motion()
+			if sprite.animation != reaction_clip:
+				sprite.play(reaction_clip)
+			sprite.position = _base_sprite_position()
+			sprite.scale = _base_sprite_scale()
+			sprite.rotation = 0.0
+		elif task_state == "coding" and clips.animation_for("grass_pull", facing).is_empty() and active_action_point != null and active_action_point.kind == "Weed" and active_action_point.animation_state == "working" and facing == "N":
 			_stop_action_motion()
 			_play_grass_pull_preview()
 		else:
@@ -279,7 +302,7 @@ func _physics_process(delta: float) -> void:
 					_play_action_motion()
 				else:
 					_stop_action_motion()
-				if sprite.animation != action_animation or not sprite.is_playing():
+				if sprite.animation != action_animation or (not sprite.is_playing() and sprite.sprite_frames.get_animation_loop(action_animation)):
 					sprite.play(action_animation)
 				if active_action_type != "grass_pull" or facing != "S":
 					sprite.position = _base_sprite_position()
@@ -330,11 +353,16 @@ func face_toward(target: Vector2) -> void:
 
 func show_reaction(kind: String) -> void:
 	reaction_kind = kind
+	reaction_clip = clips.reaction_animation(kind, facing)
+	reaction_clip_minimum = clips.minimum_duration(reaction_clip)
 	queue_redraw()
 
 
 func clear_reaction() -> void:
 	reaction_kind = ""
+	if reaction_clip != "":
+		reaction_clip = ""
+		sprite.play("idle_" + facing)
 	queue_redraw()
 
 

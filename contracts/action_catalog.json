@@ -34,9 +34,9 @@
         "S"
       ],
       "loop_policy": "loop",
-      "canon_status": "invented",
+      "canon_status": "inspired",
       "original_reference_url": "",
-      "canon_note": "중립 대기 자세."
+      "canon_note": "중립 대기 자세. 애니메이션에 흔히 나오는 장면이라 inspired로 둡니다(사용자 판단 2026-10-25). 구체적인 회차 URL은 찾는 대로 original_reference_url에 채웁니다."
     },
     {
       "behavior": "grass_pull",
@@ -60,9 +60,9 @@
         "S"
       ],
       "loop_policy": "loop",
-      "canon_status": "invented",
+      "canon_status": "inspired",
       "original_reference_url": "",
-      "canon_note": "조사 활동을 숲 채집으로 바꾼 게임 은유. 원작 채집 장면 근거는 아직 확보하지 못함."
+      "canon_note": "조사 활동을 숲 채집으로 바꾼 게임 은유. 애니메이션에 흔히 나오는 장면이라 inspired로 둡니다(사용자 판단 2026-10-25). 구체적인 회차 URL은 찾는 대로 original_reference_url에 채웁니다."
     },
     {
       "behavior": "studying",
@@ -164,9 +164,9 @@
         "S"
       ],
       "loop_policy": "once",
-      "canon_status": "invented",
+      "canon_status": "inspired",
       "original_reference_url": "",
-      "canon_note": "작업 실패 리액션. 원작의 놀람·울먹임 장면 근거를 찾으면 inspired로 올림."
+      "canon_note": "작업 실패 리액션. 애니메이션에 흔히 나오는 장면이라 inspired로 둡니다(사용자 판단 2026-10-25). 구체적인 회차 URL은 찾는 대로 original_reference_url에 채웁니다."
     },
     {
       "behavior": "celebrating",
@@ -175,9 +175,9 @@
         "S"
       ],
       "loop_policy": "once",
-      "canon_status": "invented",
+      "canon_status": "inspired",
       "original_reference_url": "",
-      "canon_note": "테스트 통과 리액션. 원작 기뻐하는 장면 근거를 찾으면 inspired로 올림."
+      "canon_note": "테스트 통과 리액션. 애니메이션에 흔히 나오는 장면이라 inspired로 둡니다(사용자 판단 2026-10-25). 구체적인 회차 URL은 찾는 대로 original_reference_url에 채웁니다."
     },
     {
       "behavior": "disappointed",
@@ -186,9 +186,9 @@
         "S"
       ],
       "loop_policy": "once",
-      "canon_status": "invented",
+      "canon_status": "inspired",
       "original_reference_url": "",
-      "canon_note": "테스트 실패 리액션. 원작 장면 근거를 찾으면 inspired로 올림."
+      "canon_note": "테스트 실패 리액션. 애니메이션에 흔히 나오는 장면이라 inspired로 둡니다(사용자 판단 2026-10-25). 구체적인 회차 URL은 찾는 대로 original_reference_url에 채웁니다."
     }
   ],
   "deferred": [

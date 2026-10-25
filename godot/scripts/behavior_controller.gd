@@ -201,7 +201,7 @@ func _start_work() -> void:
 			current_animation = actor.grass_animation
 		elif current_action_type in ["hunting", "studying", "exam"]:
 			current_animation = "actions/" + style + "_" + current_action_type
-	dwell_remaining = MINIMUM_DWELL_SECONDS
+	dwell_remaining = maxf(MINIMUM_DWELL_SECONDS, actor.clip_minimum_duration(current_animation))
 	completed_cycles = 0
 	pending_next_point = false
 	_log("상호작용: " + action_point.interaction_id)
@@ -263,17 +263,17 @@ func apply_verified_test_result(result: String, event_sequence: int) -> void:
 		return
 	last_test_result_sequence = event_sequence
 	_set_state("Reacting")
-	reaction_remaining = 0.9
 	current_animation = "exam_" + result
 	actor.show_reaction("test_" + result)
+	reaction_remaining = maxf(0.9, actor.reaction_clip_minimum)
 	_log("확인된 실제 도구 테스트 결과: " + result)
 
 
 # Confirmed whole-task failure: a short startled reaction in place; the caller starts the next flow.
 func play_alert() -> void:
 	_set_state("Reacting")
-	reaction_remaining = ALERT_SECONDS
 	actor.show_reaction("startled")
+	reaction_remaining = maxf(ALERT_SECONDS, actor.reaction_clip_minimum)
 	_log("작업 실패 반응 (게임 연출)")
 
 
