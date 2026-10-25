@@ -49,7 +49,7 @@ func refresh_overview() -> void:
 		button.text = rows[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size.y = 52.0
-		button.pressed.connect(world._select_agent.bind(row_indices[index]))
+		button.pressed.connect(world.input_router.select_agent.bind(row_indices[index]))
 		world.overview_rows.add_child(button)
 
 

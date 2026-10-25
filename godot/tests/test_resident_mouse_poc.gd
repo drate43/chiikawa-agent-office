@@ -51,7 +51,7 @@ func _run() -> void:
 		if not is_equal_approx(resident.position.distance_to(start), 10.5):
 			_fail("Appearance changed route movement speed")
 			return
-		if not world._select_actor_at(resident.global_position + Vector2(0, -24)) or world.monitor_panel.selected_key != key:
+		if not world.input_router.select_actor_at(resident.global_position + Vector2(0, -24)) or world.monitor_panel.selected_key != key:
 			_fail("Appearance changed resident click selection")
 			return
 		if not resident.status_label.text.contains("상태 미확인") or resident.greeting_label == null:

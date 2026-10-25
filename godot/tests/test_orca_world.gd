@@ -34,7 +34,7 @@ func _run() -> void:
 	if world.registry.records["orca:ctx_orca_test_0"].lifecycle != "running":
 		_fail("Coordinator liveness attention was mistaken for a blocked Worker")
 		return
-	world._select_actor_at(world.agents[0].global_position + Vector2(0, -48))
+	world.input_router.select_actor_at(world.agents[0].global_position + Vector2(0, -48))
 	if world.monitor_panel.selected_key != "orca:ctx_orca_test_0":
 		_fail("Clicking an Orca character did not open its Worker detail")
 		return

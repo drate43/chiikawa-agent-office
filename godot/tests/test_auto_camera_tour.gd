@@ -116,7 +116,7 @@ func _run() -> void:
 				await create_timer(0.5).timeout
 				_expect(world.camera.global_position.distance_to(world.agents[1].global_position) < 1.0, "Quick Focus did not finish")
 			"actor":
-				world._select_actor_at(world.agents[2].global_position + Vector2(0, -48))
+				world.input_router.select_actor_at(world.agents[2].global_position + Vector2(0, -48))
 				_expect(world.selected_agent == 2, "Actor selection did not select")
 			"follow": world.monitor_panel.follow_changed.emit(true)
 			"selector": world.agent_select.item_selected.emit(1)

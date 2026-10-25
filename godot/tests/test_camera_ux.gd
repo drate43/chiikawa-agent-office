@@ -29,7 +29,7 @@ func _run() -> void:
 	print("CAMERA UX controls wheel: camera=%.3f" % world.camera.zoom.x)
 	if not is_equal_approx(world.camera.zoom.x, 1.0):
 		failures.append("Controls wheel also zoomed camera")
-	world._select_agent(1)
+	world.input_router.select_agent(1)
 	for frame in range(3):
 		await process_frame
 	var detail_scroll: ScrollContainer = world.monitor_panel.detail_view.detail.get_parent().get_parent()

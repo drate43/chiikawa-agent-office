@@ -33,7 +33,7 @@ func _run() -> void:
 	if world.agent_badges[index].text.find("작업 중") == -1 or world.registry.records[key].lastEventAt != 0.0:
 		_fail("Live Worker bubble or unobserved activity time was incorrect")
 		return
-	world._select_agent(index)
+	world.input_router.select_agent(index)
 	world.monitor_panel.show_agent(key)
 	var detail: String = world.monitor_panel.detail_view.detail.text
 	if detail.find(String(world.registry.records[key].dispatchId)) == -1 or detail.find(String(world.registry.records[key].orcaTaskId)) == -1 or detail.find(String(world.registry.records[key].runId)) == -1:

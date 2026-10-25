@@ -58,7 +58,7 @@ func _run() -> void:
 			if phase == 2 and String(actor.sprite.animation) != CODING_SPRITES[index]:
 				_fail("Wrong coding sprite: %s %s" % [IDS[index], actor.sprite.animation])
 				return
-			world._select_agent(index)
+			world.input_router.select_agent(index)
 			await process_frame
 			var detail: String = world.monitor_panel.detail_view.detail.text
 			var overview: String = world.overview_rows.get_child(index).text
@@ -66,7 +66,7 @@ func _run() -> void:
 				_fail("Dashboard did not follow %s %s: %s" % [IDS[index], STATES[phase], detail])
 				return
 		if phase == 1:
-			world._select_agent(1)
+			world.input_router.select_agent(1)
 			world.camera.global_position = (world.agents[0].global_position + world.agents[1].global_position + world.agents[2].global_position) / 3.0
 			world.camera.zoom = Vector2.ONE * 1.3
 			await create_timer(0.2).timeout

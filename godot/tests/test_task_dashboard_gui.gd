@@ -25,7 +25,7 @@ func _run() -> void:
 			"startedAt": now, "updatedAt": now, "lastEventAt": now,
 			"latestTool": "commandExecution", "latestToolResult": "running",
 			"blockedReason": null, "connectionStatus": "connected"}})
-	world._select_agent(world.live_sessions["codex:dashboard-gui"])
+	world.input_router.select_agent(world.live_sessions["codex:dashboard-gui"])
 	for frame in range(5):
 		await process_frame
 	if not world.overview_panel.visible or not world.monitor_panel.visible or not world.monitor_panel.detail_view.progress_bar.visible:

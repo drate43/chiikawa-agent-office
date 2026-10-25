@@ -40,7 +40,7 @@ func _run() -> void:
 	if controller.action_point == null or controller.action_point.kind != "ExamDesk":
 		_fail("Testing did not reserve an exam action")
 		return
-	world._select_agent(index)
+	world.input_router.select_agent(index)
 	if world.monitor_panel.detail_view.detail.text.find("활동 근거: tool_started · codex · fixture-provider") == -1 or world.monitor_panel.detail_view.progress_bar.visible:
 		_fail("Confirmed source was missing or an unobserved plan was inferred")
 		return
@@ -105,7 +105,7 @@ func _run() -> void:
 		print("PROVIDER FIXTURE HEADLESS PASS: verified failed/passed, unknown result, testing to completed/debugging, source panel")
 		quit(0)
 		return
-	world._select_agent(index)
+	world.input_router.select_agent(index)
 	await process_frame
 	var scroll: ScrollContainer = world.monitor_panel.detail_view.detail.get_parent().get_parent()
 	scroll.scroll_vertical = 10000

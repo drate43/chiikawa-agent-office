@@ -26,7 +26,7 @@ func _run() -> void:
 	if world.agents.size() != 3 or world.registry.records.size() != 3:
 		_fail("Three Mock actors/records missing")
 		return
-	if not world._select_actor_at(world.agents[1].global_position + Vector2(0, -48)):
+	if not world.input_router.select_actor_at(world.agents[1].global_position + Vector2(0, -48)):
 		_fail("World actor click missed")
 		return
 	if world.selected_agent != 1 or not world.monitor_panel.visible or world.monitor_panel.selected_key != "mock:1":
@@ -107,7 +107,7 @@ func _run() -> void:
 		"startedAt": time, "updatedAt": time, "lastEventAt": time, "latestTool": "Read",
 		"latestToolResult": "completed", "blockedReason": null, "connectionStatus": "connected"}
 	world.agent_slots.on_live_session(plan_session)
-	world._select_agent(world.live_sessions[parent.key])
+	world.input_router.select_agent(world.live_sessions[parent.key])
 	if world.monitor_panel.detail_view.detail.text.find("확인된 계획 단계 완료: 2/4 (50%)") == -1 or not world.monitor_panel.detail_view.progress_bar.visible:
 		_fail("Observed plan progress missing")
 		return

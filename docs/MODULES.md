@@ -29,6 +29,7 @@
 | `overview_panel.gd` | 왼쪽 현황판 행(`refresh_overview`)과 조치 알림 버튼(`refresh_attention_notice`·`open_attention`), 활동 아이콘·상태 말풍선 문구(`activity_icon`·`worker_state_label`), 모니터 갱신 진입점 `refresh_monitor`(슬롯·소셜·컨트롤 모듈과 테스트가 호출), 선택 에이전트 행동 상세 `refresh_behavior_detail`과 `overview_signature`·`attention_signature`. 패널 위젯(`overview_panel`·`attention_panel` 등)은 `control_panel.gd`가 만들어 월드에 둠 | 자식 Node(월드 변수 `overview`), 월드가 `_process`에서 `refresh_behavior_detail`·`refresh_monitor` 호출 |
 | `world_builder.gd` | 월드 구성: 지형 타일(`setup_ground`), 경로·AStar(`setup_paths`), 소품(`setup_props`), 내비게이션 메시(`setup_navigation`), 지형 그림(`setup_art`), 구역 이름표(`setup_zone_labels`), 상호작용 오브젝트(`setup_interactions`), 낮·밤 환경 목록(`setup_day_night`). 결과(`paths`·`path_graph`·`zone_ids`·`interactions`·`blocking_props`·`day_night`)는 다른 모듈이 읽어 월드에 둠. 개발 지도 비교 전환이 `setup_ground`·`setup_paths`·`setup_navigation`을 다시 부름 | 자식 Node(월드 변수 `world_builder`), 월드 `_ready`가 순서대로 호출 |
 | `map_comparison.gd` | 개발 지도 비교(디버그 빌드): `set_map_comparison`(기본↔확장 후보 전환 요청, 선택 저장), `apply_map_comparison`(경계·내비·카메라 한계 재구성, `world_builder`를 다시 호출), 기존 경계로 줄일 때의 대기(`actors_inside_existing`·`return_outside_actors`·`tick_pending_shrink`). `expanded_map`·`pending_existing_map`·`world_size`·`map_settings_path`와 `map_comparison` 드롭다운은 여러 모듈과 테스트가 읽어 월드에 둠 | 자식 Node(월드 변수 `map_switcher`), 월드가 `_process`에서 `tick_pending_shrink` 호출 |
+| `input_router.gd` | 이동 입력 액션 등록(`setup_input`), 월드 `_unhandled_input` 본문(`handle_unhandled_input`: 카메라·표시·디버그 모듈 다음 순서로 `[`/`]` 선택, `H` 관람 모드, Esc 게스트 정리, Mock 시연, 오두막 입장 클릭, 액터 클릭), 클릭 선택(`select_actor_at`)과 에이전트 선택(`select_agent`). `_input`(F1·실내 Esc)과 `_unhandled_input` 진입 함수는 엔진 가상 함수라 월드에 남고 `_unhandled_input`은 모듈로 넘기기만 함 | 자식 Node(월드 변수 `input_router`), 월드 `_ready` 첫 줄에서 생성해 `setup_input` 호출 |
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
@@ -44,11 +45,10 @@
 
 ## 다음 분리 후보
 
-처음 계획한 분리는 끝났습니다. `village_world.gd`는 625줄이며, 프로젝트가 커지면 아래 묶음부터 같은 규칙으로 나눕니다. 줄 수는 함수 뒤 빈 줄을 포함한 근사치입니다.
+처음 계획한 분리는 끝났습니다. `village_world.gd`는 535줄이며, 프로젝트가 커지면 아래 묶음부터 같은 규칙으로 나눕니다. 줄 수는 함수 뒤 빈 줄을 포함한 근사치입니다.
 
 | 후보 모듈 | 옮길 대상(현재 `village_world.gd`) | 줄 수 | 주의 |
 | --- | --- | --- | --- |
 | 캐릭터 생성·행동 배정 | `_setup_agents`, `_spawn_agent`, `assign_agent_state`, `_route_agent_state`, `_find_action_point`, `_on_interaction_cycle`, `_on_resource_available` | 약 170 | `assign_agent_state`는 거의 모든 모듈이 부름. `agents`·`controllers`·`actor_keys` 소유 위치를 먼저 정해야 함 |
-| 입력 분배·선택 | `_setup_input`, `_input`, `_unhandled_input`, `_select_actor_at`, `_select_agent` | 약 110 | 입력 규칙(위 경계 규칙)상 `_input`은 월드에 남김 |
 
 월드에는 `_ready`(약 100줄)·`_process`(약 30줄), 절전 모드(`_notification` 등 약 25줄), 공유 판정 `_confirmed_live_npc_idle`, 상수·공유 상태 선언(약 130줄)이 남습니다.

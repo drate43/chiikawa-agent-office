@@ -27,7 +27,7 @@ func _run() -> void:
 	if world.controllers[0].agent_activity != "idle" or world.registry.records["orca:ctx_social_0"].currentActivity != "unknown":
 		_fail("Social grouping inferred Provider activity")
 		return
-	world._select_agent(1)
+	world.input_router.select_agent(1)
 	if world.monitor_panel.detail_view.detail.text.find("소셜 연출 (게임 효과)") == -1:
 		_fail("Click detail omitted the separate game effect")
 		return

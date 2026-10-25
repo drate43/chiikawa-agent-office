@@ -40,7 +40,7 @@ func _run() -> void:
 	if world.agents.size() != 3 or world.controllers.size() != 3 or world.CHARACTER_CAST.size() != 3 or world.actor_keys.size() != 3:
 		_fail("Guest changed the three canon agent slots")
 		return
-	if world._select_actor_at(guest.global_position + sprite.position):
+	if world.input_router.select_actor_at(guest.global_position + sprite.position):
 		_fail("Guest must not open an agent or Worker monitor")
 		return
 	var initial_position := guest.position

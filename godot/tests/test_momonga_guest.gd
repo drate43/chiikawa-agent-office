@@ -54,7 +54,7 @@ func _run() -> void:
 	_check(sprite.scale == Vector2.ONE and sprite.rotation == 0.0 and guest.scale == Vector2.ONE, "1:1 whole sprite")
 	_check(world.ZONE_INFO["rest"].bounds.has_point(guest.position) and world.guest_visitors.rest_guest.visible, "both guests visible in rest zone")
 	_check(label.text.contains("미승인") and label.mouse_filter == Control.MOUSE_FILTER_IGNORE, "unapproved click-through label")
-	_check(not world._select_actor_at(guest.global_position + sprite.position), "no agent/Worker selection")
+	_check(not world.input_router.select_actor_at(guest.global_position + sprite.position), "no agent/Worker selection")
 	var anchor := guest.position
 	world.guest_visitors.update_guest_bob(guest, 1.5)
 	_check(is_equal_approx(sprite.position.y, -49.65) and sprite.position.x == 0.0, "vertical bob amplitude 0.35 pixels")

@@ -72,7 +72,7 @@ func _run() -> void:
 		if world.controllers[index].agent_activity != before_states[index]:
 			_fail("History replay changed a character animation")
 			return
-	world._select_agent(0)
+	world.input_router.select_agent(0)
 	if panel.view_mode.selected != 0 or panel.selected_key != world.actor_keys[0]:
 		_fail("Character click did not return to the Live detail")
 		return

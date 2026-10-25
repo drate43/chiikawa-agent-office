@@ -49,7 +49,7 @@ func _run() -> void:
 		return
 	if not await _capture("/private/tmp/chiikawa-resident-slots-walking.png", 2):
 		return
-	if not world._select_actor_at(resident.global_position + Vector2(0, -24)):
+	if not world.input_router.select_actor_at(resident.global_position + Vector2(0, -24)):
 		_fail("Resident click did not select its Worker")
 		return
 	world.monitor_panel.show_agent(child_key)

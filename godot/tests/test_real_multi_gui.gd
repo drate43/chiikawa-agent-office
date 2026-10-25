@@ -35,7 +35,7 @@ func _run() -> void:
 			push_error("REAL MULTI GUI FAIL: sessions share an actor")
 			quit(1)
 			return
-		world._select_agent(world.live_sessions[codex_key])
+		world.input_router.select_agent(world.live_sessions[codex_key])
 		for frame in range(4):
 			await process_frame
 		var detail: String = world.monitor_panel.detail_view.detail.text

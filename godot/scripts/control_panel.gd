@@ -160,7 +160,7 @@ func setup_controls() -> void:
 	var monitor_button := Button.new()
 	monitor_button.name = "OpenAgentMonitor"
 	monitor_button.text = "에이전트 모니터 열기"
-	monitor_button.pressed.connect(func() -> void: world._select_agent(world.selected_agent))
+	monitor_button.pressed.connect(func() -> void: world.input_router.select_agent(world.selected_agent))
 	layout.add_child(monitor_button)
 
 

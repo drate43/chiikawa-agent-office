@@ -67,7 +67,7 @@ func _run() -> void:
 	if world.resident_manager.orca_residents.size() != 1 or world.resident_manager.orca_residents[child_key] != resident or world.registry.records[child_key].eventSequence != sequence:
 		_fail("Repeated snapshots duplicated a resident or its event history")
 		return
-	if not world._select_actor_at(resident.global_position + Vector2(0, -24)) or world.monitor_panel.selected_key != child_key:
+	if not world.input_router.select_actor_at(resident.global_position + Vector2(0, -24)) or world.monitor_panel.selected_key != child_key:
 		_fail("Clicking a resident did not open its Worker detail")
 		return
 	world.monitor_panel.show_agent("orca:ctx_child")

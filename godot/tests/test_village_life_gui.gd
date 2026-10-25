@@ -53,7 +53,7 @@ func _run() -> void:
 	if root.get_texture().get_image().save_png(CAPTURE) != OK:
 		_fail("Village screenshot failed")
 		return
-	world._select_agent(0)
+	world.input_router.select_agent(0)
 	await process_frame
 	await process_frame
 	RenderingServer.force_draw()

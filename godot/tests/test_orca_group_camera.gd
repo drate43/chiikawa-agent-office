@@ -144,7 +144,7 @@ func _run() -> void:
 	_expect(world.camera_director.group_camera_run_id.is_empty(), "List Quick Focus did not exit group")
 	world.monitor_panel.show_agent("orca:group_0")
 	await _press(KEY_G)
-	world._select_agent(2)
+	world.input_router.select_agent(2)
 	_expect(world.camera_director.group_camera_run_id.is_empty(), "Actor selection did not exit group")
 	# Completion keeps assigned actors through the reward, release removes them.
 	world.monitor_panel.show_agent("orca:group_0")

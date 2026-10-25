@@ -53,7 +53,7 @@ func _run() -> void:
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(world.overview.attention_signature == first_signature and world.attention_rows.get_child(0) == first_button, "Repeated snapshot duplicated notices"):
 		return
-	world._select_agent(0)
+	world.input_router.select_agent(0)
 	var start: Vector2 = world.camera.global_position
 	_click(first_button)
 	# Quick Focus moves to the character's position at selection; Live neutral actors may keep walking to rest.

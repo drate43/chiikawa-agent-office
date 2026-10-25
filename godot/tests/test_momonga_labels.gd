@@ -64,8 +64,8 @@ func _run() -> void:
 			_check(kuri.visible and momo.visible and world.agent_labels[0].visible, "completion restores labels")
 			world.status_label.text = "Task60 · 로컬 PoC · 미승인 · fixture · Live NOT_TESTED\n" + sequence
 			await _capture("restored")
-			_check(not world._select_actor_at(world.guest_visitors.momonga_guest.global_position + Vector2(0, -48)), "guest is not an actor click target")
-			_check(world._select_actor_at(world.agents[0].global_position + Vector2(0, -48)), "actor hit test preserved")
+			_check(not world.input_router.select_actor_at(world.guest_visitors.momonga_guest.global_position + Vector2(0, -48)), "guest is not an actor click target")
+			_check(world.input_router.select_actor_at(world.agents[0].global_position + Vector2(0, -48)), "actor hit test preserved")
 			if panels_hidden and zoom == 1.0:
 				world.selected_agent = 1
 				var click := InputEventMouseButton.new()

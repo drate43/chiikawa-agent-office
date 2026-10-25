@@ -20,7 +20,7 @@ func _run() -> void:
 		quit(1)
 		return
 	root.get_texture().get_image().save_png("/private/tmp/chiikawa-village-900x600.png")
-	world._select_agent(1)
+	world.input_router.select_agent(1)
 	for frame in range(4):
 		await process_frame
 	if world.monitor_panel.position.x + world.monitor_panel.size.x > 900.0:

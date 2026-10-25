@@ -26,6 +26,7 @@ const ACTOR_VISIBILITY := preload("res://scripts/actor_visibility.gd")
 const DEBUG_OVERLAY := preload("res://scripts/debug_overlay.gd")
 const CONTROL_PANEL := preload("res://scripts/control_panel.gd")
 const WORLD_BUILDER := preload("res://scripts/world_builder.gd")
+const INPUT_ROUTER := preload("res://scripts/input_router.gd")
 const MAP_COMPARISON := preload("res://scripts/map_comparison.gd")
 const OVERVIEW_PANEL := preload("res://scripts/overview_panel.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
@@ -101,6 +102,7 @@ var debug_overlay: Node
 var control_panel: Node
 var world_builder: Node
 var map_switcher: Node
+var input_router: Node
 var overview: Node
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -163,7 +165,12 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	restoration.configure(restoration_save_path, restoration_fixture_mode)
-	_setup_input()
+	input_router = INPUT_ROUTER.new()
+	input_router.world = self
+	input_router.name = "InputRouter"
+	add_child(input_router)
+	input_router.set_process(false)
+	input_router.setup_input()
 	world_builder = WORLD_BUILDER.new()
 	world_builder.world = self
 	world_builder.name = "WorldBuilder"
@@ -334,104 +341,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if house_interior.room.visible:
-		return
-	if camera_director.handle_unhandled_input(event) or actor_visibility.handle_unhandled_input(event) or debug_overlay.handle_unhandled_input(event):
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
-		if monitor_panel == null or not monitor_panel.visible or monitor_panel.view_mode.selected != 0:
-			return
-		var focus_owner := get_viewport().gui_get_focus_owner()
-		if focus_owner != null and focus_owner != monitor_panel.agent_list:
-			return
-		monitor_panel.select_adjacent_live_agent(-1 if event.keycode == KEY_BRACKETLEFT else 1)
-		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
-		var focus_owner := get_viewport().gui_get_focus_owner()
-		if focus_owner != null and not focus_owner is ItemList:
-			return
-		if camera_director.auto_camera_tour:
-			camera_director.tour_forced_village_view = false
-		village_view_mode = not village_view_mode
-		control_panel.update_village_panels()
-		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (is_instance_valid(guest_visitors.momonga_guest) or is_instance_valid(guest_visitors.shisa_guest)):
-		guest_visitors.stop_shisa_guest_demo()
-		guest_visitors.stop_momonga_guest_demo()
-		get_viewport().set_input_as_handled()
-		return
-	if mock_demo.handle_unhandled_input(event):
-		return
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
-			if expanded_map and not pending_existing_map and Rect2(house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked):
-				house_interior.open()
-				get_viewport().set_input_as_handled()
-			else:
-				_select_actor_at(clicked)
-
-
-func _select_actor_at(world_position: Vector2) -> bool:
-	var closest := -1
-	var distance := 58.0
-	for index in range(agents.size()):
-		if actor_visibility.is_hidden(actor_keys[index]):
-			continue
-		var candidate := agents[index].global_position + Vector2(0, -48)
-		var measured := candidate.distance_to(world_position)
-		if measured < distance:
-			distance = measured
-			closest = index
-	var resident_key := ""
-	for key in resident_manager.orca_residents:
-		if actor_visibility.is_hidden(key):
-			continue
-		var measured: float = (resident_manager.orca_residents[key].global_position + Vector2(0, -24)).distance_to(world_position)
-		if measured < distance:
-			distance = measured
-			resident_key = key
-	if not resident_key.is_empty():
-		control_panel.controls_host.hide()
-		monitor_panel.show_agent(resident_key)
-		return true
-	if closest < 0:
-		return false
-	_select_agent(closest)
-	return true
-
-
-func _select_agent(index: int) -> void:
-	if index < 0 or index >= agents.size():
-		return
-	camera_director.release_to_manual()
-	selected_agent = index
-	agent_select.select(index)
-	control_panel.controls_host.hide()
-	monitor_panel.show_agent(actor_keys[index])
-	if not control_panel.panels_before_hide.is_empty():
-		control_panel.panels_before_hide.controls = false
-		control_panel.panels_before_hide.monitor = true
-		monitor_panel.hide()
-	overview.refresh_monitor()
-
-
-func _setup_input() -> void:
-	var bindings := {
-		"move_left": [KEY_A, KEY_LEFT],
-		"move_right": [KEY_D, KEY_RIGHT],
-		"move_up": [KEY_W, KEY_UP],
-		"move_down": [KEY_S, KEY_DOWN],
-	}
-	for action in bindings:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		for keycode in bindings[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = keycode
-			InputMap.action_add_event(action, event)
+	input_router.handle_unhandled_input(event)
 
 
 func _setup_agents() -> void:

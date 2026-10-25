@@ -20,7 +20,7 @@ func _run() -> void:
 	for _frame in range(8):
 		await process_frame
 	world.control_panel.resize_ui()
-	world._select_agent(1)
+	world.input_router.select_agent(1)
 	var worker := {"dispatchId": "ctx_view", "taskId": "task_view", "agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "run_view", "derivedStatus": "running", "tasks": [{"id": "task_view", "title": "Village view", "status": "in_progress"}], "workers": [worker]}
 	world.agent_slots.on_orca_snapshot([run], "connected")

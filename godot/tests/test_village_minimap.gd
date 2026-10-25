@@ -63,7 +63,7 @@ func _run() -> void:
 	root.push_input(wheel, true)
 	await process_frame
 	_check(world.camera.zoom.x < old_zoom.x, "wheel passes through map to world camera")
-	world._select_agent(1)
+	world.input_router.select_agent(1)
 	world.control_panel.resize_ui()
 	_check(not map_bounds.intersects(world.monitor_panel.get_global_rect()), "no monitor overlap")
 	world.village_view_mode = true

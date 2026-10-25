@@ -20,7 +20,7 @@ func _run() -> void:
 	world.control_panel.resize_ui()
 	if not _expect(not world.control_panel.controls_help.visible and "F1" in world.status_label.text, "Help must start closed with an F1 hint"):
 		return
-	world._select_agent(1)
+	world.input_router.select_agent(1)
 	var panel = world.monitor_panel
 	panel.view_mode.grab_focus()
 	var selected: String = panel.selected_key

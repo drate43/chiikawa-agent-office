@@ -31,7 +31,7 @@ func _run() -> void:
 				if world.registry.records[key].currentActivity != activity or world.controllers[index].agent_activity != activity:
 					_fail("Confirmed Orca activity did not reach the character behavior")
 					return
-				world._select_agent(index)
+				world.input_router.select_agent(index)
 				world.monitor_panel.show_agent(key)
 				if world.monitor_panel.detail_view.detail.text.find("확인된 활동: " + activity) == -1:
 					_fail("Confirmed Orca activity is missing from Worker detail")

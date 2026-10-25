@@ -29,7 +29,7 @@ func _run() -> void:
 	for index in range(4):
 		run.tasks.append({"id": "task_focus_%d" % index, "title": "Focus task %d" % index, "status": "in_progress"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	world._select_agent(0)
+	world.input_router.select_agent(0)
 	for actor in world.agents:
 		actor.move_speed = 0.0
 	await process_frame

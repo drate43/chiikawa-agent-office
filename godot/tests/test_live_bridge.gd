@@ -31,7 +31,7 @@ func _run() -> void:
 		return
 	var a: int = world.live_sessions[claude_key]
 	var b: int = world.live_sessions[codex_key]
-	world._select_agent(a)
+	world.input_router.select_agent(a)
 	if world.monitor_panel.selected_key != claude_key or world.monitor_panel.detail_view.detail.text.find("claude") == -1 or world.registry.recent(claude_key).is_empty():
 		_fail("Authenticated Live event did not reach the selected monitor")
 		return

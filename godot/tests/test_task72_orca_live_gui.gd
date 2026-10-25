@@ -47,7 +47,7 @@ func _run() -> void:
 	if record.get("orcaTaskId") != task_id or record.get("runId", "") == "" or world.agents.size() != 3:
 		_fail("Worker, Task and Run did not match the existing character slot")
 		return
-	world._select_agent(index)
+	world.input_router.select_agent(index)
 	world.monitor_panel.show_agent(key)
 	var detail: String = world.monitor_panel.detail_view.detail.text
 	if not detail.contains(task_id) or not detail.contains(String(record.get("dispatchId", ""))):
