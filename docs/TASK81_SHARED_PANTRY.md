@@ -4,7 +4,7 @@ Task80으로 개방된 확장 지도 공동 쉼터에서 메인 세 캐릭터가
 
 ## 동작과 범위
 
-입출고 조건·용량·입고자 판정·방문 취소의 원본은 [`riverside_life.gd`](../godot/scripts/riverside_life.gd)의 `_pantry_allowed`, `_transfer_item`, `cancel`입니다. Idle 전환 시 방문 연결은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `_route_agent_state`, 기존 음식 연출과 소지품 소비는 [`behavior_controller.gd`](../godot/scripts/behavior_controller.gd)의 `start_idle_rest`를 확인해 주세요.
+입출고 조건·용량·입고자 판정·방문 취소의 원본은 [`riverside_life.gd`](../godot/scripts/riverside_life.gd)의 `_pantry_allowed`, `_transfer_item`, `cancel`입니다. Idle 전환 시 방문 연결은 [`cast_director.gd`](../godot/scripts/cast_director.gd)의 `route_agent_state`, 기존 음식 연출과 소지품 소비는 [`behavior_controller.gd`](../godot/scripts/behavior_controller.gd)의 `start_idle_rest`를 확인해 주세요.
 
 - 빈 바구니에는 명시적 Idle인 메인 캐릭터가 기존 채집물 한 개를 입고합니다. 다른 명시적 Idle 메인 캐릭터가 빈 소지 칸으로 방문하면 꺼내고 기존 식사로 소비해요.
 - 바구니에는 한 개만 들어갑니다. 같은 입고자는 자기 물건을 꺼내지 않으며, 소지 칸이 찬 캐릭터는 바구니 물건을 교체하지 않습니다.

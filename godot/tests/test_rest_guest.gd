@@ -46,7 +46,7 @@ func _run() -> void:
 	var initial_position := guest.position
 	for index in range(3):
 		world.controllers[index].dwell_remaining = 0.0
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		if world.controllers[index].action_point == null or world.controllers[index].zone_name != "rest":
 			_fail("Existing agent rest reservations stopped working")
 			return

@@ -86,7 +86,7 @@ func _run() -> void:
 		return
 	world._process(3.0)
 	controller.dwell_remaining = 0.0
-	world.assign_agent_state(0, "completed")
+	world.cast.assign_agent_state(0, "completed")
 	point = controller.action_point
 	actor.route_index = maxi(0, actor.route.size() - 1)
 	actor.global_position = point.action_position
@@ -96,7 +96,7 @@ func _run() -> void:
 		_fail("Explicit Mock completion did not play the pickup")
 		return
 	controller.dwell_remaining = 0.0
-	world.assign_agent_state(0, "idle")
+	world.cast.assign_agent_state(0, "idle")
 	if point.animation_state == "reward_pickup" or actor.reaction_kind == "completed":
 		_fail("Idle transition did not stop the pickup")
 		return

@@ -69,7 +69,7 @@ func _run() -> void:
 			var controller = world.controllers[index]
 			var previous_activity: String = actor.task_state
 			controller.dwell_remaining = 0.0
-			world.assign_agent_state(index, activity)
+			world.cast.assign_agent_state(index, activity)
 			if activity == "testing" and capture_only.is_empty() and previous_activity != "planning":
 				_fail("Planning did not transition directly to testing: " + IDS[index])
 				return
@@ -144,7 +144,7 @@ func _run() -> void:
 			if hunting_actor.facing != "S" or hunting_actor.sprite.animation != &"idle_S" or hunting_controller.zone_name != "battle":
 				_fail("Chiikawa hunting lost its front pose or battle zone")
 				return
-			world.assign_agent_state(0, "coding")
+			world.cast.assign_agent_state(0, "coding")
 			if hunting_controller.agent_activity != "coding" or hunting_actor.task_state != "debugging":
 				_fail("A new activity was not observed while finishing the hunting dwell")
 				return
@@ -156,19 +156,19 @@ func _run() -> void:
 	if capture_only.is_empty():
 		var exam_point = world.controllers[0].action_point
 		world.controllers[0].dwell_remaining = 0.0
-		world.assign_agent_state(0, "coding")
+		world.cast.assign_agent_state(0, "coding")
 		if world.agents[0].task_state != "coding" or world.controllers[0].action_point.kind != "Weed" or exam_point.reserved_by != -1:
 			_fail("Testing did not release the exam desk for coding")
 			return
 		var other_exam_point = world.controllers[1].action_point
 		world.controllers[1].dwell_remaining = 0.0
-		world.assign_agent_state(1, "idle")
+		world.cast.assign_agent_state(1, "idle")
 		if world.agents[1].task_state != "idle" or world.controllers[1].action_point.kind != "RestSpot" or other_exam_point.reserved_by != -1:
 			_fail("Testing did not release the exam desk for idle")
 			return
 	for index in range(3):
 		world.controllers[index].dwell_remaining = 0.0
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		if world.agents[index].action_motion.is_playing():
 			_fail("Motion continued after leaving action")
 			return

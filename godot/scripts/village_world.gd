@@ -1,7 +1,5 @@
 extends Node2D
 
-const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
-const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const CHARACTER_CAST := [
 	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0},
 	# Size: each character's standing front body (ears excluded) is auto-fitted to FrameGeometry.TARGET_BODY_HEIGHT;
@@ -10,8 +8,6 @@ const CHARACTER_CAST := [
 	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_walk_runtime/walk.res"), "speed": 155.0},
 ]
 const LIVE_BRIDGE := preload("res://scripts/live_agent_bridge.gd")
-const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
-const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const INTERACTION_OBJECT := preload("res://scripts/interaction_object.gd")
 const AGENT_REGISTRY := preload("res://scripts/agent_registry.gd")
 const VILLAGE_MINIMAP := preload("res://scripts/village_minimap.gd")
@@ -27,6 +23,7 @@ const DEBUG_OVERLAY := preload("res://scripts/debug_overlay.gd")
 const CONTROL_PANEL := preload("res://scripts/control_panel.gd")
 const WORLD_BUILDER := preload("res://scripts/world_builder.gd")
 const INPUT_ROUTER := preload("res://scripts/input_router.gd")
+const CAST_DIRECTOR := preload("res://scripts/cast_director.gd")
 const MAP_COMPARISON := preload("res://scripts/map_comparison.gd")
 const OVERVIEW_PANEL := preload("res://scripts/overview_panel.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
@@ -103,6 +100,7 @@ var control_panel: Node
 var world_builder: Node
 var map_switcher: Node
 var input_router: Node
+var cast: Node
 var overview: Node
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -181,6 +179,11 @@ func _ready() -> void:
 	map_switcher.name = "MapComparison"
 	add_child(map_switcher)
 	map_switcher.set_process(false)
+	cast = CAST_DIRECTOR.new()
+	cast.world = self
+	cast.name = "CastDirector"
+	add_child(cast)
+	cast.set_process(false)
 	world_builder.setup_ground()
 	world_builder.setup_paths()
 	world_builder.setup_props()
@@ -217,7 +220,7 @@ func _ready() -> void:
 	staff_npcs.name = "StaffNpcs"
 	add_child(staff_npcs)
 	staff_npcs.set_process(false)
-	_setup_agents()
+	cast.setup_agents()
 	guest_visitors = GUEST_VISITORS.new()
 	guest_visitors.world = self
 	guest_visitors.name = "GuestVisitors"
@@ -293,11 +296,11 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	monitor_panel.view_mode.item_selected.connect(func(_mode: int) -> void: camera_director.update_companion_indicators())
 	if not live_sessions.values().has(0) and not orca_slots.values().has(0):
-		assign_agent_state(0, "planning")
+		cast.assign_agent_state(0, "planning")
 	if not live_sessions.values().has(1) and not orca_slots.values().has(1):
-		assign_agent_state(1, "testing")
+		cast.assign_agent_state(1, "testing")
 	if not live_sessions.values().has(2) and not orca_slots.values().has(2):
-		assign_agent_state(2, "planning")
+		cast.assign_agent_state(2, "planning")
 
 
 func _process(delta: float) -> void:
@@ -344,192 +347,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	input_router.handle_unhandled_input(event)
 
 
-func _setup_agents() -> void:
-	for index in range(CHARACTER_CAST.size()):
-		_spawn_agent(index)
-
-
-
 # Only Codex currently emits an explicit idle event. Orca status and Claude Stop
 # do not establish idle; retain their existing neutral visuals without visiting.
 func _confirmed_live_npc_idle(index: int) -> bool:
 	var key: String = actor_keys[index]
 	var record: Dictionary = registry.records.get(key, {})
 	return live_mode != 1 and live_sessions.get(key, -1) == index and record.get("provider") == "codex" and record.get("currentActivity") == "idle" and record.get("lastEvent") == "session_idle" and record.get("lifecycle") == "waiting" and record.get("connected", false) and record.get("connectionStatus") == "connected"
-
-
-func _spawn_agent(index: int) -> void:
-	var agent: CharacterBody2D = AGENT_SCENE.instantiate()
-	var character: Dictionary = CHARACTER_CAST[index % CHARACTER_CAST.size()]
-	agent.action_manifest = character.manifest
-	agent.behavior_profile = character.profile
-	agent.get_node("Sprite").sprite_frames = character.walk
-	agent.display_scale = float(character.display_scale) if character.has("display_scale") else FrameGeometry.fit_scale(character.walk)
-	agent.name = "Agent%d" % (index + 1)
-	agent.position = ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
-	agent.controlled = index == 0
-	add_child(agent)
-	agent.ground_motion.connect(movement_dust.record_motion)
-	var name_label := Label.new()
-	name_label.text = String(agent.behavior_profile.display_name)
-	name_label.position = Vector2(-64, -158 if agent.behavior_profile.character_id == "usagi" else -125)
-	name_label.size.x = 128.0
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 14)
-	name_label.add_theme_color_override("font_color", Color("#2e4935"))
-	name_label.add_theme_color_override("font_shadow_color", Color("#fff9e6"))
-	name_label.add_theme_constant_override("shadow_offset_x", 1)
-	name_label.add_theme_constant_override("shadow_offset_y", 1)
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent.add_child(name_label)
-	agent_labels.append(name_label)
-	var badge := Label.new()
-	badge.name = "TaskBadge"
-	badge.position = name_label.position + Vector2(12, -49)
-	badge.size.x = 104.0
-	badge.size.y = 39.0
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_font_size_override("font_size", 13)
-	badge.add_theme_color_override("font_color", Color("#315940"))
-	var badge_style := StyleBoxFlat.new()
-	badge_style.bg_color = Color("#fff9e6", 0.94)
-	badge_style.border_color = Color("#b1c6a4")
-	badge_style.set_border_width_all(1)
-	badge_style.set_corner_radius_all(8)
-	badge.add_theme_stylebox_override("normal", badge_style)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent.add_child(badge)
-	agent_badges.append(badge)
-	var social_effect := Label.new()
-	social_effect.name = "SocialEffect"
-	social_effect.position = badge.position + Vector2(0, -29)
-	social_effect.size.x = 104.0
-	social_effect.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	social_effect.add_theme_font_size_override("font_size", 15)
-	social_effect.add_theme_color_override("font_color", Color("#714d83"))
-	social_effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent.add_child(social_effect)
-	social_effects.append(social_effect)
-	agents.append(agent)
-	actor_keys.append(registry.upsert_mock(index))
-	registry.records[actor_keys[-1]]["characterName"] = "%s Agent %d" % [name_label.text, index + 1]
-	var controller = BEHAVIOR_CONTROLLER.new()
-	controller.name = "BehaviorController"
-	agent.add_child(controller)
-	controller.setup(index, agent)
-	agent.behavior_style = controller.style
-	agent.move_speed = float(character.speed)
-	controller.transition_requested.connect(func(activity: String) -> void: _route_agent_state(index, activity))
-	controller.next_action_requested.connect(func(activity: String) -> void: _route_agent_state(index, activity, true))
-	controller.activity_started.connect(func(activity: String, zone: String) -> void: staff_npcs.on_arrival(activity, zone, actor_keys[index]))
-	controller.staged_event.connect(func(text: String) -> void: debug_overlay.log_staged(actor_keys[index], text))
-	controllers.append(controller)
-
-
-func assign_agent_state(agent_index: int, new_state: String) -> void:
-	if agent_index < 0 or agent_index >= agents.size() or not STATE_ZONES.has(new_state):
-		return
-	if new_state not in ["idle", "unknown"] and social_director.social_scene.get("indices", []).has(agent_index):
-		social_director.end_social()
-	if guest_visitors.momonga_encounter.get("index", -1) == agent_index and new_state not in ["idle", "unknown"]:
-		guest_visitors.end_momonga_encounter()
-	if new_state != "idle":
-		riverside.cancel_key(actor_keys[agent_index])
-		district_rest.cancel_key(actor_keys[agent_index])
-	controllers[agent_index].request_activity(new_state, true)
-
-
-func _route_agent_state(agent_index: int, new_state: String, next_point: bool = false) -> void:
-	if agent_index < 0 or agent_index >= agents.size() or not STATE_ZONES.has(new_state):
-		return
-	if new_state == "idle" and district_rest.owns(actor_keys[agent_index]) and district_rest.eligible(actor_keys[agent_index]):
-		return
-	if guest_visitors.momonga_encounter.get("index", -1) == agent_index:
-		guest_visitors.end_momonga_encounter()
-	riverside.cancel_key(actor_keys[agent_index])
-	district_rest.cancel_key(actor_keys[agent_index])
-	if new_state == "idle" and controllers[agent_index].foraged_items == 1 and district_rest._pantry_allowed(agent_index) and not district_rest.pantry_item:
-		controllers[agent_index].clear_assignment()
-		agents[agent_index].clear_reaction()
-		if district_rest.start(actor_keys[agent_index]):
-			return
-	var agent := agents[agent_index]
-	var zone_name: String = STATE_ZONES[new_state]
-	var action_point = _find_action_point(zone_name, agent_index, new_state, next_point)
-	if action_point == null:
-		if zone_name in ["forest", "meadow", "battle"]:
-			controllers[agent_index].clear_assignment()
-			agent.task_state = new_state
-			controllers[agent_index].waiting_for_resource = true
-			return
-		if not next_point:
-			controllers[agent_index].pending_activity = new_state
-			controllers[agent_index].aggregation_remaining = 0.5
-		return
-	action_point.visual_offset = Vector2.ZERO
-	action_point.z_index = 0
-	if action_point.kind == "Weed":
-		var front_action: String = agent.action_animation_for("grass_pull", "S")
-		if not front_action.is_empty() and agent.sprite.sprite_frames.has_animation(front_action):
-			action_point.visual_offset = action_point.action_position + Vector2(10, 2) - action_point.global_position
-			action_point.z_index = 2
-		action_point.queue_redraw()
-	var from_id := path_graph.get_closest_point(agent.position)
-	var target_id: int = zone_ids[zone_name]
-	var route := path_graph.get_point_path(from_id, target_id)
-	while not route.is_empty() and route[-1].distance_to(ZONES[zone_name]) <= 80.0:
-		route.remove_at(route.size() - 1)
-	if zone_name == "meadow":
-		# Enter each work row from its outer edge so occupied slots do not block the shared center path.
-		var bounds: Rect2 = ZONE_INFO[zone_name]["bounds"]
-		var lane_y := bounds.position.y - 20.0 if action_point.action_position.y < ZONES[zone_name].y else bounds.end.y + 20.0
-		route = PackedVector2Array([Vector2(bounds.end.x - 15.0, lane_y), Vector2(action_point.action_position.x, lane_y)])
-	route.append(action_point.action_position)
-	controllers[agent_index].begin_navigation(new_state, zone_name, action_point, route)
-	if mock_demo.mock_demo_phase.is_empty():
-		status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화\nAgent %d: %s → %s" % [agent_index + 1, new_state, ZONE_NAMES[zone_name]]
-
-
-func _find_action_point(zone_name: String, agent_index: int, activity: String, exclude_current: bool = false):
-	var slots: Array = interactions[zone_name]
-	if activity == "waiting_approval":
-		# Request-board spots first (layout data), then any other slot of the zone.
-		var board_slots: Array = []
-		for slot_index in ZONE_INFO[zone_name].get("requestBoard", {}).get("waitSlots", []):
-			board_slots.append(slots[slot_index])
-		for slot in slots:
-			if not board_slots.has(slot):
-				board_slots.append(slot)
-		slots = board_slots
-	if zone_name == "battle" and not exclude_current:
-		# Prefer the same monster's two real positions before static training props.
-		slots = [slots[0], slots[-1]] + slots.slice(1, slots.size() - 1)
-	var current = controllers[agent_index].action_point
-	if not exclude_current and current != null and slots.has(current) and current.supported_actions.has(activity) and current.reserved_by == agent_index and (current.regrow_seconds <= 0.0 or current.reservation_state == "occupied"):
-		return current
-	for offset in range(slots.size()):
-		var slot = slots[offset if (zone_name == "battle" and not exclude_current) or activity == "waiting_approval" else (agent_index + offset) % slots.size()]
-		if slot == current:
-			continue
-		if slot.reserve(agent_index, activity):
-			return slot
-	return null
-
-
-func _on_interaction_cycle(interaction_id: String) -> void:
-	for controller in controllers:
-		controller.on_interaction_cycle(interaction_id)
-	for controller in controllers:
-		if bool(BehaviorStyles.value(controller.style, "cheers_friends")) and controller.action_point != null:
-			for other in controllers:
-				if other != controller and other.action_point != null and other.action_point.interaction_id == interaction_id and controller.actor.global_position.distance_to(other.actor.global_position) < 150.0:
-					controller.show_cheer()
-
-
-func _on_resource_available(_interaction_id: String) -> void:
-	for index in range(controllers.size()):
-		var controller = controllers[index]
-		if controller.waiting_for_resource and controller.action_point == null and controller.agent_activity in ["coding", "researching", "debugging"] and controller.pending_activity.is_empty():
-			_route_agent_state(index, controller.agent_activity)
-

@@ -15,7 +15,7 @@ func _run() -> void:
 		await physics_frame
 	var world: Node2D = main.get_node("World")
 	for index in range(3):
-		world.assign_agent_state(index, "coding")
+		world.cast.assign_agent_state(index, "coding")
 	var minimum_distance := INF
 	# Living weeds deplete after one pull, so record the first arrival instead of the final snapshot.
 	var reached_slots := {}

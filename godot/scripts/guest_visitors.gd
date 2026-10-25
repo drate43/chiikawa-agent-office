@@ -255,7 +255,7 @@ func end_momonga_encounter(resume_idle: bool = false) -> void:
 		actor.route_index = 0
 		actor.velocity = Vector2.ZERO
 		if resume_idle and world.controllers[index].agent_activity in ["idle", "unknown"] and world.controllers[index].pending_activity.is_empty():
-			world._route_agent_state(index, "idle")
+			world.cast.route_agent_state(index, "idle")
 
 
 func update_momonga_speech_labels() -> void:

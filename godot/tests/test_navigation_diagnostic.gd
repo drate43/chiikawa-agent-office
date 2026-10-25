@@ -21,13 +21,13 @@ func _run() -> void:
 	for _frame in range(5):
 		await physics_frame
 	for index in range(3, 10):
-		world._spawn_agent(index)
+		world.cast.spawn_agent(index)
 	for index in range(10):
 		world.controllers[index].clear_assignment()
 		world.agents[index].controlled = false
 		world.agents[index].global_position = world.ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
 		world.agents[index].velocity = Vector2.ZERO
-		world.assign_agent_state(index, "coding")
+		world.cast.assign_agent_state(index, "coding")
 	for index in range(10):
 		world.agents[index].arrived.connect(func(_state: String): arrived[index] = true)
 		world.agents[index].navigation_failed.connect(func(): navigation_failures.append(index))

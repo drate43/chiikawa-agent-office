@@ -19,7 +19,7 @@ func _run() -> void:
 	for _frame in range(5):
 		await physics_frame
 	world.controllers[2].dwell_remaining = 0.0
-	world.assign_agent_state(2, "debugging")
+	world.cast.assign_agent_state(2, "debugging")
 	var previous := [world.agents[0].global_position, world.agents[1].global_position, world.agents[2].global_position]
 	var arrived := false
 	for _frame in range(900):

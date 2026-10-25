@@ -97,8 +97,8 @@ func _run() -> void:
 
 	var agent_a: CharacterBody2D = world.agents[1]
 	var agent_b: CharacterBody2D = world.agents[2]
-	world.assign_agent_state(1, "coding")
-	world.assign_agent_state(2, "coding")
+	world.cast.assign_agent_state(1, "coding")
+	world.cast.assign_agent_state(2, "coding")
 	if agent_a.route.size() < 3 or agent_b.route.size() < 3:
 		_fail("MockAgent route was not built")
 		return

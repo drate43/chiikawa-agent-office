@@ -65,7 +65,7 @@ func _run() -> void:
 						_fail("Navigation crosses a solid prop at %s" % obstacle)
 						return
 	for index in range(3):
-		world.assign_agent_state(index, ["coding", "testing", "debugging"][index])
+		world.cast.assign_agent_state(index, ["coding", "testing", "debugging"][index])
 		if world.controllers[index].action_point == null:
 			_fail("Missing activity point")
 			return
@@ -94,7 +94,7 @@ func _run() -> void:
 		_fail("Camera pan did not move")
 		return
 	world.controllers[0].dwell_remaining = 0.0
-	world.assign_agent_state(0, "completed")
+	world.cast.assign_agent_state(0, "completed")
 	world.agents[0].move_speed = 0.0
 	var recovery_timeout := create_timer(22.0)
 	while recovery_timeout.time_left > 0.0 and (not world.agents[0].route.is_empty() or world.controllers[0].action_point != null):

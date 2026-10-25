@@ -131,10 +131,10 @@ func setup_interactions() -> void:
 			elif zone_name == "meadow":
 				object.regrow_seconds = object.WEED_REGROW_SECONDS
 			if object.regrow_seconds > 0.0:
-				object.resource_available.connect(world._on_resource_available)
+				object.resource_available.connect(world.cast.on_resource_available)
 			object.show_when_available = slot < 3
 			object.visible = object.show_when_available
-			object.cycle_completed.connect(world._on_interaction_cycle)
+			object.cycle_completed.connect(world.cast.on_interaction_cycle)
 			object.z_index = 0
 			world.add_child(object)
 			world.interactions[zone_name].append(object)
@@ -147,8 +147,8 @@ func setup_interactions() -> void:
 	partner.hunting_target = target
 	target.hunting_points = [target, partner]
 	partner.hunting_points = target.hunting_points
-	partner.cycle_completed.connect(world._on_interaction_cycle)
-	partner.resource_available.connect(world._on_resource_available)
+	partner.cycle_completed.connect(world.cast.on_interaction_cycle)
+	partner.resource_available.connect(world.cast.on_resource_available)
 	world.add_child(partner)
 	world.interactions.battle.append(partner)
 

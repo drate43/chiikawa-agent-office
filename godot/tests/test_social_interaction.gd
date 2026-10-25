@@ -60,7 +60,7 @@ func _run() -> void:
 	if world.social_director.social_scene.get("phase") != "celebrate" or world.social_director.social_scene.get("indices", []).has(0):
 		_fail("Confirmed success did not celebrate with available peers only")
 		return
-	world.assign_agent_state(1, "testing")
+	world.cast.assign_agent_state(1, "testing")
 	if not world.social_director.social_scene.is_empty() or world.agents[1].social_destination != Vector2.INF:
 		_fail("New work did not cancel the social action")
 		return

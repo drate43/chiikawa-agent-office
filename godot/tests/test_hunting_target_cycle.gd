@@ -24,7 +24,7 @@ func _run() -> void:
 	for other in world.interactions["battle"].slice(1, -1):
 		if not _check(other.regrow_seconds == 0.0, "Other hunting points changed"):
 			return
-	world.assign_agent_state(0, "debugging")
+	world.cast.assign_agent_state(0, "debugging")
 	if not _check(controller.action_point == target and not target.reserve(1, "debugging"), "Hunting reservation is not exclusive"):
 		return
 	_arrive(actor, target)
@@ -46,7 +46,7 @@ func _run() -> void:
 	if not _check(target.visible and target.reservation_state == "available", "Target did not reappear"):
 		return
 	# A cancelled attack must not retire the target later.
-	world.assign_agent_state(0, "debugging")
+	world.cast.assign_agent_state(0, "debugging")
 	_arrive(actor, target)
 	await create_timer(0.7).timeout
 	controller.clear_assignment()
@@ -57,11 +57,11 @@ func _run() -> void:
 	for index in range(1, world.interactions["battle"].size() - 1):
 		if not _check(world.interactions["battle"][index].reserve(100 + index, "debugging"), "Could not occupy remaining target"):
 			return
-	world.assign_agent_state(0, "debugging")
+	world.cast.assign_agent_state(0, "debugging")
 	_arrive(actor, target)
 	await create_timer(1.8).timeout
 	world.controllers[1].dwell_remaining = 0.0
-	world.assign_agent_state(1, "debugging")
+	world.cast.assign_agent_state(1, "debugging")
 	if not _check(controller.waiting_for_resource and controller.action_point == null and world.controllers[1].waiting_for_resource and actor.task_state == "debugging" and not target.reserve(2, "debugging"), "Busy hunting characters did not wait exclusively"):
 		return
 	target._process(target.regrow_seconds)
@@ -72,10 +72,10 @@ func _run() -> void:
 		return
 	world.controllers[1].clear_assignment()
 	# A pending activity change must survive depletion without hunting resumption.
-	world.assign_agent_state(0, "debugging")
+	world.cast.assign_agent_state(0, "debugging")
 	_arrive(actor, target)
 	await create_timer(0.4).timeout
-	world.assign_agent_state(0, "planning")
+	world.cast.assign_agent_state(0, "planning")
 	await create_timer(1.4).timeout
 	if not _check(not controller.waiting_for_resource and controller.pending_activity == "planning" and controller.agent_activity == "planning" and not target.visible, "Pending activity was lost on departure"):
 		return

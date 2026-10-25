@@ -19,7 +19,7 @@ func _run() -> void:
 	for index in range(3):
 		var controller = world.controllers[index]
 		controller.dwell_remaining = 0.0
-		world.assign_agent_state(index, "coding")
+		world.cast.assign_agent_state(index, "coding")
 		var actor = world.agents[index]
 		actor.route_index = maxi(0, actor.route.size() - 1)
 		actor.global_position = controller.action_point.action_position

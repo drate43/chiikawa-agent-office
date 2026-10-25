@@ -30,7 +30,7 @@ func _run() -> void:
 		return
 	var markers: Array[String] = []
 	target.action_marker.connect(func(_id: String, marker: String) -> void: markers.append(marker))
-	world.assign_agent_state(0, "debugging")
+	world.cast.assign_agent_state(0, "debugging")
 	var reacted := false
 	for _frame in range(1500):
 		await physics_frame

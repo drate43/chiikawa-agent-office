@@ -85,7 +85,7 @@ func _run() -> void:
 			world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 			world.agents[0]._arrive()
 			world.guest_visitors.tick_momonga_encounter(0)
-			world.assign_agent_state(0, "coding")
+			world.cast.assign_agent_state(0, "coding")
 			_check(world.guest_visitors.momonga_hidden_labels.is_empty() and kuri.visible and momo.visible and world.agent_labels[0].visible, "work cancellation restores labels immediately")
 			_check(world.controllers[0].agent_activity == "coding", "work priority")
 			world.guest_visitors.stop_momonga_guest_demo()

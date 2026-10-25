@@ -31,7 +31,7 @@ func _run() -> void:
 	var controller = world.controllers[0]
 	for activity in ACTIONS:
 		controller.dwell_remaining = 0.0
-		world.assign_agent_state(0, activity)
+		world.cast.assign_agent_state(0, activity)
 		var point = controller.action_point
 		if point == null or point.kind != ACTIONS[activity] or point.reserved_by != 0:
 			_fail("Missing reserved interaction for " + activity)
@@ -83,7 +83,7 @@ func _run() -> void:
 		return
 	sprite.sprite_frames = original_frames
 	for index in range(3, 10):
-		world._spawn_agent(index)
+		world.cast.spawn_agent(index)
 	if world.agents.size() != 10:
 		_fail("Could not spawn ten independent Mock agents")
 		return
@@ -95,7 +95,7 @@ func _run() -> void:
 	var used := {}
 	for index in range(10):
 		world.controllers[index].dwell_remaining = 0.0
-		world.assign_agent_state(index, "coding")
+		world.cast.assign_agent_state(index, "coding")
 		var point = world.controllers[index].action_point
 		if point == null or used.has(point.interaction_id) or point.reserved_by != index:
 			_fail("Duplicate or missing work reservation at agent %d" % index)
@@ -128,7 +128,7 @@ func _run() -> void:
 	nearby.global_position = world.controllers[1].action_point.action_position
 	await physics_frame
 	await create_timer(0.3).timeout
-	world._on_interaction_cycle(controller.action_point.interaction_id)
+	world.cast.on_interaction_cycle(controller.action_point.interaction_id)
 	if nearby.reaction_kind != "cheer":
 		_fail("Cheerful agent did not react to nearby coworker")
 		return

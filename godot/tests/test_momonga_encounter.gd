@@ -131,7 +131,7 @@ func _run() -> void:
 					world.guest_visitors.tick_momonga_encounter(1.1)
 			_check(world.guest_visitors.momonga_encounter.get("phase") == phase, "interruption phase fixture")
 			match interruption:
-				"coding", "waiting_approval": world.assign_agent_state(0, interruption)
+				"coding", "waiting_approval": world.cast.assign_agent_state(0, interruption)
 				"pending": world.controllers[0].pending_activity = "coding"
 				"attention": world.registry.records[world.actor_keys[0]]["orcaRequiresAction"] = true
 				"bridge_disconnect": world.agent_slots.on_bridge_connection(false)
@@ -144,7 +144,7 @@ func _run() -> void:
 			if interruption == "coding":
 				_check(world.controllers[0].agent_activity == "coding" and world.agents[0].task_state == "coding" and not world.agents[0].route.is_empty(), "work route wins")
 	await _fixture()
-	world.assign_agent_state(0, "coding")
+	world.cast.assign_agent_state(0, "coding")
 	world.guest_visitors.start_momonga_guest_demo()
 	world.guest_visitors.tick_momonga_encounter(0.0)
 	_check(world.guest_visitors.momonga_encounter.is_empty(), "demo never overrides existing work")

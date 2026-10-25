@@ -16,7 +16,7 @@ func _run() -> void:
 		await physics_frame
 	for index in range(3):
 		world.controllers[index].dwell_remaining = 0.0
-		world.assign_agent_state(index, "debugging" if index == 2 else "planning" if index == 0 else "testing")
+		world.cast.assign_agent_state(index, "debugging" if index == 2 else "planning" if index == 0 else "testing")
 		if world.agents[index].reaction_kind != "notice":
 			_fail("New work did not produce a brief acknowledgement")
 			return

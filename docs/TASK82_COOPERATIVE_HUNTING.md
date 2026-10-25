@@ -4,7 +4,7 @@
 
 ## 구현 계약
 
-예약·공격·피격·퇴장·재등장 계약의 원본은 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)이며, 협동 위치 구성은 [`world_builder.gd`](../godot/scripts/world_builder.gd)의 `setup_interactions`, 메인 배우의 예약 우선순위는 [`village_world.gd`](../godot/scripts/village_world.gd)의 `_find_action_point`에 있습니다. 정적 훈련 대상과 다른 활동 매핑은 유지하며, 별도의 전투 시스템이나 에셋을 추가하지 않았습니다.
+예약·공격·피격·퇴장·재등장 계약의 원본은 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)이며, 협동 위치 구성은 [`world_builder.gd`](../godot/scripts/world_builder.gd)의 `setup_interactions`, 메인 배우의 예약 우선순위는 [`cast_director.gd`](../godot/scripts/cast_director.gd)의 `find_action_point`에 있습니다. 정적 훈련 대상과 다른 활동 매핑은 유지하며, 별도의 전투 시스템이나 에셋을 추가하지 않았습니다.
 
 | 동작 | 계약을 구현한 위치 |
 | --- | --- |

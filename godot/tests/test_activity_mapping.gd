@@ -86,11 +86,11 @@ func _run() -> void:
 
 	# 2. The armor also gestures at the reward counter, not at unrelated work.
 	gestures = armor.node.gestures_played
-	world.assign_agent_state(1, "completed")
+	world.cast.assign_agent_state(1, "completed")
 	_settle(1)
 	if armor.node.gestures_played != gestures + 1:
 		return _fail("Armor did not gesture on reward arrival")
-	world.assign_agent_state(1, "coding")
+	world.cast.assign_agent_state(1, "coding")
 	_settle(1)
 	if armor.node.gestures_played != gestures + 1:
 		return _fail("Armor reacted to an unrelated activity")

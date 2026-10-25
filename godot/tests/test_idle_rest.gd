@@ -16,11 +16,11 @@ func _run() -> void:
 	for _frame in range(6):
 		await physics_frame
 	for index in range(3):
-		world.assign_agent_state(index, "coding")
+		world.cast.assign_agent_state(index, "coding")
 		var controller = world.controllers[index]
 		controller.dwell_remaining = 0.0
 		controller.action_point.motion_phase = 0.9
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		var actor = world.agents[index]
 		var point = controller.action_point
 		if point == null or point.kind != "RestSpot" or controller.zone_name != "rest" or actor.route.is_empty() or point.food_visible:
@@ -54,7 +54,7 @@ func _run() -> void:
 			return
 	var previous = world.controllers[0].action_point
 	world.controllers[0].dwell_remaining = 6.0
-	world.assign_agent_state(0, "waiting_approval")
+	world.cast.assign_agent_state(0, "waiting_approval")
 	if previous.food_visible or previous.animation_state != "idle" or previous.work_tween != null:
 		_fail("New activity did not cancel food immediately")
 		return
@@ -70,16 +70,16 @@ func _run() -> void:
 		_fail("Approval showed food or began a work action")
 		return
 	world.controllers[0].dwell_remaining = 0.0
-	world.assign_agent_state(0, "unknown")
+	world.cast.assign_agent_state(0, "unknown")
 	world.agents[0]._arrive()
 	await create_timer(0.35).timeout
 	if previous.food_visible or previous.animation_state != "idle" or world.controllers[0].current_action_type != "idle":
 		_fail("Unknown activity showed food or began a work action")
 		return
 	world.controllers[0].dwell_remaining = 0.0
-	world.assign_agent_state(0, "coding")
+	world.cast.assign_agent_state(0, "coding")
 	world.controllers[0].dwell_remaining = 0.0
-	world.assign_agent_state(0, "completed")
+	world.cast.assign_agent_state(0, "completed")
 	var reward = world.controllers[0].action_point
 	if reward == null or not reward.interaction_id.begins_with("central_") or reward.food_visible:
 		_fail("Completion was assigned food instead of a central reward")
@@ -91,7 +91,7 @@ func _run() -> void:
 		return
 	var resting_point = world.controllers[1].action_point
 	world.controllers[1].dwell_remaining = 0.0
-	world.assign_agent_state(1, "completed")
+	world.cast.assign_agent_state(1, "completed")
 	var next_reward = world.controllers[1].action_point
 	if next_reward == resting_point or next_reward == null or not next_reward.interaction_id.begins_with("central_") or resting_point.food_visible:
 		_fail("Idle-to-completed transition reused the rest point instead of the reward counter")

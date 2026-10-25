@@ -21,7 +21,7 @@ func _run() -> void:
 	for index in range(3):
 		var controller = world.controllers[index]
 		controller.dwell_remaining = 0.0
-		world.assign_agent_state(index, "coding")
+		world.cast.assign_agent_state(index, "coding")
 		var actor = world.agents[index]
 		if controller.action_point == null or controller.action_point.kind != "Weed" or actor.behavior_profile.character_id != IDS[index]:
 			_fail("Missing character-specific coding assignment: " + IDS[index])
@@ -67,7 +67,7 @@ func _run() -> void:
 		var controller = world.controllers[index]
 		controller.dwell_remaining = 0.0
 		controller.action_point.motion_phase = 0.85
-		world.assign_agent_state(index, "testing")
+		world.cast.assign_agent_state(index, "testing")
 		var actor = world.agents[index]
 		if controller.action_point == null or controller.action_point.kind != "ExamDesk":
 			_fail("Coding did not transition to Testing: " + IDS[index])
@@ -85,7 +85,7 @@ func _run() -> void:
 			var controller = world.controllers[index]
 			controller.dwell_remaining = 0.0
 			controller.action_point.motion_phase = 0.85
-			world.assign_agent_state(index, state)
+			world.cast.assign_agent_state(index, state)
 			var actor = world.agents[index]
 			if controller.action_point == null:
 				_fail("No point for " + state + ": " + IDS[index])

@@ -18,7 +18,7 @@ func _run() -> void:
 	var world = main.get_node("World")
 	var actor = world.agents[0]
 	var controller = world.controllers[0]
-	world.assign_agent_state(0, "coding")
+	world.cast.assign_agent_state(0, "coding")
 	var weed = controller.action_point
 	if weed == null or weed.kind != "Weed":
 		_fail("Coding has no reserved weed")

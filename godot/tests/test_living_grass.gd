@@ -30,7 +30,7 @@ func _run() -> void:
 		world.monitor_panel.hide()
 		if not await _capture(world, weed, "/private/tmp/chiikawa-grass-full.png"):
 			return
-	world.assign_agent_state(0, "coding")
+	world.cast.assign_agent_state(0, "coding")
 	if controller.action_point != weed or weed.reservation_state != "occupied" or weed.reserve(1, "coding"):
 		_fail("The first weed was not exclusively reserved")
 		return
@@ -76,7 +76,7 @@ func _run() -> void:
 		if not weeds[index].reserve(100 + index, "coding"):
 			_fail("A free weed could not be reserved for the all-busy check")
 			return
-	world.assign_agent_state(0, "coding")
+	world.cast.assign_agent_state(0, "coding")
 	if controller.action_point != weed:
 		_fail("Coding did not return to the regrown weed")
 		return

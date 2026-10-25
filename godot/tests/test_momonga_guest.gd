@@ -26,7 +26,7 @@ func _run() -> void:
 	_check(main.find_child("MomongaGuestDemo", true, false) != null, "debug demo button")
 	# Capture fixture only: put the existing cast in the same frame without changing runtime slots/routes.
 	for index in range(3):
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		world.controllers[index].set_physics_process(false)
 		world.controllers[index].set_process(false)
 		world.agents[index].set_physics_process(false)

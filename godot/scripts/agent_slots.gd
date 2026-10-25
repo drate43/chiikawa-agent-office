@@ -147,7 +147,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 						world.social_director.social_scene.success = true
 				if lifecycle == "completed" and previous.get("lifecycle") != "completed":
 					orca_completion_elapsed[key] = 0.0
-					world.assign_agent_state(index, "completed")
+					world.cast.assign_agent_state(index, "completed")
 				elif lifecycle in ["failed", "interrupted"]:
 					if previous.get("lifecycle") != lifecycle:
 						orca_completion_elapsed[key] = 0.0
@@ -159,12 +159,12 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 					var wait_state := "waiting_approval" if needs_user else "idle"
 					if world.controllers[index].zone_name != world.STATE_ZONES[wait_state]:
 						world.controllers[index].clear_assignment()
-					world.assign_agent_state(index, wait_state)
+					world.cast.assign_agent_state(index, wait_state)
 				elif lifecycle == "running" and world.controllers[index].agent_activity != (activity if activity != "unknown" else "idle"):
-					world.assign_agent_state(index, activity if activity != "unknown" else "idle")
+					world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
 				elif lifecycle == "running" and activity in ["unknown", "idle", "waiting_approval"] and world.controllers[index].zone_name != world.STATE_ZONES["idle" if activity == "unknown" else activity]:
 					world.controllers[index].clear_assignment()
-					world.assign_agent_state(index, "idle" if activity == "unknown" else activity)
+					world.cast.assign_agent_state(index, "idle" if activity == "unknown" else activity)
 				continue
 			if lifecycle != "running":
 				continue
@@ -191,7 +191,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			world.agents[index].controlled = false
 			world.registry.records[key]["characterName"] = String(world.agents[index].behavior_profile.display_name)
 			world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
-			world.assign_agent_state(index, activity if activity != "unknown" else "idle")
+			world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
 	# Run membership proves only the social group, never a Provider session or activity.
 	if world.social_director.social_scene.is_empty() and world.social_director.social_cooldown <= 0.0:
 		for run in runs:
@@ -231,7 +231,7 @@ func release_orca_slot(key: String) -> void:
 	world.actor_keys[index] = world.registry.upsert_mock(index)
 	world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
 	world.agents[index].controlled = index == 0
-	world.assign_agent_state(index, "idle")
+	world.cast.assign_agent_state(index, "idle")
 
 
 func on_live_session(session: Dictionary) -> void:

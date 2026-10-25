@@ -27,7 +27,7 @@ func _run() -> void:
 		world.controllers[index].set_process(false)
 		world.agents[index].set_physics_process(false)
 		world.agents[index].controlled = false
-		world.assign_agent_state(index, "researching")
+		world.cast.assign_agent_state(index, "researching")
 		_arrive(world, index)
 	await create_timer(1.05).timeout
 	for index in range(3):
@@ -37,42 +37,42 @@ func _run() -> void:
 			return
 		var point = controller.action_point
 		var cycles: int = controller.completed_cycles
-		world._on_interaction_cycle(point.interaction_id)
-		world._on_interaction_cycle("forest_00")
+		world.cast.on_interaction_cycle(point.interaction_id)
+		world.cast.on_interaction_cycle("forest_00")
 		if controller.foraged_items != 1 or controller.completed_cycles != cycles:
 			_fail("Duplicate gathering completion granted another item")
 			return
 		controller.clear_assignment()
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		if controller.foraged_items != 1 or controller.action_point.food_visible:
 			_fail("Travel consumed an item or displayed food")
 			return
 	# Cancel before arrival: the gathered item remains owned by this character.
 	world.controllers[0].clear_assignment()
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	var interrupted_bush = world.controllers[0].action_point
 	_arrive(world, 0)
 	world.controllers[0].clear_assignment()
-	world._on_interaction_cycle(interrupted_bush.interaction_id)
+	world.cast.on_interaction_cycle(interrupted_bush.interaction_id)
 	await create_timer(1.05).timeout
 	if world.controllers[0].foraged_items != 1:
 		_fail("Interrupted gathering or cancelled travel changed inventory")
 		return
-	world.assign_agent_state(0, "idle")
+	world.cast.assign_agent_state(0, "idle")
 	for index in range(3):
 		_arrive(world, index)
 		var controller = world.controllers[index]
 		if controller.foraged_items != 0 or not controller.action_point.food_visible:
 			_fail("Idle arrival did not consume one character-owned item")
 			return
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		controller._start_work()
 		if controller.foraged_items != 0 or not controller.action_point.food_visible:
 			_fail("Repeated idle/start event restarted or consumed the meal")
 			return
 	# A non-idle observation cancels the visible meal even during minimum dwell.
 	var first_rest = world.controllers[0].action_point
-	world.assign_agent_state(0, "waiting_approval")
+	world.cast.assign_agent_state(0, "waiting_approval")
 	if first_rest.food_visible or world.controllers[0].foraged_items != 0:
 		_fail("Meal interruption retained food or refunded an already consumed item")
 		return
@@ -84,7 +84,7 @@ func _run() -> void:
 			return
 	for index in range(3):
 		world.controllers[index].clear_assignment()
-		world.assign_agent_state(index, "idle")
+		world.cast.assign_agent_state(index, "idle")
 		_arrive(world, index)
 		if world.controllers[index].action_point.food_visible or world.controllers[index].action_point.animation_state != "working":
 			_fail("Empty inventory did not preserve food-free resting")
@@ -92,17 +92,17 @@ func _run() -> void:
 	# A newly observed activity prevents a late in-flight gather from granting food.
 	var first = world.controllers[0]
 	first.clear_assignment()
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	var pending_bush = first.action_point
-	world._on_interaction_cycle(pending_bush.interaction_id)
+	world.cast.on_interaction_cycle(pending_bush.interaction_id)
 	_arrive(world, 0)
-	world.assign_agent_state(0, "waiting_approval")
+	world.cast.assign_agent_state(0, "waiting_approval")
 	await create_timer(1.05).timeout
 	if first.foraged_items != 0:
 		_fail("An uncompleted or late gathering cycle granted an item after a state change")
 		return
 	first.clear_assignment()
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	_arrive(world, 0)
 	var cycle_start: int = first.action_point.cycle_sequence
 	for _step in range(65):
@@ -113,14 +113,14 @@ func _run() -> void:
 		_fail("Repeated gathering exceeded the one-item carrying slot")
 		return
 	first.clear_assignment()
-	world.assign_agent_state(0, "idle")
+	world.cast.assign_agent_state(0, "idle")
 	_arrive(world, 0)
 	await create_timer(1.05).timeout
 	if first.foraged_items != 0 or first.action_point.food_visible:
 		_fail("One idle visit did not consume the carried item exactly once")
 		return
 	first.clear_assignment()
-	world.assign_agent_state(0, "idle")
+	world.cast.assign_agent_state(0, "idle")
 	_arrive(world, 0)
 	if first.foraged_items != 0 or first.action_point.food_visible:
 		_fail("A later idle visit created food without a new item")

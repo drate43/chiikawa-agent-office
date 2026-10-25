@@ -129,7 +129,7 @@ func cancel(resume: bool = false) -> void:
 			actor.velocity = Vector2.ZERO
 			actor.clear_reaction()
 			if resume and eligible(previous.key):
-				world._route_agent_state(previous.index, "idle")
+				world.cast.route_agent_state(previous.index, "idle")
 		elif resume and eligible(previous.key):
 			var record: Dictionary = world.registry.records[previous.key]
 			world.resident_manager.update_orca_resident(previous.key, record.lifecycle, record.currentActivity)

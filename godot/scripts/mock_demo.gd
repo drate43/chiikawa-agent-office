@@ -70,7 +70,7 @@ func start_mock_village_demo() -> void:
 		world.registry.upsert_mock(index, "idle")
 	mock_demo_elapsed = 0.0
 	for index in range(3):
-		world.assign_agent_state(index, ["coding", "planning", "debugging"][index])
+		world.cast.assign_agent_state(index, ["coding", "planning", "debugging"][index])
 	world.status_label.text = "Mock 시연: 치이카와 잡초 뽑기 · 하치와레 공부 · 우사기 토벌 (Esc 중단)"
 
 
@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 		mock_demo_elapsed = 0.0
 		for index in range(3):
 			world.controllers[index].dwell_remaining = 0.0
-			world.assign_agent_state(index, "idle")
+			world.cast.assign_agent_state(index, "idle")
 		world.status_label.text = "Mock 시연: 세 친구가 인사하러 이동합니다."
 	elif mock_demo_phase == "rest_for_greeting":
 		for index in range(3):
@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 		mock_demo_phase = "clear_rest"
 		mock_demo_elapsed = 0.0
 		world.controllers[0].dwell_remaining = 0.0
-		world.assign_agent_state(0, "coding")
+		world.cast.assign_agent_state(0, "coding")
 		world.status_label.text = "Mock 시연: 치이카와가 다시 풀밭으로 향합니다."
 	elif mock_demo_phase == "clear_rest":
 		if world.agents[0].global_position.distance_to(world.agents[1].global_position) < 160.0:
@@ -122,7 +122,7 @@ func _process(delta: float) -> void:
 		mock_demo_phase = "exam"
 		mock_demo_elapsed = 0.0
 		world.controllers[1].dwell_remaining = 0.0
-		world.assign_agent_state(1, "testing")
+		world.cast.assign_agent_state(1, "testing")
 		world.status_label.text = "Mock 시연: 하치와레 검정시험 연출"
 	elif mock_demo_phase == "exam":
 		if world.controllers[1].behavior_state != "Working" or world.agents[1].task_state != "testing":
@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 		mock_demo_elapsed = 0.0
 		mock_demo_completion_shown = false
 		world.controllers[1].dwell_remaining = 0.0
-		world.assign_agent_state(1, "completed")
+		world.cast.assign_agent_state(1, "completed")
 		world.status_label.text = "Mock 시연: 확인된 Mock 작업 완료"
 	elif mock_demo_phase == "completion" and world.agents[1].task_state == "completed" and world.controllers[1].behavior_state == "Working":
 		if not mock_demo_completion_shown:
@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 			mock_demo_elapsed = 0.0
 			for index in range(3):
 				world.controllers[index].dwell_remaining = 0.0
-				world.assign_agent_state(index, "idle")
+				world.cast.assign_agent_state(index, "idle")
 			world.status_label.text = "Mock 시연: 세 친구가 휴식 공간으로 돌아갑니다."
 	elif mock_demo_phase == "idle":
 		for index in range(3):

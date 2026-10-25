@@ -21,7 +21,7 @@ func _run() -> void:
 	var actor = world.agents[0]
 	var controller = world.controllers[0]
 	controller.clear_assignment()
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	var gathered := false
 	for _frame in range(1500):
 		await physics_frame
@@ -34,7 +34,7 @@ func _run() -> void:
 	if not await _capture(world, actor, "/private/tmp/chiikawa-inventory-gathered.png"):
 		return
 	controller.dwell_remaining = 0.0
-	world.assign_agent_state(0, "idle")
+	world.cast.assign_agent_state(0, "idle")
 	if controller.action_point == null or controller.action_point.kind != "RestSpot":
 		_fail("Idle did not reserve a rest spot")
 		return

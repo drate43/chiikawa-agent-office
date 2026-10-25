@@ -21,7 +21,7 @@ func _run() -> void:
 	if bush.regrow_seconds != bush.FORAGING_REGROW_SECONDS or bush.reservation_state != "available":
 		_fail("First forest bush is not an available living resource")
 		return
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	if controller.action_point != bush or bush.reservation_state != "occupied" or bush.reserved_by != 0:
 		_fail("Researching did not reserve the living bush")
 		return
@@ -62,7 +62,7 @@ func _run() -> void:
 		_fail("The bush did not regrow for reuse")
 		return
 	bush.release(0)
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	if controller.action_point != bush:
 		_fail("Researching did not reuse the regrown bush")
 		return
@@ -83,7 +83,7 @@ func _run() -> void:
 		if other.regrow_seconds > 0.0 or not other.reserve(100 + slot, "researching"):
 			_fail("Existing forest bushes changed behavior")
 			return
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	if not actor.route.is_empty():
 		actor.route_index = actor.route.size() - 1
 	actor.global_position = bush.action_position

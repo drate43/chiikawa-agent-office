@@ -8,7 +8,7 @@
 - **프레임 순서**: 월드 `_process` 안의 실행 순서가 동작 계약이라 모듈은 스스로 돌지 않습니다. `set_process(false)` 후 월드가 원래 자리에서 `module._process(delta)`를 호출합니다(`riverside_life.gd`와 같음). 순서와 무관한 모듈(`village_day_night.gd`, `village_minimap.gd`)만 자체 `_process`를 씁니다.
 - **입력**: 월드 `_unhandled_input`이 모듈의 `handle_unhandled_input(event) -> bool`을 먼저 부르고, `true`면 바로 `return`합니다. `set_input_as_handled()`는 원래 코드가 부르던 자리 그대로 모듈 안에서 부릅니다. `_input`(F1 등 포커스 무시 키)은 월드에 둡니다.
 - **이벤트**: UI 시그널은 월드가 연결하고 모듈 메서드로 넘깁니다. 인자가 같으면 메서드를 바로 연결합니다(`monitor_panel.follow_changed.connect(camera_director.set_follow)`). 월드 상태도 같이 바꾸는 시그널은 월드 람다에서 모듈 메서드를 먼저 부르고 나머지를 처리합니다.
-- **상태 위치**: 그 책임만 쓰는 변수·상수는 모듈로 옮깁니다. 여러 책임이 공유하는 상태(`agents`, `orca_slots`, `registry`, `social_effects`, `monitor_panel`, `camera` 노드 등)는 다음 분리 전까지 월드에 남기고 모듈이 `world.x`로 읽습니다.
+- **상태 위치**: 그 책임만 쓰는 변수·상수는 모듈로 옮깁니다. 여러 책임이 공유하는 상태(`agents`, `orca_slots`, `registry`, `social_effects`, `monitor_panel`, `camera` 노드 등)는 다음 분리 전까지 월드에 남기고 모듈이 `world.x`로 읽습니다. 액터별 배열(`agents`·`controllers`·`actor_keys`·`agent_labels`·`agent_badges`)은 결정에 따라 월드에 두고 `cast_director.gd`는 함수만 옮겨 갑니다.
 - **이름**: 옮긴 함수는 이름을 유지하고 앞의 `_`만 뗍니다(`_update_group_camera` → `update_group_camera`). 다른 객체가 부르는 함수이기 때문입니다.
 - **테스트**: 테스트는 모듈을 직접 가리킵니다(`world.camera_director.group_camera_run_id`). 월드에 전달용 프로퍼티는 만들지 않습니다. 호출 지점이 아주 많아 전달용 프로퍼티를 꼭 둬야 하면 이유를 주석으로 남깁니다.
 - **문서**: README·`docs/`에서 옮긴 계약의 원본으로 `village_world.gd`를 가리키는 문장은 새 모듈로 바꿉니다.
@@ -30,6 +30,7 @@
 | `world_builder.gd` | 월드 구성: 지형 타일(`setup_ground`), 경로·AStar(`setup_paths`), 소품(`setup_props`), 내비게이션 메시(`setup_navigation`), 지형 그림(`setup_art`), 구역 이름표(`setup_zone_labels`), 상호작용 오브젝트(`setup_interactions`), 낮·밤 환경 목록(`setup_day_night`). 결과(`paths`·`path_graph`·`zone_ids`·`interactions`·`blocking_props`·`day_night`)는 다른 모듈이 읽어 월드에 둠. 개발 지도 비교 전환이 `setup_ground`·`setup_paths`·`setup_navigation`을 다시 부름 | 자식 Node(월드 변수 `world_builder`), 월드 `_ready`가 순서대로 호출 |
 | `map_comparison.gd` | 개발 지도 비교(디버그 빌드): `set_map_comparison`(기본↔확장 후보 전환 요청, 선택 저장), `apply_map_comparison`(경계·내비·카메라 한계 재구성, `world_builder`를 다시 호출), 기존 경계로 줄일 때의 대기(`actors_inside_existing`·`return_outside_actors`·`tick_pending_shrink`). `expanded_map`·`pending_existing_map`·`world_size`·`map_settings_path`와 `map_comparison` 드롭다운은 여러 모듈과 테스트가 읽어 월드에 둠 | 자식 Node(월드 변수 `map_switcher`), 월드가 `_process`에서 `tick_pending_shrink` 호출 |
 | `input_router.gd` | 이동 입력 액션 등록(`setup_input`), 월드 `_unhandled_input` 본문(`handle_unhandled_input`: 카메라·표시·디버그 모듈 다음 순서로 `[`/`]` 선택, `H` 관람 모드, Esc 게스트 정리, Mock 시연, 오두막 입장 클릭, 액터 클릭), 클릭 선택(`select_actor_at`)과 에이전트 선택(`select_agent`). `_input`(F1·실내 Esc)과 `_unhandled_input` 진입 함수는 엔진 가상 함수라 월드에 남고 `_unhandled_input`은 모듈로 넘기기만 함 | 자식 Node(월드 변수 `input_router`), 월드 `_ready` 첫 줄에서 생성해 `setup_input` 호출 |
+| `cast_director.gd` | 캐릭터 생성(`setup_agents`·`spawn_agent`: 캐스트·이름표·배지·행동 컨트롤러), 행동 배정(`assign_agent_state`·`route_agent_state`: 상태 → 구역 → 예약한 행동 지점 → 경로), 행동 지점 선택(`find_action_point`), 상호작용 순환·자원 재생 반응(`on_interaction_cycle`·`on_resource_available`). `agents`·`controllers`·`actor_keys`·`agent_labels`·`agent_badges`·`social_effects`와 `CHARACTER_CAST`는 여러 모듈과 테스트가 읽어 월드에 둠 | 자식 Node(월드 변수 `cast`), 월드 `_ready`가 `setup_agents` 호출, 상호작용 오브젝트 시그널은 `world_builder`가 연결 |
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
@@ -45,10 +46,4 @@
 
 ## 다음 분리 후보
 
-처음 계획한 분리는 끝났습니다. `village_world.gd`는 535줄이며, 프로젝트가 커지면 아래 묶음부터 같은 규칙으로 나눕니다. 줄 수는 함수 뒤 빈 줄을 포함한 근사치입니다.
-
-| 후보 모듈 | 옮길 대상(현재 `village_world.gd`) | 줄 수 | 주의 |
-| --- | --- | --- | --- |
-| 캐릭터 생성·행동 배정 | `_setup_agents`, `_spawn_agent`, `assign_agent_state`, `_route_agent_state`, `_find_action_point`, `_on_interaction_cycle`, `_on_resource_available` | 약 170 | `assign_agent_state`는 거의 모든 모듈이 부름. `agents`·`controllers`·`actor_keys` 소유 위치를 먼저 정해야 함 |
-
-월드에는 `_ready`(약 100줄)·`_process`(약 30줄), 절전 모드(`_notification` 등 약 25줄), 공유 판정 `_confirmed_live_npc_idle`, 상수·공유 상태 선언(약 130줄)이 남습니다.
+처음 계획한 분리는 끝났습니다. `village_world.gd`는 355줄이며 더 나눌 후보는 없습니다. 월드에는 `_ready`·`_process`, 절전 모드(`_notification` 등), 공유 판정 `_confirmed_live_npc_idle`, 상수·공유 상태 선언이 남습니다. 새 책임이 생기면 같은 규칙으로 모듈을 추가합니다.

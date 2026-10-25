@@ -58,7 +58,7 @@ func _run() -> void:
 		return
 	var previous_events: int = world.registry.recent("mock:1").size()
 	var other_events: int = world.registry.recent("mock:0").size()
-	world.assign_agent_state(1, "coding")
+	world.cast.assign_agent_state(1, "coding")
 	await process_frame
 	await process_frame
 	print("MONITOR MEASURE expected_events=%d actual_events=%d activity=%s selected=%s/%s history=%s" % [

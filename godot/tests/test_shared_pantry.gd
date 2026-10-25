@@ -78,20 +78,20 @@ func _run() -> void:
 	world.agents[0].position = world.ZONES.forest + Vector2(-90, 60)
 	world.agents[1].position = world.ZONES.outer_living + Vector2(-120, 75)
 	world.agents[2].position = world.ZONES.rest
-	world.assign_agent_state(0, "researching")
+	world.cast.assign_agent_state(0, "researching")
 	for frame in range(2500):
 		await physics_frame
 		if world.controllers[0].foraged_items == 1: break
 	_check(_count() == 1 and world.controllers[0].foraged_items == 1, "A gathers exactly one real cycle item")
 	world.controllers[0].dwell_remaining = 0.0
-	world.assign_agent_state(0, "idle")
+	world.cast.assign_agent_state(0, "idle")
 	_check(pantry.owns(world.actor_keys[0]), "carrier Idle routes to existing opened rest spot")
 	_check(not pantry.start(world.actor_keys[1]), "single shared reservation")
 	await _until_phase("resting")
 	_check(pantry.pantry_item and _count() == 1 and world.controllers[0].foraged_items == 0, "Chiikawa deposits one conserved item")
 	for repeat in range(3):
 		pantry._transfer_item()
-		world.assign_agent_state(0, "idle")
+		world.cast.assign_agent_state(0, "idle")
 	_check(_count() == 1 and pantry.visit.get("sharing") == "deposit", "duplicate transfer/Idle cannot duplicate or withdraw own gift")
 	await _capture("deposit")
 	pantry.return_home()
@@ -144,7 +144,7 @@ func _run() -> void:
 	world.agents[1].route.clear()
 	pantry._process(0.0)
 	_check(pantry.visit.phase == "pickup" and _count() == 1, "pickup item remains carried before meal")
-	world.assign_agent_state(1, "waiting_approval")
+	world.cast.assign_agent_state(1, "waiting_approval")
 	pantry._process(1.0)
 	_check(pantry.visit.is_empty() and world.controllers[1].foraged_items == 1 and not pantry.rest_point.food_visible and _count() == 1, "post-pickup cancellation retains item without late meal")
 	world.controllers[1].foraged_items = 0
@@ -160,7 +160,7 @@ func _run() -> void:
 	for activity in ["researching", "waiting_approval", "unknown"]:
 		_idle(0)
 		_check(pantry.start(world.actor_keys[0]), "activity cancellation begins")
-		world.assign_agent_state(0, activity)
+		world.cast.assign_agent_state(0, activity)
 		pantry._process(0.0)
 		_check(pantry.visit.is_empty() and pantry.rest_point.reserved_by == -1 and _count() == 1, "cancel for " + activity)
 	_idle(0)

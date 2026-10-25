@@ -319,7 +319,7 @@ func _run() -> void:
 	actor.clear_reaction()
 	world.registry.upsert_mock(0, "idle")
 	_check(world.district_rest.start(world.actor_keys[0]), "explicit Mock Idle can reserve")
-	world.assign_agent_state(0, "coding")
+	world.cast.assign_agent_state(0, "coding")
 	_check(world.district_rest.visit.is_empty() and world.district_rest.rest_point.reserved_by == -1, "Mock work releases")
 	if gui:
 		world.village_view_mode = false

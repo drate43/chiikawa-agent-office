@@ -64,7 +64,7 @@ func setup_controls() -> void:
 	add_button.text = "Mock Agent 추가 (최대 10명)"
 	add_button.pressed.connect(func() -> void:
 		if world.agents.size() < world.MAX_MOCK_AGENTS:
-			world._spawn_agent(world.agents.size())
+			world.cast.spawn_agent(world.agents.size())
 			world.agent_select.add_item("Agent %d" % world.agents.size())
 	)
 	layout.add_child(add_button)

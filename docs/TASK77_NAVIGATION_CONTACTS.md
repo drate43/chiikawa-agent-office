@@ -21,7 +21,7 @@ Godot 4.7.2, physics 60Hz, `--fixed-fps 60`, 외부 Bridge가 없는 격리 포�
 
 [Headless 실패 상태](task77-baseline-contacts.log)와 [GUI 실패 상태](task77-baseline-gui.log)에 모든 캐릭터의 위치·경로·양보·배정·이벤트와 모든 풀밭 슬롯의 예약·재생 상태를 기록했습니다. 단일 순간의 화면으로 경로 결함을 추정하지 않고 첫 도착과 자원 재사용까지 추적했어요.
 
-자원 소모와 대기는 기존 [living_grass 테스트](../godot/tests/test_living_grass.gd)가 요구하는 동작입니다. 계약 원본은 [InteractionObject](../godot/scripts/interaction_object.gd)의 소모·재생, [BehaviorController](../godot/scripts/behavior_controller.gd)의 `on_interaction_cycle`, [VillageWorld](../godot/scripts/village_world.gd)의 `_on_resource_available`입니다. 이들 런타임 파일은 수정하지 않았어요.
+자원 소모와 대기는 기존 [living_grass 테스트](../godot/tests/test_living_grass.gd)가 요구하는 동작입니다. 계약 원본은 [InteractionObject](../godot/scripts/interaction_object.gd)의 소모·재생, [BehaviorController](../godot/scripts/behavior_controller.gd)의 `on_interaction_cycle`, [CastDirector](../godot/scripts/cast_director.gd)의 `on_resource_available`입니다. 이들 런타임 파일은 수정하지 않았어요.
 
 수정 전후의 주기별 상태 로그 147줄이 모두 동일했고, 같은 900×600 GUI의 frame 90/449/1799 PNG도 각 쌍의 SHA256이 동일했어요. 이번 시나리오에서는 충돌·경로·슬롯 결함이 실패 원인이라는 증거가 없으며, 기존 검사의 최종 정지 상태 요구가 실패를 발생시켰어요. 모든 가능한 이동 시나리오의 결함 부재를 주장하지는 않습니다.
 

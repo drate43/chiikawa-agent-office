@@ -28,7 +28,7 @@ func _run() -> void:
 		for index in range(3):
 			var controller = world.controllers[index]
 			controller.dwell_remaining = 0.0
-			world.assign_agent_state(index, STATES[phase])
+			world.cast.assign_agent_state(index, STATES[phase])
 			var actor = world.agents[index]
 			if controller.action_point == null or controller.action_point.kind != POINTS[phase]:
 				_fail("Missing %s point for %s" % [STATES[phase], IDS[index]])
