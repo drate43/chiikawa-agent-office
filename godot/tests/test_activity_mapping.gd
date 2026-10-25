@@ -157,8 +157,34 @@ func _run() -> void:
 	if _alerted(failed_index):
 		return _fail("Repeated Orca snapshot replayed the reaction")
 
-	# 6. The NPC never touched agent state, and idles with a live tween.
+	# 5b. Orca waiting: a confirmed approval wait uses the request board; a plain block rests.
 	for orca_key in ["orca:ctx_fail_0", "orca:ctx_fail_1"]:
+		world.agent_slots.release_orca_slot(orca_key)
+		world.registry.records.erase(orca_key)
+	world.agent_slots.orca_workers.clear()
+	var wait_workers := []
+	for number in range(2):
+		wait_workers.append({"dispatchId": "ctx_wait_%d" % number, "taskId": "task_wait", "agent": "codex", "workerState": "ready",
+			"dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "coding"})
+	var wait_run := {"id": "run_wait", "objective": "fixture", "derivedStatus": "running",
+		"tasks": [{"id": "task_wait", "title": "fixture", "status": "dispatched"}], "workers": wait_workers}
+	world.agent_slots.on_orca_snapshot([wait_run], "connected")
+	var approval_index: int = world.orca_slots["orca:ctx_wait_0"]
+	var blocked_index: int = world.orca_slots["orca:ctx_wait_1"]
+	wait_workers[0].requiresAction = true
+	wait_workers[0].attentionCategories = ["approval"]
+	wait_workers[1].workerState = "blocked"
+	world.agent_slots.on_orca_snapshot([wait_run], "connected")
+	_settle(approval_index)
+	_settle(blocked_index)
+	if world.controllers[approval_index].zone_name != "central" or world.controllers[blocked_index].zone_name != "rest":
+		return _fail("Orca waits not split: approval=%s blocked=%s" % [world.controllers[approval_index].zone_name, world.controllers[blocked_index].zone_name])
+	world.agent_slots.on_orca_snapshot([wait_run], "connected")
+	if world.controllers[approval_index].zone_name != "central" or world.controllers[approval_index].action_point == null:
+		return _fail("Repeated Orca approval snapshot released the request-board slot")
+
+	# 6. The NPC never touched agent state, and idles with a live tween.
+	for orca_key in ["orca:ctx_wait_0", "orca:ctx_wait_1"]:
 		world.agent_slots.release_orca_slot(orca_key)
 		world.registry.records.erase(orca_key)
 	world.agent_slots.orca_workers.clear()

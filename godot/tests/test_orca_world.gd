@@ -97,7 +97,8 @@ func _run() -> void:
 	workers[1]["requiresAction"] = true
 	workers[1]["attentionCategories"] = ["question"]
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if world.registry.records[key].lifecycle != "waiting" or world.registry.records[key].taskProgress.blockedReason.find("question") == -1 or world.controllers[1].agent_activity != "idle":
+	# D4: a confirmed question/approval/input wait waits at the request board (waiting_approval), not at rest.
+	if world.registry.records[key].lifecycle != "waiting" or world.registry.records[key].taskProgress.blockedReason.find("question") == -1 or world.controllers[1].agent_activity != "waiting_approval":
 		_fail("Orca attention did not remain visible while the actor waited")
 		return
 	if world.agent_badges[1].text.find("조치 필요") == -1:

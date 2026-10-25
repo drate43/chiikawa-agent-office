@@ -86,7 +86,8 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			var outcome := String(worker.get("outcome", "unknown"))
 			var requires_action: bool = bool(worker.get("requiresAction", false))
 			var attention_categories: Array = worker.get("attentionCategories", [])
-			var worker_waiting := worker_state == "blocked" or (requires_action and (attention_categories.has("question") or attention_categories.has("approval") or attention_categories.has("input_required")))
+			var needs_user := requires_action and (attention_categories.has("question") or attention_categories.has("approval") or attention_categories.has("input_required"))
+			var worker_waiting := worker_state == "blocked" or needs_user
 			var lifecycle := "completed" if outcome == "succeeded" else "failed" if outcome == "failed" or worker_state == "failed" else "interrupted" if outcome in ["stopped", "abandoned", "cancelled"] or worker_state in ["stopped", "abandoned", "cancelled"] else "waiting" if worker_waiting else "running"
 			if previous.get("lifecycle", "") in ["completed", "failed", "interrupted"] and lifecycle != previous.get("lifecycle"):
 				continue
@@ -153,9 +154,11 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 						if lifecycle == "failed":
 							world.controllers[index].play_alert()
 				elif lifecycle == "waiting":
-					if world.controllers[index].zone_name != "rest":
+					# A confirmed question/approval/input wait goes to the request board; a plain block rests.
+					var wait_state := "waiting_approval" if needs_user else "idle"
+					if world.controllers[index].zone_name != world.STATE_ZONES[wait_state]:
 						world.controllers[index].clear_assignment()
-					world.assign_agent_state(index, "idle")
+					world.assign_agent_state(index, wait_state)
 				elif lifecycle == "running" and world.controllers[index].agent_activity != (activity if activity != "unknown" else "idle"):
 					world.assign_agent_state(index, activity if activity != "unknown" else "idle")
 				elif lifecycle == "running" and activity in ["unknown", "idle", "waiting_approval"] and world.controllers[index].zone_name != world.STATE_ZONES["idle" if activity == "unknown" else activity]:
