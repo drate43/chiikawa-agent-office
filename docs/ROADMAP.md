@@ -30,6 +30,7 @@
 | R4 | 개발 | `agent_monitor_panel.gd`(827줄) 분리: 목록·필터·상세·History | 완료: 827→117줄, 부품 4개(`monitor_filters`·`monitor_live_list`·`monitor_detail`·`monitor_history`), 판정 14개를 `rules/monitor_rules.gd`로 |
 | A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 8방향 후보 완료(그린 5방향 + 반전 3방향, 런타임 연결됨). 행동 키포즈 12종은 프롬프트 준비 완료(`chiikawa_actions_v1/PROMPTS.md`), agy 이미지 할당량 소진으로 대기(복구 2026-10-30 13:32 KST, 이미지 모델 `gemini-3.1-flash-image`는 대화 모델과 무관하게 공유). 그동안 플레이스홀더로 개발 계속 |
 | A2 | 에셋 | 하치와레 | A1 후 |
+| T1 | 에셋 | 임시: v1(`agent-office-next`) 그림으로 세 캐릭터 행동 13종 클립과 노동 갑옷 텍스처를 채움([출처·매핑](../godot/assets/candidates/v1_temp_clips_SOURCE.md)). 팬아트 파생 비상업 전용이라 배포 금지, 새 그림이 나오면 파일 교체 | 완료 |
 | A3 | 에셋 | 우사기 | 걷기 런타임 연결(`usagi_walk_runtime`: 4방향 후보 S·E·N + 반전, NE·SE는 기존 플레이스홀더 대체, 정지 자세도 같은 그림). 남은 것: NE·SE 생성, 걷기 동작 보강, 행동 키포즈 |
 | A4 | 에셋 | 노동 갑옷: 정면 키포즈 4종 | 준비 완료([지시서](../art/characters/labor_armor/A4_GENERATION_SPEC.md), 공식 정면 참고는 `references/local/armor/`). A1 후 생성 |
 
