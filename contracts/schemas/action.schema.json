@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character action animation manifest v1",
+  "description": "One action clip of one character. Walking uses animation.schema.json; actions list only the directions they need. frame_size and foot_pivot are the single source for sprite geometry.",
+  "type": "object",
+  "required": [
+    "version",
+    "character_id",
+    "action_id",
+    "behavior",
+    "directions",
+    "frames_per_direction",
+    "fps",
+    "frame_size",
+    "foot_pivot",
+    "loop_policy",
+    "canon_status"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "character_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$",
+      "description": "Character clip ID, e.g. grass_pull or chiikawa_unique_01."
+    },
+    "behavior": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$",
+      "description": "Shared behavior ID the Behavior Engine selects, e.g. grass_pull. Several clips may share one behavior."
+    },
+    "directions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "estimated_directions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ]
+      },
+      "uniqueItems": true,
+      "description": "Directions reconstructed without an official view. Must be a subset of directions."
+    },
+    "frames_per_direction": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "fps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "frame_size": {
+      "const": 128
+    },
+    "foot_pivot": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 64
+        },
+        {
+          "const": 114
+        }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "loop_policy": {
+      "enum": [
+        "loop",
+        "once",
+        "hold_last"
+      ]
+    },
+    "minimum_duration": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Seconds the clip keeps playing before a lower-priority change may interrupt it."
+    },
+    "interrupt_priority": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "required_props": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "world_location": {
+      "type": "string",
+      "description": "Zone ID from godot/world/village_layout.tres, or current_location."
+    },
+    "canon_status": {
+      "enum": [
+        "verified",
+        "inspired",
+        "invented"
+      ]
+    },
+    "original_reference_url": {
+      "type": "string",
+      "description": "Official scene backing a verified or inspired clip. Empty for invented clips."
+    },
+    "sheet_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sheet_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "mirrored_from": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ]
+      },
+      "additionalProperties": {
+        "enum": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ]
+      },
+      "description": "Directions drawn by horizontally flipping another direction, e.g. {\"W\": \"E\"}. Keys and values must both be in directions; a source is never itself mirrored."
+    }
+  },
+  "additionalProperties": true
+}

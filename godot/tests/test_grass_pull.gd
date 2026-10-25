@@ -42,15 +42,34 @@ func _run() -> void:
 	if actor.last_action_marker != "contact" or weed.motion_phase <= 0.0:
 		_fail("Contact marker and weed motion are not synchronized")
 		return
+	# A living weed depletes right after its first pull and the actor walks to the next one in the
+	# same frame, so sample the actor when the pull marker is emitted (the actor's handler runs first).
+	var pull_sample := {}
+	weed.action_marker.connect(func(_id: String, marker: String) -> void:
+		if marker == "pull" and pull_sample.is_empty():
+			pull_sample.merge({"marker": actor.last_action_marker, "animation": controller.current_animation, "type": controller.current_action_type, "position": actor.global_position})
+	)
 	await create_timer(0.58).timeout
-	if actor.last_action_marker != "pull" or controller.current_animation != "grass_pull_N":
+	if pull_sample.get("marker") != "pull" or pull_sample.get("animation") != "grass_pull_N":
 		_fail("Pull marker did not reach the actor")
 		return
-	if controller.current_action_type != "grass_pull" or actor.action_manifest.character_id != "chiikawa":
+	if pull_sample.type != "grass_pull" or actor.action_manifest.character_id != "chiikawa":
 		_fail("Character action manifest or activity mapping was not applied")
 		return
-	if actor.global_position.distance_to(weed.action_position) > 18.0 or actor.global_position.distance_to(weed.global_position) > 70.0:
-		_fail("Actor drifted from the weed: actor=%s stand=%s weed=%s" % [actor.global_position, weed.action_position, weed.global_position])
+	if pull_sample.position.distance_to(weed.action_position) > 18.0 or pull_sample.position.distance_to(weed.global_position) > 70.0:
+		_fail("Actor drifted from the weed: actor=%s stand=%s weed=%s" % [pull_sample.position, weed.action_position, weed.global_position])
+		return
+	# The pulled weed is depleted; continue the interruption checks on the next reserved weed.
+	weed = controller.action_point
+	if weed == null or weed.kind != "Weed" or weed.reservation_state != "occupied":
+		_fail("Coding did not continue at the next living weed")
+		return
+	actor.global_position = weed.action_position
+	actor.assign_task("coding", PackedVector2Array())
+	await physics_frame
+	await create_timer(0.9).timeout
+	if weed.animation_state != "working" or controller.current_animation != "grass_pull_N":
+		_fail("The next weed did not start the rear-facing pull")
 		return
 	if DisplayServer.get_name() != "headless":
 		root.size = Vector2i(900, 600)

@@ -1,7 +1,10 @@
-import { commandKind, type SafeEvent } from "./activity.ts";
+import { commandKind, withConfidence, type SafeEvent } from "./activity.ts";
 import { basename } from "node:path";
 
-export function claudeAdapter(raw: Record<string, any>): SafeEvent | null {
+export const claudeAdapter = (raw: Record<string, any>): SafeEvent | null => withConfidence(claudeEvent(raw));
+export const codexAdapter = (raw: Record<string, any>): SafeEvent | null => withConfidence(codexEvent(raw));
+
+function claudeEvent(raw: Record<string, any>): SafeEvent | null {
   const sessionId = raw.session_id;
   if (typeof sessionId !== "string" || !sessionId) return null;
   const name = raw.hook_event_name;
@@ -25,7 +28,7 @@ export function claudeAdapter(raw: Record<string, any>): SafeEvent | null {
   return null;
 }
 
-export function codexAdapter(raw: Record<string, any>): SafeEvent | null {
+function codexEvent(raw: Record<string, any>): SafeEvent | null {
   const method = String(raw.method ?? raw.type ?? "");
   const params = raw.params ?? {};
   const sessionId = String(params.threadId ?? params.thread?.id ?? params.turn?.threadId ?? raw.thread_id ?? "");

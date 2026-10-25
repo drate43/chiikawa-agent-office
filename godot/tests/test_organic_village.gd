@@ -28,6 +28,13 @@ func _run() -> void:
 				return
 			continue
 		for slot in world.interactions[zone_id]:
+			# Task82: the cooperative partner stands beside the existing first monster, not on the zone grid.
+			if slot.interaction_id == "battle_partner":
+				var monster = world.interactions["battle"][0]
+				if slot.hunting_target != monster or slot.action_position != monster.action_position + Vector2(-100, 0):
+					_fail("Cooperative hunting partner is not attached to the first monster")
+					return
+				continue
 			if not details["bounds"].has_point(slot.action_position):
 				_fail("Work slot outside zone bounds: " + slot.interaction_id)
 				return

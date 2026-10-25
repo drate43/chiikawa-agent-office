@@ -21,7 +21,7 @@ flowchart LR
 | `art/source/`, `art/characters/`, `art/poses/8dir/`, `art/frames/` | 편집 원본·검수 작업 파일, 방향별 기준 PNG, 개별 걷기 PNG입니다. | 아니요 |
 | `references/metadata/`, `references/private/`, `references/local/` | 원작 출처와 로컬 비공개·공식 참고 이미지입니다. | 아니요 |
 | `reviews/` | Inspector 검수 JSON, 수정 요청, 승인 이력을 보관합니다. | 아니요 |
-| `contracts/schemas/` | 캐릭터·애니메이션·기존 검수 JSON의 계약입니다. | 아니요 |
+| `contracts/schemas/` | 캐릭터·걷기 애니메이션·행동 애니메이션([action.schema.json](../contracts/schemas/action.schema.json))·기존 검수 JSON의 계약입니다. | 아니요 |
 | `tools/asset_pipeline/` | PNG 검사, 패킹, 검수·배포 권한 게이트입니다. | 아니요 |
 | `godot/assets/candidates/` | 검수 후보 시트, SpriteFrames, 미리보기 씬입니다. | 아니요 |
 | `godot/assets/generated/` | Inspector 검수와 배포 권한을 통과한 결과입니다. | 예 |

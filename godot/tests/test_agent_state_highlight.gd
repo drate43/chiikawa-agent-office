@@ -116,7 +116,10 @@ func _run() -> void:
 		if not _expect(root.get_texture().get_image().save_png(screenshot) == OK, "GUI screenshot failed"):
 			return
 		print("STATE HIGHLIGHT screenshot: " + screenshot)
-	await create_timer(3.1).timeout
+	# The highlight expires on the wall clock (Time.get_ticks_msec); engine timers run faster under --fixed-fps.
+	var expiry_deadline := Time.get_ticks_msec() + 3100
+	while Time.get_ticks_msec() < expiry_deadline:
+		await process_frame
 	completed_row = panel.list_keys.find(completed_key)
 	if not _expect(panel.highlight_until.is_empty() and not _highlighted(panel, completed_key) \
 		and not panel.agent_list.get_item_text(completed_row).begins_with(panel.HIGHLIGHT_MARKER) \

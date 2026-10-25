@@ -19,7 +19,7 @@ export type OrcaTask = { id: string; title: string | null; status: string; paren
 export type OrcaWorker = {
   dispatchId: string; taskId: string | null; agent: string | null;
   workerState: string; dispatchStatus: string; outcome: string;
-  activity: string; activityEvidence?: { source: "official_worker_transcript"; tool: string } | null;
+  activity: string; activityEvidence?: { source: "official_worker_transcript"; tool: string; confidence?: "explicit" | "heuristic" } | null;
   parentDispatchId: string | null; lastEventAt: number | null;
   attentionCategories: string[]; requiresAction: boolean;
 };
@@ -32,21 +32,21 @@ const string = (value: unknown): string | null => typeof value === "string" ? va
 const rows = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 const field = (value: unknown, key: string): unknown => object(value)[key];
 
-function toolActivity(block: unknown): Activity {
+function toolActivity(block: unknown): { activity: Activity; confidence?: "explicit" | "heuristic" } {
   const name = string(field(block, "name")) ?? "";
-  if (/^(read|glob|grep|search|websearch|webfetch|imageview)$/i.test(name)) return "researching";
-  if (/^(edit|write|multiedit|notebookedit|apply_patch|filechange|diff)$/i.test(name)) return "coding";
-  if (/^(todowrite|enterplanmode|exitplanmode|plan)$/i.test(name)) return "planning";
-  if (/review/i.test(name)) return "reviewing";
+  if (/^(read|glob|grep|search|websearch|webfetch|imageview)$/i.test(name)) return { activity: "researching", confidence: "explicit" };
+  if (/^(edit|write|multiedit|notebookedit|apply_patch|filechange|diff)$/i.test(name)) return { activity: "coding", confidence: "explicit" };
+  if (/^(todowrite|enterplanmode|exitplanmode|plan)$/i.test(name)) return { activity: "planning", confidence: "explicit" };
+  if (/review/i.test(name)) return { activity: "reviewing", confidence: "explicit" };
   if (/^(shell|bash|commandexecution|exec_command)$/i.test(name)) {
     const input = field(block, "input");
     const command = string(field(input, "command")) ?? string(field(input, "cmd")) ?? "";
     const kind = commandKind(command);
-    if (kind === "test") return "testing";
-    if (kind === "debug") return "debugging";
-    if (kind === "read") return "researching";
+    if (kind === "test") return { activity: "testing", confidence: "heuristic" };
+    if (kind === "debug") return { activity: "debugging", confidence: "heuristic" };
+    if (kind === "read") return { activity: "researching", confidence: "heuristic" };
   }
-  return "unknown";
+  return { activity: "unknown" };
 }
 
 function safeToolName(name: string): string {
@@ -220,11 +220,11 @@ export class OrcaAdapter {
                 if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) continue;
                 for (const block of rows(field(message, "blocks"))) {
                   if (string(field(block, "type")) !== "tool-call") continue;
-                  const activity = toolActivity(block);
+                  const { activity, confidence } = toolActivity(block);
                   if (activity === "unknown" && isOrcaHousekeeping(block)) continue;
                   transcript.activity = activity;
                   transcript.activityEvidence = activity === "unknown" ? null : {
-                    source: "official_worker_transcript", tool: safeToolName(string(field(block, "name")) ?? "") };
+                    source: "official_worker_transcript", tool: safeToolName(string(field(block, "name")) ?? ""), confidence };
                   transcript.lastEventAt = activity === "unknown" ? null : timestamp;
                 }
               }

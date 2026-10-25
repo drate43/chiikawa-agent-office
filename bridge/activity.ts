@@ -1,8 +1,9 @@
 export type Activity = "idle" | "researching" | "coding" | "planning" | "testing" | "debugging" | "reviewing" | "waiting_approval" | "unknown" | "completed";
 export type Lifecycle = "running" | "waiting" | "completed" | "failed" | "interrupted" | "disconnected";
 export type PlanStep = { step: string; status: "pending" | "in_progress" | "completed" | "failed" | "blocked" | "skipped" };
+export type Confidence = "explicit" | "heuristic";
 export type SafeEvent = { provider: "claude" | "codex" | "mock"; sessionId: string; kind: string;
-  tool?: string; commandKind?: string; success?: boolean; time?: number; eventId?: string;
+  tool?: string; commandKind?: string; success?: boolean; time?: number; eventId?: string; confidence?: Confidence;
   threadId?: string; turnId?: string; agentId?: string; parentAgentId?: string; projectName?: string;
   taskTitle?: string; planSteps?: PlanStep[] };
 
@@ -12,6 +13,19 @@ export function commandKind(command: string): string {
   if (/\b(lldb|gdb)\b/i.test(command)) return "debug";
   if (/\b(rg|grep|find|ls|cat|sed|head|tail)\b/i.test(command)) return "read";
   return "other";
+}
+
+// explicit: event kind or exact tool name. heuristic: command-text classifier or the opt-in log watcher.
+// An adapter-set confidence (the log watcher) wins; no activity means no confidence.
+export function eventConfidence(event: SafeEvent): Confidence | undefined {
+  if (resolveActivity(event) === null) return undefined;
+  if (event.confidence) return event.confidence;
+  return event.kind === "tool_started" && event.commandKind ? "heuristic" : "explicit";
+}
+
+export function withConfidence(event: SafeEvent | null): SafeEvent | null {
+  const confidence = event && eventConfidence(event);
+  return event && confidence ? { ...event, confidence } : event;
 }
 
 export function resolveActivity(event: SafeEvent): Activity | null {

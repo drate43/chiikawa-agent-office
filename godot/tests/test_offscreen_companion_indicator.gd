@@ -42,8 +42,10 @@ func _run() -> void:
 		world.agents[index].set_physics_process(false)
 		world.agents[index].route.clear()
 		world.agents[index].task_state = "idle"
-	world.agents[0].global_position = Vector2(600, 600)
-	world.agents[1].global_position = Vector2(1450, 600)
+	# The group camera centers the pair in the unobscured area, so a symmetric pair is either both
+	# inside or both outside. Near the east world limit the Camera2D clamp leaves exactly one outside.
+	world.agents[0].global_position = Vector2(1600, 600)
+	world.agents[1].global_position = Vector2(2500, 600)
 	world.agents[2].global_position = Vector2(1500, 600)
 	world.monitor_panel.show_agent("orca:edge_0")
 	await _press(KEY_G)

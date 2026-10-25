@@ -96,7 +96,7 @@ const transcript = setup(false, { source: "transcript", sourceIdentity: "private
 await transcript.adapter.poll();
 const observed = transcript.adapter.snapshot().runs[0].workers[0];
 assert.equal(observed.activity, "testing");
-assert.deepEqual(observed.activityEvidence, { source: "official_worker_transcript", tool: "shell" });
+assert.deepEqual(observed.activityEvidence, { source: "official_worker_transcript", tool: "shell", confidence: "heuristic" });
 assert.equal(observed.lastEventAt, eventTime - 1);
 for (const secret of ["private-provider-session", "private prompt", "private edit", "private output", "/private/file", "opaque-cursor"]) {
   assert.equal(JSON.stringify(transcript.adapter.snapshot()).includes(secret), false);
@@ -202,7 +202,7 @@ for (const name of ["TodoWrite", "Plan", "EnterPlanMode", "ExitPlanMode"]) {
   await planning.adapter.poll();
   const worker = planning.adapter.snapshot().runs[0].workers[0];
   assert.equal(worker.activity, "planning");
-  assert.deepEqual(worker.activityEvidence, { source: "official_worker_transcript", tool: name.toLowerCase() });
+  assert.deepEqual(worker.activityEvidence, { source: "official_worker_transcript", tool: name.toLowerCase(), confidence: "explicit" });
   assert.equal(worker.outcome, "in_progress", "completed planning tool is not completed worker");
 }
 console.log("TASK76 planning tool evidence PASS; generic Task remains unknown");

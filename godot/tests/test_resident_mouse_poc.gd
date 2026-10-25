@@ -20,6 +20,9 @@ func _run() -> void:
 	var key := "orca:ctx_mouse_child"
 	var resident = world.orca_residents[key]
 	resident.set_process(false)
+	# Task68: residents walk in from the entrance before showing their observed status.
+	if not _finish_passage(resident, "arriving"):
+		return
 	if resident.candidate_texture == null:
 		_fail("Local candidate did not load")
 		return
@@ -69,6 +72,25 @@ func _run() -> void:
 				return
 	print("RESIDENT MOUSE POC PASS: local RGBA candidate, 55px/foot pivot, fringe, missing-file fallback, route speed, click selection, status/greeting labels; synthetic input")
 	quit(0)
+
+
+func _finish_passage(actor, phase: String) -> bool:
+	if actor.passage_phase != phase:
+		_fail("Expected " + phase + " passage")
+		return false
+	var was_processing: bool = actor.is_processing()
+	actor.set_process(false)
+	for _tick in range(1000):
+		if actor.passage_phase != phase:
+			actor.set_process(was_processing)
+			return true
+		var before: Vector2 = actor.position
+		actor._process(0.1)
+		if actor.position.distance_to(before) > 10.51:
+			_fail("Passage exceeded natural walking speed")
+			return false
+	_fail(phase + " passage exceeded 100 synthetic seconds")
+	return false
 
 
 func _fail(message: String) -> void:

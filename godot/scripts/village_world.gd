@@ -33,12 +33,14 @@ var expanded_map := false
 var pending_existing_map := false
 var map_comparison: OptionButton
 # user:// is shared by equal project names; scope this preference to this checkout.
-var map_settings_path := "user://dev_map_%s.cfg" % ProjectSettings.globalize_path("res://").sha256_text()
+# Headless runs (tests) get a per-process suffix so they never read or write the user's saved choices.
+var _user_scope := ProjectSettings.globalize_path("res://").sha256_text() + ("_headless_%d" % OS.get_process_id() if DisplayServer.get_name() == "headless" else "")
+var map_settings_path := "user://dev_map_%s.cfg" % _user_scope
 var house_interior: Node2D
 var district_rest: Node2D
 var restoration = preload("res://scripts/community_restoration.gd").new()
 var restoration_fixture_mode := false
-var restoration_save_path := "user://community_restoration_%s" % ProjectSettings.globalize_path("res://").sha256_text()
+var restoration_save_path := "user://community_restoration_%s" % _user_scope
 const TILE_SIZE := 32
 const STATES := ["coding", "researching", "planning", "testing", "debugging", "reviewing", "waiting_approval", "unknown", "idle", "completed"]
 const STATE_LABELS := ["잡초 뽑기", "자료 채집", "공부", "검정시험 연출", "토벌", "검토", "승인 대기", "상태 미확인", "휴식", "보수 수령"]

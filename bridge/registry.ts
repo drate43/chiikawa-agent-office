@@ -1,4 +1,4 @@
-import { resolveActivity, type Activity, type Lifecycle, type SafeEvent } from "./activity.ts";
+import { eventConfidence, resolveActivity, type Activity, type Confidence, type Lifecycle, type SafeEvent } from "./activity.ts";
 import { advanceTaskProgress, type TaskProgress } from "./task_progress.ts";
 
 export type Session = { key: string; provider: string; sessionId: string; threadId?: string; turnId?: string;
@@ -6,7 +6,7 @@ export type Session = { key: string; provider: string; sessionId: string; thread
   state: Activity; currentActivity: Activity; lifecycle: Lifecycle; connected: boolean;
   connectionStatus: "connected" | "disconnected"; lastEvent: string; lastEventAt: number;
   eventSequence: number; updatedAt: number; testResult?: "passed" | "failed";
-  activitySource?: { event: string; provider: "claude" | "codex"; sessionId: string; observedAt?: number };
+  activitySource?: { event: string; provider: "claude" | "codex"; sessionId: string; observedAt?: number; confidence?: Confidence };
   taskProgress: TaskProgress };
 
 export class SessionRegistry {
@@ -58,7 +58,8 @@ export class SessionRegistry {
     const activitySource = preserveIdle ? undefined : observedActivity === null ? previous?.activitySource
       : event.provider !== "mock" && !["unknown", "idle"].includes(observedActivity)
         ? { event: event.kind, provider: event.provider, sessionId: event.sessionId,
-          ...(Number.isFinite(event.time) ? { observedAt: event.time } : {}) }
+          ...(Number.isFinite(event.time) ? { observedAt: event.time } : {}),
+          ...(eventConfidence(event) ? { confidence: eventConfidence(event) } : {}) }
         : undefined;
     const lifecycle: Lifecycle = preserveIdle ? "waiting" : event.kind === "session_end" ? "disconnected"
       : event.kind === "turn_completed" ? "completed"

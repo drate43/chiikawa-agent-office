@@ -56,13 +56,15 @@ func _run() -> void:
 	world._select_agent(0)
 	var start: Vector2 = world.camera.global_position
 	_click(first_button)
+	# Quick Focus moves to the character's position at selection; Live neutral actors may keep walking to rest.
+	var focus_target: Vector2 = world.agents[1].global_position
 	await process_frame
 	if not _expect(world.monitor_panel.visible and world.monitor_panel.selected_key == "orca:ctx_attention_1" and world.selected_agent == 1, "Assigned notice did not select its Worker"):
 		return
 	if not _expect(world.monitor_panel.detail.text.find("Worker: ctx_attention_1\nTask: task_attention_1\nRun: run_attention") != -1, "Assigned notice opened wrong detail"):
 		return
 	await create_timer(0.5).timeout
-	if not _expect(world.camera.global_position.distance_to(world.agents[1].global_position) < 1.0 and start.distance_to(world.camera.global_position) > 1.0, "Assigned notice did not use Quick Focus"):
+	if not _expect(world.camera.global_position.distance_to(focus_target) < 1.0 and start.distance_to(world.camera.global_position) > 1.0, "Assigned notice did not use Quick Focus"):
 		return
 	var h := InputEventKey.new()
 	h.keycode = KEY_H

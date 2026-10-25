@@ -13,7 +13,7 @@ const SESSION_ID = /([0-9a-f]{8}-[0-9a-f-]{27,})\.jsonl$/i;
 // Rollout records can contain prompts and tool output. Return only coarse metadata.
 export function codexLogEvent(record: RecordLine, sessionId: string): SafeEvent | null {
   const payload = record.payload ?? {};
-  const base = { provider: "codex" as const, sessionId, time: Date.parse(record.timestamp ?? "") || Date.now() };
+  const base = { provider: "codex" as const, confidence: "heuristic" as const, sessionId, time: Date.parse(record.timestamp ?? "") || Date.now() };
   if (record.type === "event_msg") {
     if (payload.type === "task_started") return { ...base, kind: "turn_started" };
     if (payload.type === "task_complete") return { ...base, kind: "turn_completed", success: true };

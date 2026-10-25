@@ -14,7 +14,7 @@ Godot 개발 빌드의 조작 패널에서 `Live 자동 연결 / Mock 전용` �
 
 경계와 추가 배치의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `WORLD_SIZE`·`EXPANDED_SIZE`와 [`village_district_candidate.tres`](../godot/world/village_district_candidate.tres)입니다. 선택한 `world_size`가 타일, AStar, NavigationPolygon, 카메라 제한, 미니맵, 주민 입퇴장 경로 검증에 사용됩니다. 이미지를 늘리는 방식이 아니에요. 기존 여덟 작업·생활 구역과 장애물 좌표는 유지해요.
 
-설정 경로의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `map_settings_path`입니다. Godot `user://` 아래에 프로젝트 절대 경로의 SHA-256을 포함한 별도 ConfigFile을 두므로, 이름이 같은 다른 프로젝트나 체크아웃에도 선택이 전파되지 않아요. 파일에는 `[village]`의 `map` 값만 저장하며 토큰·세션·Worker 상태는 기록하지 않습니다. 선택기 이벤트만 저장하고, 시작 시 복원이나 기본 인자를 사용하는 코드상 비교 호출은 저장하지 않습니다. 설정 파일을 삭제하면 다음 실행에서 기본 지도로 돌아갑니다.
+설정 경로의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `map_settings_path`입니다. Godot `user://` 아래에 프로젝트 절대 경로의 SHA-256을 포함한 별도 ConfigFile을 두므로, 이름이 같은 다른 프로젝트나 체크아웃에도 선택이 전파되지 않아요. headless 실행(테스트)에서는 경로 끝에 프로세스 ID가 붙어 사용자가 저장한 선택과 공동 쉼터 복원 기록을 읽거나 쓰지 않습니다. 파일에는 `[village]`의 `map` 값만 저장하며 토큰·세션·Worker 상태는 기록하지 않습니다. 선택기 이벤트만 저장하고, 시작 시 복원이나 기본 인자를 사용하는 코드상 비교 호출은 저장하지 않습니다. 설정 파일을 삭제하면 다음 실행에서 기본 지도로 돌아갑니다.
 
 Godot 공식 [ConfigFile 문서](https://docs.godotengine.org/en/stable/classes/class_configfile.html)와 [로컬 데이터 경로 문서](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)를 기준으로 구현했습니다. 조회일은 2026-10-25이며 실행 엔진은 `4.7.2.stable.official.ed1daf0bf`입니다.
 

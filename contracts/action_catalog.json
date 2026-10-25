@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "description": "Release 1.0 behaviors every main character delivers (agreed 2026-10-25). Each character makes its own clip per behavior; per-clip manifests follow schemas/action.schema.json. Walking follows schemas/animation.schema.json with W, NW, SW mirrored from E, NE, SE.",
+  "characters": ["chiikawa", "hachiware", "usagi"],
+  "walk": { "drawn_directions": ["N", "NE", "E", "SE", "S"], "mirrored_from": { "W": "E", "NW": "NE", "SW": "SE" }, "frames_per_direction": 4 },
+  "keypose_frames": { "min": 2, "max": 4, "note": "Loops add motion with Godot tweens instead of extra frames." },
+  "behaviors": [
+    { "behavior": "idle", "activity": "neutral", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "grass_pull", "activity": "coding", "directions": ["N", "S"], "loop_policy": "loop" },
+    { "behavior": "gathering", "activity": "researching", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "studying", "activity": "planning", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "qualification_exam", "activity": "testing", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "hunting", "activity": "debugging", "directions": ["E", "W"], "mirrored_from": { "W": "E" }, "loop_policy": "loop" },
+    { "behavior": "waiting", "activity": "waiting_approval", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "receive_reward", "activity": "completed", "directions": ["S"], "loop_policy": "once" },
+    { "behavior": "eating", "activity": "idle", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "resting", "activity": "idle", "directions": ["S"], "loop_policy": "loop" },
+    { "behavior": "surprised", "activity": "failed", "directions": ["S"], "loop_policy": "once" },
+    { "behavior": "celebrating", "activity": "test_passed", "directions": ["S"], "loop_policy": "once" },
+    { "behavior": "disappointed", "activity": "test_failed", "directions": ["S"], "loop_policy": "once" }
+  ],
+  "deferred": ["sticker_work", "sleeping", "waking_up", "grass_pull_hard", "character_unique_01", "character_unique_02", "character_unique_03"]
+}

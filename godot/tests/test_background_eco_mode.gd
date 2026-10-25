@@ -2,6 +2,7 @@ extends SceneTree
 
 var world
 var failures: Array[String] = []
+var real_time_clock := true
 
 
 func _initialize() -> void:
@@ -46,10 +47,16 @@ func _run() -> void:
 	world.monitor_panel.agent_list.grab_focus()
 	await _press(KEY_T)
 	_expect(world.auto_camera_tour and world.tour_target_key == "orca:eco_0", "T tour did not start at background cap")
+	# Calibrate under the background cap: `--fixed-fps` advances engine timers faster than the wall clock.
+	var clock_started := Time.get_ticks_msec()
+	await create_timer(0.25).timeout
+	real_time_clock = Time.get_ticks_msec() - clock_started >= 200
+	if not real_time_clock:
+		print("BACKGROUND ECO NOTE: engine clock is not real-time (--fixed-fps); wall-clock tour timing not observable")
 	world.tour_remaining = 0.45
 	var started := Time.get_ticks_msec()
 	await create_timer(0.8).timeout
-	_expect(Time.get_ticks_msec() - started >= 750 and world.tour_target_key == "orca:eco_1", "T tour did not advance by elapsed time at background cap")
+	_expect((not real_time_clock or Time.get_ticks_msec() - started >= 750) and world.tour_target_key == "orca:eco_1", "T tour did not advance by elapsed time at background cap")
 	await _press(KEY_H)
 	_expect(world.auto_camera_tour and world.monitor_panel.visible, "H failed while background-capped")
 	await _press(KEY_F1)
@@ -62,8 +69,10 @@ func _run() -> void:
 	_expect(world.group_camera_run_id == "eco_fixture", "G failed while background-capped")
 	await _press(KEY_G)
 	world.monitor_panel.agent_selected.emit("orca:eco_1")
+	# Quick Focus moves to the character's position at selection; Live neutral actors may keep walking to rest.
+	var focus_target: Vector2 = world.agents[1].global_position
 	await create_timer(0.55).timeout
-	_expect(world.camera.global_position.distance_to(world.agents[1].global_position) < 1.0, "Quick Focus failed while background-capped")
+	_expect(world.camera.global_position.distance_to(focus_target) < 1.0, "Quick Focus failed while background-capped")
 	world.monitor_panel.agent_list.grab_focus()
 	await _press(KEY_T)
 	for index in range(3):

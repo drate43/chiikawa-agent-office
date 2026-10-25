@@ -66,6 +66,7 @@ const server = createServer((req, res) => {
       const event = JSON.parse(body) as SafeEvent;
       if (!["claude", "codex", "mock"].includes(event.provider) || !kinds.has(event.kind) || !safeId(event.sessionId)) throw Error("invalid event");
       if ([event.threadId, event.turnId, event.agentId, event.parentAgentId, event.eventId].some(value => value !== undefined && !safeId(value))) throw Error("invalid id");
+      if (event.confidence !== undefined && !["explicit", "heuristic"].includes(event.confidence)) throw Error("invalid confidence");
       if (event.projectName !== undefined && (typeof event.projectName !== "string" || !/^[\p{L}\p{N}_ .-]{1,80}$/u.test(event.projectName))) throw Error("invalid project");
       if (event.taskTitle !== undefined && (typeof event.taskTitle !== "string" || event.taskTitle.length > 160)) throw Error("invalid task title");
       if (event.planSteps !== undefined && (!Array.isArray(event.planSteps) || event.planSteps.length > 30 ||
@@ -75,7 +76,7 @@ const server = createServer((req, res) => {
         tool: typeof event.tool === "string" ? event.tool.slice(0, 64) : undefined,
         commandKind: ["test", "read", "debug", "other"].includes(event.commandKind ?? "") ? event.commandKind : undefined,
         success: typeof event.success === "boolean" ? event.success : undefined, time: typeof event.time === "number" && Number.isFinite(event.time) ? event.time : undefined,
-        eventId: event.eventId, threadId: event.threadId, turnId: event.turnId,
+        eventId: event.eventId, confidence: event.confidence, threadId: event.threadId, turnId: event.turnId,
         agentId: event.agentId, parentAgentId: event.parentAgentId, projectName: event.projectName,
         taskTitle: event.taskTitle, planSteps: event.planSteps });
       res.writeHead(204).end();
