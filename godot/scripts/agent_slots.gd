@@ -1,0 +1,406 @@
+extends Node
+
+# Decides which real agent drives which character: Live provider sessions and Orca Workers are
+# matched to cast slots, released back to Mock, or identified as temporary residents
+# (parentDispatchId / parentAgentId) and handed to resident_manager. Also derives the Worker
+# lifecycle from Orca snapshots, starts Run social scenes and reacts to Bridge connection changes.
+# `live_sessions`/`orca_slots`/`orca_runs`/`orca_connection` stay on the world because camera,
+# social, resident, mock-demo and place modules read them.
+const BRIDGE_DISCONNECTED_STATUS := "브리지 연결 끊김 · Mock 조작은 계속 가능합니다."
+var world: Node2D
+var live_records := {}
+var orca_workers := {}
+var orca_completion_elapsed := {}
+var status_before_bridge_disconnect := ""
+
+
+func tick_orca_completion(delta: float) -> void:
+	for key in orca_completion_elapsed.keys():
+		if not world.orca_slots.has(key):
+			orca_completion_elapsed.erase(key)
+			continue
+		var index: int = world.orca_slots[key]
+		var terminal_status: String = world.registry.status(key)
+		if (terminal_status == "completed" and world.controllers[index].behavior_state == "Working" and world.agents[index].task_state == "completed") or terminal_status in ["failed", "interrupted"]:
+			orca_completion_elapsed[key] += delta
+			if orca_completion_elapsed[key] >= 2.5:
+				release_orca_slot(key)
+
+
+func on_orca_history(history: Dictionary) -> void:
+	world.monitor_panel.set_orca_history(history)
+
+
+func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false) -> void:
+	if connection != "connected":
+		world.restoration.observed.clear()
+		world.riverside.cancel()
+		world.district_rest.cancel()
+	world.orca_connection = connection
+	if connection != "connected":
+		world.guest_visitors.end_momonga_encounter()
+		world.resident_manager.end_resident_greeting()
+		world.social_director.end_social()
+		for key in orca_workers:
+			world.registry.mark_disconnected(key)
+		for key in world.orca_slots:
+			var index: int = world.orca_slots[key]
+			world.controllers[index].clear_assignment()
+			world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+		for key in world.resident_manager.orca_residents:
+			if not orca_workers.has(key):
+				continue
+			world.house_interior.exit(key)
+			world.resident_manager.orca_residents[key].passage_paused = true
+			world.resident_manager.orca_residents[key].set_foraging(false)
+			world.resident_manager.orca_residents[key].set_strolling(false)
+			world.resident_manager.orca_residents[key].route = PackedVector2Array()
+			world.resident_manager.orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
+		world.monitor_panel.set_orca_runs(world.orca_runs, connection)
+		world._refresh_monitor()
+		return
+	world.orca_runs = runs
+	if live_input != world.restoration_fixture_mode:
+		world.restoration.retain_present(runs)
+	for run in runs:
+		if typeof(run) != TYPE_DICTIONARY:
+			continue
+		var task_titles := {}
+		for task in run.get("tasks", []):
+			if typeof(task) == TYPE_DICTIONARY:
+				task_titles[String(task.get("id", ""))] = String(task.get("title", ""))
+		var run_workers: Array = run.get("workers", [])
+		var run_worker_ids := {}
+		for item in run_workers:
+			if typeof(item) == TYPE_DICTIONARY:
+				run_worker_ids[String(item.get("dispatchId", ""))] = true
+		for worker in run_workers:
+			if typeof(worker) != TYPE_DICTIONARY:
+				continue
+			var dispatch_id := String(worker.get("dispatchId", ""))
+			if dispatch_id.is_empty():
+				continue
+			var key := "orca:" + dispatch_id
+			var previous: Dictionary = world.registry.records.get(key, {})
+			var worker_state := String(worker.get("workerState", "unknown"))
+			var outcome := String(worker.get("outcome", "unknown"))
+			var requires_action: bool = bool(worker.get("requiresAction", false))
+			var attention_categories: Array = worker.get("attentionCategories", [])
+			var worker_waiting := worker_state == "blocked" or (requires_action and (attention_categories.has("question") or attention_categories.has("approval") or attention_categories.has("input_required")))
+			var lifecycle := "completed" if outcome == "succeeded" else "failed" if outcome == "failed" or worker_state == "failed" else "interrupted" if outcome in ["stopped", "abandoned", "cancelled"] or worker_state in ["stopped", "abandoned", "cancelled"] else "waiting" if worker_waiting else "running"
+			if previous.get("lifecycle", "") in ["completed", "failed", "interrupted"] and lifecycle != previous.get("lifecycle"):
+				continue
+			var activity := String(worker.get("activity", "unknown"))
+			if not world.STATE_ZONES.has(activity) or activity == "completed":
+				activity = "unknown"
+			var signature := "%s|%s|%s|%s|%s|%s" % [worker_state, worker.get("dispatchStatus", ""), outcome, activity, requires_action, worker.get("attentionCategories", [])]
+			var changed: bool = previous.is_empty() or previous.get("orcaSignature", "") != signature or previous.get("connectionStatus") == "disconnected"
+			var sequence := int(previous.get("eventSequence", 0)) + (1 if changed else 0)
+			var last_event_at := float(worker.get("lastEventAt", 0.0)) if typeof(worker.get("lastEventAt")) in [TYPE_INT, TYPE_FLOAT] else 0.0
+			var event := "worker_completed" if lifecycle == "completed" else "worker_failed" if lifecycle == "failed" else "worker_interrupted" if lifecycle == "interrupted" else "worker_blocked" if lifecycle == "waiting" else "worker_started" if previous.is_empty() else "worker_activity"
+			var task_id := String(worker.get("taskId", ""))
+			var parent_id := String(worker.get("parentDispatchId")) if typeof(worker.get("parentDispatchId")) == TYPE_STRING else ""
+			var run_id := String(run.get("id", ""))
+			var confirmed_child: bool = not run_id.is_empty() and not parent_id.is_empty() and parent_id != dispatch_id and (run_worker_ids.has(parent_id) or (previous.get("worldRole") == "resident" and previous.get("runId") == run_id and previous.get("parentAgentId") == parent_id))
+			var session := {"key": key, "provider": "orca", "sessionId": dispatch_id,
+				"agentId": dispatch_id, "parentAgentId": parent_id if confirmed_child else "",
+				"worldRole": "resident" if confirmed_child else "worker",
+				"projectName": "Orca", "taskTitle": task_titles.get(task_id, ""),
+				"runId": String(run.get("id", "")), "orcaTaskId": task_id, "dispatchId": dispatch_id,
+				"providerSessionId": String(worker.get("sessionId", "")), "orcaSignature": signature,
+				"orcaOutcome": outcome, "orcaWorkerState": worker_state,
+				"orcaRequiresAction": requires_action, "orcaAttentionCategories": worker.get("attentionCategories", []),
+				"state": activity, "currentActivity": activity, "lifecycle": lifecycle,
+				"connected": true, "connectionStatus": "connected", "lastEvent": event,
+				"lastEventAt": last_event_at, "eventSequence": sequence}
+			world.registry.upsert_live(session)
+			if changed and world.live_mode == 0 and live_input != world.restoration_fixture_mode:
+				world.restoration.observe(worker)
+				world.district_rest.rest_point.visible = world.restoration.is_open()
+				world.district_rest.queue_redraw()
+			if world.riverside.owns(key) and not world.riverside.eligible(key):
+				world.riverside.cancel_key(key)
+			if world.district_rest.owns(key) and not world.district_rest.eligible(key):
+				world.district_rest.cancel_key(key)
+			if key in [world.resident_manager.resident_greeting.get("child", ""), world.resident_manager.resident_greeting.get("parent", "")] and not world.resident_manager.resident_greeting_neutral(key):
+				world.resident_manager.end_resident_greeting()
+			if worker_waiting:
+				world.registry.records[key]["taskProgress"]["blockedReason"] = "Orca 조치 필요: " + str(worker.get("attentionCategories", []))
+			orca_workers[key] = worker
+			if world.live_mode == 1:
+				continue
+			if confirmed_child:
+				if world.orca_slots.has(key):
+					if world.social_director.social_scene.get("indices", []).has(world.orca_slots[key]):
+						world.social_director.end_social()
+					release_orca_slot(key)
+				world.resident_manager.update_orca_resident(key, lifecycle, activity)
+				continue
+			if world.orca_slots.has(key):
+				var index: int = world.orca_slots[key]
+				world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+				if lifecycle == "completed" and previous.get("lifecycle") != "completed":
+					world.social_director.social_success_pending[String(run.get("id", ""))] = true
+					if world.social_director.social_scene.get("run_id", "") == String(run.get("id", "")):
+						world.social_director.social_scene.success = true
+				if lifecycle == "completed" and previous.get("lifecycle") != "completed":
+					orca_completion_elapsed[key] = 0.0
+					world.assign_agent_state(index, "completed")
+				elif lifecycle in ["failed", "interrupted"]:
+					if previous.get("lifecycle") != lifecycle:
+						orca_completion_elapsed[key] = 0.0
+						world.controllers[index].clear_assignment()
+				elif lifecycle == "waiting":
+					if world.controllers[index].zone_name != "rest":
+						world.controllers[index].clear_assignment()
+					world.assign_agent_state(index, "idle")
+				elif lifecycle == "running" and world.controllers[index].agent_activity != (activity if activity != "unknown" else "idle"):
+					world.assign_agent_state(index, activity if activity != "unknown" else "idle")
+				elif lifecycle == "running" and activity in ["unknown", "idle", "waiting_approval"] and world.controllers[index].zone_name != "rest":
+					world.controllers[index].clear_assignment()
+					world.assign_agent_state(index, "idle" if activity == "unknown" else activity)
+				continue
+			if lifecycle != "running":
+				continue
+			var has_provider_actor := false
+			for live_key in world.live_sessions:
+				if live_records.get(live_key, {}).get("provider", "") == worker.get("agent", ""):
+					has_provider_actor = true
+					break
+			if has_provider_actor:
+				continue
+			var index := 0
+			while index < mini(world.CHARACTER_CAST.size(), world.agents.size()) and (world.live_sessions.values().has(index) or world.orca_slots.values().has(index)):
+				index += 1
+			if index >= mini(world.CHARACTER_CAST.size(), world.agents.size()):
+				continue
+			if world.monitor_panel.selected_key == world.actor_keys[index]:
+				world.monitor_panel.selected_key = key
+			world.riverside.cancel_key(world.actor_keys[index])
+			world.district_rest.cancel_key(world.actor_keys[index])
+			world.registry.records.erase(world.actor_keys[index])
+			world.orca_slots[key] = index
+			world.actor_keys[index] = key
+			world.controllers[index].clear_assignment()
+			world.agents[index].controlled = false
+			world.registry.records[key]["characterName"] = String(world.agents[index].behavior_profile.display_name)
+			world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+			world.assign_agent_state(index, activity if activity != "unknown" else "idle")
+	# Run membership proves only the social group, never a Provider session or activity.
+	if world.social_director.social_scene.is_empty() and world.social_director.social_cooldown <= 0.0:
+		for run in runs:
+			var run_id := String(run.get("id", ""))
+			if run_id.is_empty() or world.social_director.social_seen_runs.has(run_id):
+				continue
+			var idle_indices := []
+			for key in world.orca_slots:
+				var index: int = world.orca_slots[key]
+				if world.registry.records.get(key, {}).get("runId", "") == run_id and world.social_director.social_available(index):
+					idle_indices.append(index)
+			if idle_indices.size() >= 2:
+				world.social_director.social_seen_runs[run_id] = true
+				world.social_director.start_social(idle_indices.slice(0, 3), run_id)
+				break
+	world.resident_manager.tick_resident_greeting(0.0, false)
+	world.monitor_panel.set_orca_runs(world.orca_runs, connection)
+	refresh_live_list()
+	world._refresh_monitor()
+	world.camera_director.update_companion_indicators()
+
+
+func release_orca_slot(key: String) -> void:
+	world.riverside.cancel_key(key)
+	world.district_rest.cancel_key(key)
+	if not world.orca_slots.has(key):
+		return
+	if world.resident_manager.resident_greeting.get("parent", "") == key:
+		world.resident_manager.end_resident_greeting()
+	var index: int = world.orca_slots[key]
+	if world.guest_visitors.momonga_encounter.get("index", -1) == index:
+		world.guest_visitors.end_momonga_encounter()
+	world.camera_director.forget_slot(key)
+	world.orca_slots.erase(key)
+	orca_completion_elapsed.erase(key)
+	world.controllers[index].clear_assignment()
+	world.actor_keys[index] = world.registry.upsert_mock(index)
+	world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+	world.agents[index].controlled = index == 0
+	world.assign_agent_state(index, "idle")
+
+
+func on_live_session(session: Dictionary) -> void:
+	var key := String(session.get("key", ""))
+	if key.is_empty():
+		return
+	if live_records.has(key):
+		var sequence := int(session.get("eventSequence", 0))
+		var previous_sequence := int(live_records[key].get("eventSequence", 0))
+		if sequence < previous_sequence or (sequence == previous_sequence and world.registry.status(key) != "disconnected"):
+			return
+	# Claude hooks provide the child identity; never join it to an Orca dispatch.
+	var is_child: bool = session.get("provider") == "claude" and not String(session.get("agentId", "")).strip_edges().is_empty() and not String(session.get("parentAgentId", "")).strip_edges().is_empty()
+	if is_child:
+		session = session.duplicate(true)
+		session["worldRole"] = "resident"
+	world.registry.upsert_live(session)
+	if world.riverside.owns(key):
+		if world.riverside.eligible(key):
+			live_records[key] = session
+			return
+		world.riverside.cancel_key(key)
+	if world.district_rest.owns(key):
+		if world.district_rest.eligible(key):
+			live_records[key] = session
+			return
+		world.district_rest.cancel_key(key)
+	if world.guest_visitors.momonga_encounter.get("key", "") == key and not world._confirmed_live_npc_idle(int(world.guest_visitors.momonga_encounter.index)):
+		world.guest_visitors.end_momonga_encounter()
+	if is_child:
+		live_records[key] = session
+		if world.live_sessions.has(key):
+			release_live_session(key)
+		if world.live_mode != 1:
+			var lifecycle := String(session.get("lifecycle", "running"))
+			var activity := String(session.get("currentActivity", session.get("state", "unknown")))
+			if not world.STATE_ZONES.has(activity) or activity == "completed":
+				activity = "unknown"
+			if session.get("lastEvent") == "session_end" or lifecycle in ["completed", "failed", "interrupted"] or bool(session.get("connected", false)):
+				world.resident_manager.update_orca_resident(key, lifecycle, activity)
+			else:
+				world.resident_manager.disconnect_live_resident(key)
+		refresh_live_list()
+		world._refresh_monitor()
+		return
+	if not bool(session.get("connected", false)):
+		live_records[key] = session
+		if world.live_sessions.has(key):
+			var ended_index: int = world.live_sessions[key]
+			world.controllers[ended_index].clear_assignment()
+			world.agent_labels[ended_index].text = "Agent %d [Live 연결 끊김]" % (ended_index + 1)
+		refresh_live_list()
+		world._refresh_monitor()
+		return
+	live_records[key] = session
+	refresh_live_list()
+	if world.live_mode == 1:
+		return
+	if not world.live_sessions.has(key):
+		for orca_key in world.orca_slots:
+			if orca_workers.get(orca_key, {}).get("agent", "") == session.get("provider", ""):
+				# Orca does not expose a proven provider session ID here; keep both records, one character.
+				world._refresh_monitor()
+				return
+	var index: int
+	if world.live_sessions.has(key):
+		index = world.live_sessions[key]
+	else:
+		index = 0
+		while world.live_sessions.values().has(index) or world.orca_slots.values().has(index):
+			index += 1
+		if index >= world.CHARACTER_CAST.size():
+			world._refresh_monitor()
+			return
+		if world.monitor_panel != null and world.monitor_panel.selected_key == world.actor_keys[index]:
+			world.monitor_panel.selected_key = key
+		world.riverside.cancel_key(world.actor_keys[index])
+		world.district_rest.cancel_key(world.actor_keys[index])
+		world.registry.records.erase(world.actor_keys[index])
+		world.live_sessions[key] = index
+		world.actor_keys[index] = key
+		world.controllers[index].clear_assignment()
+		world.agents[index].controlled = false
+		world.registry.records[key]["characterName"] = "%s Agent %d" % [world.agents[index].behavior_profile.display_name, index + 1]
+	var state := String(session.get("state", "idle"))
+	if not world.STATE_ZONES.has(state) or state == "unknown":
+		world._refresh_monitor()
+		return
+	world.agent_labels[index].text = "%s Live %s" % [world.agents[index].behavior_profile.display_name, state]
+	world.controllers[index].request_activity(state, world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
+	if String(session.get("testResult", "")) in ["passed", "failed"]:
+		world.controllers[index].apply_verified_test_result(String(session.testResult), int(session.get("eventSequence", 0)))
+	world._refresh_monitor()
+
+
+func on_bridge_connection(connected: bool) -> void:
+	if not connected:
+		world.restoration.observed.clear()
+		world.riverside.cancel()
+		world.district_rest.cancel()
+	world.bridge_status_label.text = "브리지 연결됨" if connected else "연결 실패: 로컬 브리지 %s" % world.LIVE_BRIDGE.bridge_endpoint()
+	if connected and world.status_label.text == BRIDGE_DISCONNECTED_STATUS:
+		world.status_label.text = status_before_bridge_disconnect
+		status_before_bridge_disconnect = ""
+	if not connected:
+		world.guest_visitors.end_momonga_encounter()
+		world.resident_manager.end_resident_greeting()
+		if world.status_label.text != BRIDGE_DISCONNECTED_STATUS:
+			status_before_bridge_disconnect = world.status_label.text
+		world.orca_connection = "disconnected"
+		for key in orca_workers:
+			world.registry.mark_disconnected(key)
+		for key in world.orca_slots:
+			var orca_index: int = world.orca_slots[key]
+			world.controllers[orca_index].clear_assignment()
+			world.agent_labels[orca_index].text = String(world.agents[orca_index].behavior_profile.display_name)
+		for key in world.resident_manager.orca_residents:
+			world.house_interior.exit(key)
+			world.resident_manager.orca_residents[key].passage_paused = true
+			world.resident_manager.orca_residents[key].set_foraging(false)
+			world.resident_manager.orca_residents[key].set_strolling(false)
+			world.resident_manager.orca_residents[key].route = PackedVector2Array()
+			world.resident_manager.orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
+		world.monitor_panel.set_orca_runs(world.orca_runs, world.orca_connection)
+		for key in live_records:
+			world.registry.mark_disconnected(key)
+		for key in world.live_sessions:
+			var index: int = world.live_sessions[key]
+			world.registry.mark_disconnected(key)
+			world.controllers[index].clear_assignment()
+			world.agent_labels[index].text = "Agent %d [Live 연결 끊김]" % (index + 1)
+		world.status_label.text = BRIDGE_DISCONNECTED_STATUS
+	refresh_live_list()
+	world._refresh_monitor()
+
+
+func on_live_snapshot(active_keys: Array) -> void:
+	for key in live_records.keys():
+		if not active_keys.has(key):
+			world.registry.mark_disconnected(key)
+			world.resident_manager.disconnect_live_resident(key)
+	for key in world.live_sessions.keys():
+		if not active_keys.has(key):
+			var index: int = world.live_sessions[key]
+			world.controllers[index].clear_assignment()
+			world.agent_labels[index].text = "Agent %d [Live 연결 끊김]" % (index + 1)
+	refresh_live_list()
+	world._refresh_monitor()
+
+
+func refresh_live_list() -> void:
+	if world.live_list_label == null:
+		return
+	if live_records.is_empty():
+		world.live_list_label.text = "실제 세션 없음"
+		return
+	var lines := PackedStringArray()
+	for key in live_records:
+		var session: Dictionary = live_records[key]
+		lines.append("%s · %s · %s\n마지막: %s" % [String(session.get("provider", "")), String(session.get("currentActivity", session.get("state", "unknown"))), world.registry.status(key), String(session.get("lastEvent", ""))])
+	world.live_list_label.text = "\n".join(lines)
+
+
+func release_live_session(key: String) -> void:
+	world.riverside.cancel_key(key)
+	world.district_rest.cancel_key(key)
+	if not world.live_sessions.has(key):
+		return
+	var index: int = world.live_sessions[key]
+	if world.guest_visitors.momonga_encounter.get("index", -1) == index:
+		world.guest_visitors.end_momonga_encounter()
+	world.live_sessions.erase(key)
+	world.controllers[index].clear_assignment()
+	if world.monitor_panel != null and world.monitor_panel.selected_key == key:
+		world.monitor_panel.selected_key = "mock:%d" % index
+	world.actor_keys[index] = world.registry.upsert_mock(index)
+	world.agent_labels[index].text = "Agent %d [Mock]" % (index + 1)
+	world.agents[index].controlled = index == 0

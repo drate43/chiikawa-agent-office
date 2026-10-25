@@ -27,7 +27,7 @@ func _run() -> void:
 		_event("ctx_a", "first_observed", "running", "ready", "in_progress", "2026-10-24T01:00:00Z"),
 		_event("ctx_b", "first_observed", "unknown", null, null, "2026-10-24T01:00:01Z"),
 		_event("ctx_a", "state_changed", "completed", "succeeded", "succeeded", "2026-10-24T01:00:02Z")]
-	world._on_orca_history({"entries": entries, "pollingGaps": [{"startedAt": "2026-10-24T01:00:03Z", "endedAt": null}]})
+	world.agent_slots.on_orca_history({"entries": entries, "pollingGaps": [{"startedAt": "2026-10-24T01:00:03Z", "endedAt": null}]})
 	if panel.history_list.item_count != 3 or panel.history_indices != [0, 1, 2] or panel.history_detail.text.find("Worker: ctx_a") == -1:
 		_fail("Chronological History list or first selection is wrong")
 		return

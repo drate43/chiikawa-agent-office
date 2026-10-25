@@ -178,7 +178,7 @@ func _run() -> void:
 		resident.position = resident.stroll_anchor
 		resident.zone_name = "hamlet"
 		_check(pantry.start(A), "status starts " + interruption)
-		if interruption == "disconnect": world._on_orca_snapshot([], "disconnected")
+		if interruption == "disconnect": world.agent_slots.on_orca_snapshot([], "disconnected")
 		else:
 			if interruption == "approval": run.workers[1].requiresAction = true
 			else: run.workers[1].outcome = "succeeded" if interruption == "completed" else interruption

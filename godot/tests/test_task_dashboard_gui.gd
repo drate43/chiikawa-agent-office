@@ -12,7 +12,7 @@ func _run() -> void:
 	var world: Node = main.get_node("World")
 	await create_timer(0.5).timeout
 	var now := Time.get_unix_time_from_system() * 1000.0
-	world._on_live_session({"key": "codex:dashboard-gui", "provider": "codex", "sessionId": "dashboard-gui",
+	world.agent_slots.on_live_session({"key": "codex:dashboard-gui", "provider": "codex", "sessionId": "dashboard-gui",
 		"projectName": "chiikawa_agent_office", "state": "testing", "currentActivity": "testing",
 		"lifecycle": "running", "connected": true, "connectionStatus": "connected",
 		"lastEvent": "plan", "lastEventAt": now, "eventSequence": 1,

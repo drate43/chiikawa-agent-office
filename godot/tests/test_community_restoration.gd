@@ -23,7 +23,7 @@ func _worker(id: String, outcome: String = "in_progress", state: String = "ready
 
 
 func _snapshot(worker: Dictionary) -> void:
-	world._on_orca_snapshot([{"id": "task80-fixture", "workers": [worker]}], "connected")
+	world.agent_slots.on_orca_snapshot([{"id": "task80-fixture", "workers": [worker]}], "connected")
 
 
 func _run() -> void:
@@ -83,7 +83,7 @@ func _run() -> void:
 	_check(not world.expanded_map and not world.district_rest.visible, "default map hides site")
 	world.set_map_comparison(true)
 	world.camera.zoom = Vector2.ONE
-	world._on_live_session(_session(1))
+	world.agent_slots.on_live_session(_session(1))
 	var actor = world.agents[0]
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
@@ -93,7 +93,7 @@ func _run() -> void:
 	_check(not world.district_rest.start("codex:district") and world.district_rest.rest_point.reserved_by == -1 and not world.district_rest.rest_point.visible, "closed site denies all reservations")
 	await _capture("under-repair", world.district_rest.rest_point)
 	_snapshot(_worker("historical", "succeeded", "completed"))
-	world._on_orca_history({"entries": [
+	world.agent_slots.on_orca_history({"entries": [
 		{"entityType": "worker", "runId": "past-run", "dispatchId": "history-only-a", "outcome": "succeeded", "lifecycle": "completed", "eventType": "worker_completed"},
 		{"entityType": "worker", "runId": "past-run", "dispatchId": "history-only-b", "outcome": "succeeded", "lifecycle": "completed", "eventType": "worker_completed"}]})
 	_check(world.monitor_panel.orca_history.entries.size() == 2 and world.restoration.credited.is_empty(), "real history payload remains display-only")
@@ -132,13 +132,13 @@ func _run() -> void:
 	world.camera.zoom = Vector2.ONE
 	var gap := _worker("gap")
 	_snapshot(gap)
-	world._on_orca_snapshot([], "disconnected")
+	world.agent_slots.on_orca_snapshot([], "disconnected")
 	gap.outcome = "succeeded"
 	_snapshot(gap)
 	_check(world.restoration.credited.size() == 1, "reconnect terminal replay fails closed")
 	var missing := _worker("missing")
 	_snapshot(missing)
-	world._on_orca_snapshot([], "connected")
+	world.agent_slots.on_orca_snapshot([], "connected")
 	missing.outcome = "succeeded"
 	_snapshot(missing)
 	_check(world.restoration.credited.size() == 1, "disappeared dispatch cannot credit from later terminal replay")
@@ -153,7 +153,7 @@ func _run() -> void:
 	_check(world.restoration.is_open() and world.restoration.credited == ["success-a", "success-b"] and world.district_rest.rest_point.visible, "second distinct success opens existing RestSpot")
 	_check(not FileAccess.file_exists(LEDGER + ".live.cfg"), "fixture never saves Live progress")
 	await _capture("open", world.district_rest.rest_point)
-	world._on_live_session(_session(2))
+	world.agent_slots.on_live_session(_session(2))
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
 	actor.clear_reaction()
@@ -163,7 +163,7 @@ func _run() -> void:
 	# Existing child relationship, entrance and reservation; no inferred provider mapping.
 	var run := {"id": "rest-resident", "workers": [_worker("rest-parent"), _worker("rest-child")]}
 	run.workers[1].parentDispatchId = "rest-parent"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:rest-child"]
 	for frame in range(1800):
 		await physics_frame

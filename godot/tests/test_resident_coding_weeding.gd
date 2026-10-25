@@ -14,7 +14,7 @@ func _initialize() -> void:
 	call_deferred("_run_gui" if "--gui" in OS.get_cmdline_user_args() else "_run")
 
 func _snapshot() -> void:
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
@@ -120,9 +120,9 @@ func _run() -> void:
 			child.activity = "unknown"
 			_snapshot()
 		elif cancel == "disconnect":
-			world._on_orca_snapshot([], "disconnected")
+			world.agent_slots.on_orca_snapshot([], "disconnected")
 		else:
-			world._on_bridge_connection(false)
+			world.agent_slots.on_bridge_connection(false)
 		assert(point.reserved_by == -1 and point.work_tween == null)
 		assert(resident.forage_tween == null and resident.body_offset == Vector2.ZERO)
 	child.requiresAction = false
@@ -218,7 +218,7 @@ func _run_gui() -> void:
 		{"dispatchId": "weed_gui_parent", "workerState": "ready", "activity": "coding"},
 		{"dispatchId": "weed_gui_two", "workerState": "ready", "activity": "coding"},
 		{"dispatchId": "weed_gui_three", "workerState": "ready", "activity": "coding"}, child]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:weed_gui_child"]
 	world.camera.zoom = Vector2.ONE * 1.45
 	var origin: Vector2 = resident.position

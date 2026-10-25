@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _snapshot() -> void:
-	world._on_orca_snapshot([{"id": "tour_fixture", "tasks": [], "workers": workers}], "connected")
+	world.agent_slots.on_orca_snapshot([{"id": "tour_fixture", "tasks": [], "workers": workers}], "connected")
 
 
 func _run() -> void:
@@ -147,7 +147,7 @@ func _run() -> void:
 	world.camera_director.update_auto_camera_tour(10.0)
 	_expect(world.camera_director.auto_camera_tour and world.camera.global_position == empty_position, "Starting empty tour moved camera")
 	for key in world.orca_slots.keys():
-		world._release_orca_slot(key)
+		world.agent_slots.release_orca_slot(key)
 	workers = [{"dispatchId": "tour_new", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]
 	_snapshot()
 	world.camera_director.update_auto_camera_tour(0.1)
@@ -158,7 +158,7 @@ func _run() -> void:
 	_expect(world.camera_director.tour_worker_keys() == ["orca:tour_new", "orca:tour_added"] and world.camera_director.tour_target_key == "orca:tour_new", "Adding Worker reordered slots or interrupted current dwell")
 	world.camera_director.update_auto_camera_tour(10.0)
 	_expect(world.camera_director.tour_target_key == "orca:tour_added", "Added Worker was not visited")
-	world._on_orca_snapshot([], "disconnected")
+	world.agent_slots.on_orca_snapshot([], "disconnected")
 	var disconnected_position: Vector2 = world.camera.global_position
 	world.camera_director.update_auto_camera_tour(10.0)
 	_expect(world.camera_director.tour_target_key.is_empty() and world.camera.global_position == disconnected_position, "Disconnected Worker still moved camera")

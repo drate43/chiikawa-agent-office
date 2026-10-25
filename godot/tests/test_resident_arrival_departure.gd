@@ -18,7 +18,7 @@ func _expect(condition: bool, message: String) -> void:
 		push_error("TASK68 FAIL: " + message)
 
 func _snapshot() -> void:
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _walk(resident, phase: String) -> void:
 	for _tick in range(1000):
@@ -55,7 +55,7 @@ func _run() -> void:
 	_expect(world.resident_manager.orca_residents[KEY] == resident and resident.passage_route == passage, "Duplicate snapshot restarted arrival")
 	resident._process(0.2)
 	var frozen: Vector2 = resident.position
-	world._on_orca_snapshot([], "disconnected")
+	world.agent_slots.on_orca_snapshot([], "disconnected")
 	resident._process(10.0)
 	_expect(resident.position == frozen and resident.passage_paused, "Disconnect did not freeze arrival")
 	_snapshot()
@@ -80,7 +80,7 @@ func _run() -> void:
 	passage = resident.passage_route.duplicate()
 	_snapshot()
 	_expect(resident.passage_route == passage, "Duplicate terminal snapshot restarted exit")
-	world._on_bridge_connection(false)
+	world.agent_slots.on_bridge_connection(false)
 	frozen = resident.position
 	resident._process(10.0)
 	_expect(resident.position == frozen, "Bridge outage did not freeze exit")
@@ -107,7 +107,7 @@ func _run() -> void:
 	_expect(not world.resident_manager.orca_residents.has("orca:task68_unrelated"), "Guessed provider/parent relationship")
 	# Claude explicit session_end is terminal departure, never successful completion.
 	var session := {"key": "claude:task68", "provider": "claude", "agentId": "child68", "parentAgentId": "parent68", "sessionId": "task68", "eventSequence": 1, "currentActivity": "researching", "state": "researching", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "tool_started"}
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	var claude = world.resident_manager.orca_residents[session.key]
 	claude.set_process(false)
 	_expect(not claude.foraging_enabled, "Work stole arrival movement")
@@ -118,10 +118,10 @@ func _run() -> void:
 	session.lifecycle = "disconnected"
 	session.connected = false
 	session.connectionStatus = "disconnected"
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	_expect(claude.passage_phase == "departing" and world.registry.status(session.key) != "completed", "Claude end invented success")
 	_walk(claude, "departing")
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	_expect(not world.resident_manager.orca_residents.has(session.key), "Claude duplicate end respawned")
 	# Both existing entrances blocked: do not cross their obstacle clearance.
 	child.dispatchId = "task68_blocked"

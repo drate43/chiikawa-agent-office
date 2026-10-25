@@ -31,9 +31,9 @@ func _run() -> void:
 	var parent := _session("fixture_parent")
 	var child := _session("fixture_parent:fixture_child", "fixture_child", "fixture_parent")
 	var key: String = child.key
-	world._on_live_session(parent.duplicate(true))
+	world.agent_slots.on_live_session(parent.duplicate(true))
 	var parent_slot: int = world.live_sessions[parent.key]
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.live_sessions.size() == 1 and not world.live_sessions.has(key), "Child consumed a canon slot")
 	_expect(world.agents.size() == 3 and world.controllers.size() == 3, "Child expanded canon actors")
 	_expect(world.resident_manager.orca_residents.has(key), "Child did not enter the temporary resident system")
@@ -46,66 +46,66 @@ func _run() -> void:
 	_expect(world.registry.records[key].worldRole == "resident", "Registry role is missing")
 	_expect(resident.zone_name == "hamlet" and resident.strolling, "Unknown activity did not stay neutral")
 	var history_size: int = world.registry.recent(key).size()
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.resident_manager.orca_residents[key] == resident and world.registry.recent(key).size() == history_size, "Duplicate event changed resident/history")
 	_expect(world._select_actor_at(resident.global_position + Vector2(0, -24)) and world.monitor_panel.selected_key == key, "Click did not select child detail")
 	_expect(world.monitor_panel.detail.text.contains("부모: fixture_parent") and world.monitor_panel.detail.text.contains("에이전트: fixture_child") and world.monitor_panel.detail.text.contains("임시 주민"), "Detail lost observed identity")
 	world.monitor_panel.show_agent(parent.key)
 	_expect(world.monitor_panel.detail.text.contains("자식: fixture_child"), "Parent detail lost child link")
 	# An Orca-only outage cannot stop an independently connected Claude child.
-	world._on_orca_snapshot([], "disconnected")
+	world.agent_slots.on_orca_snapshot([], "disconnected")
 	_expect(resident.strolling and world.registry.records[key].connected, "Orca outage changed Claude resident")
 	child.eventSequence = 2
 	child.lastEvent = "tool_started"
 	child.state = "coding"
 	child.currentActivity = "coding"
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(resident.zone_name == "meadow" and not resident.route.is_empty(), "Observed coding did not route to work")
 	world.camera_director.follow_selected = false
-	world._on_live_snapshot([parent.key])
+	world.agent_slots.on_live_snapshot([parent.key])
 	_expect(world.resident_manager.orca_residents[key] == resident and resident.route.is_empty() and world.registry.status(key) == "disconnected" and world.registry.records[key].lifecycle == "running", "Missing snapshot invented an outcome or kept moving")
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.resident_manager.orca_residents[key] == resident and not resident.route.is_empty() and world.registry.status(key) != "disconnected", "Same-sequence reconnect failed")
-	world._on_bridge_connection(false)
+	world.agent_slots.on_bridge_connection(false)
 	_expect(resident.route.is_empty() and world.registry.status(key) == "disconnected", "Bridge disconnect left child active")
-	world._on_live_session(parent.duplicate(true))
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(parent.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.resident_manager.orca_residents[key] == resident and not resident.route.is_empty(), "Bridge reconnect duplicated or froze child")
 	child.eventSequence = 3
 	child.lifecycle = "waiting"
 	child.state = "waiting_approval"
 	child.currentActivity = "waiting_approval"
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(not resident.strolling and resident.zone_name == "hamlet" and resident.status_label.text.contains("조치 필요"), "Approval did not stop work/stroll")
 	# Late relationship metadata releases a previously assigned child slot.
 	var late := _session("fixture_late")
-	world._on_live_session(late.duplicate(true))
+	world.agent_slots.on_live_session(late.duplicate(true))
 	_expect(world.live_sessions.has(late.key), "Ordinary Claude session did not get a canon slot")
 	late.eventSequence = 2
 	late.agentId = "fixture_late_child"
 	late.parentAgentId = "fixture_parent"
-	world._on_live_session(late.duplicate(true))
+	world.agent_slots.on_live_session(late.duplicate(true))
 	_expect(not world.live_sessions.has(late.key) and world.resident_manager.orca_residents.has(late.key) and world.live_sessions[parent.key] == parent_slot, "Late metadata moved parent or retained child slot")
 	_expect(world.resident_manager.orca_residents[late.key].placement_index != resident.placement_index, "Two children overlap their placement")
 	# A same-provider Orca record stays independent and cannot suppress a Claude child.
 	var run := {"id": "fixture_orca_run", "workers": [
 		{"dispatchId": "fixture_orca_parent", "agent": "claude", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "fixture_orca_child", "parentDispatchId": "fixture_orca_parent", "agent": "claude", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var sibling := _session("fixture_parent:fixture_sibling", "fixture_sibling", "fixture_parent")
-	world._on_live_session(sibling.duplicate(true))
+	world.agent_slots.on_live_session(sibling.duplicate(true))
 	_expect(world.resident_manager.orca_residents.has(sibling.key) and world.resident_manager.orca_residents.has("orca:fixture_orca_child") and world.registry.records.has(parent.key) and world.registry.records.has("orca:fixture_orca_parent"), "Provider and Orca records were merged or suppressed")
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
 	mode.select(1)
 	mode.item_selected.emit(1)
 	_expect(world.resident_manager.orca_residents.is_empty() and world.registry.status(key) == "disconnected", "Mock mode retained a Live child")
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.resident_manager.orca_residents.is_empty(), "Mock incoming event spawned a resident")
 	mode.select(0)
 	mode.item_selected.emit(0)
-	world._on_live_session(parent.duplicate(true))
-	world._on_live_session(child.duplicate(true))
-	world._on_live_session(sibling.duplicate(true))
+	world.agent_slots.on_live_session(parent.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(sibling.duplicate(true))
 	_expect(world.resident_manager.orca_residents.has(key) and world.live_sessions.has(parent.key), "Live mode did not restore parent and child")
 	# Optional GUI evidence uses these synthetic sessions, never a Live E2E claim.
 	if OS.get_cmdline_user_args().has("--fixture-gui"):
@@ -126,32 +126,32 @@ func _run() -> void:
 	child.lifecycle = "disconnected"
 	child.connected = false
 	child.connectionStatus = "disconnected"
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	if not _finish_passage(world.resident_manager.orca_residents[key], "departing"):
 		return
 	_expect(not world.resident_manager.orca_residents.has(key) and world.registry.records[key].lifecycle == "disconnected" and world.registry.status(key) != "completed", "session_end invented success or retained resident")
-	world._on_live_session(child.duplicate(true))
+	world.agent_slots.on_live_session(child.duplicate(true))
 	var stale := child.duplicate(true)
 	stale.eventSequence = 3
 	stale.lastEvent = "tool_started"
 	stale.lifecycle = "running"
 	stale.connected = true
-	world._on_live_session(stale.duplicate(true))
+	world.agent_slots.on_live_session(stale.duplicate(true))
 	_expect(not world.resident_manager.orca_residents.has(key), "Stale event respawned ended child")
 	_expect(world.live_sessions.has(parent.key), "Child end released parent")
 	for lifecycle in ["completed", "failed", "interrupted"]:
 		var terminal := _session("fixture_" + lifecycle, "child_" + lifecycle, "fixture_parent")
-		world._on_live_session(terminal.duplicate(true))
+		world.agent_slots.on_live_session(terminal.duplicate(true))
 		terminal.eventSequence = 2
 		terminal.lifecycle = lifecycle
 		terminal.lastEvent = "turn_" + lifecycle
-		world._on_live_session(terminal.duplicate(true))
+		world.agent_slots.on_live_session(terminal.duplicate(true))
 		if lifecycle == "completed" and not _finish_passage(world.resident_manager.orca_residents[terminal.key], "departing"):
 			return
 		_expect(not world.resident_manager.orca_residents.has(terminal.key) and world.registry.records[terminal.key].lifecycle == lifecycle, "Explicit terminal lifecycle was changed or retained")
 	for identity in [["agent_only", ""], ["", "parent_only"]]:
 		var unconfirmed := _session("fixture_unconfirmed_" + identity[0] + identity[1], identity[0], identity[1])
-		world._on_live_session(unconfirmed)
+		world.agent_slots.on_live_session(unconfirmed)
 		_expect(not world.resident_manager.orca_residents.has(unconfirmed.key), "Incomplete child identity was treated as a resident")
 	if failures == 0:
 		print("CLAUDE CHILD RESIDENT PASS: parent/child slots, click/detail, duplicates, activity, disconnect/reconnect, session_end, outcomes, Mock/Live, independent Orca residents")

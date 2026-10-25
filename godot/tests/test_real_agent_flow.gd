@@ -21,8 +21,8 @@ func _run() -> void:
 		initial_positions.append(actor.global_position)
 	while Time.get_ticks_msec() < deadline:
 		await create_timer(0.05).timeout
-		for key in world.live_records:
-			var record: Dictionary = world.live_records[key]
+		for key in world.agent_slots.live_records:
+			var record: Dictionary = world.agent_slots.live_records[key]
 			if record.get("provider") == provider and record.get("currentActivity") == activity:
 				var index: int = world.live_sessions.get(key, -1)
 				if index < 0:

@@ -25,14 +25,14 @@ func _run() -> void:
 		var run := {"id": run_id, "objective": "fixture only", "derivedStatus": "running",
 			"tasks": [{"id": "task_churn_%d" % cycle, "title": "fixture", "status": "dispatched"}],
 			"workers": workers}
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		var assigned_slots: Array = world.orca_slots.values()
 		if assigned_slots.size() != 3 or assigned_slots[0] == assigned_slots[1] or assigned_slots[0] == assigned_slots[2] or assigned_slots[1] == assigned_slots[2]:
 			_fail("Three slots were not assigned in cycle %d" % cycle)
 			return
 		var sequence: int = world.registry.records[keys[0]].eventSequence
 		for _repeat in range(5):
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 		if world.registry.records[keys[0]].eventSequence != sequence:
 			_fail("Duplicate snapshot accumulated events in cycle %d" % cycle)
 			return
@@ -46,7 +46,7 @@ func _run() -> void:
 			worker["workerState"] = "succeeded"
 			worker["dispatchStatus"] = "completed"
 			worker["outcome"] = "succeeded"
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		for key in keys:
 			var index: int = world.orca_slots[key]
 			var actor: Node = world.agents[index]
@@ -66,7 +66,7 @@ func _run() -> void:
 			worker["workerState"] = "ready"
 			worker["dispatchStatus"] = "dispatched"
 			worker["outcome"] = "in_progress"
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		if not world.orca_slots.is_empty() or world.registry.status(keys[0]) != "completed":
 			_fail("Stale status resurrected a Worker in cycle %d" % cycle)
 			return

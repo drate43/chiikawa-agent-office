@@ -16,7 +16,7 @@ func _run() -> void:
 	var run := {"id": "run_mouse_poc", "workers": [
 		{"dispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "ctx_mouse_child", "parentDispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_mouse_child"
 	var resident = world.resident_manager.orca_residents[key]
 	resident.set_process(false)

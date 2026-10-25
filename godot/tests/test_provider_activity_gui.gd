@@ -29,7 +29,7 @@ func _run() -> void:
 		"connected": true, "connectionStatus": "connected", "lastEvent": "tool_started",
 		"lastEventAt": Time.get_unix_time_from_system() * 1000.0, "eventSequence": 1,
 		"activitySource": {"event": "tool_started", "provider": "codex", "sessionId": "fixture-provider", "observedAt": Time.get_unix_time_from_system() * 1000.0}}
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	if not world.live_sessions.has(key):
 		_fail("Fixture Provider session did not receive a character")
 		return
@@ -48,7 +48,7 @@ func _run() -> void:
 		session.eventSequence += 1
 		session.lastEvent = "tool_failed" if result == "failed" else "tool_completed"
 		session.testResult = result
-		world._on_live_session(session.duplicate(true))
+		world.agent_slots.on_live_session(session.duplicate(true))
 		if result == "failed":
 			var point = controller.action_point
 			actor.route.clear()
@@ -64,7 +64,7 @@ func _run() -> void:
 	session.erase("testResult")
 	session.eventSequence += 1
 	session.lastEvent = "tool_completed"
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	if actor.reaction_kind in ["test_passed", "test_failed"] or controller.current_animation in ["exam_passed", "exam_failed"]:
 		_fail("Unknown result reused a verified test reaction")
 		return
@@ -75,7 +75,7 @@ func _run() -> void:
 	session.lifecycle = "completed"
 	session.activitySource = {"event": "turn_completed", "provider": "codex", "sessionId": "fixture-provider"}
 	controller.dwell_remaining = 0.0
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	controller._process(2.0)
 	if controller.agent_activity != "completed" or controller.action_point == null or controller.zone_name != "central":
 		_fail("Testing to Completed did not select the reward action")
@@ -87,14 +87,14 @@ func _run() -> void:
 	session.lifecycle = "running"
 	session.activitySource = {"event": "tool_started", "provider": "codex", "sessionId": "fixture-provider"}
 	controller.dwell_remaining = 0.0
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	controller._process(2.0)
 	session.eventSequence += 1
 	session.state = "debugging"
 	session.currentActivity = "debugging"
 	session.activitySource = {"event": "tool_started", "provider": "codex", "sessionId": "fixture-provider"}
 	controller.dwell_remaining = 0.0
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	controller._process(2.0)
 	controller.dwell_remaining = 0.0
 	controller._process(2.0)

@@ -39,7 +39,7 @@ func _fixture(target: int = 0, visitor: String = "shisa") -> void:
 	mode.item_selected.emit(1)
 	world.live_mode = 0
 	for index in range(3):
-		world._on_live_session(_session(index, "idle" if index == target else "coding", "session_idle" if index == target else "tool_started", "waiting" if index == target else "running"))
+		world.agent_slots.on_live_session(_session(index, "idle" if index == target else "coding", "session_idle" if index == target else "tool_started", "waiting" if index == target else "running"))
 	world.controllers[target].clear_assignment()
 	world.controllers[target].agent_activity = "idle"
 	world.agents[target].clear_reaction()
@@ -129,7 +129,7 @@ func _run() -> void:
 			"approval": session.merge({"currentActivity": "waiting_approval", "lastEvent": "approval"}, true)
 			"disconnected": session.merge({"connected": false, "connectionStatus": "disconnected"}, true)
 			"claude_stop": session.merge({"provider": "claude", "lastEvent": "turn_completed", "lifecycle": "completed"}, true)
-			"released": world._release_live_session(session.key)
+			"released": world.agent_slots.release_live_session(session.key)
 			"no_visitor": world.guest_visitors.stop_shisa_guest_demo()
 			"hidden": world.guest_visitors.shisa_guest.hide()
 		if invalid != "released":
@@ -144,20 +144,20 @@ func _run() -> void:
 				# Only cancellation uses phase fixtures; normal travel above uses physics.
 				world.guest_visitors.momonga_encounter.phase = phase
 				match interruption:
-					"coding": world._on_live_session(_session(index, "coding", "tool_started", "running", 2))
-					"unknown": world._on_live_session(_session(index, "unknown", "turn_started", "running", 2))
-					"approval": world._on_live_session(_session(index, "waiting_approval", "approval", "waiting", 2))
-					"disconnect": world._on_bridge_connection(false)
+					"coding": world.agent_slots.on_live_session(_session(index, "coding", "tool_started", "running", 2))
+					"unknown": world.agent_slots.on_live_session(_session(index, "unknown", "turn_started", "running", 2))
+					"approval": world.agent_slots.on_live_session(_session(index, "waiting_approval", "approval", "waiting", 2))
+					"disconnect": world.agent_slots.on_bridge_connection(false)
 					"social": world.social_director.social_scene = {"indices": [index], "phase": "greet"}
 					"pending": world.controllers[index].pending_activity = "testing"
-					"release": world._release_live_session(world.actor_keys[index])
+					"release": world.agent_slots.release_live_session(world.actor_keys[index])
 				world.guest_visitors.tick_momonga_encounter(0.0)
 				_check(world.guest_visitors.momonga_encounter.is_empty(), "cancel slot %d %s %s" % [index, phase, interruption])
 				if interruption == "coding":
 					_check(world.controllers[index].pending_activity == "coding" or world.controllers[index].agent_activity == "coding", "new task preserved")
 	# Two confirmed idles still share the existing single encounter reservation.
 	await _fixture(1)
-	world._on_live_session(_session(2, "idle", "session_idle", "waiting", 2))
+	world.agent_slots.on_live_session(_session(2, "idle", "session_idle", "waiting", 2))
 	world.controllers[2].clear_assignment()
 	world.controllers[2].agent_activity = "idle"
 	world.agents[2].clear_reaction()
@@ -170,8 +170,8 @@ func _run() -> void:
 	for state in ["ready", "working", "blocked", "completed"]:
 		await _fixture(0)
 		for key in world.live_sessions.keys():
-			world._release_live_session(key)
-		world._on_orca_snapshot([{"id": "task64_orca", "workers": [{"dispatchId": "task64_orca", "workerState": state, "outcome": "in_progress", "activity": "idle"}]}], "connected")
+			world.agent_slots.release_live_session(key)
+		world.agent_slots.on_orca_snapshot([{"id": "task64_orca", "workers": [{"dispatchId": "task64_orca", "workerState": state, "outcome": "in_progress", "activity": "idle"}]}], "connected")
 		world.guest_visitors.tick_momonga_encounter(0.0)
 		_check(world.guest_visitors.momonga_encounter.is_empty(), "Orca status never establishes idle " + state)
 	# Explicit Mock mode retains the original neutral actor-0 debug demonstration.

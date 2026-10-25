@@ -20,13 +20,13 @@ func _run() -> void:
 	for _frame in range(8):
 		await process_frame
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.set_process(false)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world.social_director.social_cooldown = 10000.0
 	# Same snapshot shape/path as test_orca_group_camera; never published to Bridge.
 	var workers := []
@@ -35,7 +35,7 @@ func _run() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	run = {"id": "observed_edge_run", "tasks": [], "workers": workers}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.registry.records["orca:edge_2"].runId = "other_run"
 	for index in range(3):
 		world.controllers[index].clear_assignment()
@@ -102,12 +102,12 @@ func _run() -> void:
 	world.monitor_panel.view_mode.select(0)
 	world.monitor_panel.view_mode.item_selected.emit(0)
 	_expect(_visible("orca:edge_1"), "Live return did not restore eligible indicator")
-	world._release_orca_slot("orca:edge_1")
+	world.agent_slots.release_orca_slot("orca:edge_1")
 	_expect(not world.camera_director.companion_indicators.has("orca:edge_1"), "Release did not remove indicator immediately")
 	world.camera_director.exit_group_camera(true)
 	_expect(world.camera_director.companion_indicators.is_empty(), "Group exit retained indicators")
 	# Reassign through snapshot, then exercise real existing social pair focus.
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for index in range(3):
 		world.controllers[index].clear_assignment()
 		world.agents[index].route.clear()
@@ -145,7 +145,7 @@ func _run() -> void:
 	# Terminal snapshot removes an indicator while the reward actor remains assigned.
 	run.workers[2].workerState = "succeeded"
 	run.workers[2].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_expect(world.orca_slots.has("orca:edge_2") and not world.camera_director.companion_indicators.has("orca:edge_2"), "Completed reward actor retained indicator")
 	world.camera_director.exit_group_camera(false)
 	_expect(world.camera_director.companion_indicators.is_empty(), "Final exit leaked indicators")

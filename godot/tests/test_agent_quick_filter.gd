@@ -21,12 +21,12 @@ func _run() -> void:
 		await process_frame
 	mode.select(0)
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world._resize_ui()
 	var workers := []
 	for index in range(8):
@@ -48,7 +48,7 @@ func _run() -> void:
 	var run := {"id": "run_filter", "derivedStatus": "running", "tasks": [], "workers": workers}
 	for index in range(8):
 		run.tasks.append({"id": "task_filter_%d" % index, "title": "Quick filter %d" % index, "status": "in_progress"})
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.registry.mark_disconnected("orca:ctx_filter_7")
 	_provider(world, "claude:filter_approval", "waiting", "waiting_approval", "approval")
 	_provider(world, "codex:filter_input", "waiting", "waiting_approval", "input_required")
@@ -101,7 +101,7 @@ func _run() -> void:
 	workers[3].requiresAction = false
 	workers[3].attentionCategories = []
 	workers[3].workerState = "running"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.list_keys.is_empty() and panel.empty_state.visible and panel.quick_filter_counts[2] == 0 and panel.selected_key == "orca:ctx_filter_0", "Resolved attention did not update empty state/counts or lost key"):
 		return
 	await _click_filter(panel, 1)
@@ -109,13 +109,13 @@ func _run() -> void:
 		return
 	workers[0].workerState = "succeeded"
 	workers[0].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0" and panel.detail.text.contains("결과: succeeded"), "Completion retained Running row or changed selected detail"):
 		return
-	world._on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	if not _expect(panel.list_keys.is_empty() and panel.empty_state.visible, "Disconnected Worker remained Running"):
 		return
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0", "Reconnect lost filter/identity"):
 		return
 	panel.status_filter.select(0)

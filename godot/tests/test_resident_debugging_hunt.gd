@@ -26,7 +26,7 @@ func check(ok: bool, message: String) -> void:
 		assert(ok, message)
 
 func snapshot() -> void:
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func advance(seconds: float) -> void:
 	for _tick in range(int(ceil(seconds * 60.0))):
@@ -164,9 +164,9 @@ func _run() -> void:
 			child.attentionCategories = ["approval"]
 			snapshot()
 		elif cancel == "disconnect":
-			world._on_orca_snapshot([], "disconnected")
+			world.agent_slots.on_orca_snapshot([], "disconnected")
 		elif cancel == "bridge":
-			world._on_bridge_connection(false)
+			world.agent_slots.on_bridge_connection(false)
 		else:
 			child.activity = cancel
 			snapshot()

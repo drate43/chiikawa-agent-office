@@ -32,7 +32,7 @@ func _fixture() -> void:
 	parent = {"dispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	child = {"dispatchId": "ctx_greeting_child", "parentDispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	run = {"id": "run_greeting", "workers": [parent, child]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for controller in world.controllers:
 		controller.set_process(false)
 	for actor in world.agents:
@@ -92,7 +92,7 @@ func _run() -> void:
 	for _tick in range(1200):
 		var before: Vector2 = resident.position
 		var route_before: PackedVector2Array = resident.greeting_route.duplicate()
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		if resident.greeting_route != route_before or world.registry.records[CHILD].eventSequence != sequence:
 			_fail("Duplicate snapshot restarted greeting or invented worker events")
 			return
@@ -128,7 +128,7 @@ func _run() -> void:
 		_fail("Greeting did not return to the hamlet stroll")
 		return
 	for _tick in range(300):
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		_advance()
 		if not world.resident_manager.resident_greeting.is_empty():
 			_fail("Duplicate snapshots retriggered the same dispatch greeting")
@@ -161,15 +161,15 @@ func _run() -> void:
 					worker["requiresAction"] = true
 					worker["attentionCategories"] = ["question"]
 				"orca_disconnect":
-					world._on_orca_snapshot([run], "disconnected")
+					world.agent_slots.on_orca_snapshot([run], "disconnected")
 				"bridge_disconnect":
-					world._on_bridge_connection(false)
+					world.agent_slots.on_bridge_connection(false)
 				"child_succeeded", "child_failed", "child_cancelled":
 					child["outcome"] = interruption.trim_prefix("child_")
 				"parent_succeeded":
 					parent["outcome"] = "succeeded"
 				"slot_release":
-					world._release_orca_slot(PARENT)
+					world.agent_slots.release_orca_slot(PARENT)
 				"mock_only":
 					world.live_mode = 1
 				"parent_absent":
@@ -187,7 +187,7 @@ func _run() -> void:
 				"parent_reaction":
 					world.agents[world.orca_slots[PARENT]].show_reaction("notice")
 			if interruption in ["child_work", "parent_work", "child_action", "parent_action", "child_succeeded", "child_failed", "child_cancelled", "parent_succeeded", "parent_absent"]:
-				world._on_orca_snapshot([run], "connected")
+				world.agent_slots.on_orca_snapshot([run], "connected")
 			world.resident_manager.tick_resident_greeting(0.1)
 			if not world.resident_manager.resident_greeting.is_empty() or resident.position != before or resident.greeting_active or not resident.greeting_route.is_empty():
 				_fail("Interruption failed or teleported: " + interruption)
@@ -201,7 +201,7 @@ func _run() -> void:
 					_fail("Work interruption lost resource ownership")
 					return
 				child["outcome"] = "cancelled"
-				world._on_orca_snapshot([run], "connected")
+				world.agent_slots.on_orca_snapshot([run], "connected")
 				if point.reserved_by != -1 or world.resident_manager.orca_residents.has(CHILD):
 					_fail("Cancelled work retained resource or home reservation")
 					return
@@ -230,7 +230,7 @@ func _run() -> void:
 	# A similar nearby worker without a verified relation cannot receive an approach.
 	await _fixture()
 	child["parentDispatchId"] = "ctx_missing"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.resident_manager.tick_resident_greeting(0.1)
 	if not world.resident_manager.resident_greeting.is_empty():
 		_fail("Unrelated worker was inferred as a parent")

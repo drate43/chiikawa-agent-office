@@ -14,7 +14,7 @@ func _snapshot(runs: Array, connection: String) -> void:
 	for run in runs:
 		if run is Dictionary and run.get("id") == run_id:
 			selected.append(run)
-	world._on_orca_snapshot(selected, connection, true)
+	world.agent_slots.on_orca_snapshot(selected, connection, true)
 
 
 func _capture(phase: String) -> void:
@@ -47,7 +47,7 @@ func _run() -> void:
 	world.map_settings_path = "user://task80_live_map_%d.cfg" % OS.get_process_id()
 	world.restoration_save_path = "user://task80_live_validation_%d" % OS.get_process_id()
 	root.add_child(main)
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot.bind(true))
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot.bind(true))
 	world.live_bridge.orca_snapshot_received.connect(_snapshot)
 	world.set_map_comparison(true)
 	world.village_view_mode = true

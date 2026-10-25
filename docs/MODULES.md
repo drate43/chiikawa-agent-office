@@ -21,7 +21,8 @@
 | `guest_visitors.gd` | 쿠리만쥬 휴식 게스트, 시사·모몽가 방문 데모, 치이카와 만남(`tick_momonga_encounter`)과 이름표·대사 겹침 처리 | 자식 Node, 월드가 `_process`·`update_momonga_speech_labels()` 호출 |
 | `mock_demo.gd` | 컨트롤 패널의 Mock 소셜 데모·마을 작업 시연(`mock_demo_*`, Esc 중단), 자동 Mock 시나리오 순환(`scenario_remaining`) | 자식 Node, 월드가 `_process`·`tick_scenario`·Esc 입력 전달 |
 | `social_director.gd` | 소셜 장면(`start_social`·`tick_social`·`advance_social`·`end_social`·`social_available`)과 `social_scene`·`social_cooldown`·`social_seen_runs`·`social_success_pending`·`social_tweens`. 이름표 `social_effects`는 방문객·주민 인사와 공유해 월드에 둠 | 자식 Node, 월드가 `_process`에서 `tick_social` 호출 |
-| `resident_manager.gd` | 임시 주민 생성·갱신·제거(`update_orca_resident`·`remove_resident`), 입퇴장 경로(`resident_passage`), 주거지 배치(`configure_resident_home`·`relocate_resident_homes`), 부모 인사(`tick_resident_greeting` 등), 연결 끊김 정지(`disconnect_live_resident`)와 `orca_residents`·`resident_greeting`·`resident_greeting_seen`. 누가 주민인지 정하는 스냅샷 해석(`_on_orca_snapshot`의 `worldRole`·부모 매칭, `_on_live_session`)은 에이전트 슬롯 분리 전까지 월드에 둠 | 자식 Node, 월드가 `_process`에서 `tick_resident_greeting`·`relocate_resident_homes` 호출 |
+| `resident_manager.gd` | 임시 주민 생성·갱신·제거(`update_orca_resident`·`remove_resident`), 입퇴장 경로(`resident_passage`), 주거지 배치(`configure_resident_home`·`relocate_resident_homes`), 부모 인사(`tick_resident_greeting` 등), 연결 끊김 정지(`disconnect_live_resident`)와 `orca_residents`·`resident_greeting`·`resident_greeting_seen`. 누가 주민인지는 `agent_slots.gd`가 정함 | 자식 Node, 월드가 `_process`에서 `tick_resident_greeting`·`relocate_resident_homes` 호출 |
+| `agent_slots.gd` | 실제 에이전트와 캐릭터 슬롯 배정: Live 세션(`on_live_session`·`on_live_snapshot`·`release_live_session`), Orca 스냅샷·History(`on_orca_snapshot`·`on_orca_history`·`release_orca_slot`, Worker lifecycle 판정, 완료 후 해제 `tick_orca_completion`), Bridge 연결 변화(`on_bridge_connection`), 주민 판별(parentDispatchId·parentAgentId → `resident_manager`), 스냅샷의 소셜 시작·성공 신호(→ `social_director`), Live 목록(`refresh_live_list`)과 `live_records`·`orca_workers`·`orca_completion_elapsed`. `live_sessions`·`orca_slots`·`orca_runs`·`orca_connection`·`live_mode`는 카메라·소셜·주민·Mock 시연·장소 모듈이 읽어 월드에 둠 | 자식 Node, 월드가 Bridge 시그널을 모듈 메서드에 연결하고 `_process`에서 `tick_orca_completion` 호출 |
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
@@ -30,10 +31,17 @@
 | `village_movement_dust.gd`, `village_art.gd` | 이동 먼지, 지형 그림 | 자식 노드 |
 | `agent_registry.gd`, `behavior_controller.gd`, `temporary_resident.gd`, `agent_monitor_panel.gd`, `live_agent_bridge.gd` | 기록 저장, 캐릭터 행동, 임시 주민 액터, 모니터 UI, Bridge 연결 | 기존 단위 |
 
-## 남은 분리 계획
+## 다음 분리 후보
 
-한 작업에 한 모듈씩, 위 규칙을 그대로 따릅니다.
+처음 계획한 분리는 끝났습니다. `village_world.gd`는 1314줄이며, 프로젝트가 커지면 아래 묶음부터 같은 규칙으로 나눕니다. 줄 수는 함수 뒤 빈 줄을 포함한 근사치입니다.
 
-| 예정 모듈 | 옮길 대상(현재 `village_world.gd`) |
-| --- | --- |
-| 에이전트 슬롯 | `_on_live_session`, `_on_orca_snapshot`의 슬롯 배정, `_release_orca_slot`, `_release_live_session`, `orca_slots`·`live_sessions`·`orca_completion_elapsed` |
+| 후보 모듈 | 옮길 대상(현재 `village_world.gd`) | 줄 수 | 주의 |
+| --- | --- | --- | --- |
+| 컨트롤·패널 UI | `_setup_controls`, `_setup_monitor`, `_setup_controls_help`, `_toggle_controls_help`, `_resize_ui`, `_update_village_panels` | 약 305 | `_setup_controls` 안의 Live/Mock 전환 람다가 `agent_slots`·`resident_manager`를 부름. `monitor_panel`·`controls_host` 등 위젯 참조는 다른 모듈이 읽음 |
+| 현황판·조치 알림 | `_refresh_overview`, `_refresh_attention_notice`, `_open_attention`, `_activity_icon`, `_worker_state_label`, `_refresh_monitor`, `_refresh_behavior_detail` | 약 190 | `_refresh_monitor`는 슬롯·소셜 모듈이 부름 |
+| 캐릭터 생성·행동 배정 | `_setup_agents`, `_spawn_agent`, `assign_agent_state`, `_route_agent_state`, `_find_action_point`, `_on_interaction_cycle`, `_on_resource_available` | 약 170 | `assign_agent_state`는 거의 모든 모듈이 부름. `agents`·`controllers`·`actor_keys` 소유 위치를 먼저 정해야 함 |
+| 월드 구성(지형·경로·내비) | `_setup_ground`, `_setup_paths`, `_setup_props`, `_setup_navigation`, `_setup_art`, `_setup_zone_labels`, `_setup_interactions`, `_setup_day_night` | 약 155 | 지도 비교 전환이 다시 호출함 |
+| 입력 분배·선택 | `_setup_input`, `_input`, `_unhandled_input`, `_select_actor_at`, `_select_agent` | 약 110 | 입력 규칙(위 경계 규칙)상 `_input`은 월드에 남김 |
+| 개발 지도 비교 | `set_map_comparison`, `_apply_map_comparison`, `_return_outside_actors`, `_actors_inside_existing` | 약 90 | `_process`의 `pending_existing_map` 분기와 함께 옮김 |
+
+월드에는 `_ready`(약 100줄)·`_process`(약 30줄), 절전 모드(`_notification` 등 약 25줄), 공유 판정 `_confirmed_live_npc_idle`, 상수·공유 상태 선언(약 130줄)이 남습니다.

@@ -13,8 +13,8 @@ func _run() -> void:
 	var completed_key := ""
 	while Time.get_ticks_msec() < deadline:
 		await create_timer(0.05).timeout
-		for key in world.live_records:
-			var record: Dictionary = world.live_records[key]
+		for key in world.agent_slots.live_records:
+			var record: Dictionary = world.agent_slots.live_records[key]
 			if record.get("provider") == "codex" and record.get("lifecycle") == "completed":
 				completed_key = key
 				break

@@ -18,7 +18,7 @@ func _run() -> void:
 		{"dispatchId": "forage_gui_parent", "workerState": "ready", "activity": "researching"},
 		{"dispatchId": "forage_gui_two", "workerState": "ready", "activity": "researching"},
 		{"dispatchId": "forage_gui_three", "workerState": "ready", "activity": "researching"}, child]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:forage_gui_child"]
 	world.camera.zoom = Vector2.ONE * 1.45
 	var origin: Vector2 = resident.position
@@ -39,7 +39,7 @@ func _run() -> void:
 	assert(captured_move and worked and world.orca_slots.size() == 3)
 	var bush = resident.foraging_point
 	child.activity = "unknown"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	assert(resident.forage_tween == null and bush.reserved_by != resident.get_instance_id())
 	var returned := false
 	for _frame in range(7200):

@@ -55,7 +55,7 @@ func _run() -> void:
 	if guest.position != initial_position or world.interactions["rest"].size() != int(world.ZONE_INFO["rest"].interactionSlots):
 		_fail("Guest moved or consumed an existing rest spot")
 		return
-	if world.registry.records.size() != 3 or world.registry.histories.size() != 3 or not world.live_records.is_empty() or not world.live_sessions.is_empty() or not world.orca_workers.is_empty() or not world.orca_slots.is_empty() or not world.resident_manager.orca_residents.is_empty():
+	if world.registry.records.size() != 3 or world.registry.histories.size() != 3 or not world.agent_slots.live_records.is_empty() or not world.live_sessions.is_empty() or not world.agent_slots.orca_workers.is_empty() or not world.orca_slots.is_empty() or not world.resident_manager.orca_residents.is_empty():
 		_fail("Guest created monitoring or Worker records")
 		return
 	for key in world.registry.records:

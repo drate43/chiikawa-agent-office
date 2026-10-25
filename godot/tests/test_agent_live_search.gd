@@ -19,13 +19,13 @@ func _run() -> void:
 		await process_frame
 	mode.select(0)
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
-	world.live_bridge.orca_history_received.disconnect(world._on_orca_history)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
+	world.live_bridge.orca_history_received.disconnect(world.agent_slots.on_orca_history)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world._resize_ui()
 	# Synthetic snapshots only; never publish fixtures to Bridge.
 	var workers := []
@@ -38,7 +38,7 @@ func _run() -> void:
 	workers[2].workerState = "succeeded"
 	workers[2].outcome = "succeeded"
 	var run := {"id": "run_Search", "derivedStatus": "running", "tasks": [], "workers": workers}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.registry.upsert_live({"key": "codex:SESSION_ONLY", "provider": "codex", "sessionId": "SESSION_ONLY",
 		"providerSessionId": "PROVIDER_ONLY", "taskTitle": "TITLE_ONLY", "currentActivity": "coding",
 		"lifecycle": "running", "connectionStatus": "connected", "eventSequence": 1})
@@ -94,14 +94,14 @@ func _run() -> void:
 	panel.quick_filter = 1
 	workers[3].workerState = "succeeded"
 	workers[3].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.list_keys.is_empty(), "Confirmed completion did not refresh search"):
 		return
 	_search(panel, "ctx_Search_0")
-	world._on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	if not _expect(panel.list_keys.is_empty(), "Disconnected Worker remained Running"):
 		return
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.list_keys == ["orca:ctx_Search_0"], "Reconnect did not refresh search"):
 		return
 	panel.quick_filter = 0

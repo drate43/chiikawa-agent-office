@@ -8,7 +8,7 @@
 
 ## 입력과 저장 계약
 
-조건과 저장 형식의 원본은 [`community_restoration.gd`](../godot/scripts/community_restoration.gd)이며, 입력 연결은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `_on_orca_snapshot`, 표시와 방문 제한은 [`riverside_life.gd`](../godot/scripts/riverside_life.gd)에 있습니다.
+조건과 저장 형식의 원본은 [`community_restoration.gd`](../godot/scripts/community_restoration.gd)이며, 입력 연결은 [`agent_slots.gd`](../godot/scripts/agent_slots.gd)의 `on_orca_snapshot`, 표시와 방문 제한은 [`riverside_life.gd`](../godot/scripts/riverside_life.gd)에 있습니다.
 
 | 입력 | 가상 복원 기여 |
 | --- | --- |

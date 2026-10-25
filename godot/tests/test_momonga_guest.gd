@@ -68,7 +68,7 @@ func _run() -> void:
 	_check(world.guest_visitors.momonga_guest == guest and world.find_children("MomongaGuest", "Node2D", false, false).size() == 1, "repeated start keeps singleton")
 	_check(world.agents.size() == 3 and world.controllers.size() == 3 and world.CHARACTER_CAST.size() == 3 and world.actor_keys.size() == 3, "three cast slots unchanged")
 	_check(world.interactions["rest"].size() == int(world.ZONE_INFO["rest"].interactionSlots), "rest reservations unchanged")
-	_check(world.registry.records.keys() == record_keys and world.registry.histories.size() == 3 and world.live_records.is_empty() and world.live_sessions.is_empty() and world.orca_workers.is_empty() and world.orca_slots.is_empty() and world.resident_manager.orca_residents.is_empty(), "no new bridge/Worker/monitor records")
+	_check(world.registry.records.keys() == record_keys and world.registry.histories.size() == 3 and world.agent_slots.live_records.is_empty() and world.live_sessions.is_empty() and world.agent_slots.orca_workers.is_empty() and world.orca_slots.is_empty() and world.resident_manager.orca_residents.is_empty(), "no new bridge/Worker/monitor records")
 	await _capture(world, "visible")
 	var old_guest: WeakRef = weakref(guest)
 	var escape := InputEventKey.new()

@@ -57,12 +57,12 @@ func _wait_phase(phase: String) -> void:
 func _new_child(suffix: String, expanded: bool = false) -> void:
 	if world.resident_manager.orca_residents.has(CHILD):
 		child.outcome = "cancelled"
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		await process_frame
 	# New fixture dispatch identity; never restart the same dispatch greeting.
 	child = {"dispatchId": "ctx_gui_greeting_child" + suffix, "parentDispatchId": "ctx_gui_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	run.workers = [run.workers[0], child]
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	resident = world.resident_manager.orca_residents["orca:" + child.dispatchId]
 	_check(resident.passage_phase == "arriving", "entry walking precedes greeting")
 	_check((resident.home_index >= 0) == expanded, "expected district home reservation")
@@ -96,7 +96,7 @@ func _run() -> void:
 	banner.add_theme_constant_override("shadow_offset_x", 1)
 	layer.add_child(banner)
 	run = {"id": "run_greeting_gui_fixture", "workers": [{"dispatchId": "ctx_gui_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for controller in world.controllers:
 		controller.set_process(false)
 	for agent in world.agents:
@@ -121,7 +121,7 @@ func _run() -> void:
 		_check(actor.reaction_kind == "social_acknowledge" and resident.greeting_label.text.contains("게임 연출"), "parent reply")
 		await _capture("reply-district" if expanded else "reply")
 		for _tick in range(9000):
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 			await _frame()
 			if world.resident_manager.resident_greeting.is_empty() and resident.strolling:
 				break
@@ -130,11 +130,11 @@ func _run() -> void:
 		_check(world.registry.records[key].currentActivity == "unknown" and world.registry.records[key].eventSequence == sequence, "visual movement preserves observations")
 		await _capture("home-district" if expanded else "home")
 		for _tick in range(120):
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 			await _frame()
 			_check(world.resident_manager.resident_greeting.is_empty(), "duplicate snapshot did not restart greeting")
 		child.outcome = "succeeded"
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		_check(resident.passage_phase == "departing", "departure walks")
 		await _capture("departure-district" if expanded else "departure")
 		for _tick in range(9000):
@@ -150,14 +150,14 @@ func _run() -> void:
 		if interruption == "work":
 			child.activity = "coding"
 			child.activityEvidence = {"source": "official_worker_transcript", "tool": "apply_patch"}
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 			_check(resident.foraging_enabled and resident.foraging_point != null, "confirmed work wins")
 			_check(resident.foraging_point.reserved_by == resident.get_instance_id(), "resource owner")
 		elif interruption == "disconnect":
-			world._on_bridge_connection(false)
+			world.agent_slots.on_bridge_connection(false)
 		else:
 			child.outcome = "succeeded"
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 		world.resident_manager.tick_resident_greeting(0.0)
 		_check(world.resident_manager.resident_greeting.is_empty() and not resident.greeting_active and resident.greeting_route.is_empty(), "cancel greeting on " + interruption)
 		await _capture(interruption + "-cancelled")
@@ -166,7 +166,7 @@ func _run() -> void:
 			for _tick in range(120):
 				await _frame()
 			_check(resident.position == frozen, "disconnect freezes resident")
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 		elif interruption == "departure":
 			for _tick in range(9000):
 				if not world.resident_manager.orca_residents.has(key):
@@ -175,7 +175,7 @@ func _run() -> void:
 			_check(not world.resident_manager.orca_residents.has(key), "cancelled greeting exits naturally")
 		if world.resident_manager.orca_residents.has(key):
 			child.outcome = "cancelled"
-			world._on_orca_snapshot([run], "connected")
+			world.agent_slots.on_orca_snapshot([run], "connected")
 		await process_frame
 		for points in world.interactions.values():
 			for point in points:

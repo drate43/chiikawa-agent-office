@@ -120,7 +120,7 @@ func _run() -> void:
 	mode.select(1)
 	mode.item_selected.emit(1)
 	world.live_mode = 0
-	world._on_live_session(_session(1))
+	world.agent_slots.on_live_session(_session(1))
 	var actor = world.agents[0]
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
@@ -160,26 +160,26 @@ func _run() -> void:
 	world.district_rest.cooldown = 9999.0
 	world.riverside.cooldown = 9999.0
 	# Unknown Orca/main state is never inferred as Idle from ready/in_progress.
-	world._on_live_session(_session(2, "unknown", "tool_finished", "running"))
+	world.agent_slots.on_live_session(_session(2, "unknown", "tool_finished", "running"))
 	_check(not world.district_rest.eligible("codex:district"), "unknown main is not Idle")
 	world.controllers[0].clear_assignment()
-	world._on_live_session(_session(3))
+	world.agent_slots.on_live_session(_session(3))
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
 	actor.clear_reaction()
 	_check(world.district_rest.start("codex:district"), "restart")
 	var preserved: Dictionary = world.district_rest.visit.duplicate()
-	world._on_live_session(_session(2, "coding", "tool_started", "running"))
+	world.agent_slots.on_live_session(_session(2, "coding", "tool_started", "running"))
 	_check(world.district_rest.visit == preserved, "stale event cannot interrupt")
-	world._on_live_session(_session(4))
+	world.agent_slots.on_live_session(_session(4))
 	_check(world.district_rest.visit == preserved, "fresh Idle snapshot preserves route")
-	world._on_live_session(_session(5, "waiting_approval", "approval_requested"))
+	world.agent_slots.on_live_session(_session(5, "waiting_approval", "approval_requested"))
 	_check(world.district_rest.visit.is_empty(), "approval interrupts/releases immediately")
 	# Interruption matrix uses synthetic phase fixtures, separate from the natural trips above.
 	var sequence := 10
 	for phase in ["approach", "resting", "return"]:
 		for event in ["coding", "waiting_approval", "disconnect", "completed", "bridge"]:
-			world._on_live_session(_session(sequence))
+			world.agent_slots.on_live_session(_session(sequence))
 			sequence += 1
 			world.controllers[0].clear_assignment()
 			world.controllers[0].agent_activity = "idle"
@@ -187,7 +187,7 @@ func _run() -> void:
 			_check(world.district_rest.start("codex:district"), "matrix reserve " + phase + event)
 			world.district_rest.visit.phase = phase
 			if event == "bridge":
-				world._on_bridge_connection(false)
+				world.agent_slots.on_bridge_connection(false)
 			else:
 				var next := _session(sequence, event, "tool_started", "running")
 				if event == "disconnect":
@@ -195,12 +195,12 @@ func _run() -> void:
 					next.connectionStatus = "disconnected"
 				if event == "completed":
 					next.lifecycle = "completed"
-				world._on_live_session(next)
+				world.agent_slots.on_live_session(next)
 			sequence += 1
 			_check(world.district_rest.visit.is_empty() and world.district_rest.rest_point.reserved_by == -1 and world.district_rest.rest_point.animation_state == "idle", "matrix releases/clears rest " + phase + event)
 	var child := {"dispatchId": "river-child", "parentDispatchId": "river-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "river-run", "workers": [{"dispatchId": "river-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:river-child"
 	var resident = world.resident_manager.orca_residents[key]
 	for frame in range(1200):
@@ -215,29 +215,29 @@ func _run() -> void:
 	world.district_rest.cooldown = 9999.0
 	world.riverside.cooldown = 9999.0
 	_check(world.district_rest.start(key), "resident reserves")
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(world.district_rest.owns(key), "duplicate resident snapshot keeps visit")
-	world._on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	_check(world.district_rest.visit.is_empty() and resident.route.is_empty(), "disconnect releases/freezes")
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(world.resident_manager.orca_residents[key] == resident and world.district_rest.start(key), "same resident reconnects safely")
 	child.activity = "coding"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(world.district_rest.visit.is_empty() and resident.foraging_enabled, "work interrupts and hands movement back")
 	child.activity = "unknown"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	resident.route.clear()
 	_check(world.district_rest.start(key), "free again")
 	child.outcome = "succeeded"
 	child.workerState = "completed"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(world.district_rest.visit.is_empty(), "terminal releases before departure")
 	# Automatic selection and two eligible main actors share the same reservation.
-	world._on_live_session(_session(sequence))
+	world.agent_slots.on_live_session(_session(sequence))
 	var other := _session(1)
 	other.key = "codex:district-other"
 	other.sessionId = "river-other"
-	world._on_live_session(other)
+	world.agent_slots.on_live_session(other)
 	for index in [0, world.live_sessions[other.key]]:
 		world.controllers[index].clear_assignment()
 		world.controllers[index].agent_activity = "idle"
@@ -250,14 +250,14 @@ func _run() -> void:
 	var parent_key := "orca:river-parent"
 	_check(not world.district_rest.eligible(parent_key), "unknown Orca main remains ineligible")
 	run.workers[0].activity = "idle"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var parent_index: int = world.orca_slots[parent_key]
 	world.controllers[parent_index].clear_assignment()
 	world.controllers[parent_index].agent_activity = "idle"
 	world.agents[parent_index].clear_reaction()
 	_check(world.district_rest.start(parent_key), "explicit Orca activity Idle can visit")
 	run.workers[0].activity = "unknown"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(world.district_rest.visit.is_empty(), "unknown Orca update releases immediately")
 	# Eight-direction input still uses the existing actor animation and normalized speed.
 	world.controllers[0].clear_assignment()
@@ -291,7 +291,7 @@ func _run() -> void:
 	world.set_map_comparison(true)
 	for frame in range(8): await physics_frame
 	# Switching during travel returns continuously before removing reachable space.
-	world._on_live_session(_session(sequence + 20))
+	world.agent_slots.on_live_session(_session(sequence + 20))
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
 	actor.clear_reaction()

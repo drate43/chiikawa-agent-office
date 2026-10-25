@@ -23,7 +23,7 @@ func _run() -> void:
 			"outcome": "in_progress" if index < 23 else "succeeded", "observedAt": null,
 			"receivedAt": "2026-10-24T01:00:%02dZ" % index,
 			"lastReceivedAt": "2026-10-24T01:00:%02dZ" % index, "source": "orca"})
-	world._on_orca_history({"entries": entries, "pollingGaps": []})
+	world.agent_slots.on_orca_history({"entries": entries, "pollingGaps": []})
 	world.monitor_panel.show()
 	world.monitor_panel.view_mode.select(1)
 	world.monitor_panel.refresh()

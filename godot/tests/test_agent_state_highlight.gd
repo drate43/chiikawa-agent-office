@@ -19,12 +19,12 @@ func _run() -> void:
 		await process_frame
 	mode.select(0)
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world._resize_ui()
 	var workers := []
 	for index in range(4):
@@ -34,54 +34,54 @@ func _run() -> void:
 	var run := {"id": "run_highlight", "derivedStatus": "running", "tasks": [], "workers": workers}
 	for index in range(4):
 		run.tasks.append({"id": "task_highlight_%d" % index, "title": "Highlight task %d" % index, "status": "in_progress"})
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var panel = world.monitor_panel
 	panel.show()
 	if not _expect(panel.list_keys.has("orca:ctx_highlight_3") and panel.highlight_until.is_empty(), "Initial snapshot highlighted a Worker or lost the overflow row"):
 		return
 	if not _expect(not panel.agent_list.get_item_text(panel.list_keys.find("orca:ctx_highlight_3")).begins_with(panel.HIGHLIGHT_MARKER), "Initial snapshot showed a transition marker"):
 		return
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.highlight_until.is_empty(), "Same-state poll highlighted a Worker"):
 		return
 	workers[0].activity = "coding"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.highlight_until.is_empty(), "Unknown activity became a confirmed transition"):
 		return
 	workers[0].workerState = "running"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_highlight_0"
 	var started_at: int = panel.highlight_until.get(key, 0)
 	if not _expect(started_at > 0 and _highlighted(panel, key), "Observed start did not highlight its keyed row"):
 		return
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.highlight_until[key] == started_at, "Repeated start restarted the highlight"):
 		return
 	workers[1].requiresAction = true
 	workers[1].attentionCategories = ["unverifiable"]
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(not panel.highlight_until.has("orca:ctx_highlight_1"), "Unverifiable attention highlighted a Worker"):
 		return
 	workers[1].attentionCategories = ["approval"]
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var action_key := "orca:ctx_highlight_1"
 	if not _expect(_highlighted(panel, action_key) and panel.highlight_until.has(action_key), "Confirmed action did not highlight its keyed row"):
 		return
 	var action_until: int = panel.highlight_until[action_key]
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.highlight_until[action_key] == action_until, "Repeated action restarted the highlight"):
 		return
 	workers[2].workerState = "failed"
 	workers[2].outcome = "failed"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(_highlighted(panel, "orca:ctx_highlight_2") and world.registry.status("orca:ctx_highlight_2") == "failed", "Failure did not keep its own status and highlight"):
 		return
 	workers[3].workerState = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(not panel.highlight_until.has("orca:ctx_highlight_3") and world.registry.status("orca:ctx_highlight_3") != "completed", "Worker state alone was treated as confirmed success"):
 		return
 	workers[3].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var completed_key := "orca:ctx_highlight_3"
 	if not _expect(_highlighted(panel, completed_key) and world.registry.status(completed_key) == "completed", "Confirmed completion did not highlight the overflow row"):
 		return
@@ -125,7 +125,7 @@ func _run() -> void:
 		and not panel.agent_list.get_item_text(completed_row).begins_with(panel.HIGHLIGHT_MARKER) \
 		and panel.agent_list.is_selected(completed_row), "Selected row did not return to its normal label after about three seconds"):
 		return
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.highlight_until.is_empty(), "Same-state poll restarted an expired highlight"):
 		return
 	print("STATE HIGHLIGHT PASS: initial/same-state exclusions, start, confirmed action, failure, completion, keying, History, selection, expiry, 900x600")

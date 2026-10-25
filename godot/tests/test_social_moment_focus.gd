@@ -20,13 +20,13 @@ func _run() -> void:
 	for _frame in range(8):
 		await process_frame
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.set_process(false)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world.social_director.social_cooldown = 10000.0
 	var workers := []
 	for index in range(3):
@@ -34,7 +34,7 @@ func _run() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "coding" if index == 2 else "unknown"})
 	run = {"id": "observed_moment", "tasks": [], "workers": workers}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for index in range(3):
 		world.agents[index].set_physics_process(false)
 		world.agents[index].global_position = Vector2(700 + index * 100, 600)
@@ -58,7 +58,7 @@ func _run() -> void:
 	_expect(world.camera.global_position != general_position and world.camera.global_position.distance_to(general_position) < 100.0, "Focus did not ease toward pair")
 	var remaining: float = world.camera_director.social_focus_remaining
 	for _duplicate in range(20):
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		world.camera_director.focus_social_moment("greet")
 	_expect(world.camera_director.social_focus_remaining == remaining, "Duplicate snapshot/phase restarted focus")
 	for _step in range(28):
@@ -139,16 +139,16 @@ func _run() -> void:
 	_start_from_snapshot()
 	run.workers[2].workerState = "succeeded"
 	run.workers[2].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.camera_director.update_group_camera(0.05)
 	_expect(world.camera_director.social_focus_remaining > 0.0 and world.registry.status("orca:moment_2") == "completed", "Completion of nonparticipant lost pair focus")
-	world._release_orca_slot("orca:moment_1")
+	world.agent_slots.release_orca_slot("orca:moment_1")
 	world.camera_director.update_group_camera(0.05)
 	_expect(world.camera_director.social_focus_remaining == 0.0 and world.camera_director.group_camera_indices() == [0, 2], "Release kept stale pair focus")
 	world.social_director.end_social()
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Ending scene kept focus")
 	world.social_director.social_cooldown = 10000.0
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.controllers[1].clear_assignment()
 	world.agents[1].route.clear()
 	world.agents[1].task_state = "idle"
@@ -157,11 +157,11 @@ func _run() -> void:
 	run.workers[0].workerState = "succeeded"
 	run.workers[0].outcome = "succeeded"
 	var before_completion: Vector2 = world.camera.global_position
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_expect(world.camera_director.social_focus_remaining == 0.0 and world.social_director.social_scene.is_empty(), "Participant completion left focus/social active")
 	_expect(world.camera.global_position == before_completion, "Completion jumped camera")
-	world._release_orca_slot("orca:moment_1")
-	world._release_orca_slot("orca:moment_2")
+	world.agent_slots.release_orca_slot("orca:moment_1")
+	world.agent_slots.release_orca_slot("orca:moment_2")
 	world.camera_director.update_group_camera(0.05)
 	_expect(world.camera_director.group_camera_run_id.is_empty() and not world.camera_director.social_focus_returning, "Release below two left camera running")
 	await _check_exact_two_person_focus()
@@ -175,7 +175,7 @@ func _run() -> void:
 
 
 func _check_exact_two_person_focus() -> void:
-	world._release_orca_slot("orca:moment_0")
+	world.agent_slots.release_orca_slot("orca:moment_0")
 	var workers := []
 	for index in range(2):
 		workers.append({"dispatchId": "exact_pair_%d" % index, "taskId": "exact_pair_task_%d" % index,
@@ -183,7 +183,7 @@ func _check_exact_two_person_focus() -> void:
 			"outcome": "in_progress", "activity": "unknown"})
 	run = {"id": "exact_pair_run", "tasks": [], "workers": workers}
 	world.social_director.social_cooldown = 10000.0
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for index in range(2):
 		world.controllers[index].clear_assignment()
 		world.agents[index].route.clear()
@@ -225,7 +225,7 @@ func _start_from_snapshot() -> void:
 	world.social_director.end_social()
 	world.social_director.social_cooldown = 0.0
 	world.social_director.social_seen_runs.clear()
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 
 
 func _positions() -> Array[Vector2]:

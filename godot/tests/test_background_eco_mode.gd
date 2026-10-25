@@ -41,7 +41,7 @@ func _run() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "eco_fixture", "tasks": [], "workers": workers}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_expect(world.orca_slots.size() == 3 and world.camera_director.tour_worker_keys().size() == 3, "Three Workers did not occupy distinct Live slots")
 	world.monitor_panel.show_agent("orca:eco_0")
 	world.monitor_panel.agent_list.grab_focus()
@@ -78,7 +78,7 @@ func _run() -> void:
 	for index in range(3):
 		workers[index].workerState = "succeeded"
 		workers[index].outcome = "succeeded"
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		world.camera_director.update_auto_camera_tour(0.0)
 		_expect(world.camera_director.tour_worker_keys().size() == 2 - index and world.registry.status("orca:eco_%d" % index) == "completed", "Worker completion did not update tour/Registry at step %d" % index)
 	_expect(world.camera_director.tour_target_key.is_empty() and world.camera_director.auto_camera_tour and world.live_bridge.is_processing(), "Empty tour or Bridge processing stopped")

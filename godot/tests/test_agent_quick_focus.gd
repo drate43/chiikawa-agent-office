@@ -28,7 +28,7 @@ func _run() -> void:
 	var run := {"id": "run_focus", "derivedStatus": "running", "tasks": [], "workers": workers}
 	for index in range(4):
 		run.tasks.append({"id": "task_focus_%d" % index, "title": "Focus task %d" % index, "status": "in_progress"})
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world._select_agent(0)
 	for actor in world.agents:
 		actor.move_speed = 0.0
@@ -122,8 +122,8 @@ func _run() -> void:
 	world.monitor_panel.follow_button.button_pressed = true
 	workers[1].workerState = "succeeded"
 	workers[1].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
-	world._release_orca_slot(key)
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	world.agent_slots.release_orca_slot(key)
 	world._refresh_monitor()
 	if world.actor_keys[1] != "mock:1" or world.monitor_panel.selected_key != key or world.camera_director.follow_selected:
 		_fail("Completed Worker remained mapped or selection changed to Mock")
@@ -131,7 +131,7 @@ func _run() -> void:
 	if world.monitor_panel.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:
 		_fail("Completed Worker detail was lost")
 		return
-	world._on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	row = world.monitor_panel.list_keys.find("orca:ctx_focus_2")
 	list.select(row)
 	list.item_selected.emit(row)

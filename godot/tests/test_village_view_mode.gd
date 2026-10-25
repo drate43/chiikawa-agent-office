@@ -23,7 +23,7 @@ func _run() -> void:
 	world._select_agent(1)
 	var worker := {"dispatchId": "ctx_view", "taskId": "task_view", "agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "run_view", "derivedStatus": "running", "tasks": [{"id": "task_view", "title": "Village view", "status": "in_progress"}], "workers": [worker]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.monitor_panel.show_agent("orca:ctx_view")
 	if world.monitor_panel.detail.text.find("Worker: ctx_view") == -1:
 		_fail("Fixture Live Worker did not appear in monitor")
@@ -73,7 +73,7 @@ func _run() -> void:
 		return
 	world.monitor_panel.view_mode.select(1)
 	world.monitor_panel.refresh()
-	world._on_orca_history({"entries": [{"entityType": "worker", "runId": "run_view", "taskId": "task_view", "dispatchId": "ctx_view", "agent": "codex", "eventType": "state_changed", "lifecycle": "completed", "workerState": "succeeded", "outcome": "succeeded", "receivedAt": "2026-10-24T01:00:00Z", "source": "orca"}], "pollingGaps": []})
+	world.agent_slots.on_orca_history({"entries": [{"entityType": "worker", "runId": "run_view", "taskId": "task_view", "dispatchId": "ctx_view", "agent": "codex", "eventType": "state_changed", "lifecycle": "completed", "workerState": "succeeded", "outcome": "succeeded", "receivedAt": "2026-10-24T01:00:00Z", "source": "orca"}], "pollingGaps": []})
 	var history_index: int = world.monitor_panel.selected_history_index
 	var history_detail: String = world.monitor_panel.history_detail.text
 	await _press_h()

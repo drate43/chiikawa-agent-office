@@ -4,7 +4,7 @@
 
 ## 계약과 범위
 
-주민 식사 자격과 도착 시 소비의 원본은 [`riverside_life.gd`](../godot/scripts/riverside_life.gd)의 `_resident_pantry_allowed`, `start`, `_transfer_item`, `_process`입니다. 부모 확인은 기존 [`village_world.gd`](../godot/scripts/village_world.gd)의 `_on_orca_snapshot`을 그대로 사용합니다. 집 배정은 [Task73](TASK73_RESIDENT_DISTRICT_HOMES.md), 첫 번째 집 실내에서의 출발·귀가는 [Task84](TASK84_VILLAGE_HOUSE_INTERIOR.md), 개방은 [Task80](TASK80_COMMUNITY_RESTORATION.md), 메인 캐릭터 입출고는 [Task81](TASK81_SHARED_PANTRY.md)을 확인해 주세요.
+주민 식사 자격과 도착 시 소비의 원본은 [`riverside_life.gd`](../godot/scripts/riverside_life.gd)의 `_resident_pantry_allowed`, `start`, `_transfer_item`, `_process`입니다. 부모 확인은 기존 [`agent_slots.gd`](../godot/scripts/agent_slots.gd)의 `on_orca_snapshot`을 그대로 사용합니다. 집 배정은 [Task73](TASK73_RESIDENT_DISTRICT_HOMES.md), 첫 번째 집 실내에서의 출발·귀가는 [Task84](TASK84_VILLAGE_HOUSE_INTERIOR.md), 개방은 [Task80](TASK80_COMMUNITY_RESTORATION.md), 메인 캐릭터 입출고는 [Task81](TASK81_SHARED_PANTRY.md)을 확인해 주세요.
 
 주민은 소지품을 만들지 않고 도착할 때 바구니의 한 개를 직접 소비합니다. 음식 표시는 기존 `RestSpot.start_work(..., eating=true)`와 기존 주민의 제한된 몸 움직임을 사용해요. 단일 방문과 배우 인스턴스 ID 예약을 함께 검사하므로 메인 캐릭터와 주민 중 먼저 예약한 방문만 소비할 수 있습니다.
 

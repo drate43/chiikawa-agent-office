@@ -51,7 +51,7 @@ func _run() -> void:
 		return
 	await _send(codex_key, "testing")
 	await create_timer(0.2).timeout
-	if world.live_records[codex_key].get("currentActivity") != "testing" or world.agent_labels[b].text.find("testing") == -1:
+	if world.agent_slots.live_records[codex_key].get("currentActivity") != "testing" or world.agent_labels[b].text.find("testing") == -1:
 		_fail("Live status UI did not update immediately")
 		return
 	if world.agents[b].task_state == "testing":

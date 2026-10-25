@@ -180,7 +180,7 @@ func _run() -> void:
 		pantry._process(0.0)
 		await _home()
 		_check(house.owns(A) and pantry.visit.is_empty(), "pantry natural return reenters same interior")
-		world._on_bridge_connection(false)
+		world.agent_slots.on_bridge_connection(false)
 		_check(not house.owns(A) and resident.visible and house.rest_tween == null and resident.position == house.door_position(), "bridge disconnect exits and freezes at door")
 		_snapshot()
 		await _home()
@@ -197,7 +197,7 @@ func _run() -> void:
 			_check(house.owns(A), "interruption begins inside " + interruption)
 			var door: Vector2 = resident.position
 			if interruption == "approval": run.workers[1].requiresAction = true
-			elif interruption == "disconnect": world._on_orca_snapshot([], "disconnected")
+			elif interruption == "disconnect": world.agent_slots.on_orca_snapshot([], "disconnected")
 			elif interruption in ["failed", "cancelled", "completed"]: run.workers[1].outcome = "succeeded" if interruption == "completed" else interruption
 			elif interruption == "session_end":
 				world.registry.records[A].provider = "claude"

@@ -123,7 +123,7 @@ func _run() -> void:
 	world.village_view_mode = true
 	world._update_village_panels()
 	world.camera.zoom = Vector2.ONE
-	world._on_live_session(_session(1))
+	world.agent_slots.on_live_session(_session(1))
 	var actor = world.agents[0]
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
@@ -133,11 +133,11 @@ func _run() -> void:
 	actor.position = world.ZONES.rest + Vector2(-100, 20)
 	var progress: Dictionary = world.registry.records["codex:district"].taskProgress.duplicate(true)
 	await _trip("codex:district", actor, "main")
-	world._on_live_session(_session(2, "unknown", "tool_finished", "running"))
+	world.agent_slots.on_live_session(_session(2, "unknown", "tool_finished", "running"))
 	_check(not world.district_rest.eligible("codex:district"), "unknown main remains ineligible")
 	var child := {"dispatchId": "task72-child", "parentDispatchId": "task72-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "task72-fixture", "workers": [{"dispatchId": "task72-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:task72-child"]
 	for frame in range(1200):
 		await physics_frame
@@ -146,7 +146,7 @@ func _run() -> void:
 	await _trip("orca:task72-child", resident, "resident")
 	_check(world.registry.records["orca:task72-child"].currentActivity == "unknown" and world.registry.records["orca:task72-child"].lifecycle == "running", "free resident visit does not infer Idle/completion")
 	# Start a second real trip, then request base while beyond its bounds.
-	world._on_live_session(_session(3))
+	world.agent_slots.on_live_session(_session(3))
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
 	actor.clear_reaction()
@@ -181,7 +181,7 @@ func _run() -> void:
 	world.set_map_comparison(false)
 	_check(world.district_rest.visit.origin == world.ZONES.east_trail, "outside origin replaced by reachable base return")
 	# Interrupt while shrinking: cancelled reservation must not strand the visitor.
-	world._on_live_session(_session(4, "unknown", "tool_finished", "running"))
+	world.agent_slots.on_live_session(_session(4, "unknown", "tool_finished", "running"))
 	_check(world.district_rest.visit.is_empty() and world.district_rest.rest_point.reserved_by == -1, "interruption releases reservation")
 	for frame in range(3600):
 		var before: Vector2 = actor.position
@@ -193,14 +193,14 @@ func _run() -> void:
 	# A disconnected outside resident must remain frozen while shrink waits.
 	world.set_map_comparison(true)
 	resident.position = world.ZONES.outer_living # Explicit disconnect edge-case fixture only.
-	world._on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	world.set_map_comparison(false)
 	var frozen: Vector2 = resident.position
 	for frame in range(8):
 		await physics_frame
 		world._process(0.0)
 	_check(resident.position == frozen and resident.route.is_empty() and world.pending_existing_map, "disconnected resident freezes and safe shrink waits")
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for frame in range(3600):
 		await physics_frame
 		world._process(0.0)
@@ -210,7 +210,7 @@ func _run() -> void:
 	_choose(true)
 	child.outcome = "succeeded"
 	child.workerState = "completed"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(resident.passage_phase == "departing", "selected map uses real departure")
 	for frame in range(1200):
 		await physics_frame

@@ -15,8 +15,8 @@ func _run() -> void:
 		await create_timer(0.05).timeout
 		var claude_key := ""
 		var codex_key := ""
-		for key in world.live_records:
-			var record: Dictionary = world.live_records[key]
+		for key in world.agent_slots.live_records:
+			var record: Dictionary = world.agent_slots.live_records[key]
 			if not record.get("connected", false):
 				continue
 			if record.get("provider") == "claude":
@@ -25,7 +25,7 @@ func _run() -> void:
 				codex_key = key
 		if claude_key.is_empty() or codex_key.is_empty():
 			continue
-		if world.live_records[codex_key].get("currentActivity") != "testing":
+		if world.agent_slots.live_records[codex_key].get("currentActivity") != "testing":
 			continue
 		if not world.live_sessions.has(claude_key) or not world.live_sessions.has(codex_key):
 			continue

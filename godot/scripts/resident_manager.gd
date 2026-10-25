@@ -2,7 +2,7 @@ extends Node
 
 # Owns the temporary residents once the world has identified them: creation/update/removal,
 # hamlet entry/exit passage, district home assignment and the resident greeting. Deciding who
-# is a resident (parentDispatchId / parentAgentId matching) stays on the world; the resident
+# is a resident (parentDispatchId / parentAgentId matching) is agent_slots.gd; the resident
 # actor itself is temporary_resident.gd.
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
 var world: Node2D

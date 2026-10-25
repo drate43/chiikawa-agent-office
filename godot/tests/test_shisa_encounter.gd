@@ -167,8 +167,8 @@ func _run() -> void:
 				"coding", "planning", "testing", "debugging", "waiting_approval": world.assign_agent_state(0, interruption)
 				"pending": world.controllers[0].pending_activity = "coding"
 				"attention": world.registry.records[world.actor_keys[0]]["orcaRequiresAction"] = true
-				"bridge_disconnect": world._on_bridge_connection(false)
-				"orca_disconnect": world._on_orca_snapshot([], "disconnected")
+				"bridge_disconnect": world.agent_slots.on_bridge_connection(false)
+				"orca_disconnect": world.agent_slots.on_orca_snapshot([], "disconnected")
 				"remove": world.guest_visitors.shisa_guest.queue_free()
 				"stop": world.guest_visitors.stop_shisa_guest_demo()
 				"social": world.social_director.social_scene = {"indices": [1], "phase": "greet"}
@@ -194,7 +194,7 @@ func _run() -> void:
 	world.live_mode = 0
 	var parent := {"dispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var child := {"dispatchId": "ctx_npc_child", "parentDispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
-	world._on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
+	world.agent_slots.on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
 	world.resident_manager.end_resident_greeting()
 	var resident = world.resident_manager.orca_residents["orca:ctx_npc_child"]
 	var route_before: PackedVector2Array = resident.route.duplicate()
@@ -206,7 +206,7 @@ func _run() -> void:
 	var idle_session := {"key": "codex:npc_idle", "provider": "codex", "sessionId": "npc_idle",
 		"state": "idle", "currentActivity": "idle", "lastEvent": "session_idle", "lifecycle": "waiting",
 		"connected": true, "connectionStatus": "connected", "eventSequence": 1}
-	world._on_live_session(idle_session)
+	world.agent_slots.on_live_session(idle_session)
 	var idle_index: int = world.live_sessions[idle_session.key]
 	world.controllers[idle_index].clear_assignment()
 	world.controllers[idle_index].agent_activity = "idle"
@@ -221,12 +221,12 @@ func _run() -> void:
 	_check(world.guest_visitors.momonga_encounter.get("guest") == world.guest_visitors.shisa_guest, "other visitor stop preserves active Shisa encounter")
 	parent.activity = "coding"
 	parent["activityEvidence"] = {"source": "official_worker_transcript", "tool": "apply_patch"}
-	world._on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
+	world.agent_slots.on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
 	world.guest_visitors.tick_momonga_encounter(0.0)
 	_check(not world.guest_visitors.momonga_encounter.is_empty() and world.guest_visitors.momonga_encounter.index == idle_index and world.controllers[0].agent_activity == "coding", "other Worker work preserves confirmed Idle encounter")
 	idle_session = idle_session.duplicate(true)
 	idle_session.merge({"state": "coding", "currentActivity": "coding", "lastEvent": "tool_started", "lifecycle": "running", "eventSequence": 2}, true)
-	world._on_live_session(idle_session)
+	world.agent_slots.on_live_session(idle_session)
 	world.guest_visitors.tick_momonga_encounter(0.0)
 	_check(world.guest_visitors.momonga_encounter.is_empty() and (world.controllers[idle_index].pending_activity == "coding" or world.controllers[idle_index].agent_activity == "coding"), "visited Worker new work wins")
 	await _fixture()

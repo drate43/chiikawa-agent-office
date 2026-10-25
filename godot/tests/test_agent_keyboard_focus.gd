@@ -19,12 +19,12 @@ func _run() -> void:
 		await process_frame
 	mode.select(0)
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world._resize_ui()
 	var panel = world.monitor_panel
 	panel.show()
@@ -41,7 +41,7 @@ func _run() -> void:
 	var run := {"id": "run_keyboard", "derivedStatus": "running", "tasks": [], "workers": workers}
 	for index in range(4):
 		run.tasks.append({"id": "task_keyboard_%d" % index, "title": "Keyboard task %d" % index, "status": "in_progress"})
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.registry.upsert_mock(9)
 	panel.refresh()
 	for actor in world.agents:
@@ -69,7 +69,7 @@ func _run() -> void:
 	if not _expect(world.camera.global_position.distance_to(target) < 1.0, "Keyboard camera tween did not reach its actor"):
 		return
 	workers[1].workerState = "running"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(panel.agent_list.get_item_text(panel.list_keys.find(key_1)).begins_with(panel.HIGHLIGHT_MARKER), "Observed transition marker is missing"):
 		return
 	_press(KEY_BRACKETLEFT)
@@ -88,19 +88,19 @@ func _run() -> void:
 		return
 	workers[1].workerState = "succeeded"
 	workers[1].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
-	world._release_orca_slot(key_1)
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	world.agent_slots.release_orca_slot(key_1)
 	panel.show_agent(key_1)
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
 	if not _expect(_selected(panel, "orca:ctx_keyboard_2") and panel.agent_list.get_item_text(panel.list_keys.find(key_1)).begins_with(panel.HIGHLIGHT_MARKER), "Completion changed key navigation or star highlight"):
 		return
-	world._on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	_press(KEY_BRACKETLEFT)
 	await process_frame
 	if not _expect(_selected(panel, key_1) and panel.detail.text.find("연결: disconnected") != -1, "Reconnect state lost selected Worker key"):
 		return
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	panel.provider_filter.select(3)
 	panel.refresh()
 	if not _expect(_selected(panel, key_1), "Filter reorder lost selected Worker key"):
@@ -109,7 +109,7 @@ func _run() -> void:
 		"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 		"outcome": "in_progress", "activity": "unknown"})
 	run.tasks.append({"id": "task_keyboard_01", "title": "Inserted task", "status": "in_progress"})
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(_selected(panel, key_1), "Inserted Worker reordered selection away from its key"):
 		return
 	_press(KEY_BRACKETLEFT)

@@ -19,12 +19,12 @@ func _run() -> void:
 	for _frame in range(8):
 		await process_frame
 	world.live_mode = 0
-	world.live_bridge.orca_snapshot_received.disconnect(world._on_orca_snapshot)
-	world.live_bridge.snapshot_received.disconnect(world._on_live_snapshot)
-	world.live_bridge.session_update.disconnect(world._on_live_session)
-	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
+	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot)
+	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
+	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
+	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.registry.records.clear()
-	world.orca_workers.clear()
+	world.agent_slots.orca_workers.clear()
 	world.social_director.social_cooldown = 10000.0
 	world.mock_demo.scenario_remaining = -1.0
 	var workers := []
@@ -33,7 +33,7 @@ func _run() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "observed_run", "derivedStatus": "running", "tasks": [], "workers": workers}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for index in range(3):
 		world.controllers[index].clear_assignment()
 		world.agents[index].move_speed = 0.0
@@ -152,16 +152,16 @@ func _run() -> void:
 	await _press(KEY_G)
 	workers[1].workerState = "succeeded"
 	workers[1].outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	await process_frame
 	_expect(world.camera_director.group_camera_indices().size() == 3 and world.registry.status("orca:group_1") == "completed", "Completion lost its still-assigned actor")
-	world._release_orca_slot("orca:group_1")
+	world.agent_slots.release_orca_slot("orca:group_1")
 	await process_frame
 	_expect(world.camera_director.group_camera_run_id == "observed_run" and world.camera_director.group_camera_indices() == [0, 2], "Release did not reduce group to two actual assignments")
-	world._release_orca_slot("orca:group_2")
+	world.agent_slots.release_orca_slot("orca:group_2")
 	await process_frame
 	_expect(world.camera_director.group_camera_run_id.is_empty(), "One remaining assignment did not end group")
-	world._release_orca_slot("orca:group_0")
+	world.agent_slots.release_orca_slot("orca:group_0")
 	await _press(KEY_G)
 	_expect(world.camera_director.group_camera_run_id.is_empty(), "Zero assignments enabled group")
 	if not failures.is_empty():

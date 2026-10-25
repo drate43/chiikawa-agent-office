@@ -129,10 +129,10 @@ func _run() -> void:
 	# Replayed/reconnected bridge observations cannot themselves grant game items.
 	var worker := {"dispatchId": "ctx_inventory", "taskId": "task_inventory", "agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "researching", "activityEvidence": {"source": "official_worker_transcript", "tool": "read"}}
 	var run := {"id": "run_inventory", "objective": "inventory replay", "derivedStatus": "running", "tasks": [{"id": "task_inventory", "title": "inventory", "status": "dispatched", "parentId": null}], "workers": [worker]}
-	world._on_orca_snapshot([run], "connected")
-	world._on_orca_snapshot([run], "disconnected")
-	world._on_orca_snapshot([run], "connected")
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "disconnected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for controller in world.controllers:
 		if controller.foraged_items != 0:
 			_fail("Bridge replay/reconnect granted inventory without a completed cycle")

@@ -17,12 +17,12 @@
 | M0 | 공통 | 에셋 계약: [action.schema.json](../contracts/schemas/action.schema.json), 1.0 행동 목록 [action_catalog.json](../contracts/action_catalog.json). 걷기는 5방향을 그리고 W·NW·SW는 반전, 행동은 키포즈 2~4장 + Godot 모션 | 완료 |
 | D1 | 개발 | 테스트가 저장된 개발 지도 선택을 읽지 않도록 격리 | 완료: headless 68개 중 60 통과, 실패 8개는 D2 대상과 일치 |
 | D2 | 개발 | 회귀 8건 원인 조사와 수정 | 완료: 8건 모두 낡은 테스트 기대값, 테스트만 수정. headless 68/68 통과([기록](D2_REGRESSION_FIXES.md)) |
-| D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 진행 중: 카메라 완료([MODULES.md](MODULES.md), `village_world.gd` 2,919→2,538줄). 방문객·Mock 시연·소셜·주민 완료(→1,700줄). 에이전트 슬롯 진행 중 |
-| D4 | 개발 | 활동 매핑 보완: 의뢰 게시판의 승인 대기, 작업 실패 리액션, 의뢰 게시판·보수 수령의 노동 갑옷 NPC | 대기 |
+| D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 완료: 카메라·방문객·Mock 시연·소셜·주민·에이전트 슬롯을 모듈로 분리, `village_world.gd` 2,919→1,314줄. 이후 분리 후보는 [MODULES.md](MODULES.md)의 다음 분리 후보 |
+| D4 | 개발 | 활동 매핑 보완: 의뢰 게시판의 승인 대기, 작업 실패 리액션, 의뢰 게시판·보수 수령의 노동 갑옷 NPC | 진행 중 |
 | D5 | 개발 | 정규화 이벤트 필드 보완(`confidence`, 전 이벤트 `eventId`) | 완료: `confidence`(explicit·heuristic) 추가. `eventId`는 Provider ID만 유지(합성 ID는 Bridge 중복 제거가 정상 반복 이벤트를 버리게 되어 제외, `bridge/registry.ts`) |
 | D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | 대기 |
 | D7 | 개발 | 에이전트별 표시·숨기기, 이벤트·애니메이션 디버그 패널 | 대기 |
-| D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 대기 |
+| D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 일부: D3 후 실제 Bridge 읽기 전용 확인에서 메인 Claude 세션→0번 슬롯, Claude 서브에이전트→임시 주민 배정 확인(2026-10-25). Orca 자식 Worker·승인·장시간은 대기 |
 | A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 S·N·E·SE 후보 완료(W·SW는 반전). NE는 이미지 생성 할당량(429) 소진으로 미생성, 복구 후 재요청 |
 | A2 | 에셋 | 하치와레 | A1 후 |
 | A3 | 에셋 | 우사기 | A2 후 |

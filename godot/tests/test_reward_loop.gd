@@ -18,14 +18,14 @@ func _run() -> void:
 			"workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "coding"})
 	var run := {"id": "run_reward", "objective": "fixture", "derivedStatus": "running",
 		"tasks": [{"id": "task_reward", "title": "fixture", "status": "dispatched"}], "workers": workers}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for index in range(3):
 		if not world.orca_slots.has("orca:ctx_reward_%d" % index):
 			_fail("Worker was not assigned")
 			return
 	workers[0].workerState = "succeeded"
-	world._on_orca_snapshot([run], "connected")
-	if world.registry.status("orca:ctx_reward_0") == "completed" or world.orca_completion_elapsed.has("orca:ctx_reward_0"):
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	if world.registry.status("orca:ctx_reward_0") == "completed" or world.agent_slots.orca_completion_elapsed.has("orca:ctx_reward_0"):
 		_fail("Worker state alone triggered a reward")
 		return
 	workers[0].outcome = "succeeded"
@@ -34,8 +34,8 @@ func _run() -> void:
 	workers[1].outcome = "failed"
 	workers[2].workerState = "stopped"
 	workers[2].outcome = "stopped"
-	world._on_orca_snapshot([run], "connected")
-	if world.orca_completion_elapsed.size() != 3 or world.registry.status("orca:ctx_reward_0") != "completed":
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	if world.agent_slots.orca_completion_elapsed.size() != 3 or world.registry.status("orca:ctx_reward_0") != "completed":
 		_fail("Terminal outcomes were not tracked for slot release")
 		return
 	for index in [1, 2]:
@@ -59,8 +59,8 @@ func _run() -> void:
 	await create_timer(0.25).timeout
 	var phase: float = point.motion_phase
 	var tween = point.work_tween
-	world._on_orca_snapshot([run], "connected")
-	if point.work_tween != tween or point.motion_phase < phase or world.orca_completion_elapsed["orca:ctx_reward_0"] < 0.25:
+	world.agent_slots.on_orca_snapshot([run], "connected")
+	if point.work_tween != tween or point.motion_phase < phase or world.agent_slots.orca_completion_elapsed["orca:ctx_reward_0"] < 0.25:
 		_fail("Duplicate completed snapshot replayed the pickup")
 		return
 	await create_timer(0.9).timeout
@@ -73,14 +73,14 @@ func _run() -> void:
 		return
 	workers.append({"dispatchId": "ctx_reward_abandoned", "taskId": "task_reward", "agent": "codex",
 		"workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "coding"})
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not world.orca_slots.has("orca:ctx_reward_abandoned"):
 		_fail("Abandoned fixture Worker was not assigned")
 		return
 	var abandoned_index: int = world.orca_slots["orca:ctx_reward_abandoned"]
 	workers[3].workerState = "abandoned"
 	workers[3].outcome = "abandoned"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if world.registry.status("orca:ctx_reward_abandoned") != "interrupted" or world.agents[abandoned_index].task_state == "completed" or world.controllers[abandoned_index].action_point != null:
 		_fail("Abandoned Worker received a pickup")
 		return

@@ -15,7 +15,7 @@ func _run() -> void:
 	var child := {"dispatchId": "ctx_stroll_child", "parentDispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "run_stroll", "workers": [
 		{"dispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}, child]}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_stroll_child"
 	var resident = world.resident_manager.orca_residents[key]
 	# Drive only the resident clock: deterministic synthetic time, no Bridge input.
@@ -32,7 +32,7 @@ func _run() -> void:
 		var before: Vector2 = resident.position
 		var route_before: PackedVector2Array = resident.route.duplicate()
 		var pause_before: float = resident.pause_remaining
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		if resident.route != route_before or resident.pause_remaining != pause_before:
 			_fail("Duplicate snapshot restarted a stroll or pause")
 			return
@@ -61,16 +61,16 @@ func _run() -> void:
 	# Losing either Orca or the raw Bridge freezes autonomous motion too.
 	for source in ["orca", "bridge"]:
 		if source == "orca":
-			world._on_orca_snapshot([run], "disconnected")
+			world.agent_slots.on_orca_snapshot([run], "disconnected")
 		else:
-			world._on_bridge_connection(false)
+			world.agent_slots.on_bridge_connection(false)
 		var frozen: Vector2 = resident.position
 		for _tick in range(100):
 			resident._process(0.1)
 		if resident.position != frozen or resident.strolling or resident.stroll_when_arrived or not resident.route.is_empty() or world.registry.status(key) != "disconnected":
 			_fail("Disconnect allowed an autonomous stroll or changed lifecycle")
 			return
-		world._on_orca_snapshot([run], "connected")
+		world.agent_slots.on_orca_snapshot([run], "connected")
 		for _tick in range(60):
 			resident._process(0.1)
 		if world.resident_manager.orca_residents[key] != resident or resident.position.distance_to(frozen) < 1.0 or not resident.strolling:
@@ -78,7 +78,7 @@ func _run() -> void:
 			return
 	child["requiresAction"] = true
 	child["attentionCategories"] = ["question"]
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for _tick in range(100):
 		resident._process(0.1)
 	var waiting_position: Vector2 = resident.position
@@ -90,7 +90,7 @@ func _run() -> void:
 	child["requiresAction"] = false
 	child["attentionCategories"] = []
 	child["activity"] = "idle"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for _tick in range(45):
 		resident._process(0.1)
 	if not resident.strolling or world.registry.records[key].currentActivity != "idle":
@@ -107,7 +107,7 @@ func _run() -> void:
 	var work_start: Vector2 = resident.position
 	child["activity"] = "coding"
 	child["activityEvidence"] = {"source": "official_worker_transcript", "tool": "apply_patch"}
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if resident.position != work_start or resident.strolling or resident.stroll_when_arrived or resident.zone_name != "meadow" or resident.route.is_empty() or resident.route[-1] != resident.foraging_point.action_position:
 		_fail("Verified activity failed to cancel the stroll and route without teleporting")
 		return
@@ -118,14 +118,14 @@ func _run() -> void:
 	for _tick in range(250):
 		resident._process(0.1)
 	child["activity"] = "unknown"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for _tick in range(300):
 		resident._process(0.1)
 	if not resident.strolling or not bounds.has_point(resident.position):
 		_fail("Returning from work did not resume strolling after arrival without another snapshot")
 		return
 	child["outcome"] = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _finish_passage(resident, "departing"):
 		return
 	if world.resident_manager.orca_residents.has(key) or world.registry.status(key) != "completed" or world.agents.size() != 3:

@@ -80,13 +80,13 @@ func _run() -> void:
 	child.parentAgentId = "parent"
 	child.currentActivity = "researching"
 	child.state = "researching"
-	world._on_live_session(parent)
-	world._on_live_session(child)
+	world.agent_slots.on_live_session(parent)
+	world.agent_slots.on_live_session(child)
 	if not world.live_sessions.has(parent.key) or world.live_sessions.has(child.key) or not world.resident_manager.orca_residents.has(child.key):
 		_fail("Parent/child sessions missing")
 		return
 	var count: int = world.resident_manager.orca_residents.size()
-	world._on_live_session(child)
+	world.agent_slots.on_live_session(child)
 	if world.resident_manager.orca_residents.size() != count or world.registry.recent(child.key).size() != 1:
 		_fail("Duplicate child session or event")
 		return
@@ -104,7 +104,7 @@ func _run() -> void:
 		"completedSteps": 2, "totalSteps": 4, "progressType": "explicit_plan", "lifecycle": "running",
 		"startedAt": time, "updatedAt": time, "lastEventAt": time, "latestTool": "Read",
 		"latestToolResult": "completed", "blockedReason": null, "connectionStatus": "connected"}
-	world._on_live_session(plan_session)
+	world.agent_slots.on_live_session(plan_session)
 	world._select_agent(world.live_sessions[parent.key])
 	if world.monitor_panel.detail.text.find("확인된 계획 단계 완료: 2/4 (50%)") == -1 or not world.monitor_panel.progress_bar.visible:
 		_fail("Observed plan progress missing")
@@ -127,7 +127,7 @@ func _run() -> void:
 		"totalSteps": null, "progressType": "event_only", "lifecycle": "waiting", "startedAt": time,
 		"lastEventAt": time, "latestTool": "Bash", "latestToolResult": "running",
 		"blockedReason": "승인 필요", "connectionStatus": "connected"}
-	world._on_live_session(approval)
+	world.agent_slots.on_live_session(approval)
 	if world.monitor_panel.detail.text.find("승인 필요") == -1 or world.monitor_panel.detail.text.find("해당 Claude Code 또는 Codex 세션") == -1:
 		_fail("Approval action was not emphasized")
 		return
@@ -135,12 +135,12 @@ func _run() -> void:
 	updated.eventSequence = 3
 	updated.lastEvent = "tool_failed"
 	updated.currentActivity = "debugging"
-	world._on_live_session(updated)
-	world._on_live_session(child)
+	world.agent_slots.on_live_session(updated)
+	world.agent_slots.on_live_session(child)
 	if world.registry.records[child.key].currentActivity != "debugging" or world.registry.recent(child.key).size() != 3 or world.registry.status(child.key) == "failed":
 		_fail("Out-of-order event or tool failure became whole-task failure")
 		return
-	world._on_bridge_connection(false)
+	world.agent_slots.on_bridge_connection(false)
 	if world.registry.status(child.key) != "disconnected" or not world.resident_manager.orca_residents.has(child.key):
 		_fail("Disconnected actor was removed")
 		return
@@ -148,7 +148,7 @@ func _run() -> void:
 	restored.eventSequence = 4
 	restored.lastEvent = "tool_started"
 	restored.currentActivity = "testing"
-	world._on_live_session(restored)
+	world.agent_slots.on_live_session(restored)
 	if world.registry.status(child.key) != "working" or world.registry.recent(child.key).size() != 4:
 		_fail("Reconnected snapshot did not restore state")
 		return
@@ -168,7 +168,7 @@ func _run() -> void:
 	ended.lifecycle = "disconnected"
 	ended.connected = false
 	ended.connectionStatus = "disconnected"
-	world._on_live_session(ended)
+	world.agent_slots.on_live_session(ended)
 	# Explicit session_end now walks to the gate (TASK68); retain the record.
 	if not world.resident_manager.orca_residents.has(child.key) or world.resident_manager.orca_residents[child.key].passage_phase != "departing":
 		_fail("Ended child did not begin its confirmed departure")

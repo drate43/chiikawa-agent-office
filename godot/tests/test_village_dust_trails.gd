@@ -32,7 +32,7 @@ func _run() -> void:
 	for _frame in range(6):
 		await physics_frame
 	world.set_process(false)
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.resident_manager.end_resident_greeting()
 	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(false)
@@ -102,11 +102,11 @@ func _headless_run() -> void:
 	world.agents[0].position += Vector2(60, 0)
 	world.agents[0]._physics_process(1.0 / 60.0)
 	_check(dust.puffs.size() == count, "teleport emitted dust")
-	world._on_orca_snapshot([], "disconnected")
+	world.agent_slots.on_orca_snapshot([], "disconnected")
 	var before: Vector2 = resident.position
 	resident._process(0.1)
 	_check(resident.position == before and dust.puffs.size() == count, "disconnect emitted or moved")
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	resident.set_strolling(false)
 	dust._process(2.0)
 	_check(not dust.puffs.is_empty(), "trails expired before 2 seconds")
@@ -152,7 +152,7 @@ func _headless_run() -> void:
 		world.camera.force_update_scroll()
 		_check(dust.to_global(point).is_equal_approx(resident.position + Vector2(20, 0)), "camera altered world dust point")
 	child.outcome = "failed"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	dust._process(0.01)
 	for puff in dust.puffs:
 		_check(puff.owner != resident.get_instance_id(), "terminal departure residue")
@@ -209,7 +209,7 @@ func _gui_run() -> void:
 	_check(dust.puffs.is_empty(), "GUI stop left dust")
 	await _capture("faded")
 	child.outcome = "succeeded"
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	for frame in range(900):
 		await physics_frame
 		if not world.resident_manager.orca_residents.has(KEY):

@@ -24,7 +24,7 @@ func _check(value: bool, message: String) -> void:
 		push_error("TASK73 FAIL: " + message)
 
 func _snapshot() -> void:
-	world._on_orca_snapshot([run], "connected")
+	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _capture(phase: String, actor = null) -> void:
 	if not gui:
@@ -159,7 +159,7 @@ func _run() -> void:
 	_check(a.home_index == 0 and a.position.distance_to(anchor) < 1.0, "work returns to reserved home")
 	await _capture("home-return", a)
 	_check(world.district_rest.start(A), "rest can restart")
-	world._on_orca_snapshot([], "disconnected")
+	world.agent_slots.on_orca_snapshot([], "disconnected")
 	var frozen: Vector2 = a.position
 	a._process(2.0)
 	_check(a.position == frozen and world.district_rest.visit.is_empty() and world.district_rest.rest_point.reserved_by == -1, "disconnect freezes and cleans interrupted rest")
@@ -192,7 +192,7 @@ func _run() -> void:
 	_check(not world.resident_manager.orca_residents.has(B), "interruption clears reservation with existing removal policy")
 	# Existing confirmed Claude registry identity/session_end path uses the same homes.
 	var session := {"key": "claude:task73", "provider": "claude", "agentId": "child73", "parentAgentId": "parent73", "sessionId": "task73", "eventSequence": 1, "currentActivity": "unknown", "state": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_start"}
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	var claude = world.resident_manager.orca_residents[session.key]
 	claude.set_process(gui)
 	_check(claude.home_index == 1, "Claude confirmed child uses free home")
@@ -202,7 +202,7 @@ func _run() -> void:
 	session.lifecycle = "disconnected"
 	session.connected = false
 	session.connectionStatus = "disconnected"
-	world._on_live_session(session.duplicate(true))
+	world.agent_slots.on_live_session(session.duplicate(true))
 	_check(claude.passage_phase == "departing" and world.registry.status(session.key) != "completed", "session_end exit without inventing success")
 	await _walk(claude, "departing")
 	_check(not world.resident_manager.orca_residents.has(session.key), "session_end releases home")
@@ -220,7 +220,7 @@ func _run() -> void:
 		_check(d.passage_phase == "relocating" and d.home_index == -1, "shrink retargets interrupted arrival")
 		d._process(0.2)
 		var remaining: PackedVector2Array = d.passage_route.duplicate()
-		world._on_bridge_connection(false)
+		world.agent_slots.on_bridge_connection(false)
 		frozen = d.position
 		d._process(2.0)
 		_check(d.position == frozen, "Bridge disconnect freezes relocation")
