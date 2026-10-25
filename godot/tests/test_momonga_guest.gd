@@ -21,7 +21,7 @@ func _run() -> void:
 	for _frame in range(6):
 		await physics_frame
 	_check(world.WORLD_SIZE == Vector2i(2560, 960), "existing map dimensions")
-	_check(world.momonga_guest == null and world.get_node_or_null("MomongaGuest") == null, "ordinary startup has no Momonga")
+	_check(world.guest_visitors.momonga_guest == null and world.get_node_or_null("MomongaGuest") == null, "ordinary startup has no Momonga")
 	_check(not ResourceLoader.has_cached(CANDIDATE), "ordinary runtime has not loaded candidate resource")
 	_check(main.find_child("MomongaGuestDemo", true, false) != null, "debug demo button")
 	# Capture fixture only: put the existing cast in the same frame without changing runtime slots/routes.
@@ -37,11 +37,11 @@ func _run() -> void:
 	world.camera.zoom = Vector2.ONE
 	world.camera.force_update_scroll()
 	world.day_night.set_phase(0.50)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	var record_keys: Array = world.registry.records.keys()
 	await _capture(world, "before")
-	world.start_momonga_guest_demo()
-	var guest: Node2D = world.momonga_guest
+	world.guest_visitors.start_momonga_guest_demo()
+	var guest: Node2D = world.guest_visitors.momonga_guest
 	_check(guest != null and not guest is CharacterBody2D and guest.get_script() == null, "fixed non-agent visitor")
 	if guest == null:
 		main.free()
@@ -52,20 +52,20 @@ func _run() -> void:
 	var source := Image.load_from_file(ProjectSettings.globalize_path(CANDIDATE))
 	_check(FileAccess.get_sha256(CANDIDATE) == HASH and sprite.texture.get_image().get_data() == source.get_data(), "exact unchanged source pixels")
 	_check(sprite.scale == Vector2.ONE and sprite.rotation == 0.0 and guest.scale == Vector2.ONE, "1:1 whole sprite")
-	_check(world.ZONE_INFO["rest"].bounds.has_point(guest.position) and world.rest_guest.visible, "both guests visible in rest zone")
+	_check(world.ZONE_INFO["rest"].bounds.has_point(guest.position) and world.guest_visitors.rest_guest.visible, "both guests visible in rest zone")
 	_check(label.text.contains("미승인") and label.mouse_filter == Control.MOUSE_FILTER_IGNORE, "unapproved click-through label")
 	_check(not world._select_actor_at(guest.global_position + sprite.position), "no agent/Worker selection")
 	var anchor := guest.position
-	world._update_guest_bob(guest, 1.5)
+	world.guest_visitors.update_guest_bob(guest, 1.5)
 	_check(is_equal_approx(sprite.position.y, -49.65) and sprite.position.x == 0.0, "vertical bob amplitude 0.35 pixels")
-	world._update_guest_bob(guest, 4.5)
+	world.guest_visitors.update_guest_bob(guest, 4.5)
 	_check(is_equal_approx(sprite.position.y, -50.35), "opposite bob phase")
-	var bob_start: float = world.momonga_demo_elapsed
+	var bob_start: float = world.guest_visitors.momonga_demo_elapsed
 	for _frame in range(12):
 		await process_frame
-	_check(world.momonga_demo_elapsed > bob_start and absf(sprite.position.y + 50.0) <= 0.35 and guest.position == anchor, "actual process advances bob at fixed anchor")
-	world.start_momonga_guest_demo()
-	_check(world.momonga_guest == guest and world.find_children("MomongaGuest", "Node2D", false, false).size() == 1, "repeated start keeps singleton")
+	_check(world.guest_visitors.momonga_demo_elapsed > bob_start and absf(sprite.position.y + 50.0) <= 0.35 and guest.position == anchor, "actual process advances bob at fixed anchor")
+	world.guest_visitors.start_momonga_guest_demo()
+	_check(world.guest_visitors.momonga_guest == guest and world.find_children("MomongaGuest", "Node2D", false, false).size() == 1, "repeated start keeps singleton")
 	_check(world.agents.size() == 3 and world.controllers.size() == 3 and world.CHARACTER_CAST.size() == 3 and world.actor_keys.size() == 3, "three cast slots unchanged")
 	_check(world.interactions["rest"].size() == int(world.ZONE_INFO["rest"].interactionSlots), "rest reservations unchanged")
 	_check(world.registry.records.keys() == record_keys and world.registry.histories.size() == 3 and world.live_records.is_empty() and world.live_sessions.is_empty() and world.orca_workers.is_empty() and world.orca_slots.is_empty() and world.orca_residents.is_empty(), "no new bridge/Worker/monitor records")
@@ -76,15 +76,15 @@ func _run() -> void:
 	escape.pressed = true
 	world._unhandled_input(escape)
 	await process_frame
-	_check(world.momonga_guest == null and old_guest.get_ref() == null and not world.rest_guest.visible, "Escape removes Momonga and restores Kurimanju lifecycle")
+	_check(world.guest_visitors.momonga_guest == null and old_guest.get_ref() == null and not world.guest_visitors.rest_guest.visible, "Escape removes Momonga and restores Kurimanju lifecycle")
 	await _capture(world, "after")
 	for _repeat in range(3):
-		world.start_momonga_guest_demo()
-		world.stop_momonga_guest_demo()
+		world.guest_visitors.start_momonga_guest_demo()
+		world.guest_visitors.stop_momonga_guest_demo()
 		await process_frame
 	_check(world.get_node_or_null("MomongaGuest") == null, "repeated demo exits remove nodes")
-	world.start_momonga_guest_demo()
-	var teardown_guest: WeakRef = weakref(world.momonga_guest)
+	world.guest_visitors.start_momonga_guest_demo()
+	var teardown_guest: WeakRef = weakref(world.guest_visitors.momonga_guest)
 	main.free()
 	_check(teardown_guest.get_ref() == null, "scene teardown removes visitor")
 	_check(FileAccess.get_sha256(CANDIDATE) == HASH, "source hash unchanged after tests")

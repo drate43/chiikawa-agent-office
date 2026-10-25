@@ -26,10 +26,10 @@ func _run() -> void:
 			sequence_frame = 0
 			DirAccess.make_dir_recursive_absolute("/private/tmp/task60-" + sequence)
 			world.status_label.text = "Task60 · 로컬 PoC · 미승인 · fixture · Live NOT_TESTED\n" + sequence
-			world.start_momonga_guest_demo()
+			world.guest_visitors.start_momonga_guest_demo()
 			await _step()
-			var kuri: Label = world.rest_guest.get_node("GuestLabel")
-			var momo: Label = world.momonga_guest.get_node("GuestLabel")
+			var kuri: Label = world.guest_visitors.rest_guest.get_node("GuestLabel")
+			var momo: Label = world.guest_visitors.momonga_guest.get_node("GuestLabel")
 			_check(not _rect(kuri).intersects(_rect(momo)), "rendered guest nameplates separate " + sequence)
 			_check(kuri.visible and momo.visible and momo.text.contains("미승인"), "PoC status visible without speech")
 			_check(root.get_visible_rect().encloses(_rect(kuri)) and root.get_visible_rect().encloses(_rect(momo)), "guest labels not clipped")
@@ -41,12 +41,12 @@ func _run() -> void:
 			recording = true
 			for _tick in range(1800):
 				await _step()
-				var phase: String = world.momonga_encounter.get("phase", "")
+				var phase: String = world.guest_visitors.momonga_encounter.get("phase", "")
 				if phase in ["greet", "reply"]:
 					var speech: Label = world.social_effects[0]
 					var bounds := _rect(speech)
 					_check(root.get_visible_rect().encloses(bounds), "speech not clipped " + sequence)
-					_check(not world.momonga_hidden_labels.is_empty(), "colliding labels hidden")
+					_check(not world.guest_visitors.momonga_hidden_labels.is_empty(), "colliding labels hidden")
 					var labels: Array[Label] = world.agent_labels + world.agent_badges
 					labels.append(kuri)
 					labels.append(momo)
@@ -57,14 +57,14 @@ func _run() -> void:
 						await _capture(phase)
 					greeted = greeted or phase == "greet"
 					replied = replied or phase == "reply"
-				if world.momonga_encounter.is_empty():
+				if world.guest_visitors.momonga_encounter.is_empty():
 					break
 			recording = false
-			_check(greeted and replied and world.momonga_hidden_labels.is_empty(), "continuous greet/reply/completion")
+			_check(greeted and replied and world.guest_visitors.momonga_hidden_labels.is_empty(), "continuous greet/reply/completion")
 			_check(kuri.visible and momo.visible and world.agent_labels[0].visible, "completion restores labels")
 			world.status_label.text = "Task60 · 로컬 PoC · 미승인 · fixture · Live NOT_TESTED\n" + sequence
 			await _capture("restored")
-			_check(not world._select_actor_at(world.momonga_guest.global_position + Vector2(0, -48)), "guest is not an actor click target")
+			_check(not world._select_actor_at(world.guest_visitors.momonga_guest.global_position + Vector2(0, -48)), "guest is not an actor click target")
 			_check(world._select_actor_at(world.agents[0].global_position + Vector2(0, -48)), "actor hit test preserved")
 			if panels_hidden and zoom == 1.0:
 				world.selected_agent = 1
@@ -78,49 +78,49 @@ func _run() -> void:
 			world.monitor_panel.hide()
 			world.controllers[0].clear_assignment()
 			world.controllers[0].behavior_state = "Resting"
-			world.momonga_encounter_cooldown = 0
+			world.guest_visitors.momonga_encounter_cooldown = 0
 			world.agents[0].route.clear()
 			world.agents[0].clear_reaction()
-			world._tick_momonga_encounter(0)
-			world.agents[0].position = world.momonga_encounter.destination
+			world.guest_visitors.tick_momonga_encounter(0)
+			world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 			world.agents[0]._arrive()
-			world._tick_momonga_encounter(0)
+			world.guest_visitors.tick_momonga_encounter(0)
 			world.assign_agent_state(0, "coding")
-			_check(world.momonga_hidden_labels.is_empty() and kuri.visible and momo.visible and world.agent_labels[0].visible, "work cancellation restores labels immediately")
+			_check(world.guest_visitors.momonga_hidden_labels.is_empty() and kuri.visible and momo.visible and world.agent_labels[0].visible, "work cancellation restores labels immediately")
 			_check(world.controllers[0].agent_activity == "coding", "work priority")
-			world.stop_momonga_guest_demo()
-			_check(world.momonga_hidden_labels.is_empty() and world.agent_labels[0].visible, "NPC exit restores labels")
+			world.guest_visitors.stop_momonga_guest_demo()
+			_check(world.guest_visitors.momonga_hidden_labels.is_empty() and world.agent_labels[0].visible, "NPC exit restores labels")
 	for phase in ["greet", "reply"]:
 		for interruption in ["remove", "stop"]:
 			await _fixture()
-			world.start_momonga_guest_demo()
-			world._tick_momonga_encounter(0)
-			world.agents[0].position = world.momonga_encounter.destination
+			world.guest_visitors.start_momonga_guest_demo()
+			world.guest_visitors.tick_momonga_encounter(0)
+			world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 			world.agents[0]._arrive()
-			world._tick_momonga_encounter(0)
+			world.guest_visitors.tick_momonga_encounter(0)
 			if phase == "reply":
-				world._tick_momonga_encounter(1.1)
-			var kuri: Label = world.rest_guest.get_node("GuestLabel")
+				world.guest_visitors.tick_momonga_encounter(1.1)
+			var kuri: Label = world.guest_visitors.rest_guest.get_node("GuestLabel")
 			if interruption == "remove":
-				world.momonga_guest.queue_free()
-				world._tick_momonga_encounter(0)
+				world.guest_visitors.momonga_guest.queue_free()
+				world.guest_visitors.tick_momonga_encounter(0)
 			else:
-				world.stop_momonga_guest_demo()
-			_check(world.momonga_hidden_labels.is_empty() and world.agent_labels[0].visible and kuri.visible, "exit/removal restores during " + phase)
+				world.guest_visitors.stop_momonga_guest_demo()
+			_check(world.guest_visitors.momonga_hidden_labels.is_empty() and world.agent_labels[0].visible and kuri.visible, "exit/removal restores during " + phase)
 	# Rendered screen-edge clamping, preserving an already hidden label.
 	await _fixture()
-	world.start_momonga_guest_demo()
-	world._tick_momonga_encounter(0)
-	world.agents[0].position = world.momonga_encounter.destination
+	world.guest_visitors.start_momonga_guest_demo()
+	world.guest_visitors.tick_momonga_encounter(0)
+	world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 	world.agents[0]._arrive()
-	world._tick_momonga_encounter(0)
+	world.guest_visitors.tick_momonga_encounter(0)
 	world.agent_labels[1].hide()
 	for edge in [Vector2(-430, -260), Vector2(430, 260)]:
 		world.camera.position = world.agents[0].position + edge
 		world.camera.force_update_scroll()
-		world._update_momonga_speech_labels()
+		world.guest_visitors.update_momonga_speech_labels()
 		_check(root.get_visible_rect().encloses(_rect(world.social_effects[0])), "edge clamp")
-	world.stop_momonga_guest_demo()
+	world.guest_visitors.stop_momonga_guest_demo()
 	_check(not world.agent_labels[1].visible, "unrelated previously hidden label stays hidden")
 	main.free()
 	print("MOMONGA LABELS %s: 900x600 min/default/max zoom, H/panels, rendered bounds, speech priority, restoration, hit testing; fixture only; Live NOT_TESTED" % ["PASS" if failures == 0 else "FAIL"])

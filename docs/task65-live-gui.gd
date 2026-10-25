@@ -25,14 +25,14 @@ func _capture(phase: String) -> void:
 		assert(image.get_size() == Vector2i(900, 600))
 		assert(DisplayServer.window_get_size() == Vector2i(900, 600))
 		image.save_png("res://../docs/task65-live-" + phase + ".png")
-	print(JSON.stringify({"observedAt": Time.get_unix_time_from_system(), "phase": phase, "key": key, "slot": target, "record": world.registry.records.get(key, {}), "position": str(world.agents[target].position), "encounter": str(world.momonga_encounter)}))
+	print(JSON.stringify({"observedAt": Time.get_unix_time_from_system(), "phase": phase, "key": key, "slot": target, "record": world.registry.records.get(key, {}), "position": str(world.agents[target].position), "encounter": str(world.guest_visitors.momonga_encounter)}))
 	capture_busy = false
 
 func _event(session: Dictionary) -> void:
 	if session.get("key") == key and requested and session.get("lastEvent") == "turn_started":
 		assert(not previous_phase.is_empty(), "A real turn must interrupt an active encounter")
 		next_turn = true
-		print("REAL NEXT TURN RECEIVED; previous frame phase=" + previous_phase + "; encounter empty=" + str(world.momonga_encounter.is_empty()))
+		print("REAL NEXT TURN RECEIVED; previous frame phase=" + previous_phase + "; encounter empty=" + str(world.guest_visitors.momonga_encounter.is_empty()))
 
 func _run() -> void:
 	root.size = Vector2i(900, 600)
@@ -43,7 +43,7 @@ func _run() -> void:
 	world.village_view_mode = true
 	world._update_village_panels()
 	world.day_night.set_phase(0.5)
-	world.start_shisa_guest_demo()
+	world.guest_visitors.start_shisa_guest_demo()
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < 240000:
 		await process_frame
@@ -60,12 +60,12 @@ func _run() -> void:
 		if capture_busy:
 			continue
 		if next_turn:
-			assert(world.momonga_encounter.is_empty())
+			assert(world.guest_visitors.momonga_encounter.is_empty())
 			await _capture("cancelled")
 			print("TASK65 PROVIDER LIVE PASS: navigation phases, return, real turn_started cancellation; Orca Live Idle NOT_TESTED")
 			quit(0)
 			return
-		var phase: String = world.momonga_encounter.get("phase", "")
+		var phase: String = world.guest_visitors.momonga_encounter.get("phase", "")
 		previous_phase = phase
 		if not phase.is_empty() and not seen.has(phase):
 			seen.append(phase)

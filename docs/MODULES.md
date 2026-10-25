@@ -18,6 +18,7 @@
 | 파일 | 책임 | 연결 방식 |
 | --- | --- | --- |
 | `camera_director.gd` | 휠 줌·드래그·`0` 배율 초기화, Follow, Quick Focus, `G` 그룹 카메라, `T` 자동 투어, 소셜 장면 강조, 화면 밖 동료 표시 | 자식 Node, 월드가 `_process`·입력·시그널 전달 |
+| `guest_visitors.gd` | 쿠리만쥬 휴식 게스트, 시사·모몽가 방문 데모, 치이카와 만남(`tick_momonga_encounter`)과 이름표·대사 겹침 처리 | 자식 Node, 월드가 `_process`·`update_momonga_speech_labels()` 호출 |
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
@@ -35,5 +36,4 @@
 | 에이전트 슬롯 | `_on_live_session`, `_on_orca_snapshot`의 슬롯 배정, `_release_orca_slot`, `_release_live_session`, `orca_slots`·`live_sessions`·`orca_completion_elapsed` |
 | 임시 주민 | `_update_orca_resident`, `_remove_resident`, `_resident_passage`, 주민 집 배치, 인사(`_tick_resident_greeting` 등), `orca_residents` |
 | 소셜 장면 | `_start_social`, `_tick_social`, `_advance_social`, `_end_social`, `social_*` 상태 |
-| 방문객 | 쿠리만쥬·시사·모몽가 게스트, 모몽가 만남(`_tick_momonga_encounter` 등) |
 | Mock 시연 | `start_mock_village_demo`, `_tick_mock_village_demo`, `mock_demo_*`, Mock 시나리오 순환 |

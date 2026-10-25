@@ -16,6 +16,7 @@ const VILLAGE_ART := preload("res://scripts/village_art.gd")
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const VILLAGE_MINIMAP := preload("res://scripts/village_minimap.gd")
 const CAMERA_DIRECTOR := preload("res://scripts/camera_director.gd")
+const GUEST_VISITORS := preload("res://scripts/guest_visitors.gd")
 const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
@@ -78,24 +79,12 @@ var controllers: Array[Node] = []
 var interactions := {}
 var paths: Array[PackedVector2Array] = []
 var blocking_props: Array[Vector2] = []
-@export_range(0.0, 1.0) var rest_guest_start_phase := 0.55
-@export_range(0.0, 1.0) var rest_guest_end_phase := 0.85
-@export_range(0.0, 30.0) var rest_guest_fade_seconds := 2.0
-
-var rest_guest: Node2D
-var shisa_guest: Node2D
-var shisa_demo_elapsed := 0.0
-var momonga_guest: Node2D
-var momonga_demo_elapsed := 0.0
-var momonga_encounter := {}
-var momonga_encounter_cooldown := 0.0
-var momonga_hidden_labels: Array[Label] = []
-var momonga_speech_layout := {}
 var riverside: Node2D
 var movement_dust: Node2D
 var day_night: Node
 var minimap: Control
 var camera_director: Node
+var guest_visitors: Node
 var controls_host: ScrollContainer
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -215,7 +204,12 @@ func _ready() -> void:
 	add_child(camera_director)
 	camera_director.set_process(false)
 	_setup_agents()
-	_setup_rest_guest()
+	guest_visitors = GUEST_VISITORS.new()
+	guest_visitors.world = self
+	guest_visitors.name = "GuestVisitors"
+	add_child(guest_visitors)
+	guest_visitors.set_process(false)
+	guest_visitors.setup_rest_guest()
 	_setup_controls()
 	_setup_monitor()
 	_setup_controls_help()
@@ -256,12 +250,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_instance_valid(shisa_guest):
-		shisa_demo_elapsed += delta
-		_update_guest_bob(shisa_guest, shisa_demo_elapsed)
-	if is_instance_valid(momonga_guest):
-		momonga_demo_elapsed += delta
-		_update_guest_bob(momonga_guest, momonga_demo_elapsed)
 	if expanded_map and not pending_existing_map:
 		_relocate_resident_homes(true)
 	riverside._process(delta)
@@ -272,8 +260,7 @@ func _process(delta: float) -> void:
 		_return_outside_actors()
 		if district_rest.visit.is_empty() and _actors_inside_existing():
 			_apply_map_comparison(false)
-	_tick_momonga_encounter(delta)
-	_update_rest_guest()
+	guest_visitors._process(delta)
 	_tick_social(delta)
 	_tick_resident_greeting(delta)
 	_tick_mock_village_demo(delta)
@@ -299,7 +286,7 @@ func _process(delta: float) -> void:
 					controllers[index].request_activity(mock_scenario[(scenario_index + index) % mock_scenario.size()])
 			scenario_index += 1
 			scenario_remaining = 9.0
-	_update_momonga_speech_labels()
+	guest_visitors.update_momonga_speech_labels()
 	_refresh_behavior_detail()
 	monitor_refresh_remaining -= delta
 	if monitor_refresh_remaining <= 0.0 and monitor_panel != null:
@@ -345,9 +332,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_village_panels()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (is_instance_valid(momonga_guest) or is_instance_valid(shisa_guest)):
-		stop_shisa_guest_demo()
-		stop_momonga_guest_demo()
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (is_instance_valid(guest_visitors.momonga_guest) or is_instance_valid(guest_visitors.shisa_guest)):
+		guest_visitors.stop_shisa_guest_demo()
+		guest_visitors.stop_momonga_guest_demo()
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not mock_demo_phase.is_empty():
@@ -596,118 +583,6 @@ func _setup_agents() -> void:
 		_spawn_agent(index)
 
 
-func _setup_rest_guest(candidate_path: String = "res://assets/candidates/kurimanju_front_poc/front_reference_S.png") -> void:
-	if is_instance_valid(rest_guest):
-		_update_rest_guest()
-		return
-	rest_guest = _create_rest_guest(candidate_path, "KurimanjuGuest", Vector2(-50, 105), "쿠리만쥬")
-	_update_rest_guest()
-
-
-func _create_rest_guest(candidate_path: String, guest_name: String, offset: Vector2, title: String) -> Node2D:
-	# Local unapproved still only; never register this world guest as an agent.
-	var image_path := ProjectSettings.globalize_path(candidate_path)
-	if not FileAccess.file_exists(image_path):
-		return null
-	var image := Image.load_from_file(image_path)
-	if image == null or image.is_empty():
-		return null
-	var guest := Node2D.new()
-	guest.name = guest_name
-	guest.position = ZONES["rest"] + offset
-	guest.z_index = 1
-	add_child(guest)
-	var sprite := Sprite2D.new()
-	sprite.name = "Sprite"
-	sprite.texture = ImageTexture.create_from_image(image)
-	sprite.position = Vector2(0, -50) # Candidate foot baseline: 114 of 128 pixels.
-	guest.add_child(sprite)
-	var label := Label.new()
-	label.name = "GuestLabel"
-	label.text = title + "\n로컬 PoC 게스트 · 미승인"
-	label.position.y = -126
-	# Fit the rendered two-line text; the two guests stand 190 pixels apart.
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 13)
-	label.add_theme_color_override("font_color", Color("#664d38"))
-	label.add_theme_color_override("font_shadow_color", Color("#fff9e6"))
-	label.add_theme_constant_override("shadow_offset_x", 1)
-	label.add_theme_constant_override("shadow_offset_y", 1)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	guest.add_child(label)
-	label.size = label.get_combined_minimum_size()
-	label.position.x = -label.size.x * 0.5
-	return guest
-
-
-func _update_rest_guest() -> void:
-	if not is_instance_valid(rest_guest):
-		return
-	# A cyclic phase envelope avoids timers/tweens surviving phase jumps.
-	var duration := fposmod(rest_guest_end_phase - rest_guest_start_phase, 1.0)
-	var elapsed := fposmod(day_night.phase - rest_guest_start_phase, 1.0)
-	var alpha := 0.0
-	if duration > 0.0 and elapsed < duration:
-		var fade := minf(rest_guest_fade_seconds / VILLAGE_DAY_NIGHT.CYCLE_SECONDS, duration * 0.5)
-		alpha = 1.0
-		if fade > 0.0:
-			alpha = smoothstep(0.0, fade, elapsed) * smoothstep(0.0, fade, duration - elapsed)
-	if is_instance_valid(momonga_guest):
-		alpha = 1.0
-	rest_guest.modulate.a = alpha
-	rest_guest.visible = alpha > 0.0
-	_update_guest_bob(rest_guest, elapsed * VILLAGE_DAY_NIGHT.CYCLE_SECONDS)
-
-
-func _update_guest_bob(guest: Node2D, elapsed_seconds: float) -> void:
-	var sprite: Sprite2D = guest.get_node("Sprite")
-	# Whole still only: a subpixel breathing drift, never a fabricated walk.
-	sprite.position.y = -50.0
-	if guest.visible:
-		sprite.position.y += sin(elapsed_seconds * TAU / 6.0) * 0.35
-
-
-func start_momonga_guest_demo() -> void:
-	if not OS.is_debug_build() or is_instance_valid(momonga_guest):
-		return
-	momonga_guest = _create_rest_guest("res://assets/candidates/momonga_front_poc/front_reference_S.png", "MomongaGuest", Vector2(140, 105), "모몽가")
-	momonga_demo_elapsed = 0.0
-	_update_rest_guest()
-
-
-func stop_momonga_guest_demo() -> void:
-	if momonga_encounter.get("guest") == momonga_guest:
-		_end_momonga_encounter(true)
-	if is_instance_valid(momonga_guest):
-		momonga_guest.queue_free()
-	momonga_guest = null
-	_update_rest_guest()
-
-
-# Both debug visitors share the existing encounter slot and its cancellation hooks.
-func start_shisa_guest_demo() -> void:
-	if not OS.is_debug_build() or is_instance_valid(shisa_guest):
-		return
-	shisa_guest = _create_rest_guest("res://assets/candidates/shisa_front_poc/official_front_S.png", "ShisaGuest", ZONES["east_trail"] - ZONES["rest"] + Vector2(0, 40), "시사")
-	shisa_demo_elapsed = 0.0
-
-
-func stop_shisa_guest_demo() -> void:
-	if momonga_encounter.get("guest") == shisa_guest:
-		_end_momonga_encounter(true)
-	if is_instance_valid(shisa_guest):
-		shisa_guest.queue_free()
-	shisa_guest = null
-
-
-func _encounter_guest() -> Node2D:
-	if not momonga_encounter.is_empty():
-		var guest = momonga_encounter.get("guest")
-		return guest if is_instance_valid(guest) else null
-	if is_instance_valid(shisa_guest) and not shisa_guest.is_queued_for_deletion():
-		return shisa_guest
-	return momonga_guest
-
 
 # Only Codex currently emits an explicit idle event. Orca status and Claude Stop
 # do not establish idle; retain their existing neutral visuals without visiting.
@@ -715,156 +590,6 @@ func _confirmed_live_npc_idle(index: int) -> bool:
 	var key: String = actor_keys[index]
 	var record: Dictionary = registry.records.get(key, {})
 	return live_mode != 1 and live_sessions.get(key, -1) == index and record.get("provider") == "codex" and record.get("currentActivity") == "idle" and record.get("lastEvent") == "session_idle" and record.get("lifecycle") == "waiting" and record.get("connected", false) and record.get("connectionStatus") == "connected"
-
-
-func _momonga_encounter_available(index: int = 0) -> bool:
-	if (riverside != null and not riverside.visit.is_empty()) or (district_rest != null and not district_rest.visit.is_empty()):
-		return false
-	var guest := _encounter_guest()
-	if index < 0 or index >= agents.size() or not is_instance_valid(guest) or guest.is_queued_for_deletion() or not guest.is_visible_in_tree():
-		return false
-	var actor = agents[index]
-	var controller = controllers[index]
-	var key: String = actor_keys[index]
-	var record: Dictionary = registry.records.get(key, {})
-	var mock_demo: bool = live_mode == 1 and record.get("provider") == "mock" and index == 0
-	if not mock_demo and not _confirmed_live_npc_idle(index):
-		return false
-	if not momonga_encounter.is_empty() and momonga_encounter.get("key") != key:
-		return false
-	if not social_scene.is_empty() or not resident_greeting.is_empty() or not mock_demo_phase.is_empty():
-		return false
-	if controller.agent_activity not in ["idle", "unknown"] or not controller.pending_activity.is_empty() or controller.behavior_state != "Resting" or actor.task_state != "idle":
-		return false
-	if registry.status(key) in ["waiting_approval", "disconnected", "failed", "interrupted"] or record.get("orcaRequiresAction", false):
-		return false
-	if actor.controlled and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
-		return false
-	return true
-
-
-func _tick_momonga_encounter(delta: float) -> void:
-	momonga_encounter_cooldown = maxf(0.0, momonga_encounter_cooldown - delta)
-	var index: int = momonga_encounter.get("index", -1)
-	if momonga_encounter.is_empty():
-		for candidate in range(agents.size()):
-			if _momonga_encounter_available(candidate) and agents[candidate].route.is_empty() and agents[candidate].reaction_kind.is_empty() and agents[candidate].social_destination == Vector2.INF:
-				index = candidate
-				break
-	if not _momonga_encounter_available(index):
-		_end_momonga_encounter()
-		return
-	var actor = agents[index]
-	if momonga_encounter.is_empty():
-		if momonga_encounter_cooldown > 0.0 or not actor.route.is_empty() or not actor.reaction_kind.is_empty() or actor.social_destination != Vector2.INF:
-			return
-		var guest := _encounter_guest()
-		var destination: Vector2 = guest.position + Vector2(-140 if guest == shisa_guest else -90, 0)
-		var route := path_graph.get_point_path(path_graph.get_closest_point(actor.position), path_graph.get_closest_point(destination))
-		route.append(destination)
-		# Release the old rest reservation; normal idle navigation restores it afterward.
-		controllers[index].clear_assignment()
-		momonga_encounter = {"index": index, "key": actor_keys[index], "live": _confirmed_live_npc_idle(index), "phase": "approach", "remaining": 60.0, "destination": destination, "guest": guest, "origin": actor.position}
-		actor.assign_task("idle", route)
-		return
-	momonga_encounter.remaining -= delta
-	if momonga_encounter.phase == "approach":
-		if actor.route.is_empty():
-			if actor.position.distance_to(momonga_encounter.destination) > 20.0:
-				_end_momonga_encounter(true)
-				return
-			momonga_encounter.phase = "greet"
-			momonga_encounter.remaining = 1.0
-			actor.face_toward(_encounter_guest().position)
-			actor.show_reaction("social_greet")
-			social_effects[index].text = "인사 (게임 연출)"
-	elif momonga_encounter.phase == "greet" and momonga_encounter.remaining <= 0.0:
-		momonga_encounter.phase = "reply"
-		momonga_encounter.remaining = 0.8
-		social_effects[index].text = "시사 화답 (게임 연출)" if _encounter_guest() == shisa_guest else "모몽가 화답 (게임 연출)"
-	elif momonga_encounter.phase == "reply":
-		# Tiny whole-still reply, without editing pixels or implying a walk sheet.
-		_encounter_guest().get_node("Sprite").position.y -= sin(clampf((0.8 - momonga_encounter.remaining) / 0.8, 0.0, 1.0) * PI) * 1.5
-		if momonga_encounter.remaining <= 0.0:
-			if _encounter_guest() == shisa_guest or momonga_encounter.get("live", false):
-				# Return to the neutral activity's actual departure point before reserving rest.
-				momonga_encounter.phase = "return"
-				momonga_encounter.remaining = 60.0
-				actor.clear_reaction()
-				social_effects[index].text = ""
-				var origin: Vector2 = momonga_encounter.origin
-				var route := path_graph.get_point_path(path_graph.get_closest_point(actor.position), path_graph.get_closest_point(origin))
-				route.append(origin)
-				actor.assign_task("idle", route)
-			else:
-				_end_momonga_encounter(true)
-	elif momonga_encounter.phase == "return" and actor.route.is_empty():
-		_end_momonga_encounter(true)
-	if not momonga_encounter.is_empty() and momonga_encounter.remaining <= 0.0 and momonga_encounter.phase in ["approach", "return"]:
-		_end_momonga_encounter(true)
-	_update_momonga_speech_labels()
-
-
-func _end_momonga_encounter(resume_idle: bool = false) -> void:
-	if momonga_encounter.is_empty():
-		return
-	var index: int = momonga_encounter.index
-	momonga_encounter.clear()
-	momonga_encounter_cooldown = 20.0
-	var actor = agents[index]
-	if actor.reaction_kind == "social_greet":
-		actor.clear_reaction()
-	if social_effects[index].text in ["인사 (게임 연출)", "모몽가 화답 (게임 연출)", "시사 화답 (게임 연출)"]:
-		social_effects[index].text = ""
-	_update_momonga_speech_labels()
-	if is_instance_valid(momonga_guest):
-		_update_guest_bob(momonga_guest, momonga_demo_elapsed)
-	if is_instance_valid(shisa_guest):
-		_update_guest_bob(shisa_guest, shisa_demo_elapsed)
-	if actor.task_state == "idle" and controllers[index].behavior_state == "Resting":
-		actor.route.clear()
-		actor.route_index = 0
-		actor.velocity = Vector2.ZERO
-		if resume_idle and controllers[index].agent_activity in ["idle", "unknown"] and controllers[index].pending_activity.is_empty():
-			_route_agent_state(index, "idle")
-
-
-func _update_momonga_speech_labels() -> void:
-	# Restore only labels hidden by this encounter, then remeasure moving actors.
-	for label in momonga_hidden_labels:
-		if is_instance_valid(label):
-			label.show()
-	momonga_hidden_labels.clear()
-	var index: int = momonga_encounter.get("index", momonga_speech_layout.get("index", 0))
-	var speech := social_effects[index]
-	if momonga_encounter.get("phase", "") not in ["greet", "reply"]:
-		if not momonga_speech_layout.is_empty():
-			speech.position = momonga_speech_layout.position
-			speech.size = momonga_speech_layout.size
-			momonga_speech_layout.clear()
-		return
-	if momonga_speech_layout.is_empty():
-		momonga_speech_layout = {"index": index, "position": speech.position, "size": speech.size}
-	# Reuse the existing social Label, centred above the speaker's head.
-	speech.size = speech.get_combined_minimum_size()
-	speech.position = Vector2(-speech.size.x * 0.5, agent_labels[index].position.y)
-	var transform := speech.get_global_transform_with_canvas()
-	var bounds: Rect2 = transform * Rect2(Vector2.ZERO, speech.size)
-	var viewport := get_viewport_rect().grow(-6.0)
-	var clamped := Vector2(clampf(bounds.position.x, viewport.position.x, viewport.end.x - bounds.size.x), clampf(bounds.position.y, viewport.position.y, viewport.end.y - bounds.size.y))
-	speech.global_position += transform.basis_xform_inv(clamped - bounds.position)
-	bounds = speech.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, speech.size)
-	var labels: Array[Label] = agent_labels + agent_badges
-	for guest in [rest_guest, momonga_guest, shisa_guest]:
-		if is_instance_valid(guest) and not guest.is_queued_for_deletion():
-			labels.append(guest.get_node("GuestLabel"))
-	for resident in orca_residents.values():
-		labels.append(resident.status_label)
-		labels.append(resident.greeting_label)
-	for label in labels:
-		if label.is_visible_in_tree() and bounds.grow(3.0).intersects(label.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, label.size)):
-			momonga_hidden_labels.append(label)
-			label.hide()
 
 
 func _spawn_agent(index: int) -> void:
@@ -1011,20 +736,20 @@ func _setup_controls() -> void:
 		cameo_button.name = "MomongaGuestDemo"
 		cameo_button.text = "개발용 모몽가 방문 시작/정지 (Esc 종료)"
 		cameo_button.pressed.connect(func() -> void:
-			if is_instance_valid(momonga_guest):
-				stop_momonga_guest_demo()
+			if is_instance_valid(guest_visitors.momonga_guest):
+				guest_visitors.stop_momonga_guest_demo()
 			else:
-				start_momonga_guest_demo()
+				guest_visitors.start_momonga_guest_demo()
 		)
 		layout.add_child(cameo_button)
 		var shisa_button := Button.new()
 		shisa_button.name = "ShisaGuestDemo"
 		shisa_button.text = "개발용 시사 산책길 방문 시작/정지 (Esc 종료)"
 		shisa_button.pressed.connect(func() -> void:
-			if is_instance_valid(shisa_guest):
-				stop_shisa_guest_demo()
+			if is_instance_valid(guest_visitors.shisa_guest):
+				guest_visitors.stop_shisa_guest_demo()
 			else:
-				start_shisa_guest_demo()
+				guest_visitors.start_shisa_guest_demo()
 		)
 		layout.add_child(shisa_button)
 	var hint := Label.new()
@@ -1402,8 +1127,8 @@ func assign_agent_state(agent_index: int, new_state: String) -> void:
 		return
 	if new_state not in ["idle", "unknown"] and social_scene.get("indices", []).has(agent_index):
 		_end_social()
-	if momonga_encounter.get("index", -1) == agent_index and new_state not in ["idle", "unknown"]:
-		_end_momonga_encounter()
+	if guest_visitors.momonga_encounter.get("index", -1) == agent_index and new_state not in ["idle", "unknown"]:
+		guest_visitors.end_momonga_encounter()
 	if new_state != "idle":
 		riverside.cancel_key(actor_keys[agent_index])
 		district_rest.cancel_key(actor_keys[agent_index])
@@ -1415,8 +1140,8 @@ func _route_agent_state(agent_index: int, new_state: String, next_point: bool = 
 		return
 	if new_state == "idle" and district_rest.owns(actor_keys[agent_index]) and district_rest.eligible(actor_keys[agent_index]):
 		return
-	if momonga_encounter.get("index", -1) == agent_index:
-		_end_momonga_encounter()
+	if guest_visitors.momonga_encounter.get("index", -1) == agent_index:
+		guest_visitors.end_momonga_encounter()
 	riverside.cancel_key(actor_keys[agent_index])
 	district_rest.cancel_key(actor_keys[agent_index])
 	if new_state == "idle" and controllers[agent_index].foraged_items == 1 and district_rest._pantry_allowed(agent_index) and not district_rest.pantry_item:
@@ -1649,7 +1374,7 @@ func _start_social(indices: Array, run_id: String, mock_success: bool = false, c
 	for index in indices:
 		if not _social_available(index):
 			return
-	_end_momonga_encounter()
+	guest_visitors.end_momonga_encounter()
 	_end_resident_greeting()
 	social_scene = {"indices": indices.duplicate(), "run_id": run_id, "mock_success": mock_success,
 		"success": celebration_only, "phases": ["celebrate", "relax"] if celebration_only else SOCIAL_PHASES.duplicate(),
@@ -1761,7 +1486,7 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 		district_rest.cancel()
 	orca_connection = connection
 	if connection != "connected":
-		_end_momonga_encounter()
+		guest_visitors.end_momonga_encounter()
 		_end_resident_greeting()
 		_end_social()
 		for key in orca_workers:
@@ -2242,8 +1967,8 @@ func _release_orca_slot(key: String) -> void:
 	if resident_greeting.get("parent", "") == key:
 		_end_resident_greeting()
 	var index: int = orca_slots[key]
-	if momonga_encounter.get("index", -1) == index:
-		_end_momonga_encounter()
+	if guest_visitors.momonga_encounter.get("index", -1) == index:
+		guest_visitors.end_momonga_encounter()
 	camera_director.forget_slot(key)
 	orca_slots.erase(key)
 	orca_completion_elapsed.erase(key)
@@ -2279,8 +2004,8 @@ func _on_live_session(session: Dictionary) -> void:
 			live_records[key] = session
 			return
 		district_rest.cancel_key(key)
-	if momonga_encounter.get("key", "") == key and not _confirmed_live_npc_idle(int(momonga_encounter.index)):
-		_end_momonga_encounter()
+	if guest_visitors.momonga_encounter.get("key", "") == key and not _confirmed_live_npc_idle(int(guest_visitors.momonga_encounter.index)):
+		guest_visitors.end_momonga_encounter()
 	if is_child:
 		live_records[key] = session
 		if live_sessions.has(key):
@@ -2370,7 +2095,7 @@ func _on_bridge_connection(connected: bool) -> void:
 		status_label.text = status_before_bridge_disconnect
 		status_before_bridge_disconnect = ""
 	if not connected:
-		_end_momonga_encounter()
+		guest_visitors.end_momonga_encounter()
 		_end_resident_greeting()
 		if status_label.text != BRIDGE_DISCONNECTED_STATUS:
 			status_before_bridge_disconnect = status_label.text
@@ -2434,8 +2159,8 @@ func _release_live_session(key: String) -> void:
 	if not live_sessions.has(key):
 		return
 	var index: int = live_sessions[key]
-	if momonga_encounter.get("index", -1) == index:
-		_end_momonga_encounter()
+	if guest_visitors.momonga_encounter.get("index", -1) == index:
+		guest_visitors.end_momonga_encounter()
 	live_sessions.erase(key)
 	controllers[index].clear_assignment()
 	if monitor_panel != null and monitor_panel.selected_key == key:

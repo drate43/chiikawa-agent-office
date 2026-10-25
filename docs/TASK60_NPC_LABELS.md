@@ -2,7 +2,7 @@
 
 모몽가와 쿠리만쥬 이름표의 긴 첫 줄이 서로 겹쳤고, 만남 중 치이카와 이름표도 같은 영역에 들어왔습니다. 기존 `Label`을 재사용해 방문객 첫 줄을 이름만 남기고, 인사·화답 대사와 실제 화면 경계가 겹치는 이름표·상태표만 잠시 숨깁니다.
 
-배치와 복원 처리의 원본은 [village_world.gd](../godot/scripts/village_world.gd)의 `_create_rest_guest`, `_update_momonga_speech_labels`, `_end_momonga_encounter`입니다. 대사 없는 상태에서는 폰트가 계산한 최소 크기로 두 방문객 이름표를 가운데 정렬해요. 만남 종료·작업 취소·방문객 제거 때 숨겼던 라벨과 기존 소셜 대사 배치를 복원합니다. 원래 숨겨져 있던 라벨은 표시하지 않으며, 대사는 화면 가장자리 안쪽으로 제한해요.
+배치와 복원 처리의 원본은 [guest_visitors.gd](../godot/scripts/guest_visitors.gd)의 `create_rest_guest`, `update_momonga_speech_labels`, `end_momonga_encounter`입니다. 대사 없는 상태에서는 폰트가 계산한 최소 크기로 두 방문객 이름표를 가운데 정렬해요. 만남 종료·작업 취소·방문객 제거 때 숨겼던 라벨과 기존 소셜 대사 배치를 복원합니다. 원래 숨겨져 있던 라벨은 표시하지 않으며, 대사는 화면 가장자리 안쪽으로 제한해요.
 
 ## 실제 GUI 증거
 

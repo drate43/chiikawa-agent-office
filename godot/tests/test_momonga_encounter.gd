@@ -42,11 +42,11 @@ func _fixture() -> void:
 
 func _step() -> void:
 	await physics_frame
-	world.momonga_demo_elapsed += 1.0 / 60.0
-	if is_instance_valid(world.momonga_guest):
-		world._update_guest_bob(world.momonga_guest, world.momonga_demo_elapsed)
-	world._tick_momonga_encounter(1.0 / 60.0)
-	world._update_rest_guest()
+	world.guest_visitors.momonga_demo_elapsed += 1.0 / 60.0
+	if is_instance_valid(world.guest_visitors.momonga_guest):
+		world.guest_visitors.update_guest_bob(world.guest_visitors.momonga_guest, world.guest_visitors.momonga_demo_elapsed)
+	world.guest_visitors.tick_momonga_encounter(1.0 / 60.0)
+	world.guest_visitors.update_rest_guest()
 	if recording:
 		await _capture("", false)
 
@@ -74,10 +74,10 @@ func _run() -> void:
 	var records: Array = world.registry.records.keys()
 	await _capture("before")
 	recording = true
-	world.start_momonga_guest_demo()
+	world.guest_visitors.start_momonga_guest_demo()
 	var start: Vector2 = world.agents[0].position
 	await _step()
-	_check(world.momonga_encounter.get("phase") == "approach", "neutral approach starts")
+	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach", "neutral approach starts")
 	var seen_greet := false
 	var seen_reply := false
 	var reply_moved := false
@@ -85,22 +85,22 @@ func _run() -> void:
 		var before: Vector2 = world.agents[0].position
 		await _step()
 		_check(world.agents[0].position.distance_to(before) < 6.0, "natural navigation without teleport")
-		var phase: String = world.momonga_encounter.get("phase", "")
+		var phase: String = world.guest_visitors.momonga_encounter.get("phase", "")
 		if phase == "greet" and not seen_greet:
 			seen_greet = true
 			_check(world.agents[0].reaction_kind == "social_greet", "existing greet reaction")
 			await _capture("greet")
 		if phase == "reply":
-			var sprite: Sprite2D = world.momonga_guest.get_node("Sprite")
+			var sprite: Sprite2D = world.guest_visitors.momonga_guest.get_node("Sprite")
 			if sprite.position.y < -50.6:
 				reply_moved = true
-			if not seen_reply and world.momonga_encounter.remaining <= 0.4:
+			if not seen_reply and world.guest_visitors.momonga_encounter.remaining <= 0.4:
 				seen_reply = true
 				await _capture("reply")
-		if world.momonga_encounter.is_empty():
+		if world.guest_visitors.momonga_encounter.is_empty():
 			break
 	_check(seen_greet and seen_reply and reply_moved and world.agents[0].position.distance_to(start) > 100.0, "approach/greet/whole-sprite reply complete")
-	_check(world.momonga_encounter.is_empty() and world.momonga_encounter_cooldown > 19.0 and world.agents[0].reaction_kind != "social_greet" and world.social_effects[0].text.is_empty(), "clean completion and cooldown")
+	_check(world.guest_visitors.momonga_encounter.is_empty() and world.guest_visitors.momonga_encounter_cooldown > 19.0 and world.agents[0].reaction_kind != "social_greet" and world.social_effects[0].text.is_empty(), "clean completion and cooldown")
 	for _tick in range(600):
 		await _step()
 		if world.controllers[0].behavior_state == "Resting" and world.agents[0].route.is_empty():
@@ -109,10 +109,10 @@ func _run() -> void:
 	await _capture("resumed")
 	for _tick in range(60):
 		await _step()
-		_check(world.momonga_encounter.is_empty(), "cooldown suppresses repeat")
-	world._tick_momonga_encounter(21.0)
-	_check(world.momonga_encounter.get("phase") == "approach", "repeat allowed after cooldown")
-	world.stop_momonga_guest_demo()
+		_check(world.guest_visitors.momonga_encounter.is_empty(), "cooldown suppresses repeat")
+	world.guest_visitors.tick_momonga_encounter(21.0)
+	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach", "repeat allowed after cooldown")
+	world.guest_visitors.stop_momonga_guest_demo()
 	await _step()
 	await _capture("after")
 	recording = false
@@ -120,42 +120,42 @@ func _run() -> void:
 	for interruption in ["coding", "waiting_approval", "pending", "attention", "bridge_disconnect", "orca_disconnect", "remove", "stop", "social"]:
 		for phase in ["approach", "greet", "reply"]:
 			await _fixture()
-			world.start_momonga_guest_demo()
-			world._tick_momonga_encounter(0.0)
+			world.guest_visitors.start_momonga_guest_demo()
+			world.guest_visitors.tick_momonga_encounter(0.0)
 			if phase != "approach":
 				# Phase fixture; the happy path above traverses real physics/navigation.
-				world.agents[0].position = world.momonga_encounter.destination
+				world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 				world.agents[0]._arrive()
-				world._tick_momonga_encounter(0.0)
+				world.guest_visitors.tick_momonga_encounter(0.0)
 				if phase == "reply":
-					world._tick_momonga_encounter(1.1)
-			_check(world.momonga_encounter.get("phase") == phase, "interruption phase fixture")
+					world.guest_visitors.tick_momonga_encounter(1.1)
+			_check(world.guest_visitors.momonga_encounter.get("phase") == phase, "interruption phase fixture")
 			match interruption:
 				"coding", "waiting_approval": world.assign_agent_state(0, interruption)
 				"pending": world.controllers[0].pending_activity = "coding"
 				"attention": world.registry.records[world.actor_keys[0]]["orcaRequiresAction"] = true
 				"bridge_disconnect": world._on_bridge_connection(false)
 				"orca_disconnect": world._on_orca_snapshot([], "disconnected")
-				"remove": world.momonga_guest.queue_free()
-				"stop": world.stop_momonga_guest_demo()
+				"remove": world.guest_visitors.momonga_guest.queue_free()
+				"stop": world.guest_visitors.stop_momonga_guest_demo()
 				"social": world.social_scene = {"indices": [1], "phase": "greet"}
-			world._tick_momonga_encounter(0.0)
-			_check(world.momonga_encounter.is_empty() and world.social_effects[0].text.is_empty(), "cancel " + interruption + " during " + phase)
+			world.guest_visitors.tick_momonga_encounter(0.0)
+			_check(world.guest_visitors.momonga_encounter.is_empty() and world.social_effects[0].text.is_empty(), "cancel " + interruption + " during " + phase)
 			if interruption == "coding":
 				_check(world.controllers[0].agent_activity == "coding" and world.agents[0].task_state == "coding" and not world.agents[0].route.is_empty(), "work route wins")
 	await _fixture()
 	world.assign_agent_state(0, "coding")
-	world.start_momonga_guest_demo()
-	world._tick_momonga_encounter(0.0)
-	_check(world.momonga_encounter.is_empty(), "demo never overrides existing work")
+	world.guest_visitors.start_momonga_guest_demo()
+	world.guest_visitors.tick_momonga_encounter(0.0)
+	_check(world.guest_visitors.momonga_encounter.is_empty(), "demo never overrides existing work")
 	await _fixture()
-	world.start_momonga_guest_demo()
-	world._tick_momonga_encounter(0.0)
-	world.agents[0].position = world.momonga_encounter.destination
+	world.guest_visitors.start_momonga_guest_demo()
+	world.guest_visitors.tick_momonga_encounter(0.0)
+	world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 	world.agents[0]._arrive()
-	world._tick_momonga_encounter(0.0)
+	world.guest_visitors.tick_momonga_encounter(0.0)
 	world._start_social([0], "fixture_social")
-	_check(world.momonga_encounter.is_empty() and not world.social_scene.is_empty() and world.agents[0].route.is_empty(), "existing social takes ownership without idle route conflict")
+	_check(world.guest_visitors.momonga_encounter.is_empty() and not world.social_scene.is_empty() and world.agents[0].route.is_empty(), "existing social takes ownership without idle route conflict")
 	await _fixture()
 	# Real resident creation path with synthetic Orca input; no live claim.
 	world.live_mode = 0
@@ -166,9 +166,9 @@ func _run() -> void:
 	var resident = world.orca_residents["orca:ctx_npc_child"]
 	var route_before: PackedVector2Array = resident.route.duplicate()
 	# Orca unknown remains neutral and must not authorize a visit.
-	world.start_momonga_guest_demo()
-	world._tick_momonga_encounter(0.0)
-	_check(world.momonga_encounter.is_empty(), "Orca unknown does not establish Idle")
+	world.guest_visitors.start_momonga_guest_demo()
+	world.guest_visitors.tick_momonga_encounter(0.0)
+	_check(world.guest_visitors.momonga_encounter.is_empty(), "Orca unknown does not establish Idle")
 	# A distinct, explicit provider Idle occupies the next real character slot.
 	var idle_session := {"key": "codex:npc_idle", "provider": "codex", "sessionId": "npc_idle",
 		"state": "idle", "currentActivity": "idle", "lastEvent": "session_idle", "lifecycle": "waiting",
@@ -180,19 +180,19 @@ func _run() -> void:
 	world.agents[idle_index].clear_reaction()
 	world.controllers[0].clear_assignment()
 	world.agents[0].clear_reaction()
-	world.start_momonga_guest_demo()
-	world._tick_momonga_encounter(0.0)
-	_check(world.momonga_encounter.get("phase") == "approach" and world.rest_guest.visible and world.agents.size() == 3 and world.orca_residents.size() == 1 and resident.route == route_before, "three cast/resident/Kurimanju coexistence")
+	world.guest_visitors.start_momonga_guest_demo()
+	world.guest_visitors.tick_momonga_encounter(0.0)
+	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach" and world.guest_visitors.rest_guest.visible and world.agents.size() == 3 and world.orca_residents.size() == 1 and resident.route == route_before, "three cast/resident/Kurimanju coexistence")
 	parent.activity = "coding"
 	parent["activityEvidence"] = {"source": "official_worker_transcript", "tool": "apply_patch"}
 	world._on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
-	world._tick_momonga_encounter(0.0)
-	_check(not world.momonga_encounter.is_empty() and world.momonga_encounter.index == idle_index and world.controllers[0].agent_activity == "coding", "other Worker work preserves confirmed Idle encounter")
+	world.guest_visitors.tick_momonga_encounter(0.0)
+	_check(not world.guest_visitors.momonga_encounter.is_empty() and world.guest_visitors.momonga_encounter.index == idle_index and world.controllers[0].agent_activity == "coding", "other Worker work preserves confirmed Idle encounter")
 	idle_session = idle_session.duplicate(true)
 	idle_session.merge({"state": "coding", "currentActivity": "coding", "lastEvent": "tool_started", "lifecycle": "running", "eventSequence": 2}, true)
 	world._on_live_session(idle_session)
-	world._tick_momonga_encounter(0.0)
-	_check(world.momonga_encounter.is_empty() and (world.controllers[idle_index].pending_activity == "coding" or world.controllers[idle_index].agent_activity == "coding"), "visited Worker new work wins")
+	world.guest_visitors.tick_momonga_encounter(0.0)
+	_check(world.guest_visitors.momonga_encounter.is_empty() and (world.controllers[idle_index].pending_activity == "coding" or world.controllers[idle_index].agent_activity == "coding"), "visited Worker new work wins")
 	_check(FileAccess.get_sha256(CANDIDATE) == HASH, "candidate hash unchanged")
 	main.free()
 	print("MOMONGA ENCOUNTER %s: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=%d" % ["PASS" if failures == 0 else "FAIL", capture_frame])

@@ -27,7 +27,7 @@ func _run() -> void:
 	_check(not guest.visible and is_zero_approx(guest.modulate.a), "initial daytime is absent")
 	_verify_lifecycle(world, guest)
 	world.day_night.set_phase(0.60)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	var sprite: Sprite2D = guest.get_node("Sprite")
 	var label: Label = guest.get_node("GuestLabel")
 	var source := Image.load_from_file(ProjectSettings.globalize_path(CANDIDATE))
@@ -71,7 +71,7 @@ func _run() -> void:
 		world.status_label.text = "GUI 테스트 fixture · Mock 세 친구 / Live 세션 없음\n쿠리만쥬는 로컬 PoC 게스트이며 Worker가 아닙니다."
 		for sample in [["before", 0.50], ["visible", 0.60], ["after", 0.90]]:
 			world.day_night.set_phase(sample[1])
-			world._update_rest_guest()
+			world.guest_visitors.update_rest_guest()
 			world.status_label.text = "GUI 테스트 fixture · Mock 세 친구 / Live 세션 없음\n쿠리만쥬 로컬 PoC · %s · 게임 위상 %.2f" % [sample[0], sample[1]]
 			for _frame in range(3):
 				await process_frame
@@ -86,7 +86,7 @@ func _run() -> void:
 	root.add_child(restarted)
 	var restarted_world = restarted.get_node("World")
 	restarted_world.live_bridge.set_process(false)
-	_check(restarted_world.find_children("KurimanjuGuest", "Node2D", false, false).size() == 1 and not restarted_world.rest_guest.visible, "scene restart has one initially hidden guest")
+	_check(restarted_world.find_children("KurimanjuGuest", "Node2D", false, false).size() == 1 and not restarted_world.guest_visitors.rest_guest.visible, "scene restart has one initially hidden guest")
 	restarted.free()
 	if failures == 0:
 		print("REST GUEST LIFECYCLE PASS: initial phase, fades, wrap/reentry, phase jumps, zero/large delta, singleton/restart, missing candidate, unchanged agents and rest behavior")
@@ -104,54 +104,57 @@ func _verify_lifecycle(world: Node, guest: Node2D) -> void:
 	var anchor := guest.position
 	for sample in [[0.55, 0.0], [0.55 + 1.0 / 720.0, 0.5], [0.60, 1.0], [0.85 - 1.0 / 720.0, 0.5], [0.85, 0.0], [0.99, 0.0], [0.0, 0.0], [0.60, 1.0]]:
 		cycle.set_phase(sample[0])
-		world._update_rest_guest()
+		world.guest_visitors.update_rest_guest()
 		_check(is_equal_approx(guest.modulate.a, sample[1]), "phase envelope %.6f" % sample[0])
 	cycle.set_phase(0.601)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(absf(sprite.position.y + 50.0) > 0.01 and absf(sprite.position.y + 50.0) <= 0.35 and sprite.scale == Vector2.ONE and sprite.rotation == 0.0 and guest.position == anchor, "subtle whole-sprite drift preserves fixed anchor/scale/rotation")
 	var still_position := sprite.position
 	cycle._process(0.0)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(sprite.position == still_position, "zero delta holds pose")
 	cycle.cycling = true
 	cycle._process(cycle.CYCLE_SECONDS * 100.0)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(is_equal_approx(cycle.phase, 0.601) and is_equal_approx(guest.modulate.a, 1.0), "large delta resolves current phase")
 	cycle._process(cycle.CYCLE_SECONDS * 0.30)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(not guest.visible, "large jump outside visit hides guest")
 	cycle.set_phase(0.54)
 	cycle.cycling = true
 	cycle._process(cycle.CYCLE_SECONDS * 0.06)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(guest.visible and is_equal_approx(guest.modulate.a, 1.0), "elapsed game time enters visit")
 	cycle._process(cycle.CYCLE_SECONDS * 0.26)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(not guest.visible, "elapsed game time exits visit")
 	cycle._process(cycle.CYCLE_SECONDS * 0.74)
-	world._update_rest_guest()
+	world.guest_visitors.update_rest_guest()
 	_check(guest.visible and is_equal_approx(guest.modulate.a, 1.0), "next game cycle reenters visit")
-	world.rest_guest_start_phase = 0.90
-	world.rest_guest_end_phase = 0.10
+	world.guest_visitors.rest_guest_start_phase = 0.90
+	world.guest_visitors.rest_guest_end_phase = 0.10
 	for sample in [[0.95, true], [0.0, true], [0.05, true], [0.10, false], [0.50, false]]:
 		cycle.set_phase(sample[0])
-		world._update_rest_guest()
+		world.guest_visitors.update_rest_guest()
 		_check(guest.visible == sample[1], "configurable window across midnight %.2f" % sample[0])
-	world.rest_guest_start_phase = 0.55
-	world.rest_guest_end_phase = 0.85
+	world.guest_visitors.rest_guest_start_phase = 0.55
+	world.guest_visitors.rest_guest_end_phase = 0.85
 	for index in range(40):
 		cycle.set_phase(0.60 if index % 2 == 0 else 0.90)
-		world._setup_rest_guest()
-		_check(world.rest_guest == guest and world.find_children("KurimanjuGuest", "Node2D", false, false).size() == 1, "rapid phases retain singleton")
+		world.guest_visitors.setup_rest_guest()
+		_check(world.guest_visitors.rest_guest == guest and world.find_children("KurimanjuGuest", "Node2D", false, false).size() == 1, "rapid phases retain singleton")
 	var isolated = load("res://scripts/village_world.gd").new()
 	isolated.day_night = load("res://scripts/village_day_night.gd").new()
-	isolated._setup_rest_guest("res://assets/candidates/missing-guest.png")
-	isolated._update_rest_guest()
-	_check(isolated.rest_guest == null and isolated.get_child_count() == 0, "missing candidate gracefully absent")
+	isolated.guest_visitors = load("res://scripts/guest_visitors.gd").new()
+	isolated.guest_visitors.world = isolated
+	isolated.guest_visitors.setup_rest_guest("res://assets/candidates/missing-guest.png")
+	isolated.guest_visitors.update_rest_guest()
+	_check(isolated.guest_visitors.rest_guest == null and isolated.get_child_count() == 0, "missing candidate gracefully absent")
 	isolated.day_night.set_phase(0.60)
-	isolated._setup_rest_guest()
-	_check(isolated.rest_guest.visible and is_equal_approx(isolated.rest_guest.modulate.a, 1.0), "initial inside-window setup resolves immediately")
+	isolated.guest_visitors.setup_rest_guest()
+	_check(isolated.guest_visitors.rest_guest.visible and is_equal_approx(isolated.guest_visitors.rest_guest.modulate.a, 1.0), "initial inside-window setup resolves immediately")
 	isolated.day_night.free()
+	isolated.guest_visitors.free()
 	isolated.free()
 
 

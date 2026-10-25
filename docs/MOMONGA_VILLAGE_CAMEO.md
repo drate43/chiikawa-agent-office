@@ -2,7 +2,7 @@
 
 개발 빌드의 오른쪽 조작 패널에서 **개발용 모몽가 방문 시작/정지 (Esc 종료)** 버튼을 누르면 휴식 공간에 모몽가가 나타납니다. 같은 버튼이나 Esc로 종료합니다. 일반 시작에서는 모몽가 노드·텍스처를 만들지 않으며, 후보를 `preload`하거나 캐스트에 등록하지 않습니다. 릴리스 빌드에는 버튼이 없고 시작 함수도 `OS.is_debug_build()` 검사에서 반환합니다. 릴리스 내보내기 자체는 이번에 실행하지 않았습니다.
 
-구현 원본은 [village_world.gd](../godot/scripts/village_world.gd)의 `start_momonga_guest_demo`, `stop_momonga_guest_demo`, `_create_rest_guest`, `_update_guest_bob`입니다. 쿠리만쥬의 이미지·이름표 생성과 전체 스프라이트 상하 움직임을 공유합니다. 데모 동안 쿠리만쥬도 보이며, 종료하면 기존 게임 시간 기반 방문 규칙으로 돌아갑니다. 카메라는 데모에서 변경하지 않으므로 휴식 공간으로 화면을 이동해 확인합니다. Task59에서 치이카와가 중립 상태일 때만 방문객에게 다가가는 만남을 추가했어요. 기존 작업을 휴식으로 강제 전환하지는 않습니다.
+구현 원본은 [guest_visitors.gd](../godot/scripts/guest_visitors.gd)의 `start_momonga_guest_demo`, `stop_momonga_guest_demo`, `create_rest_guest`, `update_guest_bob`입니다. 쿠리만쥬의 이미지·이름표 생성과 전체 스프라이트 상하 움직임을 공유합니다. 데모 동안 쿠리만쥬도 보이며, 종료하면 기존 게임 시간 기반 방문 규칙으로 돌아갑니다. 카메라는 데모에서 변경하지 않으므로 휴식 공간으로 화면을 이동해 확인합니다. Task59에서 치이카와가 중립 상태일 때만 방문객에게 다가가는 만남을 추가했어요. 기존 작업을 휴식으로 강제 전환하지는 않습니다.
 
 모몽가는 휴식 공간의 고정 방문객이며 이동·충돌·상호작용 슬롯이나 Agent/Worker 기록이 없습니다. 후보는 1:1 배율이고 발 기준 y=114를 유지합니다. 평소에는 모몽가의 전체 스프라이트가 6초 주기로 위아래 최대 0.35px 움직입니다. 만남 중 화답은 같은 스프라이트에 작은 상하 움직임을 더하며, 걷기나 부위별 애니메이션은 추가하지 않았어요. 2560×960 지도, 브리지, Worker 슬롯, 기존 세 캐릭터 등록은 그대로입니다.
 
@@ -35,7 +35,7 @@ GUI 테스트에서만 기존 세 친구를 같은 화면에 배치하고 이동
 
 Mock 모드에서 개발용 방문 데모가 켜져 있고 치이카와의 기존 행동이 중립·휴식으로 안정됐을 때만 시작해요. Task64의 Live 방문 조건과 슬롯 지원 범위는 [확인된 Live Idle 방문](TASK64_LIVE_IDLE_NPC_ENCOUNTER.md)을 따릅니다. 작업 중이라면 먼저 현재 작업을 유지해요. 기존 `CharacterActor` 구현인 `mock_agent.gd`의 `assign_task` 경로 이동·도착 신호와 `social_greet` 반응을 재사용해요. 행동 상태 판단은 기존 `BehaviorController`·레지스트리 값을 확인하며, 별도 NPC 에이전트나 모니터 항목은 만들지 않아요.
 
-접근은 기존 AStar 경로와 CharacterActor의 내비게이션으로 처리해요. 도착 후 치이카와가 1초 동안 인사하고, 모몽가는 0.8초 동안 전체 정면 스프라이트를 최대 1.5px 들어 화답해요. Mock에서는 끝나면 기존 휴식 예약·이동을 다시 사용하고 `unknown` 같은 관측 상태를 유지해요. Task64의 확인된 Live Idle 방문은 출발점까지 먼저 복귀합니다. 완료·취소 후에는 20초 동안 다시 시작하지 않으며, 접근이 60초 안에 끝나지 않으면 종료합니다. 값과 조건의 원본은 [village_world.gd](../godot/scripts/village_world.gd)의 `_tick_momonga_encounter`·`_momonga_encounter_available`·`_end_momonga_encounter`입니다.
+접근은 기존 AStar 경로와 CharacterActor의 내비게이션으로 처리해요. 도착 후 치이카와가 1초 동안 인사하고, 모몽가는 0.8초 동안 전체 정면 스프라이트를 최대 1.5px 들어 화답해요. Mock에서는 끝나면 기존 휴식 예약·이동을 다시 사용하고 `unknown` 같은 관측 상태를 유지해요. Task64의 확인된 Live Idle 방문은 출발점까지 먼저 복귀합니다. 완료·취소 후에는 20초 동안 다시 시작하지 않으며, 접근이 60초 안에 끝나지 않으면 종료합니다. 값과 조건의 원본은 [guest_visitors.gd](../godot/scripts/guest_visitors.gd)의 `tick_momonga_encounter`·`momonga_encounter_available`·`end_momonga_encounter`입니다.
 
 작업·승인 대기·대기 중 작업·조치 요청·연결 끊김·NPC 제거·수동 이동·기존 소셜 장면이 감지되면 만남을 취소합니다. 만남 종료 처리에서는 새 작업의 경로나 반응을 유지하며, 모몽가 종료 버튼과 Esc는 중립 상태에서 정상 휴식으로 복귀시켜요. 모몽가는 캐스트·Worker·레지스트리·상호작용 슬롯에 등록하지 않고, 쿠리만쥬와 기존 세 친구·임시 주민은 기존 경로를 유지해요.
 

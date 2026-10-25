@@ -2,11 +2,11 @@
 
 2026-10-25, macOS Apple M4 Pro와 Godot 4.7.2에서 확인했습니다. 컵을 든 정면 후보의 근거는 [원본·해시·미승인 사유](../art/characters/kurimanju/front_source_20261025.md)에서 볼 수 있어요.
 
-배치는 [`village_world.gd`의 `_setup_rest_guest()`](../godot/scripts/village_world.gd)가 담당합니다. 별도 행동 스크립트 없이 하나의 `Node2D` 게스트와 원본 `Sprite2D`를 사용하며, 표지는 `로컬 PoC 게스트 · 미승인`으로 표시합니다. 위치·발 기준점·이미지 경로는 해당 함수가 원본입니다. 게스트의 구역 내 위치는 고정되며, 표시 중에는 스프라이트 전체만 아주 작게 상하로 움직여요. 후보 이미지가 없거나 로드되지 않으면 게스트를 생성하지 않습니다. 이미지 재생성·재작화·걷기·깜박임·완료 연출은 추가하지 않았습니다.
+배치는 [`guest_visitors.gd`의 `setup_rest_guest()`](../godot/scripts/guest_visitors.gd)가 담당합니다. 별도 행동 스크립트 없이 하나의 `Node2D` 게스트와 원본 `Sprite2D`를 사용하며, 표지는 `로컬 PoC 게스트 · 미승인`으로 표시합니다. 위치·발 기준점·이미지 경로는 해당 함수가 원본입니다. 게스트의 구역 내 위치는 고정되며, 표시 중에는 스프라이트 전체만 아주 작게 상하로 움직여요. 후보 이미지가 없거나 로드되지 않으면 게스트를 생성하지 않습니다. 이미지 재생성·재작화·걷기·깜박임·완료 연출은 추가하지 않았습니다.
 
 ## 게임 시간에 따른 방문
 
-게임 시간은 기존 [`village_day_night.gd`](../godot/scripts/village_day_night.gd)의 `phase`만 읽습니다. 실제 Worker 상태나 시계와 연결하지 않아요. 방문 시작·종료 위상과 페이드 길이의 기본값은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `rest_guest_start_phase`, `rest_guest_end_phase`, `rest_guest_fade_seconds`가 원본이며 Inspector에서 조정할 수 있습니다.
+게임 시간은 기존 [`village_day_night.gd`](../godot/scripts/village_day_night.gd)의 `phase`만 읽습니다. 실제 Worker 상태나 시계와 연결하지 않아요. 방문 시작·종료 위상과 페이드 길이의 기본값은 [`guest_visitors.gd`](../godot/scripts/guest_visitors.gd)의 `rest_guest_start_phase`, `rest_guest_end_phase`, `rest_guest_fade_seconds`가 원본이며 Inspector에서 조정할 수 있습니다.
 
 기본 방문은 저녁부터 밤 초반까지 이어집니다. 현재 위상에서 투명도를 직접 계산하여 처음과 끝을 부드럽게 처리하고, 구간 밖에서는 표지까지 숨겨요. 시작 위상이 종료 위상보다 크면 자정을 통과하는 구간으로 해석하며, 두 값이 같으면 방문하지 않습니다. 페이드는 방문 구간의 절반을 넘지 않도록 제한합니다.
 
