@@ -49,9 +49,9 @@ func _run() -> void:
 	if not _expect(world.attention_rows.get_child(0).text.find("ctx_attention_1") != -1 and world.attention_rows.get_child(1).text.find("ctx_attention_3") != -1, "Notice identities are wrong"):
 		return
 	var first_button = world.attention_rows.get_child(0)
-	var first_signature: String = world.attention_signature
+	var first_signature: String = world.overview.attention_signature
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _expect(world.attention_signature == first_signature and world.attention_rows.get_child(0) == first_button, "Repeated snapshot duplicated notices"):
+	if not _expect(world.overview.attention_signature == first_signature and world.attention_rows.get_child(0) == first_button, "Repeated snapshot duplicated notices"):
 		return
 	world._select_agent(0)
 	var start: Vector2 = world.camera.global_position

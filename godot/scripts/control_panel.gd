@@ -45,7 +45,7 @@ func setup_controls() -> void:
 	world.agent_select.item_selected.connect(func(index: int) -> void:
 		world.camera_director.stop_auto_camera_tour(false)
 		world.selected_agent = index
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 	)
 	var state_select := OptionButton.new()
 	state_select.name = "StateSelect"
@@ -225,10 +225,10 @@ func setup_monitor() -> void:
 		if index >= 0:
 			world.selected_agent = index
 			world.agent_select.select(index)
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 	)
 	world.monitor_panel.follow_changed.connect(world.camera_director.set_follow)
-	world._refresh_overview()
+	world.overview.refresh_overview()
 
 
 func setup_controls_help() -> void:
@@ -316,4 +316,4 @@ func update_village_panels() -> void:
 		world.monitor_panel.visible = panels_before_hide.monitor
 		world.overview_panel.visible = panels_before_hide.overview
 		panels_before_hide.clear()
-		world._refresh_monitor()
+		world.overview.refresh_monitor()

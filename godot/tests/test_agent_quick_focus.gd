@@ -124,7 +124,7 @@ func _run() -> void:
 	workers[1].outcome = "succeeded"
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.agent_slots.release_orca_slot(key)
-	world._refresh_monitor()
+	world.overview.refresh_monitor()
 	if world.actor_keys[1] != "mock:1" or world.monitor_panel.selected_key != key or world.camera_director.follow_selected:
 		_fail("Completed Worker remained mapped or selection changed to Mock")
 		return

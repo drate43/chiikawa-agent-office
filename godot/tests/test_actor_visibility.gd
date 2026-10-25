@@ -41,7 +41,7 @@ func _run() -> void:
 	panel.agent_list.grab_focus()
 	var slots_before: Dictionary = world.orca_slots.duplicate()
 	var records_before: Dictionary = world.registry.records.duplicate(true)
-	var overview_before: String = world.overview_signature
+	var overview_before: String = world.overview.overview_signature
 	_expect(world.agents[slot].visible and world.agent_badges[slot].is_visible_in_tree(), "Agent should start shown")
 
 	# V on the selected agent.
@@ -82,7 +82,7 @@ func _run() -> void:
 	_snapshot()
 	await process_frame
 	_expect(world.attention_panel.visible and world.attention_rows.get_child_count() == 1 and world.attention_rows.get_child(0).text.find("vis_0") != -1, "Attention notice dropped the hidden agent")
-	_expect(vis.is_hidden(key) and world.overview_signature.find("Orca") != -1, "Overview lost the hidden agent")
+	_expect(vis.is_hidden(key) and world.overview.overview_signature.find("Orca") != -1, "Overview lost the hidden agent")
 
 	# Selecting a hidden agent opens details without moving the camera.
 	panel.show_agent(other)

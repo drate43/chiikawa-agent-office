@@ -58,7 +58,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			world.resident_manager.orca_residents[key].route = PackedVector2Array()
 			world.resident_manager.orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
 		world.monitor_panel.set_orca_runs(world.orca_runs, connection)
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 		return
 	world.orca_runs = runs
 	if live_input != world.restoration_fixture_mode:
@@ -210,7 +210,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 	world.resident_manager.tick_resident_greeting(0.0, false)
 	world.monitor_panel.set_orca_runs(world.orca_runs, connection)
 	refresh_live_list()
-	world._refresh_monitor()
+	world.overview.refresh_monitor()
 	world.camera_director.update_companion_indicators()
 
 
@@ -275,7 +275,7 @@ func on_live_session(session: Dictionary) -> void:
 			else:
 				world.resident_manager.disconnect_live_resident(key)
 		refresh_live_list()
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 		return
 	if not bool(session.get("connected", false)):
 		live_records[key] = session
@@ -284,7 +284,7 @@ func on_live_session(session: Dictionary) -> void:
 			world.controllers[ended_index].clear_assignment()
 			world.agent_labels[ended_index].text = "Agent %d [Live 연결 끊김]" % (ended_index + 1)
 		refresh_live_list()
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 		return
 	# Only an observed running/waiting -> failed change counts; a first sight or a repeated snapshot never does.
 	var failed_now: bool = live_records.has(key) and live_records[key].get("lifecycle", "running") != "failed" and session.get("lifecycle") == "failed"
@@ -296,7 +296,7 @@ func on_live_session(session: Dictionary) -> void:
 		for orca_key in world.orca_slots:
 			if orca_workers.get(orca_key, {}).get("agent", "") == session.get("provider", ""):
 				# Orca does not expose a proven provider session ID here; keep both records, one character.
-				world._refresh_monitor()
+				world.overview.refresh_monitor()
 				return
 	var index: int
 	if world.live_sessions.has(key):
@@ -306,7 +306,7 @@ func on_live_session(session: Dictionary) -> void:
 		while world.live_sessions.values().has(index) or world.orca_slots.values().has(index):
 			index += 1
 		if index >= world.CHARACTER_CAST.size():
-			world._refresh_monitor()
+			world.overview.refresh_monitor()
 			return
 		if world.monitor_panel != null and world.monitor_panel.selected_key == world.actor_keys[index]:
 			world.monitor_panel.selected_key = key
@@ -320,7 +320,7 @@ func on_live_session(session: Dictionary) -> void:
 		world.registry.records[key]["characterName"] = "%s Agent %d" % [world.agents[index].behavior_profile.display_name, index + 1]
 	var state := String(session.get("state", "idle"))
 	if not world.STATE_ZONES.has(state) or state == "unknown":
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 		return
 	world.agent_labels[index].text = "%s Live %s" % [world.agents[index].behavior_profile.display_name, state]
 	if failed_now:
@@ -328,7 +328,7 @@ func on_live_session(session: Dictionary) -> void:
 	world.controllers[index].request_activity(state, not failed_now and world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
 	if String(session.get("testResult", "")) in ["passed", "failed"]:
 		world.controllers[index].apply_verified_test_result(String(session.testResult), int(session.get("eventSequence", 0)))
-	world._refresh_monitor()
+	world.overview.refresh_monitor()
 
 
 func on_bridge_connection(connected: bool) -> void:
@@ -369,7 +369,7 @@ func on_bridge_connection(connected: bool) -> void:
 			world.agent_labels[index].text = "Agent %d [Live 연결 끊김]" % (index + 1)
 		world.status_label.text = BRIDGE_DISCONNECTED_STATUS
 	refresh_live_list()
-	world._refresh_monitor()
+	world.overview.refresh_monitor()
 
 
 func on_live_snapshot(active_keys: Array) -> void:
@@ -383,7 +383,7 @@ func on_live_snapshot(active_keys: Array) -> void:
 			world.controllers[index].clear_assignment()
 			world.agent_labels[index].text = "Agent %d [Live 연결 끊김]" % (index + 1)
 	refresh_live_list()
-	world._refresh_monitor()
+	world.overview.refresh_monitor()
 
 
 func refresh_live_list() -> void:

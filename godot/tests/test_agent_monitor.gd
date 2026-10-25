@@ -67,7 +67,7 @@ func _run() -> void:
 	if world.registry.records["mock:1"].currentActivity != "coding" or world.registry.recent("mock:1").size() != previous_events + 1:
 		_fail("Mock activity/history did not update independently")
 		return
-	world._refresh_monitor()
+	world.overview.refresh_monitor()
 	if world.registry.recent("mock:0").size() != other_events or world.monitor_panel.detail_view.detail.text.find("coding") == -1:
 		_fail("Mock history leaked or detail did not update")
 		return

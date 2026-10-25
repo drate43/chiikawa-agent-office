@@ -26,7 +26,7 @@ func set_hidden(key: String, value: bool) -> void:
 		hidden.erase(key)
 	apply()
 	if world.monitor_panel != null:
-		world._refresh_monitor()
+		world.overview.refresh_monitor()
 
 
 func toggle(key: String) -> void:

@@ -28,6 +28,7 @@ const STAFF_NPCS := preload("res://scripts/staff_npcs.gd")
 const ACTOR_VISIBILITY := preload("res://scripts/actor_visibility.gd")
 const DEBUG_OVERLAY := preload("res://scripts/debug_overlay.gd")
 const CONTROL_PANEL := preload("res://scripts/control_panel.gd")
+const OVERVIEW_PANEL := preload("res://scripts/overview_panel.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet", "east_trail", "riverside"]
@@ -100,6 +101,7 @@ var staff_npcs: Node
 var actor_visibility: Node
 var debug_overlay: Node
 var control_panel: Node
+var overview: Node
 var path_graph := AStar2D.new()
 var zone_ids := {}
 var selected_agent := 0
@@ -108,10 +110,8 @@ var registry = AGENT_REGISTRY.new()
 var monitor_panel: PanelContainer
 var overview_panel: PanelContainer
 var overview_rows: VBoxContainer
-var overview_signature := ""
 var attention_panel: PanelContainer
 var attention_rows: VBoxContainer
-var attention_signature := ""
 var foreground_max_fps := -1
 var monitor_refresh_remaining := 0.0
 var live_sessions := {}
@@ -235,6 +235,11 @@ func _ready() -> void:
 	debug_overlay.world = self
 	debug_overlay.name = "DebugOverlay"
 	add_child(debug_overlay)
+	overview = OVERVIEW_PANEL.new()
+	overview.world = self
+	overview.name = "OverviewPanel"
+	add_child(overview)
+	overview.set_process(false)
 	control_panel = CONTROL_PANEL.new()
 	control_panel.world = self
 	control_panel.name = "ControlPanel"
@@ -300,11 +305,11 @@ func _process(delta: float) -> void:
 			registry.upsert_mock(index, controllers[index].agent_activity)
 	mock_demo.tick_scenario(delta)
 	guest_visitors.update_momonga_speech_labels()
-	_refresh_behavior_detail()
+	overview.refresh_behavior_detail()
 	monitor_refresh_remaining -= delta
 	if monitor_refresh_remaining <= 0.0 and monitor_panel != null:
 		monitor_refresh_remaining = 0.2
-		_refresh_monitor()
+		overview.refresh_monitor()
 
 
 func _input(event: InputEvent) -> void:
@@ -403,23 +408,7 @@ func _select_agent(index: int) -> void:
 		control_panel.panels_before_hide.controls = false
 		control_panel.panels_before_hide.monitor = true
 		monitor_panel.hide()
-	_refresh_monitor()
-
-
-func _refresh_monitor() -> void:
-	if monitor_panel == null:
-		return
-	_refresh_overview()
-	if not monitor_panel.visible:
-		return
-	var selected_key: String = monitor_panel.selected_key
-	var index := actor_keys.find(selected_key)
-	if index >= 0:
-		monitor_panel.social_reaction = String(social_director.social_scene.get("phase", "")) if social_director.social_scene.get("indices", []).has(index) else ""
-		monitor_panel.refresh(controllers[index].behavior_state, controllers[index].zone_name)
-	else:
-		monitor_panel.social_reaction = ""
-		monitor_panel.refresh()
+	overview.refresh_monitor()
 
 
 func _setup_input() -> void:
@@ -676,165 +665,6 @@ func _spawn_agent(index: int) -> void:
 	controllers.append(controller)
 
 
-func _refresh_overview() -> void:
-	if overview_rows == null:
-		return
-	_refresh_attention_notice()
-	var rows := PackedStringArray()
-	var row_indices: Array[int] = []
-	for index in range(actor_keys.size()):
-		var key := actor_keys[index]
-		var record: Dictionary = registry.records.get(key, {})
-		if record.is_empty():
-			continue
-		var progress: Dictionary = record.get("taskProgress", {})
-		var title := "" if progress.get("taskTitle") == null else String(progress.get("taskTitle"))
-		if title.is_empty():
-			title = "시뮬레이션" if record.get("provider") == "mock" else "작업명 미관측"
-		var activity := String(progress.get("currentActivity", record.get("currentActivity", "unknown")))
-		var blocked := "" if progress.get("blockedReason") == null else String(progress.get("blockedReason"))
-		var icon := _activity_icon(activity, registry.status(key), blocked, String(progress.get("lifecycle", "")))
-		var provider := String(record.get("provider", ""))
-		var row := "%s %s · %s\n%s · %s%s" % [icon, record.get("characterName", "Agent %d" % (index + 1)),
-			provider.capitalize(), title, activity, " · 조치 필요" if not blocked.is_empty() else ""]
-		rows.append(row)
-		row_indices.append(index)
-		var state_label := _worker_state_label(record, registry.status(key), activity, blocked)
-		var bubble := state_label
-		if provider == "orca" and not String(progress.get("taskTitle", "")).is_empty():
-			var short_title: String = String(progress.taskTitle)
-			bubble += "\n" + (short_title.substr(0, 11) + "…" if short_title.length() > 11 else short_title)
-		if agent_badges[index].text != bubble:
-			agent_badges[index].text = bubble
-	var signature := "|".join(rows)
-	if signature == overview_signature:
-		return
-	overview_signature = signature
-	for child in overview_rows.get_children():
-		child.queue_free()
-	for index in range(rows.size()):
-		var button := Button.new()
-		button.name = "AgentRow%d" % index
-		button.text = rows[index]
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size.y = 52.0
-		button.pressed.connect(_select_agent.bind(row_indices[index]))
-		overview_rows.add_child(button)
-
-
-func _refresh_attention_notice() -> void:
-	var notices := PackedStringArray()
-	var keys: Array[String] = []
-	var record_keys: Array = registry.records.keys()
-	record_keys.sort()
-	for key in record_keys:
-		var record: Dictionary = registry.records[key]
-		if record.get("connectionStatus", "connected") != "connected" or record.get("lifecycle", "running") in ["completed", "failed", "interrupted"]:
-			continue
-		var provider := String(record.get("provider", ""))
-		var reason := ""
-		if provider == "orca" and bool(record.get("orcaRequiresAction", false)):
-			var categories: Array = record.get("orcaAttentionCategories", [])
-			if categories.has("question"):
-				reason = "질문"
-			elif categories.has("approval"):
-				reason = "승인"
-			elif categories.has("input_required"):
-				reason = "입력"
-		elif provider in ["claude", "codex"] and record.get("currentActivity") == "waiting_approval":
-			if record.get("lastEvent") == "approval":
-				reason = "승인"
-			elif record.get("lastEvent") == "input_required":
-				reason = "입력"
-		if reason.is_empty():
-			continue
-		keys.append(key)
-		var identity := "Worker " + String(record.get("dispatchId", record.get("sessionId", key))) if provider == "orca" else provider.capitalize() + " " + String(record.get("sessionId", key))
-		notices.append("조치 필요 · %s\n%s" % [reason, identity])
-	var signature := "|".join(keys) + "|" + "|".join(notices)
-	if signature == attention_signature:
-		return
-	attention_signature = signature
-	for child in attention_rows.get_children():
-		attention_rows.remove_child(child)
-		child.queue_free()
-	attention_panel.visible = not keys.is_empty()
-	attention_panel.size.y = minf(148.0, 12.0 + keys.size() * 52.0)
-	overview_panel.position.y = 96.0 + attention_panel.size.y if attention_panel.visible else 88.0
-	for index in range(keys.size()):
-		var button := Button.new()
-		button.name = "Attention%d" % index
-		button.text = notices[index]
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.custom_minimum_size.y = 48.0
-		button.pressed.connect(_open_attention.bind(keys[index]))
-		attention_rows.add_child(button)
-
-
-func _open_attention(key: String) -> void:
-	if not registry.records.has(key):
-		return
-	var focus_owner := get_viewport().gui_get_focus_owner()
-	if focus_owner != null and attention_rows.is_ancestor_of(focus_owner):
-		focus_owner.release_focus()
-	if village_view_mode:
-		village_view_mode = false
-		control_panel.update_village_panels()
-	control_panel.controls_host.hide()
-	monitor_panel.show_agent(key)
-	monitor_panel.agent_selected.emit(key)
-	if not control_panel.panels_before_hide.is_empty():
-		control_panel.panels_before_hide.controls = false
-		control_panel.panels_before_hide.monitor = true
-		monitor_panel.hide()
-	_refresh_monitor()
-
-
-func _activity_icon(activity: String, status: String, blocked: String, lifecycle: String) -> String:
-	if not blocked.is_empty():
-		return "❗"
-	if lifecycle == "completed":
-		return "✓"
-	if status == "waiting_approval" or status == "disconnected":
-		return "❗"
-	match activity:
-		"coding": return "🌱"
-		"researching": return "🔍"
-		"planning": return "📖"
-		"testing": return "📝"
-		"debugging": return "⚔️"
-		"reviewing": return "📖"
-	return "·"
-
-
-func _worker_state_label(record: Dictionary, status: String, activity: String, blocked: String) -> String:
-	if record.get("provider") == "mock" and activity == "completed":
-		return "Mock 완료"
-	if status == "disconnected":
-		return "연결 끊김"
-	if status == "failed":
-		return "오류 발생"
-	if status == "interrupted":
-		return "작업 중단"
-	if status == "completed":
-		return "완료"
-	if status == "waiting_approval" or record.get("orcaAttentionCategories", []).has("approval"):
-		return "승인 필요"
-	if not blocked.is_empty():
-		return "조치 필요"
-	if record.get("lifecycle") == "waiting":
-		return "대기 중"
-	if record.get("provider") == "orca":
-		return "작업 중"
-	match activity:
-		"planning", "reviewing": return "공부 중"
-		"testing": return "시험 중"
-		"debugging": return "토벌 중"
-		"idle", "unknown": return "대기 중"
-	return "작업 중"
-
-
 func assign_agent_state(agent_index: int, new_state: String) -> void:
 	if agent_index < 0 or agent_index >= agents.size() or not STATE_ZONES.has(new_state):
 		return
@@ -940,19 +770,6 @@ func _on_resource_available(_interaction_id: String) -> void:
 		var controller = controllers[index]
 		if controller.waiting_for_resource and controller.action_point == null and controller.agent_activity in ["coding", "researching", "debugging"] and controller.pending_activity.is_empty():
 			_route_agent_state(index, controller.agent_activity)
-
-
-func _refresh_behavior_detail() -> void:
-	if behavior_detail == null or controllers.is_empty() or selected_agent >= controllers.size():
-		return
-	var controller = controllers[selected_agent]
-	var point: String = "없음" if controller.action_point == null else controller.action_point.interaction_id
-	var action_name: String = "exam (게임 검정시험 연출)" if controller.current_action_type == "exam" else controller.current_action_type
-	var social := "없음"
-	if social_director.social_scene.get("indices", []).has(selected_agent):
-		social = "%s (게임 연출)" % social_director.social_scene.get("phase", "")
-	behavior_detail.text = "행동: %s | 장소: %s\n작업: %s | 지점: %s | 재생: %s\n소셜 반응: %s" % [controller.behavior_state, controller.zone_name, action_name, point, controller.current_animation, social]
-	transition_log.text = "\n".join(controller.event_log)
 
 
 func _actors_inside_existing() -> bool:
