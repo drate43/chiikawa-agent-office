@@ -18,7 +18,7 @@
 | C1 | 고증 | 1.0 행동 13종의 원작 근거([action_catalog.json](../contracts/action_catalog.json)의 `canon_status`·`original_reference_url`) | 1차 완료: verified 5·inspired 8. 애니메이션에 흔한 장면(채집·대기·감정 리액션)은 inspired로 두고 구체 회차 URL은 찾는 대로 채움 |
 | D1 | 개발 | 테스트가 저장된 개발 지도 선택을 읽지 않도록 격리 | 완료: headless 68개 중 60 통과, 실패 8개는 D2 대상과 일치 |
 | D2 | 개발 | 회귀 8건 원인 조사와 수정 | 완료: 8건 모두 낡은 테스트 기대값, 테스트만 수정. headless 68/68 통과([기록](D2_REGRESSION_FIXES.md)) |
-| D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 완료: 카메라·방문객·Mock 시연·소셜·주민·에이전트 슬롯을 모듈로 분리, `village_world.gd` 2,919→1,314줄. 이후 분리 후보는 [MODULES.md](MODULES.md)의 다음 분리 후보 |
+| D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 완료: 카메라·방문객·Mock 시연·소셜·주민·에이전트 슬롯·컨트롤 패널을 모듈로 분리, `village_world.gd` 2,919→1,043줄. 이후 분리 후보는 [MODULES.md](MODULES.md)의 다음 분리 후보 |
 | D4 | 개발 | 활동 매핑 보완: 의뢰 게시판의 승인 대기, 작업 실패 리액션, 의뢰 게시판·보수 수령의 노동 갑옷 NPC | 완료([기록](D4_ACTIVITY_MAPPING.md)). Orca의 질문·승인·입력 대기도 게시판으로 보냄 |
 | D5 | 개발 | 정규화 이벤트 필드 보완(`confidence`, 전 이벤트 `eventId`) | 완료: `confidence`(explicit·heuristic) 추가. `eventId`는 Provider ID만 유지(합성 ID는 Bridge 중복 제거가 정상 반복 이벤트를 버리게 되어 제외, `bridge/registry.ts`) |
 | D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | D6a 완료([기록](D6A_WALK_INGEST.md)): 계약 기반 8방향 걷기 빌드(반전), 계약 Pivot, 치이카와 새 걷기 연결(NE는 이전 후보로 대체). D6b 완료([기록](D6B_ACTION_CLIPS.md)): 캐릭터별 클립 인덱스로 행동 클립 재생(없으면 기존 모션), Godot 후처리 도구(기존 Python 결과와 IoU 0.99) |
