@@ -71,7 +71,7 @@ func _run() -> void:
 		await physics_frame
 	# Keep observed Fixture state stable; actor navigation and animation still run.
 	world.set_process(false)
-	world.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
+	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
 	check(world.world_size.x == (3200 if "--expanded" in OS.get_cmdline_user_args() else 2560), "requested map size preserved")
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
@@ -195,14 +195,14 @@ func _run() -> void:
 	await walk_until_work()
 	seat = resident.foraging_point
 	var next_expanded: bool = not world.expanded_map
-	world.set_map_comparison(next_expanded)
+	world.map_switcher.set_map_comparison(next_expanded)
 	check(seat.reserved_by == -1 and seat.work_tween == null and resident.forage_tween == null, "map switch releases study and body animation")
 	for _tick in range(1500):
 		if resident.passage_phase.is_empty():
 			break
 		await advance(0.1)
 	if world.pending_existing_map:
-		check(world._actors_inside_existing(), "shrinking map waits for natural home relocation")
+		check(world.map_switcher.actors_inside_existing(), "shrinking map waits for natural home relocation")
 		world._process(0.0)
 	check(world.expanded_map == next_expanded and not world.pending_existing_map, "map switch finishes through existing world tick")
 	await walk_until_work()

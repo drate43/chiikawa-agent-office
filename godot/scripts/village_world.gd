@@ -26,6 +26,7 @@ const ACTOR_VISIBILITY := preload("res://scripts/actor_visibility.gd")
 const DEBUG_OVERLAY := preload("res://scripts/debug_overlay.gd")
 const CONTROL_PANEL := preload("res://scripts/control_panel.gd")
 const WORLD_BUILDER := preload("res://scripts/world_builder.gd")
+const MAP_COMPARISON := preload("res://scripts/map_comparison.gd")
 const OVERVIEW_PANEL := preload("res://scripts/overview_panel.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
@@ -99,6 +100,7 @@ var actor_visibility: Node
 var debug_overlay: Node
 var control_panel: Node
 var world_builder: Node
+var map_switcher: Node
 var overview: Node
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -167,6 +169,11 @@ func _ready() -> void:
 	world_builder.name = "WorldBuilder"
 	add_child(world_builder)
 	world_builder.set_process(false)
+	map_switcher = MAP_COMPARISON.new()
+	map_switcher.world = self
+	map_switcher.name = "MapComparison"
+	add_child(map_switcher)
+	map_switcher.set_process(false)
 	world_builder.setup_ground()
 	world_builder.setup_paths()
 	world_builder.setup_props()
@@ -273,7 +280,7 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		var settings := ConfigFile.new()
 		if settings.load(map_settings_path) == OK and settings.get_value("village", "map", "base") == "expanded_candidate":
-			_apply_map_comparison(true)
+			map_switcher.apply_map_comparison(true)
 	queue_redraw()
 	for frame in range(4):
 		await get_tree().physics_frame
@@ -293,10 +300,7 @@ func _process(delta: float) -> void:
 	if expanded_map:
 		district_rest._process(delta)
 	if pending_existing_map:
-		resident_manager.relocate_resident_homes(false)
-		_return_outside_actors()
-		if district_rest.visit.is_empty() and _actors_inside_existing():
-			_apply_map_comparison(false)
+		map_switcher.tick_pending_shrink()
 	guest_visitors._process(delta)
 	social_director.tick_social(delta)
 	resident_manager.tick_resident_greeting(delta)
@@ -619,95 +623,3 @@ func _on_resource_available(_interaction_id: String) -> void:
 		if controller.waiting_for_resource and controller.action_point == null and controller.agent_activity in ["coding", "researching", "debugging"] and controller.pending_activity.is_empty():
 			_route_agent_state(index, controller.agent_activity)
 
-
-func _actors_inside_existing() -> bool:
-	var bounds := Rect2(Vector2(16, 16), Vector2(WORLD_SIZE) - Vector2(32, 32))
-	for resident in resident_manager.orca_residents.values():
-		if resident.home_index >= 0 or resident.passage_phase == "relocating":
-			return false
-	for actor in agents + resident_manager.orca_residents.values():
-		if not bounds.has_point(actor.position):
-			return false
-	return true
-
-
-func set_map_comparison(expanded: bool, persist_choice: bool = false) -> void:
-	if not OS.is_debug_build():
-		return
-	if persist_choice:
-		var settings := ConfigFile.new()
-		settings.set_value("village", "map", "expanded_candidate" if expanded else "base")
-		if settings.save(map_settings_path) != OK:
-			push_warning("개발 지도 선택을 로컬 설정에 저장하지 못했습니다.")
-	pending_existing_map = false
-	if expanded == expanded_map:
-		if expanded:
-			resident_manager.relocate_resident_homes(true)
-		return
-	if not expanded and (not district_rest.visit.is_empty() or not _actors_inside_existing()):
-		pending_existing_map = true
-		resident_manager.relocate_resident_homes(false)
-		if not district_rest.visit.is_empty():
-			if not Rect2(Vector2(16, 16), Vector2(WORLD_SIZE) - Vector2(32, 32)).has_point(district_rest.visit.origin):
-				district_rest.visit.origin = ZONES.east_trail
-			district_rest.return_home()
-		_return_outside_actors()
-		status_label.text = "개발 비교: 기존 경계로 걸어 돌아온 뒤 전환합니다."
-		return
-	_apply_map_comparison(expanded)
-
-
-func _return_outside_actors() -> void:
-	var bounds := Rect2(Vector2(16, 16), Vector2(WORLD_SIZE) - Vector2(32, 32))
-	for actor in agents + resident_manager.orca_residents.values():
-		if actor == district_rest.visit.get("actor") or bounds.has_point(actor.position):
-			continue
-		if actor in resident_manager.orca_residents.values() and registry.records.get(resident_manager.orca_residents.find_key(actor), {}).get("connectionStatus") != "connected":
-			continue # Disconnected residents stay frozen; shrink waits for reconnection.
-		# Preserve an ongoing walk home, including real resident departures.
-		if not actor.route.is_empty() and bounds.has_point(actor.route[-1]):
-			continue
-		if actor in resident_manager.orca_residents.values() and not actor.passage_phase.is_empty():
-			continue
-		var route := path_graph.get_point_path(path_graph.get_closest_point(actor.position), zone_ids.east_trail)
-		if actor is CharacterBody2D:
-			actor.assign_task(actor.task_state, route)
-		else:
-			actor.set_strolling(false)
-			actor.route = route
-
-
-func _apply_map_comparison(expanded: bool) -> void:
-	pending_existing_map = false
-	expanded_map = expanded
-	world_size = EXPANDED_SIZE if expanded else WORLD_SIZE
-	ZONES = LAYOUT.zones.duplicate(true)
-	ZONE_INFO = LAYOUT.zone_info.duplicate(true)
-	LINKS = LAYOUT.links.duplicate(true)
-	if expanded:
-		ZONES.merge(DISTRICT_CANDIDATE.zones)
-		ZONE_INFO.merge(DISTRICT_CANDIDATE.zone_info)
-		LINKS.append_array(DISTRICT_CANDIDATE.links)
-		district_rest.rest_point.action_position = ZONES.outer_living
-		district_rest.rest_point.position = ZONES.outer_living + Vector2(0, -42)
-	else:
-		district_rest.cancel()
-	world_builder.setup_ground()
-	world_builder.setup_paths()
-	world_builder.setup_navigation()
-	if expanded:
-		resident_manager.relocate_resident_homes(true)
-	get_node("VillageArt").configure(ZONES, paths, world_size, ZONE_INFO.central.get("requestBoard", {}))
-	district_rest.visible = expanded
-	camera.limit_right = world_size.x
-	camera.limit_bottom = world_size.y
-	camera_director.follow_selected = false
-	camera_director.stop_auto_camera_tour(false)
-	camera_director.exit_group_camera(false)
-	camera.position = Vector2(world_size) / 2.0
-	camera.zoom = Vector2.ONE * minf(get_viewport_rect().size.x / world_size.x, get_viewport_rect().size.y / world_size.y)
-	camera.reset_smoothing()
-	camera.force_update_scroll()
-	minimap.queue_redraw()
-	map_comparison.select(1 if expanded else 0)
-	status_label.text = "개발 지도 비교 · %d×%d · 최종 크기 미확정" % [world_size.x, world_size.y]

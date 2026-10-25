@@ -110,7 +110,7 @@ func _run() -> void:
 	actor.controlled = false
 	for expanded in [false, true]:
 		if expanded:
-			world.set_map_comparison(true)
+			world.map_switcher.set_map_comparison(true)
 		await _new_child("_district" if expanded else "", expanded)
 		var key: String = "orca:" + child.dispatchId
 		var instance: int = resident.get_instance_id()

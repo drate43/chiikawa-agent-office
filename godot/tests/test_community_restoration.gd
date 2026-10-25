@@ -47,7 +47,7 @@ func _run() -> void:
 		root.add_child(restored_main)
 		world.live_bridge.set_process(false)
 		_check(world.restoration.is_open() and not world.district_rest.visible, "fresh world keeps progress hidden on default map")
-		world.set_map_comparison(true)
+		world.map_switcher.set_map_comparison(true)
 		_check(world.district_rest.visible and world.district_rest.rest_point.visible, "fresh world reopens saved site on expanded map")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(restored.save_path))
 		print("RESTORATION RESTORE PASS: fresh-process fixture persistence; Live ledger absent")
@@ -81,7 +81,7 @@ func _run() -> void:
 		label.add_theme_constant_override("shadow_offset_y", 1)
 		layer.add_child(label)
 	_check(not world.expanded_map and not world.district_rest.visible, "default map hides site")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	world.camera.zoom = Vector2.ONE
 	world.agent_slots.on_live_session(_session(1))
 	var actor = world.agents[0]
@@ -126,9 +126,9 @@ func _run() -> void:
 	_check(reloaded.credited.size() == 1, "saved success replay cannot credit")
 	_check(not world.district_rest.start("codex:district"), "one contribution remains closed")
 	await _capture("progress", world.district_rest.rest_point)
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	_check(not world.district_rest.visible and world.restoration.credited.size() == 1, "base map hides site but preserves partial progress")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	world.camera.zoom = Vector2.ONE
 	var gap := _worker("gap")
 	_snapshot(gap)
@@ -172,13 +172,13 @@ func _run() -> void:
 	await _trip("orca:rest-child", resident, "resident")
 	_check(world.registry.records["codex:district"].taskProgress == progress and world.registry.records["orca:rest-child"].currentActivity == "unknown", "restoration/rest does not mutate observed work progress/activity")
 	world.district_rest.cooldown = 99999.0
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	for frame in range(3600):
 		if not world.pending_existing_map: break
 		await physics_frame
 		world._process(0.0)
 	_check(not world.expanded_map and not world.district_rest.visible and world.restoration.is_open(), "map switch retains open progress and releases reservation")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	_check(world.district_rest.visible and world.restoration.is_open() and world.district_rest.rest_point.reserved_by == -1, "return to expanded map preserves open site")
 	print("RESTORATION PASS: ", checks, " checks; 2 distinct confirmed successes, exclusions, persistence, source isolation, maps, natural Chiikawa/resident rest reservations; GUI=", gui, "; FIXTURE ONLY; Live NOT_TESTED")
 	quit(0)

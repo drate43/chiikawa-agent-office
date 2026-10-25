@@ -276,7 +276,7 @@ func _run() -> void:
 	for axis in ["move_left", "move_right", "move_up", "move_down"]:
 		Input.action_release(axis)
 	actor.controlled = false
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	# Task73 home owners retain reachable space until their real exit/return finishes.
 	for frame in range(3600):
 		if not world.pending_existing_map:
@@ -288,7 +288,7 @@ func _run() -> void:
 	for frame in range(8): await physics_frame
 	var removed_path := NavigationServer2D.map_get_path(nav_map, world.ZONES.east_trail, Vector2(2860, 530), true)
 	_check(removed_path.is_empty() or removed_path[-1].x < 2560, "shrunken navigation excludes district")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	for frame in range(8): await physics_frame
 	# Switching during travel returns continuously before removing reachable space.
 	world.agent_slots.on_live_session(_session(sequence + 20))
@@ -300,7 +300,7 @@ func _run() -> void:
 		await physics_frame
 		if actor.position.x > 2650: break
 	_check(actor.position.x > 2650, "switch trip reached expanded area")
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	_check(world.pending_existing_map and world.expanded_map and world.district_rest.visit.phase == "return", "switch waits for real return")
 	for frame in range(3600):
 		var before: Vector2 = actor.position
@@ -311,7 +311,7 @@ func _run() -> void:
 	world._process(0.0)
 	_check(not world.expanded_map and not world.pending_existing_map, "queued switch completes")
 	_check(world.district_rest.rest_point.reserved_by == -1 and world.registry.records["codex:district"].taskProgress == progress, "switch releases without progress")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	mode.select(1)
 	mode.item_selected.emit(1)
 	world.controllers[0].clear_assignment()

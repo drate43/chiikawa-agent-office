@@ -55,7 +55,7 @@ func _run() -> void:
 	pantry = world.district_rest
 	pantry.set_process(true)
 	pantry.cooldown = 99999.0
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	world.village_view_mode = true
 	world.control_panel.update_village_panels()
 	world.status_label.hide()
@@ -180,12 +180,12 @@ func _run() -> void:
 		record[field] = previous
 	_idle(0)
 	_check(pantry.start(world.actor_keys[0]), "map switch begins")
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	_check(not pantry.rest_point.food_visible and not pantry._pantry_allowed(0), "map switch immediately stops food and sharing")
 	pantry.cancel()
-	world._apply_map_comparison(false)
+	world.map_switcher.apply_map_comparison(false)
 	_check(pantry.rest_point.reserved_by == -1 and not pantry.start(world.actor_keys[0]) and _count() == 1, "base map cannot share")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	world.controllers[0].foraged_items = 0
 	world.registry.records[world.actor_keys[0]]["currentActivity"] = "unknown"
 	world.controllers[0].agent_activity = "unknown"

@@ -87,7 +87,7 @@ func _run() -> void:
 		layer.add_child(label)
 	house.open()
 	_check(not house.room.visible and world.resident_manager.orca_residents.is_empty(), "base has no entrance or generated occupant")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	house.open()
 	_check(house.room.visible and house.occupant_key.is_empty() and world.resident_manager.orca_residents.is_empty(), "empty house opens without creating resident")
 	house.close()
@@ -204,7 +204,7 @@ func _run() -> void:
 				world.registry.records[A].lastEvent = "session_end"
 				world.resident_manager.update_orca_resident(A, "disconnected", "idle")
 			elif interruption == "remove": world.resident_manager.remove_resident(A)
-			elif interruption == "map": world.set_map_comparison(false)
+			elif interruption == "map": world.map_switcher.set_map_comparison(false)
 			else: run.workers[1].activity = interruption
 			if interruption not in ["disconnect", "remove", "map", "session_end"]: _snapshot()
 			house._process(0.0)
@@ -226,7 +226,7 @@ func _run() -> void:
 			run.workers[1].erase("outcome")
 			run.workers[1].activity = "idle"
 			if interruption == "map":
-				world.set_map_comparison(true)
+				world.map_switcher.set_map_comparison(true)
 			_snapshot()
 			resident = world.resident_manager.orca_residents[A]
 			resident.set_process(false)

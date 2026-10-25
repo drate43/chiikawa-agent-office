@@ -147,7 +147,7 @@ func setup_controls() -> void:
 		world.map_comparison.add_item("개발 지도: 기본 2560×960")
 		world.map_comparison.add_item("개발 지도: 확장 후보 3200×960")
 		world.map_comparison.tooltip_text = "Live/Mock 공통 · 직접 선택한 지도는 이 프로젝트에서 재시작 후 복원됩니다."
-		world.map_comparison.item_selected.connect(func(index: int) -> void: world.set_map_comparison(index == 1, true))
+		world.map_comparison.item_selected.connect(func(index: int) -> void: world.map_switcher.set_map_comparison(index == 1, true))
 		layout.add_child(world.map_comparison)
 	world.bridge_status_label = Label.new()
 	world.bridge_status_label.name = "BridgeStatus"

@@ -67,7 +67,7 @@ func _run() -> void:
 		await physics_frame
 	# Keep observed Fixture state stable; actor navigation and animation still run.
 	world.set_process(false)
-	world.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
+	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
 	check(world.world_size.x == (3200 if "--expanded" in OS.get_cmdline_user_args() else 2560), "requested map size preserved")
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()

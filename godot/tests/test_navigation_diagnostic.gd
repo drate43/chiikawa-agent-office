@@ -17,7 +17,7 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	var world = main.get_node("World")
 	world.live_bridge.set_process(false)
-	world.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
+	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
 	for _frame in range(5):
 		await physics_frame
 	for index in range(3, 10):

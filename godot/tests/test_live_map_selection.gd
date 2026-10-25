@@ -100,9 +100,9 @@ func _run() -> void:
 	_check(not world.expanded_map and world.world_size == world.WORLD_SIZE, "clean default base")
 	_check(not FileAccess.file_exists(SETTINGS), "startup did not persist implicit default")
 	await _selector_capture("base-choice")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	_check(not FileAccess.file_exists(SETTINGS), "programmatic comparison does not persist")
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	var zones: Dictionary = world.ZONES.duplicate(true)
 	var obstacles: Array = world.blocking_props.duplicate()
 	_choose(true)
@@ -171,14 +171,14 @@ func _run() -> void:
 	_check(world.paths.size() == 15 and world.camera.limit_right == 2560, "base graph/camera restored")
 	world.resident_manager.end_resident_greeting() # End unrelated greeting fixture before the next isolated case.
 	# A visit whose origin is already outside must still find a safe home.
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	actor.position = world.ZONES.outer_living # Explicit edge-case fixture only.
 	actor.route.clear()
 	actor.clear_reaction()
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
 	_check(world.district_rest.start("codex:district"), "outside-origin fixture starts")
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	_check(world.district_rest.visit.origin == world.ZONES.east_trail, "outside origin replaced by reachable base return")
 	# Interrupt while shrinking: cancelled reservation must not strand the visitor.
 	world.agent_slots.on_live_session(_session(4, "unknown", "tool_finished", "running"))
@@ -191,10 +191,10 @@ func _run() -> void:
 		if not world.expanded_map: break
 	_check(not world.expanded_map, "interrupted shrink eventually finishes")
 	# A disconnected outside resident must remain frozen while shrink waits.
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	resident.position = world.ZONES.outer_living # Explicit disconnect edge-case fixture only.
 	world.agent_slots.on_orca_snapshot([run], "disconnected")
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	var frozen: Vector2 = resident.position
 	for frame in range(8):
 		await physics_frame

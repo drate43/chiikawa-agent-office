@@ -105,7 +105,7 @@ func _run() -> void:
 		label.add_theme_constant_override("shadow_offset_x", 1)
 		layer.add_child(label)
 	_check(not world.expanded_map, "isolated preference starts base")
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	_snapshot()
 	var a = world.resident_manager.orca_residents[A]
 	var b = world.resident_manager.orca_residents[B]
@@ -163,7 +163,7 @@ func _run() -> void:
 	var frozen: Vector2 = a.position
 	a._process(2.0)
 	_check(a.position == frozen and world.district_rest.visit.is_empty() and world.district_rest.rest_point.reserved_by == -1, "disconnect freezes and cleans interrupted rest")
-	world.set_map_comparison(false)
+	world.map_switcher.set_map_comparison(false)
 	_check(world.pending_existing_map and world.expanded_map and a.home_index == 0, "shrink waits for disconnected home owner")
 	_snapshot()
 	world.resident_manager.relocate_resident_homes(false)
@@ -174,7 +174,7 @@ func _run() -> void:
 	_check(not world.expanded_map and not world.pending_existing_map and a.position.x < 2560, "walked back before shrinking")
 	_check(a.stroll_anchor == (world.ZONES.hamlet + a.placement_offset).clamp(a.stroll_bounds.position, a.stroll_bounds.end), "base home/offset preserved")
 	await _capture("base-return", a)
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	await _walk(a, "relocating")
 	await _walk(b, "relocating")
 	_check(a.home_index == 0 and b.home_index == 1, "re-expansion stable homes")
@@ -216,7 +216,7 @@ func _run() -> void:
 		d.set_process(false)
 		_check(d.home_index == 1 and d.passage_phase == "arriving", "released home is available to new child")
 		d._process(0.2)
-		world.set_map_comparison(false)
+		world.map_switcher.set_map_comparison(false)
 		_check(d.passage_phase == "relocating" and d.home_index == -1, "shrink retargets interrupted arrival")
 		d._process(0.2)
 		var remaining: PackedVector2Array = d.passage_route.duplicate()

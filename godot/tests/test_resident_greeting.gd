@@ -28,7 +28,7 @@ func _fixture() -> void:
 	world.riverside.set_process(false)
 	world.district_rest.set_process(false)
 	if "--expanded" in OS.get_cmdline_user_args():
-		world.set_map_comparison(true)
+		world.map_switcher.set_map_comparison(true)
 	parent = {"dispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	child = {"dispatchId": "ctx_greeting_child", "parentDispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	run = {"id": "run_greeting", "workers": [parent, child]}

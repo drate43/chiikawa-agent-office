@@ -65,7 +65,7 @@ func _run() -> void:
 		world.restoration.observe({"dispatchId": id, "outcome": "in_progress", "workerState": "ready"})
 		world.restoration.observe({"dispatchId": id, "outcome": "succeeded"})
 	pantry.rest_point.visible = true
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	world.day_night.set_phase(0.5)
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()

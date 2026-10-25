@@ -49,7 +49,7 @@ func _run() -> void:
 	root.add_child(main)
 	world.live_bridge.orca_snapshot_received.disconnect(world.agent_slots.on_orca_snapshot.bind(true))
 	world.live_bridge.orca_snapshot_received.connect(_snapshot)
-	world.set_map_comparison(true)
+	world.map_switcher.set_map_comparison(true)
 	world.village_view_mode = true
 	world.control_panel.update_village_panels()
 	var layer := CanvasLayer.new()
