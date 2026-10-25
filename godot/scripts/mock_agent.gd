@@ -5,7 +5,8 @@ signal navigation_failed
 signal ground_motion(actor: Node2D, before: Vector2, after: Vector2, delta: float)
 
 const DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
-const BASE_SPRITE_POSITION := Vector2(0, -48)
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
 const GRASS_PULL_PREVIEW := "grass_pull_N_preview"
 const GRASS_PULL_FINAL := "grass_pull_N"

@@ -1,0 +1,6 @@
+{
+  "character_id": "chiikawa",
+  "source_dir": "res://assets/candidates/chiikawa_walk_v2_pilot",
+  "fallback_frames": "res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.res",
+  "fps": 8
+}

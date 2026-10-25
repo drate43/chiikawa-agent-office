@@ -1,6 +1,8 @@
 extends SceneTree
 
 const DIRECTIONS := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+const RUNTIME_DIR := "res://assets/candidates/chiikawa_walk_v2_runtime/"
 
 
 func _initialize() -> void:
@@ -53,6 +55,12 @@ func _run() -> void:
 			if world.agents[index].sprite.sprite_frames.get_frame_texture(animation, 0).get_image().get_data() != source.get_image().get_data():
 				_fail("Runtime pose differs from the registered frame: " + character_id + " " + direction)
 				return
+	var failure := _check_contract_walk(world.CHARACTER_CAST[0].walk)
+	if failure.is_empty():
+		failure = _check_pivot_contract(world)
+	if not failure.is_empty():
+		_fail(failure)
+		return
 	if visible_widths.max() / visible_widths.min() > 1.12:
 		_fail("Visible front widths drifted: " + str(visible_widths))
 		return
@@ -61,6 +69,47 @@ func _run() -> void:
 		return
 	print("CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths ", visible_widths, ", foot pivots ", foot_positions)
 	quit(0)
+
+
+func _read_json(path: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+# The Chiikawa walk must be the contract build: 8 directions x 4 frames, mirrored ones are flipped copies.
+func _check_contract_walk(frames: SpriteFrames) -> String:
+	var manifest := _read_json(RUNTIME_DIR + "animation.json")
+	var catalog := _read_json(ProjectSettings.globalize_path("res://").path_join("../contracts/action_catalog.json"))
+	if manifest.get("mirrored_from") != catalog.walk.mirrored_from:
+		return "Walk manifest mirrored_from differs from the action catalog"
+	if FileAccess.get_sha256(ProjectSettings.globalize_path(manifest.sheet_path)) != manifest.sheet_sha256:
+		return "Walk sheet hash differs from its manifest"
+	for direction in DIRECTIONS:
+		var animation: String = "walk_" + direction
+		if not frames.has_animation(animation) or frames.get_frame_count(animation) != 4:
+			return "Contract walk is missing 4 frames: " + animation
+		for frame in range(4):
+			if frames.get_frame_texture(animation, frame).get_size() != Vector2(128, 128):
+				return "Contract walk frame is not 128x128: " + animation
+	for target in catalog.walk.mirrored_from:
+		var source: String = catalog.walk.mirrored_from[target]
+		for frame in range(4):
+			var flipped: Image = frames.get_frame_texture("walk_" + source, frame).get_image().duplicate()
+			flipped.flip_x()
+			if flipped.get_data() != frames.get_frame_texture("walk_" + target, frame).get_image().get_data():
+				return "Mirrored walk is not a flipped copy: %s from %s frame %d" % [target, source, frame]
+	return ""
+
+
+# The runtime foot baseline must equal the schema's foot_pivot and drive every actor's sprite offset.
+func _check_pivot_contract(world: Node) -> String:
+	var schema := _read_json(ProjectSettings.globalize_path("res://").path_join("../contracts/schemas/action.schema.json"))
+	var pivot: Array = schema.properties.foot_pivot.prefixItems
+	if FrameGeometry.FOOT_PIVOT != Vector2(pivot[0].const, pivot[1].const) or FrameGeometry.FRAME_SIZE != int(schema.properties.frame_size.const):
+		return "Runtime frame geometry differs from the action schema"
+	for agent in world.agents:
+		if agent.BASE_SPRITE_POSITION != FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK):
+			return "Agent sprite baseline is not derived from the contract pivot"
+	return ""
 
 
 func _fail(message: String) -> void:

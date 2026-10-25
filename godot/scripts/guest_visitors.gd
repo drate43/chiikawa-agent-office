@@ -3,6 +3,7 @@ extends Node
 # Owns the local PoC visitors: the Kurimanju rest guest, debug Shisa and Momonga demos,
 # and their encounter with an idle companion. World state is read through `world`.
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
+const FRAME_GEOMETRY := preload("res://scripts/frame_geometry.gd")
 var world: Node2D
 @export_range(0.0, 1.0) var rest_guest_start_phase := 0.55
 @export_range(0.0, 1.0) var rest_guest_end_phase := 0.85
@@ -54,7 +55,7 @@ func create_rest_guest(candidate_path: String, guest_name: String, offset: Vecto
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
 	sprite.texture = ImageTexture.create_from_image(image)
-	sprite.position = Vector2(0, -50) # Candidate foot baseline: 114 of 128 pixels.
+	sprite.position = FRAME_GEOMETRY.SPRITE_OFFSET
 	guest.add_child(sprite)
 	var label := Label.new()
 	label.name = "GuestLabel"
@@ -96,7 +97,7 @@ func update_rest_guest() -> void:
 func update_guest_bob(guest: Node2D, elapsed_seconds: float) -> void:
 	var sprite: Sprite2D = guest.get_node("Sprite")
 	# Whole still only: a subpixel breathing drift, never a fabricated walk.
-	sprite.position.y = -50.0
+	sprite.position.y = FRAME_GEOMETRY.SPRITE_OFFSET.y
 	if guest.visible:
 		sprite.position.y += sin(elapsed_seconds * TAU / 6.0) * 0.35
 

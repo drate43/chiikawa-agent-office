@@ -2,7 +2,7 @@ extends Node2D
 
 const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const CHARACTER_CAST := [
-	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.res"), "speed": 110.0},
+	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0},
 	{"manifest": preload("res://assets/candidates/hachiware_actions_v2/action_manifest.tres"), "profile": preload("res://assets/candidates/hachiware_actions_v2/behavior_profile.tres"), "walk": preload("res://assets/candidates/hachiware_actions_v2/walk_placeholder.res"), "speed": 125.0},
 	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_actions_v3/walk_placeholder.res"), "speed": 155.0},
 ]

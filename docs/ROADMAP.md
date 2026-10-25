@@ -20,7 +20,7 @@
 | D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 완료: 카메라·방문객·Mock 시연·소셜·주민·에이전트 슬롯을 모듈로 분리, `village_world.gd` 2,919→1,314줄. 이후 분리 후보는 [MODULES.md](MODULES.md)의 다음 분리 후보 |
 | D4 | 개발 | 활동 매핑 보완: 의뢰 게시판의 승인 대기, 작업 실패 리액션, 의뢰 게시판·보수 수령의 노동 갑옷 NPC | 완료([기록](D4_ACTIVITY_MAPPING.md)). Orca의 질문·승인·입력 대기도 게시판으로 보냄 |
 | D5 | 개발 | 정규화 이벤트 필드 보완(`confidence`, 전 이벤트 `eventId`) | 완료: `confidence`(explicit·heuristic) 추가. `eventId`는 Provider ID만 유지(합성 ID는 Bridge 중복 제거가 정상 반복 이벤트를 버리게 되어 제외, `bridge/registry.ts`) |
-| D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | 진행 중: D6a 걷기 반입(반전 방향, 계약 Pivot, 치이카와 새 걷기 연결). D6b 행동 슬롯·후처리 도구는 다음 |
+| D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | D6a 완료([기록](D6A_WALK_INGEST.md)): 계약 기반 8방향 걷기 빌드(반전), 계약 Pivot, 치이카와 새 걷기 연결(NE는 이전 후보로 대체). D6b 행동 슬롯·후처리 도구는 다음 |
 | D7 | 개발 | 에이전트별 표시·숨기기, 이벤트·애니메이션 디버그 패널 | 대기 |
 | D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 일부: D3 후 실제 Bridge 읽기 전용 확인에서 메인 Claude 세션→0번 슬롯, Claude 서브에이전트→임시 주민 배정 확인(2026-10-25). Orca 자식 Worker·승인·장시간은 대기 |
 | A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 S·N·E·SE 후보 완료(W·SW는 반전). NE는 이미지 생성 할당량(429) 소진으로 미생성, 복구 후 재요청 |
