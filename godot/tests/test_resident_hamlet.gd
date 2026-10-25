@@ -71,7 +71,7 @@ func _run() -> void:
 		_fail("Clicking a resident did not open its Worker detail")
 		return
 	world.monitor_panel.show_agent("orca:ctx_child")
-	if not world.monitor_panel.detail.text.contains("월드 역할: 세계관 주민") or not world.monitor_panel.detail.text.contains("부모 Worker: ctx_parent"):
+	if not world.monitor_panel.detail_view.detail.text.contains("월드 역할: 세계관 주민") or not world.monitor_panel.detail_view.detail.text.contains("부모 Worker: ctx_parent"):
 		_fail("Resident detail lost its verified parent relationship")
 		return
 	workers[1]["activity"] = "coding"

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const MonitorRules := preload("res://scripts/rules/monitor_rules.gd")
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -66,7 +68,7 @@ func _run() -> void:
 		_fail("Mock activity/history did not update independently")
 		return
 	world._refresh_monitor()
-	if world.registry.recent("mock:0").size() != other_events or world.monitor_panel.detail.text.find("coding") == -1:
+	if world.registry.recent("mock:0").size() != other_events or world.monitor_panel.detail_view.detail.text.find("coding") == -1:
 		_fail("Mock history leaked or detail did not update")
 		return
 	mode.select(0)
@@ -91,7 +93,7 @@ func _run() -> void:
 		_fail("Duplicate child session or event")
 		return
 	world.monitor_panel.show_agent(child.key)
-	if world.monitor_panel.detail.text.find("부모: parent") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("부모: parent") == -1:
 		_fail("Observed parent relationship missing")
 		return
 	var plan_session := parent.duplicate(true)
@@ -106,14 +108,14 @@ func _run() -> void:
 		"latestToolResult": "completed", "blockedReason": null, "connectionStatus": "connected"}
 	world.agent_slots.on_live_session(plan_session)
 	world._select_agent(world.live_sessions[parent.key])
-	if world.monitor_panel.detail.text.find("확인된 계획 단계 완료: 2/4 (50%)") == -1 or not world.monitor_panel.progress_bar.visible:
+	if world.monitor_panel.detail_view.detail.text.find("확인된 계획 단계 완료: 2/4 (50%)") == -1 or not world.monitor_panel.detail_view.progress_bar.visible:
 		_fail("Observed plan progress missing")
 		return
-	if world.monitor_panel.detail.text.find("✓ 조사") == -1 or world.monitor_panel.detail.text.find("다음 단계: 검증") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("✓ 조사") == -1 or world.monitor_panel.detail_view.detail.text.find("다음 단계: 검증") == -1:
 		_fail("Checklist or next step missing")
 		return
 	world.monitor_panel.show_agent(child.key)
-	if world.monitor_panel.progress_bar.visible or world.monitor_panel.detail.text.find("진행률 없음") == -1:
+	if world.monitor_panel.detail_view.progress_bar.visible or world.monitor_panel.detail_view.detail.text.find("진행률 없음") == -1:
 		_fail("Event-only session showed a percentage")
 		return
 	var approval := child.duplicate(true)
@@ -128,7 +130,7 @@ func _run() -> void:
 		"lastEventAt": time, "latestTool": "Bash", "latestToolResult": "running",
 		"blockedReason": "승인 필요", "connectionStatus": "connected"}
 	world.agent_slots.on_live_session(approval)
-	if world.monitor_panel.detail.text.find("승인 필요") == -1 or world.monitor_panel.detail.text.find("해당 Claude Code 또는 Codex 세션") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("승인 필요") == -1 or world.monitor_panel.detail_view.detail.text.find("해당 Claude Code 또는 Codex 세션") == -1:
 		_fail("Approval action was not emphasized")
 		return
 	var updated := child.duplicate(true)
@@ -152,14 +154,14 @@ func _run() -> void:
 	if world.registry.status(child.key) != "working" or world.registry.recent(child.key).size() != 4:
 		_fail("Reconnected snapshot did not restore state")
 		return
-	world.monitor_panel.provider_filter.select(1)
+	world.monitor_panel.filters.provider_filter.select(1)
 	world.monitor_panel.refresh()
-	if world.monitor_panel.list_keys.size() != 2:
+	if world.monitor_panel.live_list.list_keys.size() != 2:
 		_fail("Provider filter failed")
 		return
-	world.monitor_panel.status_filter.select(1)
+	world.monitor_panel.filters.status_filter.select(1)
 	world.monitor_panel.refresh()
-	if world.monitor_panel.list_keys.size() != 1 or world.monitor_panel.list_keys[0] != child.key:
+	if world.monitor_panel.live_list.list_keys.size() != 1 or world.monitor_panel.live_list.list_keys[0] != child.key:
 		_fail("Status filter failed")
 		return
 	var ended := restored.duplicate(true)
@@ -210,7 +212,7 @@ func _run() -> void:
 			"outcome": "in_progress", "lastEventAt": null}]}
 	world.monitor_panel.set_orca_runs([orca_run], "connected")
 	world.monitor_panel.show_agent(orca_key)
-	var orca_detail: String = world.monitor_panel.detail.text
+	var orca_detail: String = world.monitor_panel.detail_view.detail.text
 	if orca_detail.find("Worker: ctx_monitor_test\nTask: task_monitor_test\nRun: run_monitor_test") == -1 \
 		or orca_detail.find("현재 작업: 확인된 Orca 작업") == -1 or orca_detail.find("Worker 상태: blocked") == -1 \
 		or orca_detail.find("결과: in_progress") == -1 or orca_detail.find("조치 필요: 입력 필요\n주의 항목: question") == -1:
@@ -218,12 +220,12 @@ func _run() -> void:
 		return
 	if orca_detail.find("마지막 활동: 정보 없음") == -1 or orca_detail.find("Provider 세션") != -1 \
 		or orca_detail.find("unverified-provider-session") != -1 or orca_detail.find("경과") != -1 \
-		or world.monitor_panel.progress_bar.visible or world.monitor_panel.timeline.text.begins_with(world.monitor_panel._format_time(time)):
+		or world.monitor_panel.detail_view.progress_bar.visible or world.monitor_panel.detail_view.timeline.text.begins_with(MonitorRules.format_time(time)):
 		_fail("Orca detail invented activity time, provider match, or plan progress")
 		return
 	orca_run.workers[0].lastEventAt = "2026-10-24T04:05:06Z"
 	world.monitor_panel.set_orca_runs([orca_run], "connected")
-	if world.monitor_panel.detail.text.find("마지막 활동: 2026-10-24T04:05:06Z") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("마지막 활동: 2026-10-24T04:05:06Z") == -1:
 		_fail("Official Orca activity timestamp is missing")
 		return
 	# Wrong Run and wrong Worker must never supply another Worker's timestamp.
@@ -232,16 +234,16 @@ func _run() -> void:
 	var wrong_worker := orca_run.duplicate(true)
 	wrong_worker.workers[0].dispatchId = "ctx_wrong"
 	world.monitor_panel.set_orca_runs([wrong_run, wrong_worker], "connected")
-	if world.monitor_panel.detail.text.find("마지막 활동: 정보 없음") == -1 or world.monitor_panel.detail.text.find("2026-10-24T04:05:06Z") != -1:
+	if world.monitor_panel.detail_view.detail.text.find("마지막 활동: 정보 없음") == -1 or world.monitor_panel.detail_view.detail.text.find("2026-10-24T04:05:06Z") != -1:
 		_fail("Wrong Worker/Run reused a previously selected activity timestamp")
 		return
 	world.monitor_panel.set_orca_runs([], "disconnected")
-	if world.monitor_panel.detail.text.find("마지막 활동: 정보 없음") == -1 or world.registry.records[orca_key].currentActivity != "unknown":
+	if world.monitor_panel.detail_view.detail.text.find("마지막 활동: 정보 없음") == -1 or world.registry.records[orca_key].currentActivity != "unknown":
 		_fail("Missing snapshot inferred stale activity")
 		return
 	world.monitor_panel.set_orca_runs([orca_run], "connected")
 	world.monitor_panel.show_agent(orca_key)
-	world.monitor_panel.provider_filter.select(3)
+	world.monitor_panel.filters.provider_filter.select(3)
 	world.monitor_panel.refresh()
 	if DisplayServer.get_name() != "headless":
 		world.control_panel.resize_ui()
@@ -253,7 +255,7 @@ func _run() -> void:
 		fixture_layer.add_child(fixture_label)
 		for _frame in range(3):
 			await process_frame
-		var detail_scroll: ScrollContainer = world.monitor_panel.detail.get_parent().get_parent()
+		var detail_scroll: ScrollContainer = world.monitor_panel.detail_view.detail.get_parent().get_parent()
 		detail_scroll.scroll_vertical = 92
 		await RenderingServer.frame_post_draw
 		var image := root.get_texture().get_image()

@@ -134,6 +134,48 @@ func _monitor() -> void:
 	_eq("action input", MonitorRules.orca_action_label(true, ["question"]), "입력 필요")
 	_eq("action recommend", MonitorRules.orca_action_label(true, ["unverifiable"]), "상태 확인 권장")
 	_eq("action none", MonitorRules.orca_action_label(false, ["question"]), "없음")
+	_eq("value null", MonitorRules.value_or_unknown(null), "정보 없음")
+	_eq("value empty", MonitorRules.value_or_unknown(""), "정보 없음")
+	_eq("value text", MonitorRules.value_or_unknown("x"), "x")
+	_eq("time zero", MonitorRules.format_time(0.0), "정보 없음")
+	_eq("time format", MonitorRules.format_time(3723000.0), "01:02:03")
+	_eq("orca time null", MonitorRules.orca_activity_time(null), "정보 없음")
+	_eq("orca time number", MonitorRules.orca_activity_time(3723000), "01:02:03")
+	_eq("orca time text", MonitorRules.orca_activity_time("방금"), "방금")
+	var row := {"provider": "claude", "runId": "r1", "characterName": "치이카와", "taskProgress": {"taskTitle": "빌드"}}
+	_eq("filter pass", MonitorRules.passes_live_filters(row, "working", "", "all", "all", ""), true)
+	_eq("filter run miss", MonitorRules.passes_live_filters(row, "working", "r2", "all", "all", ""), false)
+	_eq("filter provider miss", MonitorRules.passes_live_filters(row, "working", "r1", "codex", "all", ""), false)
+	_eq("filter status miss", MonitorRules.passes_live_filters(row, "working", "", "claude", "failed", ""), false)
+	_eq("filter search miss", MonitorRules.passes_live_filters(row, "working", "", "all", "all", "zzz"), false)
+	_eq("row label task", MonitorRules.live_row_label(row, "working"), "치이카와 · claude · 빌드")
+	_eq("row label status", MonitorRules.live_row_label({"provider": "claude"}, "working"), "? · claude · working")
+	var running := {"provider": "claude", "connectionStatus": "connected", "lifecycle": "running"}
+	var idle := {"provider": "claude", "connectionStatus": "connected", "lifecycle": "waiting"}
+	var seen := MonitorRules.observe_record(idle)
+	_eq("highlight first sight", MonitorRules.should_highlight({}, seen), false)
+	_eq("highlight started", MonitorRules.should_highlight(seen, MonitorRules.observe_record(running)), true)
+	_eq("highlight unchanged", MonitorRules.should_highlight(seen, seen), false)
+	_eq("highlight completed", MonitorRules.should_highlight(seen, MonitorRules.observe_record({"provider": "claude", "connectionStatus": "connected", "lifecycle": "completed"})), true)
+	_eq("highlight disconnected", MonitorRules.should_highlight(seen, MonitorRules.observe_record({"provider": "claude", "connectionStatus": "disconnected", "lifecycle": "failed"})), false)
+	_eq("highlight orca completed needs success", MonitorRules.should_highlight(MonitorRules.observe_record({"provider": "orca", "lifecycle": "running"}), MonitorRules.observe_record({"provider": "orca", "lifecycle": "completed", "orcaOutcome": "failed"})), false)
+	_eq("info claude", MonitorRules.selected_info_text({"provider": "claude", "runId": "r1", "taskProgress": {"taskId": "t1"}, "currentActivity": "coding"}, "working", "k"),
+		"Provider: claude\nTask: t1\nRun: r1\nStatus: working\nActivity: coding\nSource: LIVE")
+	_eq("info fallback task id dropped", MonitorRules.selected_info_text({"provider": "mock", "taskProgress": {"taskId": "k"}}, "working", "k"),
+		"Provider: mock\nStatus: working\nActivity: unknown\nSource: FIXTURE")
+	_eq("info orca state", MonitorRules.selected_info_text({"provider": "orca", "dispatchId": "d1", "orcaWorkerState": "busy"}, "working", "k"),
+		"Provider: orca\nWorker: d1\nStatus: busy\nActivity: unknown\nSource: LIVE")
+	var event := {"entityType": "worker", "dispatchId": "d1", "runId": "r1", "eventType": "started", "receivedAt": "2026-10-25T01:02:03.000Z"}
+	_eq("history no filter", MonitorRules.history_matches(event, "", ""), true)
+	_eq("history run miss", MonitorRules.history_matches(event, "r2", ""), false)
+	_eq("history worker hit", MonitorRules.history_matches(event, "r1", "d1"), true)
+	_eq("history worker needs worker type", MonitorRules.history_matches({"entityType": "task", "dispatchId": "d1"}, "", "d1"), false)
+	_eq("history row", MonitorRules.history_row_text(event), "01:02:03 · worker d1 · started")
+	_eq("history same", MonitorRules.same_history_event(event, event.duplicate()), true)
+	_eq("history differs", MonitorRules.same_history_event(event, {"entityType": "worker"}), false)
+	_eq("history gap none", MonitorRules.history_gap_text([]), "")
+	_eq("history gap open", MonitorRules.history_gap_text([{"startedAt": "a"}]), "Orca 조회 공백 1건 · 최근 a ~ 현재 (이 구간의 상태 변화는 확인할 수 없습니다.)")
+	_eq("history detail lines", MonitorRules.history_detail_text(event).split("\n").size(), 13)
 
 
 func _camera() -> void:

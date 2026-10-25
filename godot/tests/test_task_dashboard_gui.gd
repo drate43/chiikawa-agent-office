@@ -28,7 +28,7 @@ func _run() -> void:
 	world._select_agent(world.live_sessions["codex:dashboard-gui"])
 	for frame in range(5):
 		await process_frame
-	if not world.overview_panel.visible or not world.monitor_panel.visible or not world.monitor_panel.progress_bar.visible:
+	if not world.overview_panel.visible or not world.monitor_panel.visible or not world.monitor_panel.detail_view.progress_bar.visible:
 		push_error("TASK DASHBOARD GUI FAIL: overview or plan detail missing")
 		quit(1)
 		return

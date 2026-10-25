@@ -28,7 +28,7 @@ func _run() -> void:
 		_fail("Social grouping inferred Provider activity")
 		return
 	world._select_agent(1)
-	if world.monitor_panel.detail.text.find("소셜 연출 (게임 효과)") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("소셜 연출 (게임 효과)") == -1:
 		_fail("Click detail omitted the separate game effect")
 		return
 	for expected in ["acknowledge", "gather", "encourage", "relax"]:

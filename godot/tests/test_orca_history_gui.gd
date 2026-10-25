@@ -27,9 +27,9 @@ func _run() -> void:
 	world.monitor_panel.show()
 	world.monitor_panel.view_mode.select(1)
 	world.monitor_panel.refresh()
-	world.monitor_panel.history_list.select(23)
-	world.monitor_panel.history_list.item_selected.emit(23)
-	if world.monitor_panel.history_detail.text.find("결과: succeeded") == -1 or not world.monitor_panel.next_button.disabled:
+	world.monitor_panel.history.history_list.select(23)
+	world.monitor_panel.history.history_list.item_selected.emit(23)
+	if world.monitor_panel.history.history_detail.text.find("결과: succeeded") == -1 or not world.monitor_panel.history.next_button.disabled:
 		_fail("Scrolled History selection is wrong")
 		return
 	for index in range(world.agents.size()):

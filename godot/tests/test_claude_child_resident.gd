@@ -49,9 +49,9 @@ func _run() -> void:
 	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.resident_manager.orca_residents[key] == resident and world.registry.recent(key).size() == history_size, "Duplicate event changed resident/history")
 	_expect(world._select_actor_at(resident.global_position + Vector2(0, -24)) and world.monitor_panel.selected_key == key, "Click did not select child detail")
-	_expect(world.monitor_panel.detail.text.contains("부모: fixture_parent") and world.monitor_panel.detail.text.contains("에이전트: fixture_child") and world.monitor_panel.detail.text.contains("임시 주민"), "Detail lost observed identity")
+	_expect(world.monitor_panel.detail_view.detail.text.contains("부모: fixture_parent") and world.monitor_panel.detail_view.detail.text.contains("에이전트: fixture_child") and world.monitor_panel.detail_view.detail.text.contains("임시 주민"), "Detail lost observed identity")
 	world.monitor_panel.show_agent(parent.key)
-	_expect(world.monitor_panel.detail.text.contains("자식: fixture_child"), "Parent detail lost child link")
+	_expect(world.monitor_panel.detail_view.detail.text.contains("자식: fixture_child"), "Parent detail lost child link")
 	# An Orca-only outage cannot stop an independently connected Claude child.
 	world.agent_slots.on_orca_snapshot([], "disconnected")
 	_expect(resident.strolling and world.registry.records[key].connected, "Orca outage changed Claude resident")

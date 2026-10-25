@@ -27,7 +27,7 @@
 | R1 | 개발 | 성격(cautious·cheerful·energetic) 수치 데이터화: 4개 파일 약 30곳의 인라인 분기를 성격별 데이터 표로 모음 | 대기(클립 연결 작업 후) |
 | R2 | 개발 | 순수 함수 추출: Orca 상태 판정·주민 목적지·모니터 필터·카메라 계산을 `rules/`의 상태 없는 함수로, 씬 없는 단위 테스트 | 완료: `rules/` 4개 모듈과 `test_rules_unit`(Orca 상태 전 분기) |
 | R3 | 개발 | `village_world.gd` 남은 분리(현황판·알림, 캐릭터 생성·행동 배정, 월드 구성, 입력, 지도 비교) | 대기 |
-| R4 | 개발 | `agent_monitor_panel.gd`(827줄) 분리: 목록·필터·상세·History | 진행 중 |
+| R4 | 개발 | `agent_monitor_panel.gd`(827줄) 분리: 목록·필터·상세·History | 완료: 827→117줄, 부품 4개(`monitor_filters`·`monitor_live_list`·`monitor_detail`·`monitor_history`), 판정 14개를 `rules/monitor_rules.gd`로 |
 | A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 8방향 후보 완료(그린 5방향 + 반전 3방향, 런타임 연결됨). 행동 키포즈 12종은 프롬프트 준비 완료(`chiikawa_actions_v1/PROMPTS.md`), agy 이미지 할당량 소진으로 대기(복구 2026-10-30 13:32 KST, 이미지 모델 `gemini-3.1-flash-image`는 대화 모델과 무관하게 공유). 그동안 플레이스홀더로 개발 계속 |
 | A2 | 에셋 | 하치와레 | A1 후 |
 | A3 | 에셋 | 우사기 | 걷기 런타임 연결(`usagi_walk_runtime`: 4방향 후보 S·E·N + 반전, NE·SE는 기존 플레이스홀더 대체, 정지 자세도 같은 그림). 남은 것: NE·SE 생성, 걷기 동작 보강, 행동 키포즈 |

@@ -88,13 +88,13 @@ func _run() -> void:
 	panel.show_agent(other)
 	world.camera.global_position = Vector2(1000, 700)
 	world.camera_director.follow_selected = true
-	var row: int = panel.list_keys.find(key)
+	var row: int = panel.live_list.list_keys.find(key)
 	panel.agent_list.select(row)
-	panel._on_item_selected(row)
+	panel.live_list.on_item_selected(row)
 	await process_frame
 	_expect(panel.selected_key == key and panel.visible, "Hidden agent details did not open")
 	_expect(world.camera.global_position == Vector2(1000, 700) and not world.camera_director.follow_selected, "Selecting a hidden agent moved the camera")
-	_expect(panel.agent_list.get_item_icon(row) == panel.eye_icons[1], "Hidden row has no closed-eye icon")
+	_expect(panel.agent_list.get_item_icon(row) == panel.live_list.eye_icons[1], "Hidden row has no closed-eye icon")
 
 	# Eye click: only the icon area toggles.
 	panel.agent_list.item_clicked.emit(row, Vector2(100, 5), MOUSE_BUTTON_LEFT)
@@ -102,14 +102,14 @@ func _run() -> void:
 	panel.agent_list.item_clicked.emit(row, Vector2(10, 5), MOUSE_BUTTON_LEFT)
 	await process_frame
 	_expect(not vis.is_hidden(key) and world.agents[slot].visible, "Eye click did not show the agent")
-	_expect(panel.agent_list.get_item_icon(panel.list_keys.find(key)) == panel.eye_icons[0], "Shown row keeps closed-eye icon")
+	_expect(panel.agent_list.get_item_icon(panel.live_list.list_keys.find(key)) == panel.live_list.eye_icons[0], "Shown row keeps closed-eye icon")
 	_expect(dust.drawn_puffs().size() == 2, "Dust not drawn after showing")
 
 	# No shortcut while a text field has focus.
-	panel.live_search.grab_focus()
+	panel.filters.live_search.grab_focus()
 	await _press(KEY_V)
 	_expect(not vis.is_hidden(key), "V toggled while the search field had focus")
-	panel.live_search.release_focus()
+	panel.filters.live_search.release_focus()
 	panel.agent_list.grab_focus()
 	await _press(KEY_V)
 	_expect(vis.is_hidden(key), "V did not toggle with the list focused")

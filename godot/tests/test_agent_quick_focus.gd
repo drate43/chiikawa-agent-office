@@ -35,7 +35,7 @@ func _run() -> void:
 	await process_frame
 	var list: ItemList = world.monitor_panel.agent_list
 	var key := "orca:ctx_focus_1"
-	var row: int = world.monitor_panel.list_keys.find(key)
+	var row: int = world.monitor_panel.live_list.list_keys.find(key)
 	if row < 0 or world.actor_keys[1] != key:
 		_fail("Worker list and assigned character identity differ")
 		return
@@ -45,7 +45,7 @@ func _run() -> void:
 	if world.monitor_panel.selected_key != key or world.selected_agent != 1 or list.get_selected_items() != PackedInt32Array([row]):
 		_fail("List click did not select the exact Worker character and row")
 		return
-	if world.monitor_panel.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:
 		_fail("List click opened the wrong Worker/Task/Run detail")
 		return
 	await create_timer(0.15).timeout
@@ -106,17 +106,17 @@ func _run() -> void:
 		_fail("Zoom reset stopped working")
 		return
 	var overflow_key := "orca:ctx_focus_3"
-	row = world.monitor_panel.list_keys.find(overflow_key)
+	row = world.monitor_panel.live_list.list_keys.find(overflow_key)
 	var before_overflow: Vector2 = world.camera.global_position
 	_click_row(list, row)
 	await create_timer(0.5).timeout
 	if world.monitor_panel.selected_key != overflow_key or world.selected_agent != 1 or world.camera.global_position.distance_to(before_overflow) > 1.0:
 		_fail("Unassigned Worker was falsely mapped to a character")
 		return
-	if world.monitor_panel.detail.text.find("Worker: ctx_focus_3\nTask: task_focus_3\nRun: run_focus") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_focus_3\nTask: task_focus_3\nRun: run_focus") == -1:
 		_fail("Unassigned Worker detail is wrong")
 		return
-	row = world.monitor_panel.list_keys.find(key)
+	row = world.monitor_panel.live_list.list_keys.find(key)
 	_click_row(list, row)
 	await create_timer(0.5).timeout
 	world.monitor_panel.follow_button.button_pressed = true
@@ -128,11 +128,11 @@ func _run() -> void:
 	if world.actor_keys[1] != "mock:1" or world.monitor_panel.selected_key != key or world.camera_director.follow_selected:
 		_fail("Completed Worker remained mapped or selection changed to Mock")
 		return
-	if world.monitor_panel.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:
 		_fail("Completed Worker detail was lost")
 		return
 	world.agent_slots.on_orca_snapshot([run], "disconnected")
-	row = world.monitor_panel.list_keys.find("orca:ctx_focus_2")
+	row = world.monitor_panel.live_list.list_keys.find("orca:ctx_focus_2")
 	list.select(row)
 	list.item_selected.emit(row)
 	await process_frame

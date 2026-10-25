@@ -96,7 +96,7 @@ func _run() -> void:
 	world.agent_slots.on_orca_history({"entries": [
 		{"entityType": "worker", "runId": "past-run", "dispatchId": "history-only-a", "outcome": "succeeded", "lifecycle": "completed", "eventType": "worker_completed"},
 		{"entityType": "worker", "runId": "past-run", "dispatchId": "history-only-b", "outcome": "succeeded", "lifecycle": "completed", "eventType": "worker_completed"}]})
-	_check(world.monitor_panel.orca_history.entries.size() == 2 and world.restoration.credited.is_empty(), "real history payload remains display-only")
+	_check(world.monitor_panel.history.orca_history.entries.size() == 2 and world.restoration.credited.is_empty(), "real history payload remains display-only")
 	for outcome in ["failed", "cancelled", "stopped", "abandoned", "unknown"]:
 		_snapshot(_worker("excluded-" + outcome, outcome, outcome))
 		_snapshot(_worker("excluded-" + outcome, "succeeded", "completed"))

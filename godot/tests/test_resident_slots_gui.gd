@@ -53,7 +53,7 @@ func _run() -> void:
 		_fail("Resident click did not select its Worker")
 		return
 	world.monitor_panel.show_agent(child_key)
-	if not world.monitor_panel.detail.text.contains("부모 Worker: ctx_gui_parent"):
+	if not world.monitor_panel.detail_view.detail.text.contains("부모 Worker: ctx_gui_parent"):
 		_fail("Resident detail did not preserve confirmed parent")
 		return
 	if not await _capture("/private/tmp/chiikawa-resident-slots-detail.png"):

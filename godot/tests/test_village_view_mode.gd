@@ -25,7 +25,7 @@ func _run() -> void:
 	var run := {"id": "run_view", "derivedStatus": "running", "tasks": [{"id": "task_view", "title": "Village view", "status": "in_progress"}], "workers": [worker]}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.monitor_panel.show_agent("orca:ctx_view")
-	if world.monitor_panel.detail.text.find("Worker: ctx_view") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_view") == -1:
 		_fail("Fixture Live Worker did not appear in monitor")
 		return
 	world.agents[1].move_speed = 0.0
@@ -38,7 +38,7 @@ func _run() -> void:
 	var camera_position: Vector2 = world.camera.global_position
 	var camera_zoom: Vector2 = world.camera.zoom
 	var list: ItemList = world.monitor_panel.agent_list
-	var row: int = world.monitor_panel.list_keys.find(selected_key)
+	var row: int = world.monitor_panel.live_list.list_keys.find(selected_key)
 	if row < 0:
 		_fail("Selected Worker is missing from Agent Monitoring list")
 		return
@@ -74,11 +74,11 @@ func _run() -> void:
 	world.monitor_panel.view_mode.select(1)
 	world.monitor_panel.refresh()
 	world.agent_slots.on_orca_history({"entries": [{"entityType": "worker", "runId": "run_view", "taskId": "task_view", "dispatchId": "ctx_view", "agent": "codex", "eventType": "state_changed", "lifecycle": "completed", "workerState": "succeeded", "outcome": "succeeded", "receivedAt": "2026-10-24T01:00:00Z", "source": "orca"}], "pollingGaps": []})
-	var history_index: int = world.monitor_panel.selected_history_index
-	var history_detail: String = world.monitor_panel.history_detail.text
+	var history_index: int = world.monitor_panel.history.selected_history_index
+	var history_detail: String = world.monitor_panel.history.history_detail.text
 	await _press_h()
 	await _press_h()
-	if world.monitor_panel.view_mode.selected != 1 or world.monitor_panel.selected_history_index != history_index or world.monitor_panel.history_detail.text != history_detail:
+	if world.monitor_panel.view_mode.selected != 1 or world.monitor_panel.history.selected_history_index != history_index or world.monitor_panel.history.history_detail.text != history_detail:
 		_fail("H lost History tab or event selection")
 		return
 	world.monitor_panel.view_mode.select(0)

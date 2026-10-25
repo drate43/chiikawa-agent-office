@@ -18,7 +18,7 @@ func _run() -> void:
 	while Time.get_ticks_msec() < deadline:
 		await create_timer(0.25).timeout
 		matches.clear()
-		for event in world.monitor_panel.orca_history.get("entries", []):
+		for event in world.monitor_panel.history.orca_history.get("entries", []):
 			if event.get("dispatchId") == dispatch_id:
 				matches.append(event)
 		if matches.any(func(event: Dictionary) -> bool: return event.get("outcome") == "succeeded"):
@@ -30,16 +30,16 @@ func _run() -> void:
 	world.monitor_panel.view_mode.select(1)
 	world.monitor_panel.refresh()
 	var list_index := -1
-	for index in range(world.monitor_panel.history_indices.size()):
-		var event: Dictionary = world.monitor_panel.orca_history.entries[world.monitor_panel.history_indices[index]]
+	for index in range(world.monitor_panel.history.history_indices.size()):
+		var event: Dictionary = world.monitor_panel.history.orca_history.entries[world.monitor_panel.history.history_indices[index]]
 		if event.get("dispatchId") == dispatch_id and event.get("outcome") == "succeeded":
 			list_index = index
 	if list_index < 0:
 		_fail("Actual completed event was missing from History UI")
 		return
-	world.monitor_panel.history_list.select(list_index)
-	world.monitor_panel.history_list.item_selected.emit(list_index)
-	if world.monitor_panel.history_detail.text.find(dispatch_id) == -1 or world.monitor_panel.history_detail.text.find("결과: succeeded") == -1:
+	world.monitor_panel.history.history_list.select(list_index)
+	world.monitor_panel.history.history_list.item_selected.emit(list_index)
+	if world.monitor_panel.history.history_detail.text.find(dispatch_id) == -1 or world.monitor_panel.history.history_detail.text.find("결과: succeeded") == -1:
 		_fail("Actual Worker result was not shown in History detail")
 		return
 	root.size = Vector2i(1280, 720)

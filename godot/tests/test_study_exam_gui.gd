@@ -60,7 +60,7 @@ func _run() -> void:
 				return
 			world._select_agent(index)
 			await process_frame
-			var detail: String = world.monitor_panel.detail.text
+			var detail: String = world.monitor_panel.detail_view.detail.text
 			var overview: String = world.overview_rows.get_child(index).text
 			if not world.monitor_panel.visible or detail.find("활동: " + STATES[phase]) == -1 or detail.find(ZONES[phase]) == -1 or overview.find(STATES[phase]) == -1:
 				_fail("Dashboard did not follow %s %s: %s" % [IDS[index], STATES[phase], detail])

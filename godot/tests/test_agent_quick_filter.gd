@@ -60,7 +60,7 @@ func _run() -> void:
 	panel.show()
 	panel.refresh()
 	panel.agent_selected.connect(func(_key: String) -> void: selections += 1)
-	if not _expect(panel.list_keys.size() == 14 and panel.quick_filter_counts == [14, 2, 3], "Mixed fixture counts include unconfirmed/disconnected and Mock states"):
+	if not _expect(panel.live_list.list_keys.size() == 14 and panel.filters.quick_filter_counts == [14, 2, 3], "Mixed fixture counts include unconfirmed/disconnected and Mock states"):
 		return
 	if not _expect(world.registry.status("orca:ctx_filter_0") == "unknown", "Fixture does not reproduce unknown Activity on a running Worker"):
 		return
@@ -71,69 +71,69 @@ func _run() -> void:
 	var camera_before: Vector2 = world.camera.global_position
 	var selected_actor: int = world.selected_agent
 	await _click_filter(panel, 1)
-	if not _expect(panel.list_keys == ["codex:filter_running", "orca:ctx_filter_0"] and panel.quick_filter_buttons[1].button_pressed, "Running click did not use confirmed lifecycle/Worker state"):
+	if not _expect(panel.live_list.list_keys == ["codex:filter_running", "orca:ctx_filter_0"] and panel.filters.quick_filter_buttons[1].button_pressed, "Running click did not use confirmed lifecycle/Worker state"):
 		return
-	if not _expect(panel.selected_key == "orca:ctx_filter_1" and panel.agent_list.get_selected_items().is_empty() and panel.detail.text.contains("Worker: ctx_filter_1") and selections == 0 and world.selected_agent == selected_actor and world.camera.global_position == camera_before, "Filtering hidden selection reassigned Worker or camera"):
+	if not _expect(panel.selected_key == "orca:ctx_filter_1" and panel.agent_list.get_selected_items().is_empty() and panel.detail_view.detail.text.contains("Worker: ctx_filter_1") and selections == 0 and world.selected_agent == selected_actor and world.camera.global_position == camera_before, "Filtering hidden selection reassigned Worker or camera"):
 		return
 	panel.agent_list.grab_focus()
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
-	if not _expect(panel.selected_key == "codex:filter_running" and selections == 1 and panel.quick_filter == 1, "Keyboard did not cycle only visible Live rows"):
+	if not _expect(panel.selected_key == "codex:filter_running" and selections == 1 and panel.filters.quick_filter == 1, "Keyboard did not cycle only visible Live rows"):
 		return
 	_press(KEY_BRACKETLEFT)
 	await process_frame
-	if not _expect(panel.selected_key == "orca:ctx_filter_0" and panel.quick_filter == 1, "Keyboard lost filtered Worker identity"):
+	if not _expect(panel.selected_key == "orca:ctx_filter_0" and panel.filters.quick_filter == 1, "Keyboard lost filtered Worker identity"):
 		return
 	await create_timer(0.5).timeout
 	camera_before = world.camera.global_position
-	panel.provider_filter.select(3)
-	panel.provider_filter.item_selected.emit(3)
-	panel.status_filter.select(7)
-	panel.status_filter.item_selected.emit(7)
-	panel.orca_run_filter.select(1)
-	panel.orca_run_filter.item_selected.emit(1)
-	if not _expect(panel.quick_filter_counts == [5, 1, 1] and panel.list_keys == ["orca:ctx_filter_0"], "Existing Provider/Status/Run filters or intersection counts changed"):
+	panel.filters.provider_filter.select(3)
+	panel.filters.provider_filter.item_selected.emit(3)
+	panel.filters.status_filter.select(7)
+	panel.filters.status_filter.item_selected.emit(7)
+	panel.filters.orca_run_filter.select(1)
+	panel.filters.orca_run_filter.item_selected.emit(1)
+	if not _expect(panel.filters.quick_filter_counts == [5, 1, 1] and panel.live_list.list_keys == ["orca:ctx_filter_0"], "Existing Provider/Status/Run filters or intersection counts changed"):
 		return
 	await _click_filter(panel, 2)
-	if not _expect(panel.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0" and world.camera.global_position == camera_before, "Action filter changed hidden selection or included unverifiable/blocked"):
+	if not _expect(panel.live_list.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0" and world.camera.global_position == camera_before, "Action filter changed hidden selection or included unverifiable/blocked"):
 		return
 	workers[7].workerState = "unknown"
 	workers[3].requiresAction = false
 	workers[3].attentionCategories = []
 	workers[3].workerState = "running"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _expect(panel.list_keys.is_empty() and panel.empty_state.visible and panel.quick_filter_counts[2] == 0 and panel.selected_key == "orca:ctx_filter_0", "Resolved attention did not update empty state/counts or lost key"):
+	if not _expect(panel.live_list.list_keys.is_empty() and panel.live_list.empty_state.visible and panel.filters.quick_filter_counts[2] == 0 and panel.selected_key == "orca:ctx_filter_0", "Resolved attention did not update empty state/counts or lost key"):
 		return
 	await _click_filter(panel, 1)
-	if not _expect(panel.list_keys == ["orca:ctx_filter_0", "orca:ctx_filter_3"] and panel.agent_list.is_selected(0) and panel.agent_list.get_item_text(1).begins_with(panel.HIGHLIGHT_MARKER), "Returning visible selection or transition star was lost"):
+	if not _expect(panel.live_list.list_keys == ["orca:ctx_filter_0", "orca:ctx_filter_3"] and panel.agent_list.is_selected(0) and panel.agent_list.get_item_text(1).begins_with(panel.live_list.HIGHLIGHT_MARKER), "Returning visible selection or transition star was lost"):
 		return
 	workers[0].workerState = "succeeded"
 	workers[0].outcome = "succeeded"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _expect(panel.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0" and panel.detail.text.contains("결과: succeeded"), "Completion retained Running row or changed selected detail"):
+	if not _expect(panel.live_list.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0" and panel.detail_view.detail.text.contains("결과: succeeded"), "Completion retained Running row or changed selected detail"):
 		return
 	world.agent_slots.on_orca_snapshot([run], "disconnected")
-	if not _expect(panel.list_keys.is_empty() and panel.empty_state.visible, "Disconnected Worker remained Running"):
+	if not _expect(panel.live_list.list_keys.is_empty() and panel.live_list.empty_state.visible, "Disconnected Worker remained Running"):
 		return
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _expect(panel.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0", "Reconnect lost filter/identity"):
+	if not _expect(panel.live_list.list_keys == ["orca:ctx_filter_3"] and panel.selected_key == "orca:ctx_filter_0", "Reconnect lost filter/identity"):
 		return
-	panel.status_filter.select(0)
-	panel.provider_filter.select(0)
-	panel.orca_run_filter.select(0)
+	panel.filters.status_filter.select(0)
+	panel.filters.provider_filter.select(0)
+	panel.filters.orca_run_filter.select(0)
 	panel.refresh()
 	panel.view_mode.select(1)
 	panel.refresh()
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
-	if not _expect(panel.history_view.visible and panel.selected_key == "orca:ctx_filter_0" and panel.quick_filter == 1, "History changed Live filter/selection"):
+	if not _expect(panel.history.history_view.visible and panel.selected_key == "orca:ctx_filter_0" and panel.filters.quick_filter == 1, "History changed Live filter/selection"):
 		return
 	panel.view_mode.select(0)
 	panel.refresh()
 	panel.agent_list.grab_focus()
 	_press(KEY_F1)
 	await process_frame
-	if not _expect(world.control_panel.controls_help.visible and panel.quick_filter == 1, "F1 help regressed with filter"):
+	if not _expect(world.control_panel.controls_help.visible and panel.filters.quick_filter == 1, "F1 help regressed with filter"):
 		return
 	_press(KEY_F1)
 	await process_frame
@@ -143,14 +143,14 @@ func _run() -> void:
 		return
 	_press(KEY_H)
 	await process_frame
-	if not _expect(panel.visible and panel.quick_filter == 1 and panel.selected_key == "orca:ctx_filter_0", "H restore lost filter or selected key"):
+	if not _expect(panel.visible and panel.filters.quick_filter == 1 and panel.selected_key == "orca:ctx_filter_0", "H restore lost filter or selected key"):
 		return
 	await _click_filter(panel, 0)
-	var row: int = panel.list_keys.find("orca:ctx_filter_0")
-	if not _expect(row >= 0 and panel.agent_list.is_selected(row) and panel.agent_list.get_item_text(row).begins_with(panel.HIGHLIGHT_MARKER), "All did not restore selected completion star"):
+	var row: int = panel.live_list.list_keys.find("orca:ctx_filter_0")
+	if not _expect(row >= 0 and panel.agent_list.is_selected(row) and panel.agent_list.get_item_text(row).begins_with(panel.live_list.HIGHLIGHT_MARKER), "All did not restore selected completion star"):
 		return
 	await process_frame
-	for button in panel.quick_filter_buttons:
+	for button in panel.filters.quick_filter_buttons:
 		if not _expect(button.get_global_rect().end.x <= 900 and button.get_global_rect().end.y <= 600, "Quick filter overflows 900x600"):
 			return
 	if DisplayServer.get_name() != "headless":
@@ -173,7 +173,7 @@ func _provider(world, key: String, lifecycle: String, activity: String, event: S
 
 func _click_filter(panel, index: int) -> void:
 	await process_frame
-	var button: Button = panel.quick_filter_buttons[index]
+	var button: Button = panel.filters.quick_filter_buttons[index]
 	var point := button.get_global_rect().get_center()
 	var motion := InputEventMouseMotion.new()
 	motion.position = point

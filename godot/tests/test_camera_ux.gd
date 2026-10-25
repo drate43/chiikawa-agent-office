@@ -32,7 +32,7 @@ func _run() -> void:
 	world._select_agent(1)
 	for frame in range(3):
 		await process_frame
-	var detail_scroll: ScrollContainer = world.monitor_panel.detail.get_parent().get_parent()
+	var detail_scroll: ScrollContainer = world.monitor_panel.detail_view.detail.get_parent().get_parent()
 	var monitor_point: Vector2 = detail_scroll.global_position + detail_scroll.size * 0.5
 	world.camera.zoom = Vector2.ONE
 	await _wheel(monitor_point, MOUSE_BUTTON_WHEEL_DOWN)

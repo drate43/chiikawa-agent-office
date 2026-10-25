@@ -58,7 +58,7 @@ func _run() -> void:
 	var start: Vector2 = world.camera.global_position
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
-	if not _selected(panel, key_1) or world.selected_agent != 1 or panel.detail.text.find("Worker: ctx_keyboard_1\nTask: task_keyboard_1\nRun: run_keyboard") == -1:
+	if not _selected(panel, key_1) or world.selected_agent != 1 or panel.detail_view.detail.text.find("Worker: ctx_keyboard_1\nTask: task_keyboard_1\nRun: run_keyboard") == -1:
 		_fail("Next key lost Worker/Task/Run identity or assigned actor")
 		return
 	await create_timer(0.15).timeout
@@ -70,13 +70,13 @@ func _run() -> void:
 		return
 	workers[1].workerState = "running"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _expect(panel.agent_list.get_item_text(panel.list_keys.find(key_1)).begins_with(panel.HIGHLIGHT_MARKER), "Observed transition marker is missing"):
+	if not _expect(panel.agent_list.get_item_text(panel.live_list.list_keys.find(key_1)).begins_with(panel.live_list.HIGHLIGHT_MARKER), "Observed transition marker is missing"):
 		return
 	_press(KEY_BRACKETLEFT)
 	await process_frame
 	_press(KEY_BRACKETLEFT)
 	await process_frame
-	if not _expect(_selected(panel, key_3) and panel.detail.text.find("Worker: ctx_keyboard_3\nTask: task_keyboard_3\nRun: run_keyboard") != -1, "Previous key did not wrap to the last Worker"):
+	if not _expect(_selected(panel, key_3) and panel.detail_view.detail.text.find("Worker: ctx_keyboard_3\nTask: task_keyboard_3\nRun: run_keyboard") != -1, "Previous key did not wrap to the last Worker"):
 		return
 	var before_unassigned: Vector2 = world.camera.global_position
 	await create_timer(0.5).timeout
@@ -93,15 +93,15 @@ func _run() -> void:
 	panel.show_agent(key_1)
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
-	if not _expect(_selected(panel, "orca:ctx_keyboard_2") and panel.agent_list.get_item_text(panel.list_keys.find(key_1)).begins_with(panel.HIGHLIGHT_MARKER), "Completion changed key navigation or star highlight"):
+	if not _expect(_selected(panel, "orca:ctx_keyboard_2") and panel.agent_list.get_item_text(panel.live_list.list_keys.find(key_1)).begins_with(panel.live_list.HIGHLIGHT_MARKER), "Completion changed key navigation or star highlight"):
 		return
 	world.agent_slots.on_orca_snapshot([run], "disconnected")
 	_press(KEY_BRACKETLEFT)
 	await process_frame
-	if not _expect(_selected(panel, key_1) and panel.detail.text.find("연결: disconnected") != -1, "Reconnect state lost selected Worker key"):
+	if not _expect(_selected(panel, key_1) and panel.detail_view.detail.text.find("연결: disconnected") != -1, "Reconnect state lost selected Worker key"):
 		return
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	panel.provider_filter.select(3)
+	panel.filters.provider_filter.select(3)
 	panel.refresh()
 	if not _expect(_selected(panel, key_1), "Filter reorder lost selected Worker key"):
 		return
@@ -120,9 +120,9 @@ func _run() -> void:
 	await process_frame
 	if not _expect(_selected(panel, key_1), "Next navigation did not return to the keyed Worker"):
 		return
-	panel.status_filter.select(3)
+	panel.filters.status_filter.select(3)
 	panel.refresh()
-	if not _expect(panel.list_keys.size() == 1, "Completed filter did not leave one Worker"):
+	if not _expect(panel.live_list.list_keys.size() == 1, "Completed filter did not leave one Worker"):
 		return
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
@@ -135,7 +135,7 @@ func _run() -> void:
 	if not _expect(panel.selected_key == key_1, "History consumed Live navigation"):
 		return
 	panel.view_mode.select(0)
-	panel.status_filter.select(0)
+	panel.filters.status_filter.select(0)
 	panel.refresh()
 	panel.view_mode.grab_focus()
 	_press(KEY_BRACKETRIGHT)
@@ -187,7 +187,7 @@ func _press(code: int) -> void:
 
 
 func _selected(panel, key: String) -> bool:
-	var row: int = panel.list_keys.find(key)
+	var row: int = panel.live_list.list_keys.find(key)
 	return row >= 0 and panel.selected_key == key and panel.agent_list.is_selected(row)
 
 

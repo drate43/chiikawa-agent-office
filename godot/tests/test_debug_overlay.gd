@@ -79,10 +79,10 @@ func _run() -> void:
 	_expect(not overlay.panel.visible, "F2 did not close the overlay")
 
 	# No shortcut while another control has focus.
-	panel.live_search.grab_focus()
+	panel.filters.live_search.grab_focus()
 	await _press(KEY_F2)
 	_expect(not overlay.panel.visible, "F2 opened while the search field had focus")
-	panel.live_search.release_focus()
+	panel.filters.live_search.release_focus()
 	await _press(KEY_F1)
 	await _press(KEY_F2)
 	_expect(not overlay.panel.visible, "F2 opened while the help was open")

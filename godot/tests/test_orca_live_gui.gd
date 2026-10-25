@@ -35,7 +35,7 @@ func _run() -> void:
 		return
 	world._select_agent(index)
 	world.monitor_panel.show_agent(key)
-	var detail: String = world.monitor_panel.detail.text
+	var detail: String = world.monitor_panel.detail_view.detail.text
 	if detail.find(String(world.registry.records[key].dispatchId)) == -1 or detail.find(String(world.registry.records[key].orcaTaskId)) == -1 or detail.find(String(world.registry.records[key].runId)) == -1:
 		_fail("Live Worker click did not link Worker, Task and Run")
 		return

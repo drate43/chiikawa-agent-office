@@ -38,7 +38,7 @@ func _run() -> void:
 		world._select_agent(world.live_sessions[codex_key])
 		for frame in range(4):
 			await process_frame
-		var detail: String = world.monitor_panel.detail.text
+		var detail: String = world.monitor_panel.detail_view.detail.text
 		if detail.find("구분: codex") == -1 or detail.find("활동: testing") == -1 or detail.find("월드 행동:") == -1 or detail.find("마지막 활동:") == -1:
 			push_error("REAL MULTI GUI FAIL: monitor fields missing")
 			quit(1)

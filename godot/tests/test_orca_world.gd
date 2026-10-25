@@ -38,10 +38,10 @@ func _run() -> void:
 	if world.monitor_panel.selected_key != "orca:ctx_orca_test_0":
 		_fail("Clicking an Orca character did not open its Worker detail")
 		return
-	if world.monitor_panel.detail.text.find("활동 근거:") != -1:
+	if world.monitor_panel.detail_view.detail.text.find("활동 근거:") != -1:
 		_fail("Unknown Orca activity acquired Provider provenance")
 		return
-	if world.monitor_panel.detail.text.find("조치 필요: 상태 확인 권장") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("조치 필요: 상태 확인 권장") == -1:
 		_fail("Unverifiable liveness was displayed as a user approval request")
 		return
 	workers[0]["activity"] = "researching"
@@ -52,7 +52,7 @@ func _run() -> void:
 		_fail("Verified Orca reading did not start the existing foraging behavior")
 		return
 	world.monitor_panel.show_agent("orca:ctx_orca_test_0")
-	if world.monitor_panel.detail.text.find("확인된 활동: researching · 근거: Orca Worker 기록의 read") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("확인된 활동: researching · 근거: Orca Worker 기록의 read") == -1:
 		_fail("Verified Orca activity evidence is missing from Worker detail")
 		return
 	workers[0]["activity"] = "testing"
@@ -75,9 +75,9 @@ func _run() -> void:
 	if world.live_sessions.has(provider.key) or not world.registry.records.has(provider.key):
 		_fail("Unverified Codex session created a duplicate character")
 		return
-	world.monitor_panel.orca_run_filter.select(1)
+	world.monitor_panel.filters.orca_run_filter.select(1)
 	world.monitor_panel.refresh()
-	if world.monitor_panel.orca_run_detail.text.find("run_orca_test") == -1 or world.monitor_panel.agent_list.item_count != 4:
+	if world.monitor_panel.detail_view.orca_run_detail.text.find("run_orca_test") == -1 or world.monitor_panel.agent_list.item_count != 4:
 		_fail("Orca Run group or overflow Worker list is missing")
 		return
 	var key := "orca:ctx_orca_test_1"

@@ -33,7 +33,7 @@ func _run() -> void:
 					return
 				world._select_agent(index)
 				world.monitor_panel.show_agent(key)
-				if world.monitor_panel.detail.text.find("확인된 활동: " + activity) == -1:
+				if world.monitor_panel.detail_view.detail.text.find("확인된 활동: " + activity) == -1:
 					_fail("Confirmed Orca activity is missing from Worker detail")
 					return
 				world.camera.global_position = world.agents[index].global_position

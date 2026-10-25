@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Pure Orca Worker decisions (no scene, no state). Callers: agent_slots.gd, agent_monitor_panel.gd,
+# Pure Orca Worker decisions (no scene, no state). Callers: agent_slots.gd, monitor_rules.gd,
 # camera_director.gd. Tests: tests/test_rules_unit.gd.
 const USER_ACTION_CATEGORIES := ["question", "approval", "input_required"]
 const TERMINAL := ["completed", "failed", "interrupted"]

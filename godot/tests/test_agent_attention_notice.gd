@@ -61,7 +61,7 @@ func _run() -> void:
 	await process_frame
 	if not _expect(world.monitor_panel.visible and world.monitor_panel.selected_key == "orca:ctx_attention_1" and world.selected_agent == 1, "Assigned notice did not select its Worker"):
 		return
-	if not _expect(world.monitor_panel.detail.text.find("Worker: ctx_attention_1\nTask: task_attention_1\nRun: run_attention") != -1, "Assigned notice opened wrong detail"):
+	if not _expect(world.monitor_panel.detail_view.detail.text.find("Worker: ctx_attention_1\nTask: task_attention_1\nRun: run_attention") != -1, "Assigned notice opened wrong detail"):
 		return
 	await create_timer(0.5).timeout
 	if not _expect(world.camera.global_position.distance_to(focus_target) < 1.0 and start.distance_to(world.camera.global_position) > 1.0, "Assigned notice did not use Quick Focus"):
@@ -78,7 +78,7 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	if not _expect(not world.village_view_mode and world.monitor_panel.visible and world.monitor_panel.selected_key == "orca:ctx_attention_3", "Unassigned notice did not open its detail from H view"):
 		return
-	if not _expect(world.monitor_panel.detail.text.find("Worker: ctx_attention_3\nTask: task_attention_3\nRun: run_attention") != -1 and world.camera.global_position.distance_to(before_unassigned) < 1.0, "Unassigned notice moved camera or opened wrong detail"):
+	if not _expect(world.monitor_panel.detail_view.detail.text.find("Worker: ctx_attention_3\nTask: task_attention_3\nRun: run_attention") != -1 and world.camera.global_position.distance_to(before_unassigned) < 1.0, "Unassigned notice moved camera or opened wrong detail"):
 		return
 	workers[1].attentionCategories = ["approval"]
 	world.agent_slots.on_orca_snapshot([run], "connected")

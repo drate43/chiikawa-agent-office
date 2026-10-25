@@ -49,7 +49,7 @@ func _run() -> void:
 		return
 	world._select_agent(index)
 	world.monitor_panel.show_agent(key)
-	var detail: String = world.monitor_panel.detail.text
+	var detail: String = world.monitor_panel.detail_view.detail.text
 	if not detail.contains(task_id) or not detail.contains(String(record.get("dispatchId", ""))):
 		_fail("Selected character detail did not link to the actual Worker")
 		return

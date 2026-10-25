@@ -41,7 +41,7 @@ func _run() -> void:
 		_fail("Testing did not reserve an exam action")
 		return
 	world._select_agent(index)
-	if world.monitor_panel.detail.text.find("활동 근거: tool_started · codex · fixture-provider") == -1 or world.monitor_panel.progress_bar.visible:
+	if world.monitor_panel.detail_view.detail.text.find("활동 근거: tool_started · codex · fixture-provider") == -1 or world.monitor_panel.detail_view.progress_bar.visible:
 		_fail("Confirmed source was missing or an unobserved plan was inferred")
 		return
 	for result in ["failed", "passed"]:
@@ -107,7 +107,7 @@ func _run() -> void:
 		return
 	world._select_agent(index)
 	await process_frame
-	var scroll: ScrollContainer = world.monitor_panel.detail.get_parent().get_parent()
+	var scroll: ScrollContainer = world.monitor_panel.detail_view.detail.get_parent().get_parent()
 	scroll.scroll_vertical = 10000
 	await process_frame
 	RenderingServer.force_draw()
