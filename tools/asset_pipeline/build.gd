@@ -49,6 +49,16 @@ static func build(source_path: String) -> Dictionary:
 	var walks: Variant = source.get("walk_frames")
 	if typeof(poses) != TYPE_DICTIONARY or typeof(walks) != TYPE_DICTIONARY:
 		errors.append("poses와 walk_frames는 방향별 객체여야 합니다.")
+	var mirrored: Variant = source.get("mirrored_from", {})
+	if typeof(mirrored) != TYPE_DICTIONARY:
+		errors.append("mirrored_from은 {대상: 원본} 방향 객체여야 합니다.")
+	elif typeof(poses) == TYPE_DICTIONARY and typeof(walks) == TYPE_DICTIONARY:
+		for target in mirrored.keys():
+			var from: Variant = mirrored[target]
+			if target not in CanonData.DIRECTIONS or typeof(from) != TYPE_STRING or from not in CanonData.DIRECTIONS or from == target or mirrored.has(from):
+				errors.append("mirrored_from %s←%s: 두 방향 모두 8방향 중 하나이고, 원본은 반전 방향이 아니어야 합니다." % [target, from])
+			elif poses.has(target) or walks.has(target):
+				errors.append(target + "은 반전 방향인데 poses/walk_frames에도 있습니다.")
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 
@@ -56,6 +66,8 @@ static func build(source_path: String) -> Dictionary:
 	var base_dir := source_path.get_base_dir()
 	var cells := {}
 	for direction in CanonData.DIRECTIONS:
+		if mirrored.has(direction):
+			continue
 		var pose: Variant = poses.get(direction)
 		if typeof(pose) != TYPE_DICTIONARY or pose.get("approved") != true:
 			errors.append(direction + " 기준 이미지 수동 승인이 없습니다.")
@@ -75,6 +87,16 @@ static func build(source_path: String) -> Dictionary:
 				errors.append("%s:%d %s" % [direction, frame, frame_png.error])
 			else:
 				cells["%s:%d" % [direction, frame]] = frame_png.image
+	# 반전 방향은 원본 방향이 모든 검사를 통과한 뒤에만 만들고, 반전 결과에도 같은 셀 검사를 적용한다.
+	if errors.is_empty():
+		for target in mirrored.keys():
+			for frame in range(4):
+				var flipped: Image = cells["%s:%d" % [mirrored[target], frame]].duplicate()
+				flipped.flip_x()
+				var checked := _check_cell(flipped, Vector2i(int(pivot[0]), int(pivot[1])))
+				if checked != "":
+					errors.append("%s:%d (%s 반전) %s" % [target, frame, mirrored[target], checked])
+				cells["%s:%d" % [target, frame]] = flipped
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 
@@ -114,9 +136,13 @@ static func _load_cell(path: String, pivot: Vector2i) -> Dictionary:
 	var png := CanonData.load_png(path, false)
 	if not png.ok:
 		return png
-	var image: Image = png.image
+	var error := _check_cell(png.image, pivot)
+	return png if error == "" else {"ok": false, "error": error}
+
+
+static func _check_cell(image: Image, pivot: Vector2i) -> String:
 	if image.get_size() != Vector2i(128, 128):
-		return {"ok": false, "error": "프레임은 128×128px이어야 합니다."}
+		return "프레임은 128×128px이어야 합니다."
 	var bottom := -1
 	var transparent := false
 	for y in range(128):
@@ -126,9 +152,9 @@ static func _load_cell(path: String, pivot: Vector2i) -> Dictionary:
 			else:
 				transparent = true
 	if bottom < 0 or not transparent:
-		return {"ok": false, "error": "투명 배경과 보이는 캐릭터가 모두 필요합니다."}
+		return "투명 배경과 보이는 캐릭터가 모두 필요합니다."
 	if abs(bottom - pivot.y) > 6:
-		return {"ok": false, "error": "발 바닥 행 %d가 기준점 y=%d에서 6px 넘게 벗어났습니다." % [bottom, pivot.y]}
+		return "발 바닥 행 %d가 기준점 y=%d에서 6px 넘게 벗어났습니다." % [bottom, pivot.y]
 	var x_sum := 0
 	var count := 0
 	for y in range(max(0, bottom - 2), bottom + 1):
@@ -137,8 +163,8 @@ static func _load_cell(path: String, pivot: Vector2i) -> Dictionary:
 				x_sum += x
 				count += 1
 	if count > 0 and abs(float(x_sum) / count - pivot.x) > 24:
-		return {"ok": false, "error": "발 바닥 중심이 기준점 x=%d에서 24px 넘게 벗어났습니다." % pivot.x}
-	return png
+		return "발 바닥 중심이 기준점 x=%d에서 24px 넘게 벗어났습니다." % pivot.x
+	return ""
 
 
 static func _resolve(base_dir: String, path: Variant) -> String:
@@ -157,6 +183,8 @@ static func _write_outputs(folder: String, source: Dictionary, sheet: Image) -> 
 	var hash := FileAccess.get_sha256(ProjectSettings.globalize_path(sheet_path))
 	var character := {"version": 1, "character_id": source.character_id, "display_name": source.display_name, "distribution_allowed": source.distribution_allowed}
 	var animation := {"version": 1, "character_id": source.character_id, "animation_id": "walk", "layout": "direction_rows_frame_columns", "directions": CanonData.DIRECTIONS, "frames_per_direction": 4, "frame_size": 128, "sheet_path": sheet_path, "sheet_sha256": hash, "fps": source.fps, "foot_pivot": source.foot_pivot}
+	if not source.get("mirrored_from", {}).is_empty():
+		animation["mirrored_from"] = source.mirrored_from
 	var character_path := absolute.path_join("character.json")
 	var animation_path := absolute.path_join("animation.json")
 	for entry in [{"path": character_path, "data": character}, {"path": animation_path, "data": animation}]:

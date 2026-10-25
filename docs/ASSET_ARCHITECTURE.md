@@ -30,8 +30,8 @@ flowchart LR
 
 ## 검수와 빌드 게이트
 
-- [입력 예시](../art/chiikawa/source.example.json)는 캐릭터 ID, FPS, 발 기준점, 8방향 기준 이미지의 경로·SHA-256·수동 승인, 32개 개별 프레임의 경로를 보여줍니다. 각 PNG를 독립적으로 교체할 수 있습니다.
-- [build.gd](../tools/asset_pipeline/build.gd)는 기준 이미지 8장의 승인과 해시를 확인한 뒤 각 PNG의 RGBA8, 128×128px, 투명 배경, 발 바닥의 기준점 근접성(세로 6px·가로 24px), 누락 프레임을 검사합니다. 발의 해부학적 정확성과 원작 고증은 사람이 판단합니다.
+- [입력 예시](../art/chiikawa/source.example.json)는 캐릭터 ID, FPS, 발 기준점, 8방향 기준 이미지의 경로·SHA-256·수동 승인, 32개 개별 프레임의 경로를 보여줍니다. 각 PNG를 독립적으로 교체할 수 있습니다. 계약대로 5방향만 그리는 캐릭터는 최상위 `mirrored_from`(예: `{"W": "E", "NW": "NE", "SW": "SE"}`)을 선언하며, 이 방향에는 기준 이미지·프레임 파일을 적지 않습니다.
+- [build.gd](../tools/asset_pipeline/build.gd)는 그린 방향 기준 이미지의 승인과 해시를 확인한 뒤 각 PNG의 RGBA8, 128×128px, 투명 배경, 발 바닥의 기준점 근접성(세로 6px·가로 24px), 누락 프레임을 검사합니다. 반전 방향은 원본 방향이 모든 검사를 통과한 뒤 프레임을 좌우 반전해 만들며(승인은 원본 방향을 따릅니다) 반전 결과에도 같은 검사를 적용하고, `animation.json`에 `mirrored_from`을 기록합니다. `mirrored_from`이 없는 기존 source는 8방향을 모두 그려야 합니다. 발의 해부학적 정확성과 원작 고증은 사람이 판단합니다.
 - 빌더는 방향을 `N, NE, E, SE, S, SW, W, NW` 행 순서로, 4프레임을 열 순서로 패킹합니다. 후보 폴더에는 512×1024px `walk.png`, 8개 걷기 애니메이션을 담은 `walk.res`, `preview.tscn`, 기존 [animation.schema.json](../contracts/schemas/animation.schema.json)과 호환되는 `animation.json`, [character.schema.json](../contracts/schemas/character.schema.json)에 맞는 `character.json`을 저장합니다.
 - `review_path`에 연결한 JSON은 기존 [review.schema.json](../contracts/schemas/review.schema.json)과 [canon_data.gd](../godot/addons/character_canon_inspector/canon_data.gd)의 v1 형식을 유지합니다. 기존 [asset_validator.gd](../tools/asset_pipeline/asset_validator.gd)가 시트·Reference 해시, stale, 공식 자료 확인, 수동 승인, 배포 권한을 모두 통과시켜야 `generated/`에 등록됩니다. 승인 이력은 `reviews/approved/`에 파일별로 보관합니다.
 - 자동 검사는 공식성이나 배포 권한을 판정하지 않습니다. 입력 PNG, 공식 원화, 편집 원본은 수정하지 않습니다. `walk.res`는 현재 Godot 내장 `ImageTexture`를 포함하므로 `walk.png`와 이미지 데이터가 중복 저장됩니다.
@@ -55,9 +55,9 @@ godot --path ./godot --scene res://assets/candidates/chiikawa/preview.tscn
 
 ## 캐릭터 추가 절차
 
-1. 입력 예시를 `art/chiikawa/source.json`으로 복사하고 Krita 등에서 만든 기준 PNG 8장과 걷기 PNG 32장의 경로를 채웁니다. 공식 원화 URL·작품 출처는 `references/metadata/`에 기록하고 로컬 원화는 `references/private/`에 둡니다.
-2. 8방향 기준 이미지를 사람이 검수한 뒤 `shasum -a 256 art/poses/8dir/chiikawa/N.png`처럼 각 파일의 SHA-256을 구해 `approved: true`와 함께 기록합니다. 이미지가 바뀌면 해시와 승인을 다시 확인합니다. `distribution_allowed`는 별도 권한 판단입니다.
-3. 빌더를 실행해 후보 시트와 미리보기를 확인합니다. 방향별 기준 이미지가 하나라도 미승인 상태면 빌드가 중단됩니다.
+1. 입력 예시를 `art/chiikawa/source.json`으로 복사하고 Krita 등에서 만든 기준 PNG와 걷기 PNG의 경로를 채웁니다(그린 방향마다 PNG 4장, 반전 방향은 `mirrored_from`으로 대체). 공식 원화 URL·작품 출처는 `references/metadata/`에 기록하고 로컬 원화는 `references/private/`에 둡니다.
+2. 그린 방향의 기준 이미지를 사람이 검수한 뒤 `shasum -a 256 art/poses/8dir/chiikawa/N.png`처럼 각 파일의 SHA-256을 구해 `approved: true`와 함께 기록합니다. 이미지가 바뀌면 해시와 승인을 다시 확인합니다. `distribution_allowed`는 별도 권한 판단입니다.
+3. 빌더를 실행해 후보 시트와 미리보기를 확인합니다. 그린 방향의 기준 이미지가 하나라도 미승인 상태면 빌드가 중단됩니다.
 4. Canon Inspector에서 공식 Reference와 후보 `walk.png`를 비교하고 방향·프레임별 검수 JSON을 `reviews/approved/chiikawa_walk.json`에 저장합니다. 그 경로를 `source.json`의 `review_path`에 연결합니다.
 5. 공식 자료 존재, 수동 검수 승인, 배포 권한을 각각 확인하고 빌더를 다시 실행합니다. 기존 검증기를 통과하면 `generated/`에 등록됩니다. 시트나 Reference가 바뀌어 검수가 stale이면 등록되지 않습니다.
 
@@ -77,6 +77,6 @@ godot --path ./godot --scene res://assets/candidates/chiikawa/preview.tscn
 
 하치와레와 우사기의 원본 키포즈, 128×128 투명 프레임, SpriteFrames, 매니페스트, 프로필은 각각 `godot/assets/candidates/hachiware_actions_v2/`와 `godot/assets/candidates/usagi_actions_v3/`에 있습니다. 이전 후보 폴더는 보존하며 런타임에 사용하지 않습니다. `godot/tests/build_character_action_candidates.gd`로 현재 프레임과 리소스를 재생성합니다. 우사기 v3의 당기기 프레임은 신체 구조가 깨진 생성 그림 대신 정상 후면 자세를 Godot 위치·회전 연출로 움직이는 임시 동작입니다. 이 폴더의 `walk_placeholder.res`는 캐릭터가 이동 중 치이카와 이미지로 바뀌지 않게 하는 임시 8방향 리소스이며, 완성된 8방향 걷기 원화가 아닙니다. Idle과 Completed의 성격별 반응은 기존 스프라이트의 Godot 변형을 사용합니다. 세 캐릭터의 행동·걷기 후보는 모두 `inspired` 및 **미승인** 상태이며, Inspector 검수와 배포 권한 게이트를 통과하지 않았습니다. 제작 근거와 해시는 [하치와레 기록](../art/characters/hachiware/actions/grass_pull_source.md), [우사기 기록](../art/characters/usagi/actions/grass_pull_source.md)에 있습니다.
 
-우사기의 긴 귀와 다른 두 캐릭터의 몸통 폭을 함께 맞추는 화면 표시 비율·발 위치와 이름표 위치는 `godot/scripts/mock_agent.gd`의 `USAGI_SPRITE_SCALE`·`USAGI_FOOT_OFFSET`, `godot/scripts/village_world.gd`의 `name_label.position`이 원본입니다. 세 캐릭터의 정면 불투명 영역 폭과 발 Pivot은 `godot/tests/test_character_cast.gd`에서 비교합니다.
+우사기의 긴 귀와 다른 두 캐릭터의 몸통 폭을 함께 맞추는 화면 표시 비율·발 위치와 이름표 위치는 `godot/scripts/mock_agent.gd`의 `USAGI_SPRITE_SCALE`·`USAGI_FOOT_OFFSET`, `godot/scripts/cast_director.gd`의 `name_label.position`이 원본입니다. 세 캐릭터의 정면 불투명 영역 폭과 발 Pivot은 `godot/tests/test_character_cast.gd`에서 비교합니다.
 
 Task 07 GUI 점검에서 Godot의 오래된 가져오기 캐시가 치이카와 정면 원본과 다른 프레임을 표시하는 현상을 확인했습니다. `godot --headless --editor --path godot --import`로 캐시를 갱신했고, 현재 정면 불투명 영역 높이는 치이카와 83px·하치와레 85px입니다. `test_character_actions_v12.gd`는 원본 PNG를 디스크에서 직접 읽어 런타임 가져오기 결과의 불투명 경계와 비교합니다. 우사기의 귀 포함 높이 112px와 별도 표시 배율은 의도된 차이입니다. 원본 PNG는 수정하지 않았습니다.

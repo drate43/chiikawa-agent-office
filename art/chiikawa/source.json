@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "display_name": "Chiikawa",
+  "distribution_allowed": false,
+  "fps": 6,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "review_path": "../../reviews/approved/chiikawa_walk.json",
+  "mirrored_from": {
+    "W": "E",
+    "NW": "NE",
+    "SW": "SE"
+  },
+  "poses": {
+    "N": {
+      "path": "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_N_1.png",
+      "sha256": "9383b8756fb834d0ad690de978201520c350e84fcf9b801416f6ef6ba1f11115",
+      "approved": false
+    },
+    "NE": {
+      "path": "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_NE_1.png",
+      "sha256": "266f6f83ac06a4906b24fe8cb040c5c3758321ae4f67db44f8199f412dfbfadf",
+      "approved": false
+    },
+    "E": {
+      "path": "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_E_1.png",
+      "sha256": "425b25e9460c4eb9c555d10792f300f30f5add09a3723b3859d13520a89e9aa7",
+      "approved": false
+    },
+    "SE": {
+      "path": "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_SE_1.png",
+      "sha256": "4ef10d96fae6021cdd5d1314c25be37d6784dd6985bc1a359a31b664389d4908",
+      "approved": false
+    },
+    "S": {
+      "path": "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_S_1.png",
+      "sha256": "f51e6f82053b5196e399e42974b6a6c4e761a88b4d15c8f91307aaaf712683c7",
+      "approved": false
+    }
+  },
+  "walk_frames": {
+    "N": [
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_N_0.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_N_1.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_N_2.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_N_3.png"
+    ],
+    "NE": [
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_NE_0.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_NE_1.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_NE_2.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_NE_3.png"
+    ],
+    "E": [
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_E_0.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_E_1.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_E_2.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_E_3.png"
+    ],
+    "SE": [
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_SE_0.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_SE_1.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_SE_2.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_SE_3.png"
+    ],
+    "S": [
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_S_0.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_S_1.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_S_2.png",
+      "../../godot/assets/candidates/chiikawa_walk_v2_pilot/walk_S_3.png"
+    ]
+  }
+}
