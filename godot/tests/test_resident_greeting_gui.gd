@@ -26,7 +26,7 @@ func _check(value: bool, message: String) -> void:
 func _frame() -> void:
 	var before: Vector2 = resident.position if is_instance_valid(resident) else Vector2.ZERO
 	await process_frame
-	world._tick_resident_greeting(1.0 / 60.0)
+	world.resident_manager.tick_resident_greeting(1.0 / 60.0)
 	if is_instance_valid(resident):
 		_check(resident.position.distance_to(before) <= 1.76, "continuous movement")
 
@@ -43,19 +43,19 @@ func _capture(phase: String) -> void:
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual 900x600 window and render")
 	_check(image.save_png("res://../docs/task79-" + phase + ".png") == OK, "capture " + phase)
-	print("GUI_CAPTURE ", phase, " frame=", Engine.get_process_frames(), " greeting=", world.resident_greeting, " position=", resident.position if is_instance_valid(resident) else Vector2.ZERO)
+	print("GUI_CAPTURE ", phase, " frame=", Engine.get_process_frames(), " greeting=", world.resident_manager.resident_greeting, " position=", resident.position if is_instance_valid(resident) else Vector2.ZERO)
 
 
 func _wait_phase(phase: String) -> void:
 	for _tick in range(9000):
-		if world.resident_greeting.get("phase", "") == phase:
+		if world.resident_manager.resident_greeting.get("phase", "") == phase:
 			return
 		await _frame()
 	_check(false, "timeout greeting " + phase)
 
 
 func _new_child(suffix: String, expanded: bool = false) -> void:
-	if world.orca_residents.has(CHILD):
+	if world.resident_manager.orca_residents.has(CHILD):
 		child.outcome = "cancelled"
 		world._on_orca_snapshot([run], "connected")
 		await process_frame
@@ -63,7 +63,7 @@ func _new_child(suffix: String, expanded: bool = false) -> void:
 	child = {"dispatchId": "ctx_gui_greeting_child" + suffix, "parentDispatchId": "ctx_gui_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	run.workers = [run.workers[0], child]
 	world._on_orca_snapshot([run], "connected")
-	resident = world.orca_residents["orca:" + child.dispatchId]
+	resident = world.resident_manager.orca_residents["orca:" + child.dispatchId]
 	_check(resident.passage_phase == "arriving", "entry walking precedes greeting")
 	_check((resident.home_index >= 0) == expanded, "expected district home reservation")
 	await _capture("entry" + suffix)
@@ -123,7 +123,7 @@ func _run() -> void:
 		for _tick in range(9000):
 			world._on_orca_snapshot([run], "connected")
 			await _frame()
-			if world.resident_greeting.is_empty() and resident.strolling:
+			if world.resident_manager.resident_greeting.is_empty() and resident.strolling:
 				break
 		_check(resident.strolling and resident.position.distance_to(resident.stroll_anchor) <= 70.0, "returned to assigned home")
 		_check(resident.get_instance_id() == instance and resident.home_index == home, "same resident and stable home reservation")
@@ -132,16 +132,16 @@ func _run() -> void:
 		for _tick in range(120):
 			world._on_orca_snapshot([run], "connected")
 			await _frame()
-			_check(world.resident_greeting.is_empty(), "duplicate snapshot did not restart greeting")
+			_check(world.resident_manager.resident_greeting.is_empty(), "duplicate snapshot did not restart greeting")
 		child.outcome = "succeeded"
 		world._on_orca_snapshot([run], "connected")
 		_check(resident.passage_phase == "departing", "departure walks")
 		await _capture("departure-district" if expanded else "departure")
 		for _tick in range(9000):
-			if not world.orca_residents.has(key):
+			if not world.resident_manager.orca_residents.has(key):
 				break
 			await _frame()
-		_check(not world.orca_residents.has(key), "departure removed resident and home reservation")
+		_check(not world.resident_manager.orca_residents.has(key), "departure removed resident and home reservation")
 	# Negative scenarios each begin with a newly confirmed child and actual approach.
 	for interruption in ["work", "disconnect", "departure"]:
 		await _new_child("_" + interruption, true)
@@ -158,8 +158,8 @@ func _run() -> void:
 		else:
 			child.outcome = "succeeded"
 			world._on_orca_snapshot([run], "connected")
-		world._tick_resident_greeting(0.0)
-		_check(world.resident_greeting.is_empty() and not resident.greeting_active and resident.greeting_route.is_empty(), "cancel greeting on " + interruption)
+		world.resident_manager.tick_resident_greeting(0.0)
+		_check(world.resident_manager.resident_greeting.is_empty() and not resident.greeting_active and resident.greeting_route.is_empty(), "cancel greeting on " + interruption)
 		await _capture(interruption + "-cancelled")
 		if interruption == "disconnect":
 			var frozen: Vector2 = resident.position
@@ -169,17 +169,17 @@ func _run() -> void:
 			world._on_orca_snapshot([run], "connected")
 		elif interruption == "departure":
 			for _tick in range(9000):
-				if not world.orca_residents.has(key):
+				if not world.resident_manager.orca_residents.has(key):
 					break
 				await _frame()
-			_check(not world.orca_residents.has(key), "cancelled greeting exits naturally")
-		if world.orca_residents.has(key):
+			_check(not world.resident_manager.orca_residents.has(key), "cancelled greeting exits naturally")
+		if world.resident_manager.orca_residents.has(key):
 			child.outcome = "cancelled"
 			world._on_orca_snapshot([run], "connected")
 		await process_frame
 		for points in world.interactions.values():
 			for point in points:
 				_check(point.reserved_by == -1 or point.reserved_by in [0, 1, 2], "no stale resident resource reservation")
-	_check(world.orca_residents.is_empty(), "no stale resident home reservations")
+	_check(world.resident_manager.orca_residents.is_empty(), "no stale resident home reservations")
 	print("RESIDENT GREETING GUI PASS: ", checks, " checks; actual continuous 900x600 Fixture base/district arrival, approach, reply, home, duplicate, departure, work/disconnect/departure cancellation; Live NOT_TESTED")
 	quit(0)

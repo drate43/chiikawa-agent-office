@@ -4,7 +4,7 @@
 
 활동 근거는 기존 [`orca_adapter.ts`의 `toolActivity`](../bridge/orca_adapter.ts)가 원본입니다. 실제 Plan·TodoWrite·EnterPlanMode·ExitPlanMode 도구 호출만 확인하며 일반 Task 상태, `ready`, `in_progress`는 계획 근거가 아니에요. Bridge와 Adapter 런타임은 변경하지 않았습니다. [Adapter 검사](task76-adapter.log)는 이 네 도구의 분류와 도구 완료가 Worker 완료를 만들지 않는지 확인합니다.
 
-활성 조건과 구역 연결은 [`village_world.gd:2506`](../godot/scripts/village_world.gd#L2506), 좌석 예약·반복·정리는 [`temporary_resident.gd:42`](../godot/scripts/temporary_resident.gd#L42)를 참고해 주세요. 책 소품과 펼치기·페이지 넘기기·생각하기 마커는 기존 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)를 재사용합니다. 시각적 반복 전후 레지스트리를 비교해 계획 진척이나 작업 성공이 생성되지 않는지도 검사해요.
+활성 조건과 구역 연결은 [`resident_manager.gd`의 `update_orca_resident`](../godot/scripts/resident_manager.gd), 좌석 예약·반복·정리는 [`temporary_resident.gd:42`](../godot/scripts/temporary_resident.gd#L42)를 참고해 주세요. 책 소품과 펼치기·페이지 넘기기·생각하기 마커는 기존 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)를 재사용합니다. 시각적 반복 전후 레지스트리를 비교해 계획 진척이나 작업 성공이 생성되지 않는지도 검사해요.
 
 ## 검증
 

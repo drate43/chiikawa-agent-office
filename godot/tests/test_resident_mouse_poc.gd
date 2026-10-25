@@ -18,7 +18,7 @@ func _run() -> void:
 		{"dispatchId": "ctx_mouse_child", "parentDispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
 	world._on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_mouse_child"
-	var resident = world.orca_residents[key]
+	var resident = world.resident_manager.orca_residents[key]
 	resident.set_process(false)
 	# Task68: residents walk in from the entrance before showing their observed status.
 	if not _finish_passage(resident, "arriving"):

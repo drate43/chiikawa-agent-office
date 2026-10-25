@@ -44,10 +44,10 @@ func _run() -> void:
 	if world.registry.records["orca:ctx_unverified"].get("worldRole") != "worker" or not String(world.registry.records["orca:ctx_unverified"].get("parentAgentId", "")).is_empty():
 		_fail("Unverified parent was treated as a confirmed relationship")
 		return
-	if world.orca_slots.has(child_key) or world.agents.size() != 3 or world.controllers.size() != 3 or world.orca_residents.size() != 1:
+	if world.orca_slots.has(child_key) or world.agents.size() != 3 or world.controllers.size() != 3 or world.resident_manager.orca_residents.size() != 1:
 		_fail("Resident consumed or expanded the main character pool")
 		return
-	var resident = world.orca_residents[child_key]
+	var resident = world.resident_manager.orca_residents[child_key]
 	if not _finish_passage(resident, "arriving"):
 		return
 	if resident.zone_name != "hamlet" or world.controllers[0].zone_name != "rest" or world.controllers[2].zone_name != "rest":
@@ -64,7 +64,7 @@ func _run() -> void:
 	var sequence: int = world.registry.records[child_key].eventSequence
 	for _snapshot in range(3):
 		world._on_orca_snapshot([run], "connected")
-	if world.orca_residents.size() != 1 or world.orca_residents[child_key] != resident or world.registry.records[child_key].eventSequence != sequence:
+	if world.resident_manager.orca_residents.size() != 1 or world.resident_manager.orca_residents[child_key] != resident or world.registry.records[child_key].eventSequence != sequence:
 		_fail("Repeated snapshots duplicated a resident or its event history")
 		return
 	if not world._select_actor_at(resident.global_position + Vector2(0, -24)) or world.monitor_panel.selected_key != child_key:
@@ -86,33 +86,33 @@ func _run() -> void:
 		_fail("Resident movement did not advance naturally: " + str(travel_distance))
 		return
 	world._on_orca_snapshot([run], "disconnected")
-	if world.orca_residents.get(child_key) != resident or world.registry.status(child_key) != "disconnected" or world.registry.records[child_key].lifecycle != "running" or not resident.route.is_empty():
+	if world.resident_manager.orca_residents.get(child_key) != resident or world.registry.status(child_key) != "disconnected" or world.registry.records[child_key].lifecycle != "running" or not resident.route.is_empty():
 		_fail("Disconnect completed, removed, or kept moving the resident")
 		return
 	world._on_orca_snapshot([run], "connected")
-	if world.orca_residents.get(child_key) != resident or resident.route.is_empty():
+	if world.resident_manager.orca_residents.get(child_key) != resident or resident.route.is_empty():
 		_fail("Reconnect duplicated the resident or failed to restore its route")
 		return
 	world._on_bridge_connection(false)
-	if world.orca_residents.get(child_key) != resident or world.registry.status(child_key) != "disconnected" or not resident.route.is_empty():
+	if world.resident_manager.orca_residents.get(child_key) != resident or world.registry.status(child_key) != "disconnected" or not resident.route.is_empty():
 		_fail("Raw Bridge disconnect removed a resident or left stale activity moving")
 		return
 	world._on_orca_snapshot([run], "connected")
 	# Missing membership proves no lifecycle outcome and cannot evict a resident.
 	world._on_orca_snapshot([], "connected")
-	if world.orca_residents.get(child_key) != resident:
+	if world.resident_manager.orca_residents.get(child_key) != resident:
 		_fail("Missing snapshot membership was treated as completion")
 		return
 	var sibling := {"dispatchId": "ctx_sibling", "parentDispatchId": "ctx_parent", "taskId": "task_child", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	workers.append(sibling)
 	world._on_orca_snapshot([run], "connected")
-	if world.orca_residents.size() != 2 or world.orca_residents["orca:ctx_sibling"].position.distance_to(resident.position) < 30.0 or world.orca_slots.size() != 3:
+	if world.resident_manager.orca_residents.size() != 2 or world.resident_manager.orca_residents["orca:ctx_sibling"].position.distance_to(resident.position) < 30.0 or world.orca_slots.size() != 3:
 		_fail("A second confirmed child was hidden, overlapped, or consumed a main slot")
 		return
 	var partial_run := run.duplicate(true)
 	partial_run["workers"] = [workers[1]]
 	world._on_orca_snapshot([partial_run], "connected")
-	if world.orca_residents.get(child_key) != resident or world.registry.records[child_key].worldRole != "resident":
+	if world.resident_manager.orca_residents.get(child_key) != resident or world.registry.records[child_key].worldRole != "resident":
 		_fail("A previously confirmed same-Run child lost its identity when its parent was absent")
 		return
 	workers[1]["workerState"] = "succeeded"
@@ -121,14 +121,14 @@ func _run() -> void:
 	world._on_orca_snapshot([run], "connected")
 	if not _finish_passage(resident, "departing"):
 		return
-	if world.orca_residents.has(child_key) or world.registry.status(child_key) != "completed" or world.orca_slots.size() != 3:
+	if world.resident_manager.orca_residents.has(child_key) or world.registry.status(child_key) != "completed" or world.orca_slots.size() != 3:
 		_fail("Confirmed child completion failed to remove only the temporary resident")
 		return
 	world._on_orca_snapshot([run], "connected")
 	workers[1]["workerState"] = "ready"
 	workers[1]["outcome"] = "in_progress"
 	world._on_orca_snapshot([run], "connected")
-	if world.orca_residents.has(child_key) or world.registry.status(child_key) != "completed":
+	if world.resident_manager.orca_residents.has(child_key) or world.registry.status(child_key) != "completed":
 		_fail("Duplicate terminal or stale active snapshot respawned the child")
 		return
 	# Failed and interrupted outcomes leave too, without being shown as success.
@@ -137,40 +137,40 @@ func _run() -> void:
 		workers.append(terminal_child)
 		world._on_orca_snapshot([run], "connected")
 		var terminal_key: String = "orca:" + terminal_child.dispatchId
-		if not world.orca_residents.has(terminal_key) or world.orca_residents[terminal_key].zone_name != "hamlet":
+		if not world.resident_manager.orca_residents.has(terminal_key) or world.resident_manager.orca_residents[terminal_key].zone_name != "hamlet":
 			_fail("Initially blocked confirmed child did not appear as a neutral resident")
 			return
 		terminal_child["outcome"] = outcome
 		world._on_orca_snapshot([run], "connected")
-		if world.orca_residents.has(terminal_key) or world.registry.status(terminal_key) != ("failed" if outcome == "failed" else "interrupted"):
+		if world.resident_manager.orca_residents.has(terminal_key) or world.registry.status(terminal_key) != ("failed" if outcome == "failed" else "interrupted"):
 			_fail("Failed or interrupted child did not leave with retained lifecycle")
 			return
 	sibling["outcome"] = "failed"
 	world._on_orca_snapshot([run], "connected")
-	if not world.orca_residents.is_empty():
+	if not world.resident_manager.orca_residents.is_empty():
 		_fail("Terminal residents remained in the active resident collection")
 		return
 	var foreign_run := {"id": "run_foreign", "workers": [{"dispatchId": "ctx_foreign", "parentDispatchId": "ctx_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
 	world._on_orca_snapshot([run, foreign_run], "connected")
-	if world.orca_residents.has("orca:ctx_foreign") or world.registry.records["orca:ctx_foreign"].worldRole != "worker":
+	if world.resident_manager.orca_residents.has("orca:ctx_foreign") or world.registry.records["orca:ctx_foreign"].worldRole != "worker":
 		_fail("A parent in a different Run confirmed a false resident relationship")
 		return
 	workers.append({"dispatchId": "ctx_mock_mode", "parentDispatchId": "ctx_parent", "taskId": "task_child", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
 	world._on_orca_snapshot([run], "connected")
-	if not world.orca_residents.has("orca:ctx_mock_mode"):
+	if not world.resident_manager.orca_residents.has("orca:ctx_mock_mode"):
 		_fail("Active resident missing before Mock mode switch")
 		return
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
 	mode.select(1)
 	mode.item_selected.emit(1)
 	world._on_orca_snapshot([run], "connected")
-	if not world.orca_residents.is_empty():
+	if not world.resident_manager.orca_residents.is_empty():
 		_fail("Mock-only mode kept a Live resident visible")
 		return
 	mode.select(0)
 	mode.item_selected.emit(0)
 	world._on_orca_snapshot([run], "connected")
-	if not world.orca_residents.has("orca:ctx_mock_mode"):
+	if not world.resident_manager.orca_residents.has("orca:ctx_mock_mode"):
 		_fail("Resident was not restored after returning to Live mode")
 		return
 	print("RESIDENT HAMLET PASS: connected village, separate neutral child, three main slots, stable mapping, duplicate snapshots, click/detail, observed activity/movement, disconnect/reconnect, missing membership, terminal removal and stale outcome protection")

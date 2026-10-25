@@ -30,7 +30,7 @@ func start_social(indices: Array, run_id: String, mock_success: bool = false, ce
 		if not social_available(index):
 			return
 	world.guest_visitors.end_momonga_encounter()
-	world._end_resident_greeting()
+	world.resident_manager.end_resident_greeting()
 	social_scene = {"indices": indices.duplicate(), "run_id": run_id, "mock_success": mock_success,
 		"success": celebration_only, "phases": ["celebrate", "relax"] if celebration_only else SOCIAL_PHASES.duplicate(),
 		"step": -1, "timer": 0.0, "phase": ""}

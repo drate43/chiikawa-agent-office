@@ -84,8 +84,8 @@ func _run() -> void:
 	run.workers[0].activity = "planning"
 	run.workers[1].activity = "idle"
 	_snapshot()
-	resident = world.orca_residents[A]
-	for actor in world.orca_residents.values(): actor.set_process(gui)
+	resident = world.resident_manager.orca_residents[A]
+	for actor in world.resident_manager.orca_residents.values(): actor.set_process(gui)
 	await _walk(resident, "arriving")
 	_check(resident.home_index == 0 and resident.position.distance_to(resident.stroll_anchor) <= 70, "assigned outer home arrival")
 	pantry.pantry_item = true # Isolated synthetic one-item basket, no Live ledger writes.
@@ -137,7 +137,7 @@ func _run() -> void:
 	run.workers[0].activity = "idle"
 	run.workers[1].activity = "idle"
 	_snapshot()
-	world._end_resident_greeting()
+	world.resident_manager.end_resident_greeting()
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
 	world.agents[0].clear_reaction()
@@ -173,7 +173,7 @@ func _run() -> void:
 		run.workers[1].erase("outcome")
 		run.workers[1].erase("requiresAction")
 		_snapshot()
-		resident = world.orca_residents[A]
+		resident = world.resident_manager.orca_residents[A]
 		resident.set_strolling(false)
 		resident.position = resident.stroll_anchor
 		resident.zone_name = "hamlet"
@@ -185,11 +185,11 @@ func _run() -> void:
 			_snapshot()
 		_check(pantry.visit.is_empty() and pantry.rest_point.reserved_by == -1 and pantry.pantry_item and not pantry.rest_point.food_visible, "status releases " + interruption)
 		if interruption in ["completed", "failed", "cancelled"]:
-			if world.orca_residents.has(A): world._remove_resident(A)
+			if world.resident_manager.orca_residents.has(A): world.resident_manager.remove_resident(A)
 			world.registry.records.erase(A)
 			run.workers[1].erase("outcome")
 			_snapshot()
-			resident = world.orca_residents[A]
+			resident = world.resident_manager.orca_residents[A]
 			resident.set_process(gui)
 			await _walk(resident, "arriving")
 	# Consumed food is not refunded by approval/cancellation, and the meal stops.

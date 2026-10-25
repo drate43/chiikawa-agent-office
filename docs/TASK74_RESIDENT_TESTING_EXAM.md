@@ -4,7 +4,7 @@
 
 활동 근거의 원본은 [`orca_adapter.ts`의 `toolActivity`](../bridge/orca_adapter.ts)입니다. 공식 `worker-read --source auto`에서 확인한 테스트 명령을 `testing`으로 분류하는 기존 계약을 그대로 사용해요. `ready`, `in_progress`, 일반 Task 상태나 Worker 성공만으로 시험 활동·합격을 추정하지 않습니다. 부모 확인과 주민 배정도 기존 같은 Run의 `parentDispatchId` 검증을 따릅니다.
 
-조건과 구역 선택은 [`village_world.gd`의 `_update_orca_resident`](../godot/scripts/village_world.gd)에 있습니다. [`temporary_resident.gd`의 `set_foraging`·`_on_forage_cycle`](../godot/scripts/temporary_resident.gd)에 기존 시험 좌석을 전달하며, 좌석 반복 조건은 해당 함수에서 관리해요. 이후 추가된 독서는 [Task76](TASK76_RESIDENT_PLANNING_STUDY.md)을 참고해 주세요. 공용 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)의 `ExamDesk`가 기존 종이와 연필을 움직입니다. researching·coding 주기와 메인 캐릭터의 시험·확인된 결과 반응은 유지했습니다.
+조건과 구역 선택은 [`resident_manager.gd`의 `update_orca_resident`](../godot/scripts/resident_manager.gd)에 있습니다. [`temporary_resident.gd`의 `set_foraging`·`_on_forage_cycle`](../godot/scripts/temporary_resident.gd)에 기존 시험 좌석을 전달하며, 좌석 반복 조건은 해당 함수에서 관리해요. 이후 추가된 독서는 [Task76](TASK76_RESIDENT_PLANNING_STUDY.md)을 참고해 주세요. 공용 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)의 `ExamDesk`가 기존 종이와 연필을 움직입니다. researching·coding 주기와 메인 캐릭터의 시험·확인된 결과 반응은 유지했습니다.
 
 활동 변경·승인 요청·단절·완료·실패·취소·제거는 기존 작업 해제를 사용합니다. 연결이 끊기면 자리와 연출을 해제하고 현 위치에서 정지해요. 중립 활동은 기존 집 귀가·산책으로 돌아가며, 완료는 도보 퇴장, 실패·취소는 기존 즉시 제거 정책을 따릅니다. 구현 범위에서 Bridge·Adapter·지도·깊이 설정을 변경하지 않았습니다.
 

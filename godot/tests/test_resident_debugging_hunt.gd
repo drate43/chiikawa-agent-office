@@ -82,7 +82,7 @@ func _run() -> void:
 	workers.append(child)
 	run = {"id": "task75_hunt_fixture", "workers": workers}
 	snapshot()
-	resident = world.orca_residents[KEY]
+	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(gui)
 	await capture("before-road-entry")
 	for _tick in range(1000):
@@ -142,14 +142,14 @@ func _run() -> void:
 	var sibling := {"dispatchId": "hunt_sibling", "parentDispatchId": "hunt_parent", "workerState": "ready", "activity": "debugging"}
 	workers.append(sibling)
 	snapshot()
-	var other = world.orca_residents["orca:hunt_sibling"]
+	var other = world.resident_manager.orca_residents["orca:hunt_sibling"]
 	other.set_process(false)
 	for _tick in range(1000):
 		if other.passage_phase.is_empty():
 			break
 		other._process(0.1)
 	check(other.foraging_enabled and other.foraging_point != null and other.foraging_point != target and target.reserved_by == resident.get_instance_id(), "two residents reserve distinct positions on one target")
-	world._remove_resident("orca:hunt_sibling")
+	world.resident_manager.remove_resident("orca:hunt_sibling")
 	workers.erase(sibling)
 	# Cancellation during attack kills both body and prop timelines before a hit completes.
 	for cancel in ["approval", "disconnect", "bridge", "coding", "researching", "testing", "unknown"]:
@@ -195,25 +195,25 @@ func _run() -> void:
 	check(resident.passage_phase == "departing" and world.registry.records[KEY].currentActivity == "debugging", "completion retains observed activity and uses exit policy")
 	await capture("after-exit")
 	for _tick in range(1000):
-		if not world.orca_residents.has(KEY):
+		if not world.resident_manager.orca_residents.has(KEY):
 			break
 		await advance(0.1)
-	check(not world.orca_residents.has(KEY) and target.cycle_sequence == sequence, "completion exits without delayed hit")
+	check(not world.resident_manager.orca_residents.has(KEY) and target.cycle_sequence == sequence, "completion exits without delayed hit")
 	for terminal in ["failed", "cancelled", "remove"]:
 		child.dispatchId = "hunt_" + terminal
 		child.outcome = "in_progress"
 		snapshot()
 		var key: String = "orca:" + child.dispatchId
-		resident = world.orca_residents[key]
+		resident = world.resident_manager.orca_residents[key]
 		resident.set_process(gui)
 		await until_attack()
 		sequence = target.cycle_sequence
 		if terminal == "remove":
-			world._remove_resident(key)
+			world.resident_manager.remove_resident(key)
 		else:
 			child.outcome = terminal
 			snapshot()
 		await advance(1.5)
-		check(not world.orca_residents.has(key) and target.reserved_by == -1 and target.work_tween == null and target.cycle_sequence == sequence, "terminal/removal stops and releases attack")
+		check(not world.resident_manager.orca_residents.has(key) and target.reserved_by == -1 and target.work_tween == null and target.cycle_sequence == sequence, "terminal/removal stops and releases attack")
 	print("TASK75 " + ("GUI" if gui else "HEADLESS") + " PASS checks=" + str(checks) + " Fixture; nested Orca Live NOT_TESTED")
 	quit(0)

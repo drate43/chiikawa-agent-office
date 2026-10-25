@@ -19,7 +19,7 @@ func _run() -> void:
 		{"dispatchId": "forage_gui_two", "workerState": "ready", "activity": "researching"},
 		{"dispatchId": "forage_gui_three", "workerState": "ready", "activity": "researching"}, child]}
 	world._on_orca_snapshot([run], "connected")
-	var resident = world.orca_residents["orca:forage_gui_child"]
+	var resident = world.resident_manager.orca_residents["orca:forage_gui_child"]
 	world.camera.zoom = Vector2.ONE * 1.45
 	var origin: Vector2 = resident.position
 	var captured_move := false

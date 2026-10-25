@@ -4,7 +4,7 @@
 
 활동의 근거는 기존 [`orca_adapter.ts`의 `toolActivity`](../bridge/orca_adapter.ts)입니다. 공식 `worker-read --source auto`의 도구 기록에서 확인한 명시적 디버거 명령만 `debugging`으로 분류하며, 기존 Adapter 테스트의 `lldb --version` 사례도 실행했습니다. 일반 `ready`·`in_progress` 상태로 토벌을 추정하지 않아요. 같은 Run의 `parentDispatchId`, 연결 상태, 승인 요청 판별도 기존 계약을 따릅니다.
 
-구역과 실행 조건은 [`village_world.gd`의 `_update_orca_resident`](../godot/scripts/village_world.gd), 공용 예약과 공격은 [`temporary_resident.gd`의 `set_foraging`·`_tick_foraging`](../godot/scripts/temporary_resident.gd)에 있습니다. 실제 피격·퇴장·재등장 시간의 원본은 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)입니다. Task75에서는 변경하지 않았으며, 현재 두 배우의 예약 계약은 [Task82](TASK82_COOPERATIVE_HUNTING.md)를 따라요.
+구역과 실행 조건은 [`resident_manager.gd`의 `update_orca_resident`](../godot/scripts/resident_manager.gd), 공용 예약과 공격은 [`temporary_resident.gd`의 `set_foraging`·`_tick_foraging`](../godot/scripts/temporary_resident.gd)에 있습니다. 실제 피격·퇴장·재등장 시간의 원본은 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)입니다. Task75에서는 변경하지 않았으며, 현재 두 배우의 예약 계약은 [Task82](TASK82_COOPERATIVE_HUNTING.md)를 따라요.
 
 토벌 구역에서 기존 피격·퇴장·3초 재등장 주기가 있는 지점은 `battle_00` 하나입니다. 주민은 이 기존 대상을 세 메인 캐릭터와 같은 예약 풀에서 사용합니다. 현재 예약 위치와 대기 조건은 [Task82 구현 계약](TASK82_COOPERATIVE_HUNTING.md)을 따라요. 다른 메인 캐릭터의 정적 훈련 지점은 기존 동작을 유지합니다. 실제 관측에서는 재등장 시점과 주민의 기존 재시도 주기가 겹치면 사용 가능한 대상을 다음 재시도에서 예약했으며, 3초 재등장 자체는 그대로였습니다.
 

@@ -39,14 +39,14 @@ func owns(key: String) -> bool:
 	return not key.is_empty() and occupant_key == key
 
 func eligible(key: String) -> bool:
-	if not world.expanded_map or world.pending_existing_map or not world.orca_residents.has(key):
+	if not world.expanded_map or world.pending_existing_map or not world.resident_manager.orca_residents.has(key):
 		return false
-	var actor = world.orca_residents[key]
+	var actor = world.resident_manager.orca_residents[key]
 	var record: Dictionary = world.registry.records.get(key, {})
 	return actor.home_index == 0 and record.get("worldRole") == "resident" and record.get("connectionStatus") == "connected" and record.get("lifecycle") == "running" and record.get("currentActivity") == "idle" and not record.get("orcaRequiresAction", false) and record.get("lastEvent") != "session_end"
 
 func try_enter(actor: Node2D) -> bool:
-	var found = world.orca_residents.find_key(actor)
+	var found = world.resident_manager.orca_residents.find_key(actor)
 	if found == null:
 		return false
 	var key: String = found
@@ -70,8 +70,8 @@ func exit(key: String) -> void:
 	if rest_tween != null:
 		rest_tween.kill()
 	rest_tween = null
-	if world.orca_residents.has(key):
-		var actor = world.orca_residents[key]
+	if world.resident_manager.orca_residents.has(key):
+		var actor = world.resident_manager.orca_residents[key]
 		actor.body_offset = Vector2.ZERO
 		actor.show()
 	occupant_key = ""
@@ -115,7 +115,7 @@ func close() -> void:
 	camera_before.clear()
 
 func _process(_delta: float) -> void:
-	if not occupant_key.is_empty() and (not world.orca_residents.has(occupant_key) or not eligible(occupant_key)):
+	if not occupant_key.is_empty() and (not world.resident_manager.orca_residents.has(occupant_key) or not eligible(occupant_key)):
 		exit(occupant_key)
 	if not world.expanded_map or world.pending_existing_map:
 		close()
@@ -143,8 +143,8 @@ func _draw_room() -> void:
 	room.draw_circle(Vector2(340, 310), 11, Color("#fff4da"))
 	room.draw_style_box(_cushion_style(), Rect2(490, 333, 110, 50))
 	room.draw_rect(Rect2(425, 434, 50, 34), Color("#926c50"))
-	if world.orca_residents.has(occupant_key):
-		var actor = world.orca_residents[occupant_key]
+	if world.resident_manager.orca_residents.has(occupant_key):
+		var actor = world.resident_manager.orca_residents[occupant_key]
 		if actor.candidate_texture != null:
 			room.draw_texture(actor.candidate_texture, Vector2(480, 246) + actor.body_offset)
 		else:

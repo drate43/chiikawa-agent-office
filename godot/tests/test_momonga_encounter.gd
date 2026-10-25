@@ -162,8 +162,8 @@ func _run() -> void:
 	var parent := {"dispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var child := {"dispatchId": "ctx_npc_child", "parentDispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	world._on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
-	world._end_resident_greeting()
-	var resident = world.orca_residents["orca:ctx_npc_child"]
+	world.resident_manager.end_resident_greeting()
+	var resident = world.resident_manager.orca_residents["orca:ctx_npc_child"]
 	var route_before: PackedVector2Array = resident.route.duplicate()
 	# Orca unknown remains neutral and must not authorize a visit.
 	world.guest_visitors.start_momonga_guest_demo()
@@ -182,7 +182,7 @@ func _run() -> void:
 	world.agents[0].clear_reaction()
 	world.guest_visitors.start_momonga_guest_demo()
 	world.guest_visitors.tick_momonga_encounter(0.0)
-	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach" and world.guest_visitors.rest_guest.visible and world.agents.size() == 3 and world.orca_residents.size() == 1 and resident.route == route_before, "three cast/resident/Kurimanju coexistence")
+	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach" and world.guest_visitors.rest_guest.visible and world.agents.size() == 3 and world.resident_manager.orca_residents.size() == 1 and resident.route == route_before, "three cast/resident/Kurimanju coexistence")
 	parent.activity = "coding"
 	parent["activityEvidence"] = {"source": "official_worker_transcript", "tool": "apply_patch"}
 	world._on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")

@@ -2,7 +2,7 @@
 
 확인된 Orca 자식 Worker 주민의 `coding`을 기존 살아 있는 잡초밭에 연결했습니다. 실제 예약한 잡초까지 길찾기로 이동하고 몸 전체를 숙였다 당긴 뒤, 잡초가 소모되면 다음 빈 자리를 찾아요. 빈 자원이 없으면 기다려요.
 
-활동·부모 관계는 기존 Bridge 결과를 그대로 받습니다. `ready`·`in_progress`만으로 coding을 추정하지 않으며, Worker ID와 Provider Session ID를 임의로 연결하지 않아요. 실행·연결 상태이며 조치 요청이 없는 Orca 주민만 이 동작을 시작합니다. 조건 원본은 [`village_world.gd`의 `_update_orca_resident`](../godot/scripts/village_world.gd)입니다.
+활동·부모 관계는 기존 Bridge 결과를 그대로 받습니다. `ready`·`in_progress`만으로 coding을 추정하지 않으며, Worker ID와 Provider Session ID를 임의로 연결하지 않아요. 실행·연결 상태이며 조치 요청이 없는 Orca 주민만 이 동작을 시작합니다. 조건 원본은 [`resident_manager.gd`의 `update_orca_resident`](../godot/scripts/resident_manager.gd)입니다.
 
 [`temporary_resident.gd`의 `set_foraging`](../godot/scripts/temporary_resident.gd)는 Task61 채집 루프에 선택 활동 인자를 추가해요. 기존 researching 호출은 그대로 유지해요. 주민 인스턴스 ID로 기존 `reserve/start_work/release`를 사용하므로 다른 주민과 세 메인 캐스트의 예약을 가져오지 않습니다. 경로 끝은 예약 자원의 `action_position`이에요.
 

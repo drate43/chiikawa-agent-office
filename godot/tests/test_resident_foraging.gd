@@ -27,7 +27,7 @@ func _run() -> void:
 	workers.append(child)
 	run = {"id": "resident_forage_fixture", "workers": workers}
 	_snapshot()
-	resident = world.orca_residents[KEY]
+	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(false)
 	if not _finish_passage(resident, "arriving"):
 		return
@@ -115,7 +115,7 @@ func _run() -> void:
 	var final_point = resident.foraging_point
 	child.outcome = "failed"
 	_snapshot()
-	assert(not world.orca_residents.has(KEY) and final_point.reserved_by == -1)
+	assert(not world.resident_manager.orca_residents.has(KEY) and final_point.reserved_by == -1)
 	assert(world.registry.records[KEY].lifecycle == "failed")
 	# Unknown is neutral; terminal success only removes, never comes from cycles.
 	assert(world.registry.records[KEY].currentActivity == "researching")
@@ -124,7 +124,7 @@ func _run() -> void:
 		child.outcome = "in_progress"
 		_snapshot()
 		var key: String = "orca:" + child.dispatchId
-		var visitor = world.orca_residents[key]
+		var visitor = world.resident_manager.orca_residents[key]
 		visitor.set_process(false)
 		if not _finish_passage(visitor, "arriving"):
 			return
@@ -132,14 +132,14 @@ func _run() -> void:
 		var point = visitor.foraging_point
 		assert(point != null)
 		if terminal == "remove":
-			world.orca_residents.erase(key)
+			world.resident_manager.orca_residents.erase(key)
 			visitor.free()
 		else:
 			child.outcome = terminal
 			_snapshot()
 			if terminal == "succeeded" and not _finish_passage(visitor, "departing"):
 				return
-		assert(not world.orca_residents.has(key) and point.reserved_by == -1)
+		assert(not world.resident_manager.orca_residents.has(key) and point.reserved_by == -1)
 	print("RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred")
 	quit(0)
 

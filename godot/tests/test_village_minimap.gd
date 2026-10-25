@@ -36,7 +36,7 @@ func _run() -> void:
 	var resident := Node2D.new()
 	world.add_child(resident)
 	resident.position = Vector2(1780, 565)
-	world.orca_residents["minimap_fixture"] = resident
+	world.resident_manager.orca_residents["minimap_fixture"] = resident
 	_check(map.actor_points(true).size() == 1, "resident appears without registry history")
 	resident.position += Vector2(50, 20)
 	_check(map.actor_points(true)[0].is_equal_approx(map.world_to_map(resident.global_position)), "resident movement")
@@ -44,7 +44,7 @@ func _run() -> void:
 	_check(map.actor_points(true).is_empty(), "queued departure is omitted immediately")
 	await process_frame
 	_check(map.actor_points(true).is_empty(), "freed resident reference is omitted")
-	world.orca_residents.erase("minimap_fixture")
+	world.resident_manager.orca_residents.erase("minimap_fixture")
 	for zoom in [0.8, 1.55]:
 		world.camera.zoom = Vector2.ONE * zoom
 		world.camera.position = Vector2(1850, 800)

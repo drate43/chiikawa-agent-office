@@ -29,7 +29,7 @@ func _run() -> void:
 	# ready/in_progress alone remains unknown; provider session IDs do not establish parentage.
 	child.activity = "unknown"
 	_snapshot()
-	resident = world.orca_residents[KEY]
+	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(false)
 	if not _finish_passage(resident, "arriving"):
 		return
@@ -37,12 +37,12 @@ func _run() -> void:
 	var unrelated := {"dispatchId": "unrelated", "sessionId": "weed_parent", "workerState": "ready", "activity": "coding"}
 	workers.append(unrelated)
 	_snapshot()
-	assert(not world.orca_residents.has("orca:unrelated"))
+	assert(not world.resident_manager.orca_residents.has("orca:unrelated"))
 	workers.erase(unrelated)
 	child.activity = "coding"
 	child.activityEvidence = {"source": "official_worker_transcript", "tool": "apply_patch"}
 	_snapshot()
-	resident = world.orca_residents[KEY]
+	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(false)
 	resident._process(0.01)
 	var weed = resident.foraging_point
@@ -90,7 +90,7 @@ func _run() -> void:
 	var sibling := {"dispatchId": "weed_sibling", "parentDispatchId": "weed_parent", "workerState": "ready", "activity": "coding"}
 	workers.append(sibling)
 	_snapshot()
-	var other = world.orca_residents["orca:weed_sibling"]
+	var other = world.resident_manager.orca_residents["orca:weed_sibling"]
 	other.set_process(false)
 	if not _finish_passage(other, "arriving"):
 		return
@@ -99,7 +99,7 @@ func _run() -> void:
 	assert(not cast_points.has(other.foraging_point))
 	other.set_foraging(false)
 	workers.erase(sibling)
-	world.orca_residents.erase("orca:weed_sibling")
+	world.resident_manager.orca_residents.erase("orca:weed_sibling")
 	other.free()
 	# Each independent cancellation path releases the lease and body tween.
 	for cancel in ["approval", "activity", "disconnect", "bridge"]:
@@ -143,7 +143,7 @@ func _run() -> void:
 	var final_point = resident.foraging_point
 	child.outcome = "failed"
 	_snapshot()
-	assert(not world.orca_residents.has(KEY) and final_point.reserved_by == -1)
+	assert(not world.resident_manager.orca_residents.has(KEY) and final_point.reserved_by == -1)
 	assert(world.registry.records[KEY].lifecycle == "failed")
 	# Unknown is neutral; terminal success only removes, never comes from cycles.
 	assert(world.registry.records[KEY].currentActivity == "coding")
@@ -152,7 +152,7 @@ func _run() -> void:
 		child.outcome = "in_progress"
 		_snapshot()
 		var key: String = "orca:" + child.dispatchId
-		var visitor = world.orca_residents[key]
+		var visitor = world.resident_manager.orca_residents[key]
 		visitor.set_process(false)
 		if not _finish_passage(visitor, "arriving"):
 			return
@@ -160,20 +160,20 @@ func _run() -> void:
 		var point = visitor.foraging_point
 		assert(point != null)
 		if terminal == "remove":
-			world.orca_residents.erase(key)
+			world.resident_manager.orca_residents.erase(key)
 			visitor.free()
 		else:
 			child.outcome = terminal
 			_snapshot()
 			if terminal == "succeeded" and not _finish_passage(visitor, "departing"):
 				return
-		assert(not world.orca_residents.has(key) and point.reserved_by == -1)
+		assert(not world.resident_manager.orca_residents.has(key) and point.reserved_by == -1)
 	# Switching directly between work activities releases the old resource and restarts its route.
 	child.dispatchId = "weed_switch"
 	child.outcome = "in_progress"
 	child.activity = "coding"
 	_snapshot()
-	resident = world.orca_residents["orca:weed_switch"]
+	resident = world.resident_manager.orca_residents["orca:weed_switch"]
 	resident.set_process(false)
 	if not _finish_passage(resident, "arriving"):
 		return
@@ -219,7 +219,7 @@ func _run_gui() -> void:
 		{"dispatchId": "weed_gui_two", "workerState": "ready", "activity": "coding"},
 		{"dispatchId": "weed_gui_three", "workerState": "ready", "activity": "coding"}, child]}
 	world._on_orca_snapshot([run], "connected")
-	var resident = world.orca_residents["orca:weed_gui_child"]
+	var resident = world.resident_manager.orca_residents["orca:weed_gui_child"]
 	world.camera.zoom = Vector2.ONE * 1.45
 	var origin: Vector2 = resident.position
 	var captured_move := false

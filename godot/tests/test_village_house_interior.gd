@@ -86,21 +86,21 @@ func _run() -> void:
 		label.add_theme_color_override("font_color", Color("#332a25"))
 		layer.add_child(label)
 	house.open()
-	_check(not house.room.visible and world.orca_residents.is_empty(), "base has no entrance or generated occupant")
+	_check(not house.room.visible and world.resident_manager.orca_residents.is_empty(), "base has no entrance or generated occupant")
 	world.set_map_comparison(true)
 	house.open()
-	_check(house.room.visible and house.occupant_key.is_empty() and world.orca_residents.is_empty(), "empty house opens without creating resident")
+	_check(house.room.visible and house.occupant_key.is_empty() and world.resident_manager.orca_residents.is_empty(), "empty house opens without creating resident")
 	house.close()
 	# Working parent avoids the unrelated greeting; no invented live child input.
 	run.workers = [run.workers[0], run.workers[1], run.workers[2]]
 	run.workers[0].activity = "planning"
 	run.workers[1].activity = "idle"
 	_snapshot()
-	resident = world.orca_residents[A]
+	resident = world.resident_manager.orca_residents[A]
 	if gui: physics_frame.connect(_record_frame)
-	for actor in world.orca_residents.values(): actor.set_process(gui)
+	for actor in world.resident_manager.orca_residents.values(): actor.set_process(gui)
 	var original = resident
-	_check(resident.home_index == 0 and world.orca_residents[B].home_index == 1, "one existing first house only")
+	_check(resident.home_index == 0 and world.resident_manager.orca_residents[B].home_index == 1, "one existing first house only")
 	world.camera.position = house.door_position() + Vector2(0, -50)
 	world.camera.zoom = Vector2.ONE
 	world.camera.reset_smoothing()
@@ -116,8 +116,8 @@ func _run() -> void:
 	var tween = house.rest_tween
 	_snapshot()
 	observed = world.registry.records[A].duplicate(true)
-	_check(world.orca_residents[A] == original and house.rest_tween == tween and house.occupant_key == A and world.orca_residents.size() == 2, "duplicate has one actor one occupant one rest tween")
-	_check(not house.try_enter(world.orca_residents[B]), "second house cannot occupy first room")
+	_check(world.resident_manager.orca_residents[A] == original and house.rest_tween == tween and house.occupant_key == A and world.resident_manager.orca_residents.size() == 2, "duplicate has one actor one occupant one rest tween")
+	_check(not house.try_enter(world.resident_manager.orca_residents[B]), "second house cannot occupy first room")
 	world.monitor_panel.selected_key = A
 	world.camera_director.follow_selected = true
 	var selected: int = world.selected_agent
@@ -186,12 +186,12 @@ func _run() -> void:
 		await _home()
 		var mode = world.controls_panel.find_child("AgentMode", true, false)
 		mode.item_selected.emit(1)
-		_check(house.occupant_key.is_empty() and house.rest_tween == null and world.orca_residents.is_empty(), "Mock switch clears interior and all residents")
+		_check(house.occupant_key.is_empty() and house.rest_tween == null and world.resident_manager.orca_residents.is_empty(), "Mock switch clears interior and all residents")
 		await process_frame
 		mode.item_selected.emit(0)
 		_snapshot()
-		resident = world.orca_residents[A]
-		for actor in world.orca_residents.values(): actor.set_process(false)
+		resident = world.resident_manager.orca_residents[A]
+		for actor in world.resident_manager.orca_residents.values(): actor.set_process(false)
 		await _home()
 		for interruption in ["unknown", "waiting_approval", "approval", "disconnect", "failed", "cancelled", "completed", "session_end", "remove", "map"]:
 			_check(house.owns(A), "interruption begins inside " + interruption)
@@ -202,21 +202,21 @@ func _run() -> void:
 			elif interruption == "session_end":
 				world.registry.records[A].provider = "claude"
 				world.registry.records[A].lastEvent = "session_end"
-				world._update_orca_resident(A, "disconnected", "idle")
-			elif interruption == "remove": world._remove_resident(A)
+				world.resident_manager.update_orca_resident(A, "disconnected", "idle")
+			elif interruption == "remove": world.resident_manager.remove_resident(A)
 			elif interruption == "map": world.set_map_comparison(false)
 			else: run.workers[1].activity = interruption
 			if interruption not in ["disconnect", "remove", "map", "session_end"]: _snapshot()
 			house._process(0.0)
 			_check(house.occupant_key.is_empty() and house.rest_tween == null, "interruption clears interior " + interruption)
-			if world.orca_residents.has(A):
+			if world.resident_manager.orca_residents.has(A):
 				_check(resident.visible and resident.position == door and resident.body_offset == Vector2.ZERO, "exit at door without teleport " + interruption)
 				if interruption in ["completed", "session_end"]:
 					_check(resident.passage_phase == "departing", "existing departure " + interruption)
 					await _walk(resident, "departing")
-				if world.orca_residents.has(A): world._remove_resident(A)
+				if world.resident_manager.orca_residents.has(A): world.resident_manager.remove_resident(A)
 			if interruption == "map":
-				await _walk(world.orca_residents[B], "relocating")
+				await _walk(world.resident_manager.orca_residents[B], "relocating")
 				world._process(0.0)
 				house.open()
 				_check(not world.expanded_map and not house.room.visible, "base hides entrance after natural relocation")
@@ -228,13 +228,13 @@ func _run() -> void:
 			if interruption == "map":
 				world.set_map_comparison(true)
 			_snapshot()
-			resident = world.orca_residents[A]
+			resident = world.resident_manager.orca_residents[A]
 			resident.set_process(false)
 			await _home()
-		if world.orca_residents.has(A): world._remove_resident(A)
+		if world.resident_manager.orca_residents.has(A): world.resident_manager.remove_resident(A)
 		house.open()
 		house._process(0.0)
-		_check(house.occupant_key.is_empty() and house.rest_tween == null and not world.orca_residents.has(A), "removal leaves empty room and no residue")
+		_check(house.occupant_key.is_empty() and house.rest_tween == null and not world.resident_manager.orca_residents.has(A), "removal leaves empty room and no residue")
 		house.close()
 	else:
 		var file := FileAccess.open("res://../docs/task84-continuous-frames.csv", FileAccess.WRITE)

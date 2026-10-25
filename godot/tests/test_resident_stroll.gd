@@ -17,7 +17,7 @@ func _run() -> void:
 		{"dispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}, child]}
 	world._on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_stroll_child"
-	var resident = world.orca_residents[key]
+	var resident = world.resident_manager.orca_residents[key]
 	# Drive only the resident clock: deterministic synthetic time, no Bridge input.
 	resident.set_process(false)
 	if not _finish_passage(resident, "arriving"):
@@ -73,7 +73,7 @@ func _run() -> void:
 		world._on_orca_snapshot([run], "connected")
 		for _tick in range(60):
 			resident._process(0.1)
-		if world.orca_residents[key] != resident or resident.position.distance_to(frozen) < 1.0 or not resident.strolling:
+		if world.resident_manager.orca_residents[key] != resident or resident.position.distance_to(frozen) < 1.0 or not resident.strolling:
 			_fail("Reconnect did not resume the same neutral resident")
 			return
 	child["requiresAction"] = true
@@ -128,7 +128,7 @@ func _run() -> void:
 	world._on_orca_snapshot([run], "connected")
 	if not _finish_passage(resident, "departing"):
 		return
-	if world.orca_residents.has(key) or world.registry.status(key) != "completed" or world.agents.size() != 3:
+	if world.resident_manager.orca_residents.has(key) or world.registry.status(key) != "completed" or world.agents.size() != 3:
 		_fail("Confirmed completion failed to remove only the temporary resident")
 		return
 	print("RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only")

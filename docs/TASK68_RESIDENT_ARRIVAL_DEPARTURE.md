@@ -6,8 +6,8 @@
 
 ## 기존 코드 재사용과 변경 범위
 
-- [`village_world.gd:2323`](../godot/scripts/village_world.gd#L2323)의 `_update_orca_resident`에서 입장·퇴장을 연결했습니다. 기존 Orca `parentDispatchId` 확인과 Claude `agentId`·`parentAgentId` 확인 분기는 유지했어요.
-- [`village_world.gd:2274`](../godot/scripts/village_world.gd#L2274)의 `_resident_passage`는 기존 주민 `path_graph`와 레이아웃의 주거지 `entryPoints`를 사용합니다. 경로 구간이 기존 장애물 여유 공간이나 월드 경계를 침범하면 다른 기존 입구를 확인해요. 안전한 퇴장 경로가 없으면 즉시 제거합니다. 안전한 입장 경로도 없으면 주민 생성을 보류해요.
+- [`resident_manager.gd`](../godot/scripts/resident_manager.gd)의 `update_orca_resident`에서 입장·퇴장을 연결했습니다. 기존 Orca `parentDispatchId` 확인과 Claude `agentId`·`parentAgentId` 확인 분기는 유지했어요.
+- [`resident_manager.gd`](../godot/scripts/resident_manager.gd)의 `resident_passage`는 기존 주민 `path_graph`와 레이아웃의 주거지 `entryPoints`를 사용합니다. 경로 구간이 기존 장애물 여유 공간이나 월드 경계를 침범하면 다른 기존 입구를 확인해요. 안전한 퇴장 경로가 없으면 즉시 제거합니다. 안전한 입장 경로도 없으면 주민 생성을 보류해요.
 - [`temporary_resident.gd:150`](../godot/scripts/temporary_resident.gd#L150)의 `_process`에 입퇴장 이동 우선순위를 추가했습니다. 입장이 끝나면 최신 registry 활동으로 기존 `set_strolling`·`set_foraging`을 이어가요. 기존 `_release_foraging`이 자원 예약과 몸 트윈을 정리합니다.
 - 초기 구현은 위 런타임 두 파일, [`test_resident_arrival_departure.gd`](../godot/tests/test_resident_arrival_departure.gd), 이 문서와 아래 PNG 일곱 개를 변경했습니다. 후속 작업에서는 아래 네 기존 회귀 테스트와 이 문서만 수정했어요. 런타임과 GUI 캡처는 추가로 변경하지 않았습니다.
 

@@ -26,10 +26,10 @@ func _run() -> void:
 		{"id": "task_child", "title": "확인된 자식 작업", "status": "dispatched"}], "workers": workers}
 	world._on_orca_snapshot([run], "connected")
 	var child_key := "orca:ctx_gui_child"
-	if world.orca_slots.size() != 3 or world.agents.size() != 3 or not world.orca_residents.has(child_key):
+	if world.orca_slots.size() != 3 or world.agents.size() != 3 or not world.resident_manager.orca_residents.has(child_key):
 		_fail("Three main Worker slots and one independent resident did not appear")
 		return
-	var resident = world.orca_residents[child_key]
+	var resident = world.resident_manager.orca_residents[child_key]
 	resident.stroll_random.seed = 44
 	world.camera_director.follow_selected = false
 	world.camera.zoom = Vector2.ONE * 1.55
@@ -61,7 +61,7 @@ func _run() -> void:
 	workers[3]["workerState"] = "succeeded"
 	workers[3]["outcome"] = "succeeded"
 	world._on_orca_snapshot([run], "connected")
-	if world.orca_residents.has(child_key) or world.orca_slots.size() != 3 or world.registry.status(child_key) != "completed":
+	if world.resident_manager.orca_residents.has(child_key) or world.orca_slots.size() != 3 or world.registry.status(child_key) != "completed":
 		_fail("Confirmed child outcome did not remove only the resident")
 		return
 	world.monitor_panel.hide()

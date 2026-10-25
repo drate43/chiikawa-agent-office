@@ -20,7 +20,7 @@ const MOCK_DEMO := preload("res://scripts/mock_demo.gd")
 const SOCIAL_DIRECTOR := preload("res://scripts/social_director.gd")
 const GUEST_VISITORS := preload("res://scripts/guest_visitors.gd")
 const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
-const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
+const RESIDENT_MANAGER := preload("res://scripts/resident_manager.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet", "east_trail", "riverside"]
@@ -87,6 +87,7 @@ var camera_director: Node
 var guest_visitors: Node
 var mock_demo: Node
 var social_director: Node
+var resident_manager: Node
 var controls_host: ScrollContainer
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -110,7 +111,6 @@ var live_records := {}
 var orca_runs: Array = []
 var orca_workers := {}
 var orca_slots := {}
-var orca_residents := {}
 var orca_completion_elapsed := {}
 var orca_connection := "disconnected"
 var live_mode := 0
@@ -125,8 +125,6 @@ var behavior_detail: Label
 var transition_log: Label
 var village_view_mode := false
 var panels_before_hide := {}
-var resident_greeting := {}
-var resident_greeting_seen := {}
 var social_effects: Array[Label] = []
 
 @onready var ground: TileMapLayer = $Ground
@@ -211,6 +209,11 @@ func _ready() -> void:
 	social_director.name = "SocialDirector"
 	add_child(social_director)
 	social_director.set_process(false)
+	resident_manager = RESIDENT_MANAGER.new()
+	resident_manager.world = self
+	resident_manager.name = "ResidentManager"
+	add_child(resident_manager)
+	resident_manager.set_process(false)
 	_setup_controls()
 	_setup_monitor()
 	_setup_controls_help()
@@ -252,18 +255,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if expanded_map and not pending_existing_map:
-		_relocate_resident_homes(true)
+		resident_manager.relocate_resident_homes(true)
 	riverside._process(delta)
 	if expanded_map:
 		district_rest._process(delta)
 	if pending_existing_map:
-		_relocate_resident_homes(false)
+		resident_manager.relocate_resident_homes(false)
 		_return_outside_actors()
 		if district_rest.visit.is_empty() and _actors_inside_existing():
 			_apply_map_comparison(false)
 	guest_visitors._process(delta)
 	social_director.tick_social(delta)
-	_tick_resident_greeting(delta)
+	resident_manager.tick_resident_greeting(delta)
 	mock_demo._process(delta)
 	for key in orca_completion_elapsed.keys():
 		if not orca_slots.has(key):
@@ -353,8 +356,8 @@ func _select_actor_at(world_position: Vector2) -> bool:
 			distance = measured
 			closest = index
 	var resident_key := ""
-	for key in orca_residents:
-		var measured: float = (orca_residents[key].global_position + Vector2(0, -24)).distance_to(world_position)
+	for key in resident_manager.orca_residents:
+		var measured: float = (resident_manager.orca_residents[key].global_position + Vector2(0, -24)).distance_to(world_position)
 		if measured < distance:
 			distance = measured
 			resident_key = key
@@ -768,11 +771,11 @@ func _setup_controls() -> void:
 				_release_live_session(key)
 			for key in orca_slots.keys():
 				_release_orca_slot(key)
-			for key in orca_residents.keys():
+			for key in resident_manager.orca_residents.keys():
 				house_interior.exit(key)
-				orca_residents[key].set_foraging(false)
-				orca_residents[key].queue_free()
-				orca_residents.erase(key)
+				resident_manager.orca_residents[key].set_foraging(false)
+				resident_manager.orca_residents[key].queue_free()
+				resident_manager.orca_residents.erase(key)
 		else:
 			live_records.clear()
 			live_bridge.socket.close()
@@ -1237,7 +1240,7 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 	orca_connection = connection
 	if connection != "connected":
 		guest_visitors.end_momonga_encounter()
-		_end_resident_greeting()
+		resident_manager.end_resident_greeting()
 		social_director.end_social()
 		for key in orca_workers:
 			registry.mark_disconnected(key)
@@ -1245,15 +1248,15 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 			var index: int = orca_slots[key]
 			controllers[index].clear_assignment()
 			agent_labels[index].text = String(agents[index].behavior_profile.display_name)
-		for key in orca_residents:
+		for key in resident_manager.orca_residents:
 			if not orca_workers.has(key):
 				continue
 			house_interior.exit(key)
-			orca_residents[key].passage_paused = true
-			orca_residents[key].set_foraging(false)
-			orca_residents[key].set_strolling(false)
-			orca_residents[key].route = PackedVector2Array()
-			orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
+			resident_manager.orca_residents[key].passage_paused = true
+			resident_manager.orca_residents[key].set_foraging(false)
+			resident_manager.orca_residents[key].set_strolling(false)
+			resident_manager.orca_residents[key].route = PackedVector2Array()
+			resident_manager.orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
 		monitor_panel.set_orca_runs(orca_runs, connection)
 		_refresh_monitor()
 		return
@@ -1320,8 +1323,8 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 				riverside.cancel_key(key)
 			if district_rest.owns(key) and not district_rest.eligible(key):
 				district_rest.cancel_key(key)
-			if key in [resident_greeting.get("child", ""), resident_greeting.get("parent", "")] and not _resident_greeting_neutral(key):
-				_end_resident_greeting()
+			if key in [resident_manager.resident_greeting.get("child", ""), resident_manager.resident_greeting.get("parent", "")] and not resident_manager.resident_greeting_neutral(key):
+				resident_manager.end_resident_greeting()
 			if worker_waiting:
 				registry.records[key]["taskProgress"]["blockedReason"] = "Orca 조치 필요: " + str(worker.get("attentionCategories", []))
 			orca_workers[key] = worker
@@ -1332,7 +1335,7 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 					if social_director.social_scene.get("indices", []).has(orca_slots[key]):
 						social_director.end_social()
 					_release_orca_slot(key)
-				_update_orca_resident(key, lifecycle, activity)
+				resident_manager.update_orca_resident(key, lifecycle, activity)
 				continue
 			if orca_slots.has(key):
 				var index: int = orca_slots[key]
@@ -1399,314 +1402,11 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 				social_director.social_seen_runs[run_id] = true
 				social_director.start_social(idle_indices.slice(0, 3), run_id)
 				break
-	_tick_resident_greeting(0.0, false)
+	resident_manager.tick_resident_greeting(0.0, false)
 	monitor_panel.set_orca_runs(orca_runs, connection)
 	_refresh_live_list()
 	_refresh_monitor()
 	camera_director.update_companion_indicators()
-
-
-func _resident_greeting_neutral(key: String) -> bool:
-	var record: Dictionary = registry.records.get(key, {})
-	return record.get("connectionStatus") == "connected" and record.get("lifecycle") == "running" and record.get("currentActivity") in ["unknown", "idle"] and not record.get("orcaRequiresAction", false)
-
-
-func _resident_greeting_available(child_key: String, parent_key: String) -> bool:
-	if riverside.owns(child_key) or riverside.owns(parent_key) or district_rest.owns(child_key) or district_rest.owns(parent_key):
-		return false
-	if live_mode == 1 or orca_connection != "connected" or not social_director.social_scene.is_empty() or not orca_residents.has(child_key) or not orca_slots.has(parent_key):
-		return false
-	if house_interior.owns(child_key):
-		return false
-	var child: Dictionary = registry.records.get(child_key, {})
-	var parent: Dictionary = registry.records.get(parent_key, {})
-	if child.get("worldRole") != "resident" or child.get("parentAgentId", "") != parent.get("dispatchId") or child.get("runId", "").is_empty() or child.get("runId") != parent.get("runId"):
-		return false
-	if not _resident_greeting_neutral(child_key) or not _resident_greeting_neutral(parent_key):
-		return false
-	# Retained registry history alone does not establish current Run presence.
-	var present := {}
-	for run in orca_runs:
-		if run.get("id") == child.get("runId"):
-			for worker in run.get("workers", []):
-				present[String(worker.get("dispatchId", ""))] = true
-	if not present.has(child.get("dispatchId")) or not present.has(parent.get("dispatchId")):
-		return false
-	var index: int = orca_slots[parent_key]
-	var own_reply: bool = resident_greeting.get("parent") == parent_key and resident_greeting.get("phase") == "greet" and agents[index].reaction_kind == "social_acknowledge"
-	if not agents[index].reaction_kind.is_empty() and not own_reply:
-		return false
-	return social_director.social_available(index) and controllers[index].behavior_state == "Resting" and agents[index].social_destination == Vector2.INF
-
-
-func _tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
-	if not resident_greeting.is_empty():
-		var child_key: String = resident_greeting.child
-		var parent_key: String = resident_greeting.parent
-		if not _resident_greeting_available(child_key, parent_key):
-			_end_resident_greeting()
-			return
-		var resident = orca_residents[child_key]
-		resident_greeting.remaining -= delta
-		if resident_greeting.remaining <= 0.0:
-			_end_resident_greeting()
-		elif resident_greeting.phase == "approach" and resident.greeting_route.is_empty():
-			var index: int = orca_slots[parent_key]
-			if resident.position.distance_to(agents[index].position) > 110.0 or not agents[index].reaction_kind.is_empty():
-				_end_resident_greeting()
-				return
-			resident_greeting.phase = "greet"
-			resident_greeting.remaining = 1.5
-			resident.status_label.hide()
-			resident.greeting_label.text = "안녕하세요! (게임 연출)"
-			agents[index].face_toward(resident.global_position)
-			agents[index].show_reaction("social_acknowledge")
-			social_effects[index].text = "화답 (게임 연출)"
-		return
-	if not allow_start or social_director.social_cooldown > 0.0:
-		return
-	for child_key in orca_residents:
-		var child: Dictionary = registry.records.get(child_key, {})
-		var parent_key := "orca:" + String(child.get("parentAgentId", ""))
-		var seen_key := String(child.get("runId", "")) + ":" + String(child_key)
-		if resident_greeting_seen.has(seen_key) or not _resident_greeting_available(child_key, parent_key):
-			continue
-		var resident = orca_residents[child_key]
-		var index: int = orca_slots[parent_key]
-		if not resident.strolling or not resident.route.is_empty() or not agents[index].reaction_kind.is_empty():
-			continue
-		var destination: Vector2 = agents[index].position + Vector2(72, 0)
-		resident.greeting_route = path_graph.get_point_path(path_graph.get_closest_point(resident.position), path_graph.get_closest_point(destination))
-		resident.greeting_route.append(destination)
-		resident.greeting_active = true
-		resident_greeting_seen[seen_key] = true
-		resident_greeting = {"child": child_key, "parent": parent_key, "index": index, "phase": "approach", "remaining": 60.0}
-		break
-
-
-func _end_resident_greeting() -> void:
-	if resident_greeting.is_empty():
-		return
-	var index: int = resident_greeting.index
-	if resident_greeting.phase == "greet":
-		if agents[index].reaction_kind == "social_acknowledge":
-			agents[index].clear_reaction()
-		if social_effects[index].text == "화답 (게임 연출)":
-			social_effects[index].text = ""
-	var child_key: String = resident_greeting.child
-	if orca_residents.has(child_key):
-		var resident = orca_residents[child_key]
-		resident.greeting_active = false
-		resident.greeting_route.clear()
-		resident.greeting_label.text = ""
-		resident.status_label.show()
-		resident.set_strolling(false)
-		resident.zone_name = "hamlet"
-		var home_id: int = zone_ids["hamlet"] if resident.home_index < 0 else path_graph.get_closest_point(resident.stroll_anchor)
-		resident.route = path_graph.get_point_path(path_graph.get_closest_point(resident.position), home_id)
-		resident.route.append(resident.stroll_anchor)
-		resident.stroll_when_arrived = true
-	resident_greeting.clear()
-
-
-# Reservations live on the existing actor, so removal/Mock reset cannot leave stale owners.
-func _configure_resident_home(resident, expanded: bool) -> void:
-	if orca_residents.get(house_interior.occupant_key) == resident:
-		house_interior.exit(house_interior.occupant_key)
-	resident.home_interior = house_interior
-	resident.home_index = -1
-	resident.stroll_bounds = ZONE_INFO["hamlet"]["bounds"].grow(-24.0)
-	resident.stroll_anchor = (ZONES["hamlet"] + resident.placement_offset).clamp(resident.stroll_bounds.position, resident.stroll_bounds.end)
-	if not expanded:
-		return
-	var occupied := []
-	for existing in orca_residents.values():
-		if existing != resident and existing.home_index >= 0:
-			occupied.append(existing.home_index)
-	var homes: Array = DISTRICT_CANDIDATE.zone_info.outer_living.homeOffsets
-	for index in range(homes.size()):
-		if occupied.has(index):
-			continue
-		resident.home_index = index
-		resident.stroll_anchor = ZONES.outer_living + homes[index] + Vector2(0, 60)
-		resident.stroll_bounds = Rect2(resident.stroll_anchor - Vector2(65, 10), Vector2(130, 80))
-		return
-
-
-func _relocate_resident_homes(expanded: bool) -> void:
-	for key in orca_residents:
-		var resident = orca_residents[key]
-		var record: Dictionary = registry.records.get(key, {})
-		if record.get("connectionStatus") != "connected" or record.get("worldRole") != "resident" or record.get("lifecycle") in ["completed", "failed", "interrupted"] or resident.passage_phase == "departing":
-			continue
-		if (expanded and resident.home_index >= 0) or (not expanded and resident.home_index < 0):
-			continue
-		_configure_resident_home(resident, expanded)
-		if expanded and resident.home_index < 0:
-			continue
-		riverside.cancel_key(key)
-		district_rest.cancel_key(key)
-		if resident_greeting.get("child", "") == key:
-			_end_resident_greeting()
-		resident.set_foraging(false)
-		resident.set_strolling(false)
-		resident.stroll_when_arrived = false
-		resident.route.clear()
-		resident.passage_route = path_graph.get_point_path(path_graph.get_closest_point(resident.position), path_graph.get_closest_point(resident.stroll_anchor))
-		resident.passage_route.append(resident.stroll_anchor)
-		resident.passage_phase = "relocating"
-		resident.passage_paused = false
-		resident.status_label.text = "임시 주민 · 이사 (게임)"
-
-
-# Existing hamlet entry points and resident AStar graph are the only route source.
-# Validate each segment against the same baked-navigation obstacle clearance.
-func _resident_passage(position: Vector2, arriving: bool) -> PackedVector2Array:
-	if path_graph.get_point_count() == 0:
-		return PackedVector2Array()
-	for entry: Vector2 in ZONE_INFO["hamlet"].get("entryPoints", []):
-		var start := entry if arriving else position
-		var destination := position if arriving else entry
-		var passage := path_graph.get_point_path(path_graph.get_closest_point(start), path_graph.get_closest_point(destination))
-		if passage.is_empty():
-			continue
-		passage.insert(0, start)
-		passage.append(destination)
-		var safe := true
-		for index in range(passage.size()):
-			if not Rect2(Vector2(8, 8), Vector2(world_size) - Vector2(16, 16)).has_point(passage[index]):
-				safe = false
-				break
-			var previous := passage[maxi(0, index - 1)]
-			var segment := passage[index] - previous
-			for obstacle in blocking_props:
-				var t := clampf((obstacle - previous).dot(segment) / maxf(segment.length_squared(), 0.001), 0.0, 1.0)
-				if obstacle.distance_to(previous + segment * t) < 63.0:
-					safe = false
-					break
-		if safe:
-			return passage
-	return PackedVector2Array()
-
-
-func _remove_resident(key: String) -> void:
-	house_interior.exit(key)
-	riverside.cancel_key(key)
-	district_rest.cancel_key(key)
-	if resident_greeting.get("child", "") == key:
-		_end_resident_greeting()
-	if monitor_panel.selected_key == key:
-		camera_director.follow_selected = false
-		monitor_panel.follow_button.set_pressed_no_signal(false)
-	orca_residents[key].set_foraging(false)
-	orca_residents[key].queue_free()
-	orca_residents.erase(key)
-
-
-func _on_resident_passage_finished(phase: String, key: String) -> void:
-	if not orca_residents.has(key):
-		return
-	if phase == "departing":
-		_remove_resident(key)
-	else:
-		var record: Dictionary = registry.records[key]
-		_update_orca_resident(key, String(record.get("lifecycle", "running")), String(record.get("currentActivity", "unknown")))
-
-
-func _update_orca_resident(key: String, lifecycle: String, activity: String) -> void:
-	if house_interior.owns(key):
-		if house_interior.eligible(key):
-			return
-		house_interior.exit(key)
-	if riverside.owns(key):
-		if riverside.eligible(key):
-			return
-		riverside.cancel_key(key)
-	if district_rest.owns(key):
-		if district_rest.eligible(key):
-			return
-		district_rest.cancel_key(key)
-	registry.records[key]["characterName"] = "임시 주민"
-	if lifecycle in ["completed", "failed", "interrupted"] or (registry.records[key].get("provider") == "claude" and registry.records[key].get("lastEvent") == "session_end"):
-		if orca_residents.has(key):
-			var resident = orca_residents[key]
-			if lifecycle not in ["failed", "interrupted"]:
-				if resident.passage_phase == "departing":
-					resident.passage_paused = false
-					return
-				if resident_greeting.get("child", "") == key:
-					_end_resident_greeting()
-				resident.set_foraging(false)
-				resident.set_strolling(false)
-				var departure := _resident_passage(resident.position, false)
-				if not departure.is_empty():
-					resident.passage_phase = "departing"
-					resident.passage_paused = false
-					resident.passage_route = departure
-					resident.status_label.text = "임시 주민 · 퇴장 (게임)"
-					return
-			_remove_resident(key)
-		return
-	if not orca_residents.has(key):
-		var resident := TEMPORARY_RESIDENT.new()
-		var occupied := []
-		for existing in orca_residents.values():
-			occupied.append(existing.placement_index)
-		while occupied.has(resident.placement_index):
-			resident.placement_index += 1
-		resident.placement_offset = Vector2((resident.placement_index % 5 - 2) * 36, int(resident.placement_index / 5.0) * 32)
-		_configure_resident_home(resident, expanded_map and not pending_existing_map)
-		var arrival := _resident_passage(resident.stroll_anchor, true)
-		if arrival.is_empty():
-			resident.free()
-			return
-		resident.position = arrival[0]
-		resident.zone_name = "hamlet"
-		resident.passage_phase = "arriving"
-		resident.passage_route = arrival
-		resident.passage_finished.connect(_on_resident_passage_finished.bind(key))
-		add_child(resident)
-		resident.ground_motion.connect(movement_dust.record_motion)
-		orca_residents[key] = resident
-	var resident = orca_residents[key]
-	if resident.passage_phase == "departing":
-		return
-	if resident.passage_phase in ["arriving", "relocating"]:
-		resident.passage_paused = false
-		resident.status_label.text = "임시 주민 · 입장 (게임)"
-		return
-	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing", "debugging", "planning"] and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
-	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "battle" if activity == "debugging" else "study" if activity == "planning" else "forest"
-	resident.set_foraging(confirmed_resource, interactions[resource_zone], path_graph, zone_ids[resource_zone], activity)
-	if confirmed_resource:
-		resident.zone_name = resource_zone
-		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 토벌 (게임)" if activity == "debugging" else "주민 · 독서 (게임)" if activity == "planning" else "주민 · 채집 (게임)"
-		return
-	var zone_name: String = "hamlet" if lifecycle == "waiting" or activity in ["unknown", "idle", "waiting_approval"] else STATE_ZONES[activity]
-	resident.status_label.text = "임시 주민 · " + ("조치 필요" if lifecycle == "waiting" else "상태 미확인" if activity == "unknown" else STATE_LABELS[STATES.find(activity)])
-	var neutral: bool = lifecycle == "running" and activity in ["unknown", "idle"]
-	if resident.greeting_active and neutral:
-		return
-	# Returning from a work zone uses the existing route before local strolling resumes.
-	if not neutral:
-		resident.set_strolling(false)
-	var indoor_return: bool = neutral and activity == "idle" and resident.home_index == 0 and expanded_map and not pending_existing_map and not registry.records[key].get("orcaRequiresAction", false)
-	if indoor_return:
-		resident.set_strolling(false)
-	resident.stroll_when_arrived = neutral and not indoor_return
-	if neutral and not indoor_return and resident.zone_name == "hamlet" and resident.route.is_empty() and resident.position.distance_to(resident.stroll_anchor) <= 70.0:
-		resident.set_strolling(true)
-	if resident.strolling:
-		return
-	var destination: Vector2 = resident.stroll_anchor if zone_name == "hamlet" else ZONES[zone_name] + resident.placement_offset
-	if resident.zone_name == zone_name and (not resident.route.is_empty() or resident.position.distance_to(destination) < 1.0):
-		return
-	resident.zone_name = zone_name
-	var destination_id: int = zone_ids[zone_name]
-	if zone_name == "hamlet" and resident.home_index >= 0:
-		destination_id = path_graph.get_closest_point(destination)
-	resident.route = path_graph.get_point_path(path_graph.get_closest_point(resident.position), destination_id)
-	resident.route.append(destination)
 
 
 func _release_orca_slot(key: String) -> void:
@@ -1714,8 +1414,8 @@ func _release_orca_slot(key: String) -> void:
 	district_rest.cancel_key(key)
 	if not orca_slots.has(key):
 		return
-	if resident_greeting.get("parent", "") == key:
-		_end_resident_greeting()
+	if resident_manager.resident_greeting.get("parent", "") == key:
+		resident_manager.end_resident_greeting()
 	var index: int = orca_slots[key]
 	if guest_visitors.momonga_encounter.get("index", -1) == index:
 		guest_visitors.end_momonga_encounter()
@@ -1766,9 +1466,9 @@ func _on_live_session(session: Dictionary) -> void:
 			if not STATE_ZONES.has(activity) or activity == "completed":
 				activity = "unknown"
 			if session.get("lastEvent") == "session_end" or lifecycle in ["completed", "failed", "interrupted"] or bool(session.get("connected", false)):
-				_update_orca_resident(key, lifecycle, activity)
+				resident_manager.update_orca_resident(key, lifecycle, activity)
 			else:
-				_disconnect_live_resident(key)
+				resident_manager.disconnect_live_resident(key)
 		_refresh_live_list()
 		_refresh_monitor()
 		return
@@ -1822,19 +1522,6 @@ func _on_live_session(session: Dictionary) -> void:
 	_refresh_monitor()
 
 
-func _disconnect_live_resident(key: String) -> void:
-	house_interior.exit(key)
-	riverside.cancel_key(key)
-	district_rest.cancel_key(key)
-	if not orca_residents.has(key):
-		return
-	orca_residents[key].passage_paused = true
-	orca_residents[key].set_foraging(false)
-	orca_residents[key].set_strolling(false)
-	orca_residents[key].route = PackedVector2Array()
-	orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
-
-
 func _on_bridge_connection(connected: bool) -> void:
 	if not connected:
 		restoration.observed.clear()
@@ -1846,7 +1533,7 @@ func _on_bridge_connection(connected: bool) -> void:
 		status_before_bridge_disconnect = ""
 	if not connected:
 		guest_visitors.end_momonga_encounter()
-		_end_resident_greeting()
+		resident_manager.end_resident_greeting()
 		if status_label.text != BRIDGE_DISCONNECTED_STATUS:
 			status_before_bridge_disconnect = status_label.text
 		orca_connection = "disconnected"
@@ -1856,13 +1543,13 @@ func _on_bridge_connection(connected: bool) -> void:
 			var orca_index: int = orca_slots[key]
 			controllers[orca_index].clear_assignment()
 			agent_labels[orca_index].text = String(agents[orca_index].behavior_profile.display_name)
-		for key in orca_residents:
+		for key in resident_manager.orca_residents:
 			house_interior.exit(key)
-			orca_residents[key].passage_paused = true
-			orca_residents[key].set_foraging(false)
-			orca_residents[key].set_strolling(false)
-			orca_residents[key].route = PackedVector2Array()
-			orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
+			resident_manager.orca_residents[key].passage_paused = true
+			resident_manager.orca_residents[key].set_foraging(false)
+			resident_manager.orca_residents[key].set_strolling(false)
+			resident_manager.orca_residents[key].route = PackedVector2Array()
+			resident_manager.orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
 		monitor_panel.set_orca_runs(orca_runs, orca_connection)
 		for key in live_records:
 			registry.mark_disconnected(key)
@@ -1880,7 +1567,7 @@ func _on_live_snapshot(active_keys: Array) -> void:
 	for key in live_records.keys():
 		if not active_keys.has(key):
 			registry.mark_disconnected(key)
-			_disconnect_live_resident(key)
+			resident_manager.disconnect_live_resident(key)
 	for key in live_sessions.keys():
 		if not active_keys.has(key):
 			var index: int = live_sessions[key]
@@ -1922,10 +1609,10 @@ func _release_live_session(key: String) -> void:
 
 func _actors_inside_existing() -> bool:
 	var bounds := Rect2(Vector2(16, 16), Vector2(WORLD_SIZE) - Vector2(32, 32))
-	for resident in orca_residents.values():
+	for resident in resident_manager.orca_residents.values():
 		if resident.home_index >= 0 or resident.passage_phase == "relocating":
 			return false
-	for actor in agents + orca_residents.values():
+	for actor in agents + resident_manager.orca_residents.values():
 		if not bounds.has_point(actor.position):
 			return false
 	return true
@@ -1942,11 +1629,11 @@ func set_map_comparison(expanded: bool, persist_choice: bool = false) -> void:
 	pending_existing_map = false
 	if expanded == expanded_map:
 		if expanded:
-			_relocate_resident_homes(true)
+			resident_manager.relocate_resident_homes(true)
 		return
 	if not expanded and (not district_rest.visit.is_empty() or not _actors_inside_existing()):
 		pending_existing_map = true
-		_relocate_resident_homes(false)
+		resident_manager.relocate_resident_homes(false)
 		if not district_rest.visit.is_empty():
 			if not Rect2(Vector2(16, 16), Vector2(WORLD_SIZE) - Vector2(32, 32)).has_point(district_rest.visit.origin):
 				district_rest.visit.origin = ZONES.east_trail
@@ -1959,15 +1646,15 @@ func set_map_comparison(expanded: bool, persist_choice: bool = false) -> void:
 
 func _return_outside_actors() -> void:
 	var bounds := Rect2(Vector2(16, 16), Vector2(WORLD_SIZE) - Vector2(32, 32))
-	for actor in agents + orca_residents.values():
+	for actor in agents + resident_manager.orca_residents.values():
 		if actor == district_rest.visit.get("actor") or bounds.has_point(actor.position):
 			continue
-		if actor in orca_residents.values() and registry.records.get(orca_residents.find_key(actor), {}).get("connectionStatus") != "connected":
+		if actor in resident_manager.orca_residents.values() and registry.records.get(resident_manager.orca_residents.find_key(actor), {}).get("connectionStatus") != "connected":
 			continue # Disconnected residents stay frozen; shrink waits for reconnection.
 		# Preserve an ongoing walk home, including real resident departures.
 		if not actor.route.is_empty() and bounds.has_point(actor.route[-1]):
 			continue
-		if actor in orca_residents.values() and not actor.passage_phase.is_empty():
+		if actor in resident_manager.orca_residents.values() and not actor.passage_phase.is_empty():
 			continue
 		var route := path_graph.get_point_path(path_graph.get_closest_point(actor.position), zone_ids.east_trail)
 		if actor is CharacterBody2D:
@@ -1996,7 +1683,7 @@ func _apply_map_comparison(expanded: bool) -> void:
 	_setup_paths()
 	_setup_navigation()
 	if expanded:
-		_relocate_resident_homes(true)
+		resident_manager.relocate_resident_homes(true)
 	get_node("VillageArt").configure(ZONES, paths, world_size)
 	district_rest.visible = expanded
 	camera.limit_right = world_size.x

@@ -82,7 +82,7 @@ func _run() -> void:
 	workers.append(child)
 	run = {"id": "task74_exam_fixture", "workers": workers}
 	snapshot()
-	resident = world.orca_residents[KEY]
+	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(gui)
 	# Entry uses the existing road passage without teleporting.
 	await capture("road-entry")
@@ -126,14 +126,14 @@ func _run() -> void:
 	var sibling := {"dispatchId": "exam_sibling", "parentDispatchId": "exam_parent", "workerState": "ready", "activity": "testing"}
 	workers.append(sibling)
 	snapshot()
-	var other = world.orca_residents["orca:exam_sibling"]
+	var other = world.resident_manager.orca_residents["orca:exam_sibling"]
 	other.set_process(false)
 	for _tick in range(1000):
 		if other.passage_phase.is_empty():
 			break
 		other._process(0.1)
 	check(other.foraging_point != null and other.foraging_point != seat and not owners.has(other.foraging_point), "two residents and three cast use separate seats")
-	world._remove_resident("orca:exam_sibling")
+	world.resident_manager.remove_resident("orca:exam_sibling")
 	workers.erase(sibling)
 	# Activity interruption returns along the existing home route.
 	child.activity = "unknown"
@@ -194,16 +194,16 @@ func _run() -> void:
 	check(resident.passage_phase == "departing" and world.registry.records[KEY].currentActivity == "testing", "success uses existing exit and retains observed activity")
 	await capture("exit")
 	for _tick in range(1000):
-		if not world.orca_residents.has(KEY):
+		if not world.resident_manager.orca_residents.has(KEY):
 			break
 		await advance(0.1)
-	check(not world.orca_residents.has(KEY), "completion walks out and removes resident")
+	check(not world.resident_manager.orca_residents.has(KEY), "completion walks out and removes resident")
 	for terminal in ["failed", "cancelled", "remove"]:
 		child.dispatchId = "exam_" + terminal
 		child.outcome = "in_progress"
 		snapshot()
 		var key: String = "orca:" + child.dispatchId
-		resident = world.orca_residents[key]
+		resident = world.resident_manager.orca_residents[key]
 		resident.set_process(false)
 		for _tick in range(1000):
 			if resident.passage_phase.is_empty():
@@ -212,11 +212,11 @@ func _run() -> void:
 		seat = resident.foraging_point
 		check(seat != null, "terminal fixture reserves")
 		if terminal == "remove":
-			world._remove_resident(key)
+			world.resident_manager.remove_resident(key)
 		else:
 			child.outcome = terminal
 			snapshot()
 		await process_frame
-		check(not world.orca_residents.has(key) and seat.reserved_by == -1 and seat.work_tween == null, "terminal/removal releases seat")
+		check(not world.resident_manager.orca_residents.has(key) and seat.reserved_by == -1 and seat.work_tween == null, "terminal/removal releases seat")
 	print("TASK74 " + ("GUI" if gui else "HEADLESS") + " PASS checks=" + str(checks) + " Fixture; nested Orca Live NOT_TESTED")
 	quit(0)

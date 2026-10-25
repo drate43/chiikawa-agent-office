@@ -21,6 +21,7 @@
 | `guest_visitors.gd` | 쿠리만쥬 휴식 게스트, 시사·모몽가 방문 데모, 치이카와 만남(`tick_momonga_encounter`)과 이름표·대사 겹침 처리 | 자식 Node, 월드가 `_process`·`update_momonga_speech_labels()` 호출 |
 | `mock_demo.gd` | 컨트롤 패널의 Mock 소셜 데모·마을 작업 시연(`mock_demo_*`, Esc 중단), 자동 Mock 시나리오 순환(`scenario_remaining`) | 자식 Node, 월드가 `_process`·`tick_scenario`·Esc 입력 전달 |
 | `social_director.gd` | 소셜 장면(`start_social`·`tick_social`·`advance_social`·`end_social`·`social_available`)과 `social_scene`·`social_cooldown`·`social_seen_runs`·`social_success_pending`·`social_tweens`. 이름표 `social_effects`는 방문객·주민 인사와 공유해 월드에 둠 | 자식 Node, 월드가 `_process`에서 `tick_social` 호출 |
+| `resident_manager.gd` | 임시 주민 생성·갱신·제거(`update_orca_resident`·`remove_resident`), 입퇴장 경로(`resident_passage`), 주거지 배치(`configure_resident_home`·`relocate_resident_homes`), 부모 인사(`tick_resident_greeting` 등), 연결 끊김 정지(`disconnect_live_resident`)와 `orca_residents`·`resident_greeting`·`resident_greeting_seen`. 누가 주민인지 정하는 스냅샷 해석(`_on_orca_snapshot`의 `worldRole`·부모 매칭, `_on_live_session`)은 에이전트 슬롯 분리 전까지 월드에 둠 | 자식 Node, 월드가 `_process`에서 `tick_resident_greeting`·`relocate_resident_homes` 호출 |
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
@@ -36,4 +37,3 @@
 | 예정 모듈 | 옮길 대상(현재 `village_world.gd`) |
 | --- | --- |
 | 에이전트 슬롯 | `_on_live_session`, `_on_orca_snapshot`의 슬롯 배정, `_release_orca_slot`, `_release_live_session`, `orca_slots`·`live_sessions`·`orca_completion_elapsed` |
-| 임시 주민 | `_update_orca_resident`, `_remove_resident`, `_resident_passage`, 주민 집 배치, 인사(`_tick_resident_greeting` 등), `orca_residents` |

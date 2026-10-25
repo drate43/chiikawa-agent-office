@@ -2,7 +2,7 @@
 
 확인된 조사 활동의 임시 주민이 숲까지 걷고 기존 수풀을 예약해 채집하도록 연결했습니다. 주민의 작은 몸 움직임과 수풀 반응은 게임 연출이며, AI 진행률·도구 결과·성공을 만들지 않아요.
 
-동작 조건의 원본은 [`village_world.gd`의 `_update_orca_resident`](../godot/scripts/village_world.gd)에 있어요. 기존 부모 관계 검증으로 주민이 된 세션 중 연결된 실행 상태의 `researching`만 채집하며, 조치 요청이 있으면 중단합니다. `unknown`은 기존 중립 산책·인사로 돌아갑니다.
+동작 조건의 원본은 [`resident_manager.gd`의 `update_orca_resident`](../godot/scripts/resident_manager.gd)에 있어요. 기존 부모 관계 검증으로 주민이 된 세션 중 연결된 실행 상태의 `researching`만 채집하며, 조치 요청이 있으면 중단합니다. `unknown`은 기존 중립 산책·인사로 돌아갑니다.
 
 [`temporary_resident.gd`의 `set_foraging`](../godot/scripts/temporary_resident.gd)는 주민 인스턴스 ID로 기존 수풀의 `reserve/start_work/release`를 호출합니다. 주인공 슬롯이나 다른 예약을 가져오지 않으며, 게임 한 주기 뒤 3초 쉬고 빈 수풀이 없으면 1초 간격으로 다시 확인해요. 소모·재생 규칙은 [`interaction_object.gd`](../godot/scripts/interaction_object.gd)가 원본이며 변경하지 않았습니다. 중복 스냅샷은 이동·예약·트윈을 재시작하지 않아요. 이 예약 루프를 재사용하는 Orca 주민의 coding 연결은 [Task66](TASK66_RESIDENT_WEEDING.md)을 참조하세요.
 

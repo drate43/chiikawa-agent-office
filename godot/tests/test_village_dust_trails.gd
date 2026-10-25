@@ -33,8 +33,8 @@ func _run() -> void:
 		await physics_frame
 	world.set_process(false)
 	world._on_orca_snapshot([run], "connected")
-	world._end_resident_greeting()
-	resident = world.orca_residents[KEY]
+	world.resident_manager.end_resident_greeting()
+	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(false)
 	while resident.passage_phase == "arriving":
 		resident._process(0.1)
@@ -156,7 +156,7 @@ func _headless_run() -> void:
 	dust._process(0.01)
 	for puff in dust.puffs:
 		_check(puff.owner != resident.get_instance_id(), "terminal departure residue")
-	_check(not world.orca_residents.has(KEY), "terminal resident retained")
+	_check(not world.resident_manager.orca_residents.has(KEY), "terminal resident retained")
 	dust._process(3.1)
 	_check(dust.puffs.is_empty() and dust.strides.is_empty(), "final residue/owner records")
 
@@ -212,11 +212,11 @@ func _gui_run() -> void:
 	world._on_orca_snapshot([run], "connected")
 	for frame in range(900):
 		await physics_frame
-		if not world.orca_residents.has(KEY):
+		if not world.resident_manager.orca_residents.has(KEY):
 			break
 		if frame == 40:
 			await _capture("departure")
-	_check(not world.orca_residents.has(KEY), "GUI departure did not finish")
+	_check(not world.resident_manager.orca_residents.has(KEY), "GUI departure did not finish")
 	await process_frame
 	_check(dust.puffs.is_empty(), "GUI departure residue")
 	await _capture("departed")

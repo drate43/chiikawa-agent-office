@@ -41,8 +41,8 @@ func eligible(key: String) -> bool:
 	var record: Dictionary = world.registry.records.get(key, {})
 	if record.get("connectionStatus") != "connected" or record.get("orcaRequiresAction", false) or record.get("lastEvent") == "session_end":
 		return false
-	if world.orca_residents.has(key):
-		var resident = world.orca_residents[key]
+	if world.resident_manager.orca_residents.has(key):
+		var resident = world.resident_manager.orca_residents[key]
 		if owns(key) and visit.get("resident_meal", false) and not _resident_pantry_allowed(key):
 			return false
 		# Free residents may wander while activity is unknown; this does not infer Idle.
@@ -56,10 +56,10 @@ func eligible(key: String) -> bool:
 
 
 func start(key: String) -> bool:
-	if not visit.is_empty() or not eligible(key) or not world.social_director.social_scene.is_empty() or not world.resident_greeting.is_empty() or not world.guest_visitors.momonga_encounter.is_empty() or not world.mock_demo.mock_demo_phase.is_empty():
+	if not visit.is_empty() or not eligible(key) or not world.social_director.social_scene.is_empty() or not world.resident_manager.resident_greeting.is_empty() or not world.guest_visitors.momonga_encounter.is_empty() or not world.mock_demo.mock_demo_phase.is_empty():
 		return false
 	var index: int = world.actor_keys.find(key)
-	var actor = world.orca_residents[key] if world.orca_residents.has(key) else world.agents[index]
+	var actor = world.resident_manager.orca_residents[key] if world.resident_manager.orca_residents.has(key) else world.agents[index]
 	if is_rest_place and not rest_point.reserve(actor.get_instance_id(), "idle"):
 		return false
 	if index >= 0:
@@ -131,7 +131,7 @@ func cancel(resume: bool = false) -> void:
 				world._route_agent_state(previous.index, "idle")
 		elif resume and eligible(previous.key):
 			var record: Dictionary = world.registry.records[previous.key]
-			world._update_orca_resident(previous.key, record.lifecycle, record.currentActivity)
+			world.resident_manager.update_orca_resident(previous.key, record.lifecycle, record.currentActivity)
 	water_phase = 0.0
 	queue_redraw()
 
@@ -149,10 +149,10 @@ func _pantry_allowed(index: int) -> bool:
 
 # Registry worldRole is assigned only after the existing same-Run parent check.
 func _resident_pantry_allowed(key: String) -> bool:
-	if not is_rest_place or not world.expanded_map or world.pending_existing_map or not world.restoration.is_open() or not world.orca_residents.has(key):
+	if not is_rest_place or not world.expanded_map or world.pending_existing_map or not world.restoration.is_open() or not world.resident_manager.orca_residents.has(key):
 		return false
 	var record: Dictionary = world.registry.records.get(key, {})
-	var resident = world.orca_residents[key]
+	var resident = world.resident_manager.orca_residents[key]
 	return record.get("provider") == "orca" and record.get("worldRole") == "resident" and not String(record.get("runId", "")).is_empty() and not String(record.get("parentAgentId", "")).is_empty() and record.get("currentActivity") == "idle" and record.get("lifecycle") == "running" and record.get("connectionStatus") == "connected" and not record.get("orcaRequiresAction", false) and resident.home_index >= 0 and (owns(key) or (resident.zone_name == "hamlet" and resident.position.distance_to(resident.stroll_anchor) <= 70.0))
 
 
@@ -212,7 +212,7 @@ func _process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
 	if visit.is_empty():
 		var available := false
-		for key in world.actor_keys + world.orca_residents.keys():
+		for key in world.actor_keys + world.resident_manager.orca_residents.keys():
 			if eligible(key):
 				available = true
 				break
@@ -222,7 +222,7 @@ func _process(delta: float) -> void:
 		if cooldown > 0.0:
 			return
 		var keys: Array = world.actor_keys.duplicate()
-		keys.append_array(world.orca_residents.keys())
+		keys.append_array(world.resident_manager.orca_residents.keys())
 		# Let another free visitor use the single point before repeating.
 		keys.erase(last_key)
 		keys.append(last_key)

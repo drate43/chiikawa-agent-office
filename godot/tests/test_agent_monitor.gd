@@ -82,12 +82,12 @@ func _run() -> void:
 	child.state = "researching"
 	world._on_live_session(parent)
 	world._on_live_session(child)
-	if not world.live_sessions.has(parent.key) or world.live_sessions.has(child.key) or not world.orca_residents.has(child.key):
+	if not world.live_sessions.has(parent.key) or world.live_sessions.has(child.key) or not world.resident_manager.orca_residents.has(child.key):
 		_fail("Parent/child sessions missing")
 		return
-	var count: int = world.orca_residents.size()
+	var count: int = world.resident_manager.orca_residents.size()
 	world._on_live_session(child)
-	if world.orca_residents.size() != count or world.registry.recent(child.key).size() != 1:
+	if world.resident_manager.orca_residents.size() != count or world.registry.recent(child.key).size() != 1:
 		_fail("Duplicate child session or event")
 		return
 	world.monitor_panel.show_agent(child.key)
@@ -141,7 +141,7 @@ func _run() -> void:
 		_fail("Out-of-order event or tool failure became whole-task failure")
 		return
 	world._on_bridge_connection(false)
-	if world.registry.status(child.key) != "disconnected" or not world.orca_residents.has(child.key):
+	if world.registry.status(child.key) != "disconnected" or not world.resident_manager.orca_residents.has(child.key):
 		_fail("Disconnected actor was removed")
 		return
 	var restored := updated.duplicate(true)
@@ -170,20 +170,20 @@ func _run() -> void:
 	ended.connectionStatus = "disconnected"
 	world._on_live_session(ended)
 	# Explicit session_end now walks to the gate (TASK68); retain the record.
-	if not world.orca_residents.has(child.key) or world.orca_residents[child.key].passage_phase != "departing":
+	if not world.resident_manager.orca_residents.has(child.key) or world.resident_manager.orca_residents[child.key].passage_phase != "departing":
 		_fail("Ended child did not begin its confirmed departure")
 		return
-	var departing = world.orca_residents[child.key]
+	var departing = world.resident_manager.orca_residents[child.key]
 	departing.set_process(false)
 	for _tick in range(1000):
-		if not world.orca_residents.has(child.key):
+		if not world.resident_manager.orca_residents.has(child.key):
 			break
 		var before: Vector2 = departing.position
 		departing._process(0.1)
 		if departing.position.distance_to(before) > 10.51:
 			_fail("Ended child exceeded natural departure speed")
 			return
-	if world.registry.status(child.key) != "disconnected" or world.orca_residents.has(child.key) or not world.live_sessions.has(parent.key):
+	if world.registry.status(child.key) != "disconnected" or world.resident_manager.orca_residents.has(child.key) or not world.live_sessions.has(parent.key):
 		_fail("Ended child did not leave with retained record and parent actor")
 		return
 	var history_record := parent.duplicate(true)

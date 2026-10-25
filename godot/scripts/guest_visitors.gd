@@ -158,7 +158,7 @@ func momonga_encounter_available(index: int = 0) -> bool:
 		return false
 	if not momonga_encounter.is_empty() and momonga_encounter.get("key") != key:
 		return false
-	if not world.social_director.social_scene.is_empty() or not world.resident_greeting.is_empty() or not world.mock_demo.mock_demo_phase.is_empty():
+	if not world.social_director.social_scene.is_empty() or not world.resident_manager.resident_greeting.is_empty() or not world.mock_demo.mock_demo_phase.is_empty():
 		return false
 	if controller.agent_activity not in ["idle", "unknown"] or not controller.pending_activity.is_empty() or controller.behavior_state != "Resting" or actor.task_state != "idle":
 		return false
@@ -284,7 +284,7 @@ func update_momonga_speech_labels() -> void:
 	for guest in [rest_guest, momonga_guest, shisa_guest]:
 		if is_instance_valid(guest) and not guest.is_queued_for_deletion():
 			labels.append(guest.get_node("GuestLabel"))
-	for resident in world.orca_residents.values():
+	for resident in world.resident_manager.orca_residents.values():
 		labels.append(resident.status_label)
 		labels.append(resident.greeting_label)
 	for label in labels:

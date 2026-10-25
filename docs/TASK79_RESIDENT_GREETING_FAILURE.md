@@ -16,7 +16,7 @@ Godot `4.7.2.stable.official.ed1daf0bf`, 격리 포트 `19781`, 고정 60FPS로 
 | 예약 | `home_index=-1`, `foraging_point=null` |
 | 부모 | `Resting`, `route=[]`, 확인된 같은 Run의 부모 |
 | 관측 상태 | 부모·자식 모두 `running / connected / unknown`, 자식 `eventSequence=1` |
-| 인사 관계 검사 | `_resident_greeting_available=true` |
+| 인사 관계 검사 | `resident_manager.resident_greeting_available=true` |
 
 `TemporaryResident._advance_movement`는 `passage_route`를 먼저 이동합니다. 기존 테스트는 두 번의 합성 0.1초 이동 뒤 산책용 `route`가 비었다는 이유로 기다림을 끝냈어요. 아직 `strolling=false`이므로 인사 시작 조건을 만족하지 못합니다. 실제 값과 이동 완료 후 PASS를 근거로 **오래된 테스트의 입장 전제**를 원인으로 판정했습니다. 비동기 스케줄 지연이나 런타임 인사 결함은 이번 재현에서 확인되지 않았어요.
 

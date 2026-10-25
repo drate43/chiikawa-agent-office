@@ -164,7 +164,7 @@ func _run() -> void:
 	var run := {"id": "rest-resident", "workers": [_worker("rest-parent"), _worker("rest-child")]}
 	run.workers[1].parentDispatchId = "rest-parent"
 	world._on_orca_snapshot([run], "connected")
-	var resident = world.orca_residents["orca:rest-child"]
+	var resident = world.resident_manager.orca_residents["orca:rest-child"]
 	for frame in range(1800):
 		await physics_frame
 		if resident.passage_phase.is_empty(): break

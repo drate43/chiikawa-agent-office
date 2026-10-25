@@ -202,7 +202,7 @@ func _run() -> void:
 	var run := {"id": "river-run", "workers": [{"dispatchId": "river-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
 	world._on_orca_snapshot([run], "connected")
 	var key := "orca:river-child"
-	var resident = world.orca_residents[key]
+	var resident = world.resident_manager.orca_residents[key]
 	for frame in range(1200):
 		await physics_frame
 		if resident.passage_phase.is_empty():
@@ -220,7 +220,7 @@ func _run() -> void:
 	world._on_orca_snapshot([run], "disconnected")
 	_check(world.district_rest.visit.is_empty() and resident.route.is_empty(), "disconnect releases/freezes")
 	world._on_orca_snapshot([run], "connected")
-	_check(world.orca_residents[key] == resident and world.district_rest.start(key), "same resident reconnects safely")
+	_check(world.resident_manager.orca_residents[key] == resident and world.district_rest.start(key), "same resident reconnects safely")
 	child.activity = "coding"
 	world._on_orca_snapshot([run], "connected")
 	_check(world.district_rest.visit.is_empty() and resident.foraging_enabled, "work interrupts and hands movement back")

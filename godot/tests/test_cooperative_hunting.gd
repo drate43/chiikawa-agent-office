@@ -109,7 +109,7 @@ func _run() -> void:
 	snapshot()
 	# Hold the neutral fixture actor here while the resident enters; no teleport.
 	world.controllers[0].clear_assignment()
-	var resident = world.orca_residents["orca:coop_child"]
+	var resident = world.resident_manager.orca_residents["orca:coop_child"]
 	await capture("resident-road-entry")
 	for _i in range(9000):
 		if resident.foraging_point != null:

@@ -44,7 +44,7 @@ func _run() -> void:
 		await _gui()
 		return
 	_snapshot()
-	var resident = world.orca_residents[KEY]
+	var resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(false)
 	_expect(world.ZONE_INFO.hamlet.entryPoints.has(resident.position), "Resident did not spawn at existing entrance")
 	_expect(resident.passage_phase == "arriving" and not resident.strolling and not resident.foraging_enabled, "Arrival did not take visual priority")
@@ -52,14 +52,14 @@ func _run() -> void:
 	var observed: Dictionary = world.registry.records[KEY].duplicate(true)
 	var passage: PackedVector2Array = resident.passage_route.duplicate()
 	_snapshot()
-	_expect(world.orca_residents[KEY] == resident and resident.passage_route == passage, "Duplicate snapshot restarted arrival")
+	_expect(world.resident_manager.orca_residents[KEY] == resident and resident.passage_route == passage, "Duplicate snapshot restarted arrival")
 	resident._process(0.2)
 	var frozen: Vector2 = resident.position
 	world._on_orca_snapshot([], "disconnected")
 	resident._process(10.0)
 	_expect(resident.position == frozen and resident.passage_paused, "Disconnect did not freeze arrival")
 	_snapshot()
-	_expect(world.orca_residents[KEY] == resident and not resident.passage_paused, "Reconnect duplicated resident")
+	_expect(world.resident_manager.orca_residents[KEY] == resident and not resident.passage_paused, "Reconnect duplicated resident")
 	_walk(resident, "arriving")
 	_expect(resident.position == resident.stroll_anchor and resident.strolling, "Arrival did not resume existing stroll")
 	_expect(world.registry.records[KEY].currentActivity == observed.currentActivity and world.registry.records[KEY].lifecycle == "running", "Visual arrival changed observed activity/outcome")
@@ -75,7 +75,7 @@ func _run() -> void:
 	_expect(point != null and resident.forage_tween != null, "Existing work was not reached naturally")
 	child.outcome = "succeeded"
 	_snapshot()
-	_expect(world.registry.status(KEY) == "completed" and world.orca_residents.has(KEY), "Success disappeared before walking out")
+	_expect(world.registry.status(KEY) == "completed" and world.resident_manager.orca_residents.has(KEY), "Success disappeared before walking out")
 	_expect(resident.passage_phase == "departing" and point.reserved_by == -1 and resident.forage_tween == null and resident.body_offset == Vector2.ZERO, "Departure did not tidy work")
 	passage = resident.passage_route.duplicate()
 	_snapshot()
@@ -86,29 +86,29 @@ func _run() -> void:
 	_expect(resident.position == frozen, "Bridge outage did not freeze exit")
 	_snapshot()
 	_walk(resident, "departing")
-	_expect(not world.orca_residents.has(KEY), "Completed exit retained resident")
+	_expect(not world.resident_manager.orca_residents.has(KEY), "Completed exit retained resident")
 	_snapshot()
-	_expect(not world.orca_residents.has(KEY), "Terminal duplicate respawned resident")
+	_expect(not world.resident_manager.orca_residents.has(KEY), "Terminal duplicate respawned resident")
 	# Fail/cancel retain existing immediate removal policy, even during entry.
 	for outcome in ["failed", "cancelled"]:
 		child.dispatchId = "task68_" + outcome
 		child.outcome = "in_progress"
 		_snapshot()
 		var key: String = "orca:" + child.dispatchId
-		var visitor = world.orca_residents[key]
+		var visitor = world.resident_manager.orca_residents[key]
 		visitor.set_process(false)
 		child.outcome = outcome
 		_snapshot()
-		_expect(not world.orca_residents.has(key), "Failure/cancel policy changed")
+		_expect(not world.resident_manager.orca_residents.has(key), "Failure/cancel policy changed")
 	# Unrelated provider session ID and unknown parent cannot prove child identity.
 	var unrelated := {"dispatchId": "task68_unrelated", "sessionId": "task68_parent", "parentDispatchId": "missing", "workerState": "ready"}
 	run.workers.append(unrelated)
 	_snapshot()
-	_expect(not world.orca_residents.has("orca:task68_unrelated"), "Guessed provider/parent relationship")
+	_expect(not world.resident_manager.orca_residents.has("orca:task68_unrelated"), "Guessed provider/parent relationship")
 	# Claude explicit session_end is terminal departure, never successful completion.
 	var session := {"key": "claude:task68", "provider": "claude", "agentId": "child68", "parentAgentId": "parent68", "sessionId": "task68", "eventSequence": 1, "currentActivity": "researching", "state": "researching", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "tool_started"}
 	world._on_live_session(session.duplicate(true))
-	var claude = world.orca_residents[session.key]
+	var claude = world.resident_manager.orca_residents[session.key]
 	claude.set_process(false)
 	_expect(not claude.foraging_enabled, "Work stole arrival movement")
 	_walk(claude, "arriving")
@@ -122,30 +122,30 @@ func _run() -> void:
 	_expect(claude.passage_phase == "departing" and world.registry.status(session.key) != "completed", "Claude end invented success")
 	_walk(claude, "departing")
 	world._on_live_session(session.duplicate(true))
-	_expect(not world.orca_residents.has(session.key), "Claude duplicate end respawned")
+	_expect(not world.resident_manager.orca_residents.has(session.key), "Claude duplicate end respawned")
 	# Both existing entrances blocked: do not cross their obstacle clearance.
 	child.dispatchId = "task68_blocked"
 	child.outcome = "in_progress"
 	_snapshot()
-	var blocked = world.orca_residents["orca:task68_blocked"]
+	var blocked = world.resident_manager.orca_residents["orca:task68_blocked"]
 	blocked.set_process(false)
 	var obstacles = world.blocking_props.duplicate()
 	for entry in world.ZONE_INFO.hamlet.entryPoints:
 		world.blocking_props.append(entry)
 	child.outcome = "succeeded"
 	_snapshot()
-	_expect(not world.orca_residents.has("orca:task68_blocked"), "Blocked exits did not remove immediately")
+	_expect(not world.resident_manager.orca_residents.has("orca:task68_blocked"), "Blocked exits did not remove immediately")
 	world.blocking_props.assign(obstacles)
 	# No safe route: remove immediately instead of crossing a blocked/absent path.
 	child.dispatchId = "task68_unsafe"
 	child.outcome = "in_progress"
 	_snapshot()
-	var unsafe = world.orca_residents["orca:task68_unsafe"]
+	var unsafe = world.resident_manager.orca_residents["orca:task68_unsafe"]
 	unsafe.set_process(false)
 	world.path_graph.clear()
 	child.outcome = "succeeded"
 	_snapshot()
-	_expect(not world.orca_residents.has("orca:task68_unsafe"), "Missing safe exit did not remove immediately")
+	_expect(not world.resident_manager.orca_residents.has("orca:task68_unsafe"), "Missing safe exit did not remove immediately")
 	print("TASK68 HEADLESS ", "PASS" if failures == 0 else "FAIL", ": Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED")
 	quit(0 if failures == 0 else 1)
 
@@ -163,7 +163,7 @@ func _gui() -> void:
 	label.add_theme_color_override("font_color", Color.BLACK)
 	overlay.add_child(label)
 	_snapshot()
-	var resident = world.orca_residents[KEY]
+	var resident = world.resident_manager.orca_residents[KEY]
 	world.camera.zoom = Vector2.ONE * 1.5
 	world.camera.global_position = Vector2(1700, 540)
 	world.camera.force_update_scroll()
@@ -199,14 +199,14 @@ func _gui() -> void:
 	var captured_exit := false
 	for _frame in range(7200):
 		await physics_frame
-		if not world.orca_residents.has(KEY):
+		if not world.resident_manager.orca_residents.has(KEY):
 			break
 		world.camera.global_position = resident.position + Vector2(0, -45)
 		world.camera.force_update_scroll()
 		if not captured_exit and resident.position.distance_to(Vector2(1600, 565)) < 110.0:
 			await _capture("exit-walk")
 			captured_exit = true
-	_expect(captured_exit and not world.orca_residents.has(KEY), "GUI exit did not finish")
+	_expect(captured_exit and not world.resident_manager.orca_residents.has(KEY), "GUI exit did not finish")
 	await _capture("removed")
 	print("TASK68 GUI ", "PASS" if failures == 0 else "FAIL", ": actual separate 900x600 window, same continuous Fixture enter/arrive/work/tidy/exit/remove; Live NOT_TESTED")
 	quit(0 if failures == 0 else 1)

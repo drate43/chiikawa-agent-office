@@ -39,7 +39,7 @@ func camera_world_rect() -> Rect2:
 
 func actor_points(residents: bool = false) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	var actors: Array = world.orca_residents.values() if residents else world.agents
+	var actors: Array = world.resident_manager.orca_residents.values() if residents else world.agents
 	var bounds := Rect2(Vector2.ZERO, Vector2(world.world_size))
 	for actor in actors:
 		if is_instance_valid(actor) and not actor.is_queued_for_deletion() and actor.is_inside_tree() and actor.is_visible_in_tree() and bounds.has_point(actor.global_position):

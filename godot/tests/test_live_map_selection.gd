@@ -138,7 +138,7 @@ func _run() -> void:
 	var child := {"dispatchId": "task72-child", "parentDispatchId": "task72-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "task72-fixture", "workers": [{"dispatchId": "task72-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
 	world._on_orca_snapshot([run], "connected")
-	var resident = world.orca_residents["orca:task72-child"]
+	var resident = world.resident_manager.orca_residents["orca:task72-child"]
 	for frame in range(1200):
 		await physics_frame
 		if resident.passage_phase.is_empty(): break
@@ -169,7 +169,7 @@ func _run() -> void:
 	_check(world.district_rest.rest_point.reserved_by == -1, "switch releases reservation")
 	_check(world.registry.records["codex:district"].taskProgress == progress, "map selection creates no worker progress")
 	_check(world.paths.size() == 15 and world.camera.limit_right == 2560, "base graph/camera restored")
-	world._end_resident_greeting() # End unrelated greeting fixture before the next isolated case.
+	world.resident_manager.end_resident_greeting() # End unrelated greeting fixture before the next isolated case.
 	# A visit whose origin is already outside must still find a safe home.
 	world.set_map_comparison(true)
 	actor.position = world.ZONES.outer_living # Explicit edge-case fixture only.
@@ -214,7 +214,7 @@ func _run() -> void:
 	_check(resident.passage_phase == "departing", "selected map uses real departure")
 	for frame in range(1200):
 		await physics_frame
-		if not world.orca_residents.has("orca:task72-child"): break
-	_check(not world.orca_residents.has("orca:task72-child"), "resident walks out and is removed")
+		if not world.resident_manager.orca_residents.has("orca:task72-child"): break
+	_check(not world.resident_manager.orca_residents.has("orca:task72-child"), "resident walks out and is removed")
 	print("TASK72 WRITE PASS: ", checks, "; PID=", OS.get_process_id(), "; GUI=", gui, "; Fixture in Live mode; real Live E2E left to coordinator")
 	quit(1 if failed else 0)

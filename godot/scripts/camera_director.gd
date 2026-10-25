@@ -33,7 +33,7 @@ func _process(delta: float) -> void:
 		update_group_camera(delta)
 	update_companion_indicators()
 	if not world.house_interior.room.visible and follow_selected and not world.agents.is_empty() and (focus_tween == null or not focus_tween.is_running()):
-		camera.global_position = world.orca_residents[world.monitor_panel.selected_key].global_position if world.orca_residents.has(world.monitor_panel.selected_key) else world.agents[world.selected_agent].global_position
+		camera.global_position = world.resident_manager.orca_residents[world.monitor_panel.selected_key].global_position if world.resident_manager.orca_residents.has(world.monitor_panel.selected_key) else world.agents[world.selected_agent].global_position
 
 
 # Returns true when the event is a camera input; the world then stops handling it.
@@ -129,11 +129,11 @@ func quick_focus(key: String) -> void:
 	if index >= 0:
 		focus_tween = create_tween()
 		focus_tween.tween_property(world.camera, "global_position", world.agents[index].global_position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	elif world.orca_residents.has(key):
+	elif world.resident_manager.orca_residents.has(key):
 		follow_selected = false
 		world.monitor_panel.follow_button.set_pressed_no_signal(false)
 		focus_tween = create_tween()
-		focus_tween.tween_property(world.camera, "global_position", world.orca_residents[key].global_position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		focus_tween.tween_property(world.camera, "global_position", world.resident_manager.orca_residents[key].global_position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	elif follow_selected:
 		follow_selected = false
 		world.monitor_panel.follow_button.set_pressed_no_signal(false)

@@ -19,7 +19,7 @@ func _run() -> void:
 		await create_timer(0.05).timeout
 		for key in world.live_records:
 			var record: Dictionary = world.live_records[key]
-			if record.get("provider") == "claude" and not String(record.get("agentId", "")).is_empty() and not String(record.get("parentAgentId", "")).is_empty() and world.orca_residents.has(key):
+			if record.get("provider") == "claude" and not String(record.get("agentId", "")).is_empty() and not String(record.get("parentAgentId", "")).is_empty() and world.resident_manager.orca_residents.has(key):
 				child_key = key
 				break
 		if not child_key.is_empty():
@@ -34,7 +34,7 @@ func _run() -> void:
 		push_error("CLAUDE LIVE CHILD FAIL: parent/child slot allocation")
 		quit(1)
 		return
-	world.camera.global_position = world.orca_residents[child_key].global_position + Vector2(120, 0)
+	world.camera.global_position = world.resident_manager.orca_residents[child_key].global_position + Vector2(120, 0)
 	world.camera.zoom = Vector2.ONE * 1.45
 	world.camera.force_update_scroll()
 	world.monitor_panel.show_agent(child_key)
@@ -47,9 +47,9 @@ func _run() -> void:
 	print("CLAUDE LIVE CHILD START: %s parent=%s capture=%s" % [child_key, parent_key, START_CAPTURE])
 	while Time.get_ticks_msec() < deadline:
 		await create_timer(0.05).timeout
-		if not world.orca_residents.has(child_key) and String(world.live_records.get(child_key, {}).get("lastEvent", "")) == "session_end":
+		if not world.resident_manager.orca_residents.has(child_key) and String(world.live_records.get(child_key, {}).get("lastEvent", "")) == "session_end":
 			break
-	if world.orca_residents.has(child_key) or String(world.live_records.get(child_key, {}).get("lastEvent", "")) != "session_end" or world.registry.status(child_key) == "completed":
+	if world.resident_manager.orca_residents.has(child_key) or String(world.live_records.get(child_key, {}).get("lastEvent", "")) != "session_end" or world.registry.status(child_key) == "completed":
 		push_error("CLAUDE LIVE CHILD FAIL: stop missing or inferred success")
 		quit(1)
 		return

@@ -107,18 +107,18 @@ func _run() -> void:
 	_check(not world.expanded_map, "isolated preference starts base")
 	world.set_map_comparison(true)
 	_snapshot()
-	var a = world.orca_residents[A]
-	var b = world.orca_residents[B]
-	var c = world.orca_residents[C]
+	var a = world.resident_manager.orca_residents[A]
+	var b = world.resident_manager.orca_residents[B]
+	var c = world.resident_manager.orca_residents[C]
 	for actor in [a, b, c]:
 		actor.set_process(gui)
 	_check(a.home_index == 0 and b.home_index == 1 and c.home_index == -1, "one resident per two existing homes; overflow base")
-	_check(not world.orca_residents.has("orca:unconfirmed73"), "no inferred parent identity")
+	_check(not world.resident_manager.orca_residents.has("orca:unconfirmed73"), "no inferred parent identity")
 	_check(world.ZONE_INFO.hamlet.entryPoints.has(a.position), "road entrance, not house teleport")
 	var anchor: Vector2 = a.stroll_anchor
 	var passage: PackedVector2Array = a.passage_route.duplicate()
 	_snapshot()
-	_check(a == world.orca_residents[A] and a.stroll_anchor == anchor and a.passage_route == passage, "stable reservation and duplicate arrival")
+	_check(a == world.resident_manager.orca_residents[A] and a.stroll_anchor == anchor and a.passage_route == passage, "stable reservation and duplicate arrival")
 	await _capture("road-entry", a)
 	await _walk(a, "arriving")
 	await _walk(b, "arriving")
@@ -166,7 +166,7 @@ func _run() -> void:
 	world.set_map_comparison(false)
 	_check(world.pending_existing_map and world.expanded_map and a.home_index == 0, "shrink waits for disconnected home owner")
 	_snapshot()
-	world._relocate_resident_homes(false)
+	world.resident_manager.relocate_resident_homes(false)
 	_check(a.home_index == -1 and b.home_index == -1, "shrink releases home reservations")
 	await _walk(a, "relocating")
 	await _walk(b, "relocating")
@@ -183,17 +183,17 @@ func _run() -> void:
 	_check(a.passage_phase == "departing" and a.home_index == 0, "confirmed completion holds home until exit")
 	await _capture("exit", a)
 	await _walk(a, "departing")
-	_check(not world.orca_residents.has(A), "completion releases actor/home")
-	world._relocate_resident_homes(true)
+	_check(not world.resident_manager.orca_residents.has(A), "completion releases actor/home")
+	world.resident_manager.relocate_resident_homes(true)
 	_check(c.home_index == 0 and b.home_index == 1, "vacancy reused without moving other reservation")
 	await _walk(c, "relocating")
 	run.workers[2].outcome = "cancelled"
 	_snapshot()
-	_check(not world.orca_residents.has(B), "interruption clears reservation with existing removal policy")
+	_check(not world.resident_manager.orca_residents.has(B), "interruption clears reservation with existing removal policy")
 	# Existing confirmed Claude registry identity/session_end path uses the same homes.
 	var session := {"key": "claude:task73", "provider": "claude", "agentId": "child73", "parentAgentId": "parent73", "sessionId": "task73", "eventSequence": 1, "currentActivity": "unknown", "state": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_start"}
 	world._on_live_session(session.duplicate(true))
-	var claude = world.orca_residents[session.key]
+	var claude = world.resident_manager.orca_residents[session.key]
 	claude.set_process(gui)
 	_check(claude.home_index == 1, "Claude confirmed child uses free home")
 	await _walk(claude, "arriving")
@@ -205,14 +205,14 @@ func _run() -> void:
 	world._on_live_session(session.duplicate(true))
 	_check(claude.passage_phase == "departing" and world.registry.status(session.key) != "completed", "session_end exit without inventing success")
 	await _walk(claude, "departing")
-	_check(not world.orca_residents.has(session.key), "session_end releases home")
+	_check(not world.resident_manager.orca_residents.has(session.key), "session_end releases home")
 	await _capture("released", c)
 	if not gui:
 		# Synthetic interruption timing; the GUI above uses continuous real frames.
 		var late := {"dispatchId": "late73", "parentDispatchId": "parent73", "workerState": "ready", "activity": "unknown"}
 		run.workers.append(late)
 		_snapshot()
-		var d = world.orca_residents["orca:late73"]
+		var d = world.resident_manager.orca_residents["orca:late73"]
 		d.set_process(false)
 		_check(d.home_index == 1 and d.passage_phase == "arriving", "released home is available to new child")
 		d._process(0.2)
@@ -225,13 +225,13 @@ func _run() -> void:
 		d._process(2.0)
 		_check(d.position == frozen, "Bridge disconnect freezes relocation")
 		_snapshot()
-		_check(d == world.orca_residents["orca:late73"] and d.passage_route == remaining, "reconnect keeps relocation and instance")
+		_check(d == world.resident_manager.orca_residents["orca:late73"] and d.passage_route == remaining, "reconnect keeps relocation and instance")
 		late.outcome = "succeeded"
 		_snapshot()
 		_check(d.passage_phase == "departing", "completion replaces relocation with natural exit")
 		await _walk(d, "departing")
 		await _walk(c, "relocating")
 		world._process(0.0)
-		_check(not world.expanded_map and not world.orca_residents.has("orca:late73"), "completion while shrinking leaves no stale home")
+		_check(not world.expanded_map and not world.resident_manager.orca_residents.has("orca:late73"), "completion while shrinking leaves no stale home")
 	print("TASK73 ", "GUI" if gui else "HEADLESS", " PASS" if failures == 0 else " FAIL", " checks=", checks, " Fixture; nested Orca Live NOT_TESTED")
 	quit(0 if failures == 0 else 1)
