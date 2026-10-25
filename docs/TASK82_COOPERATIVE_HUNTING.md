@@ -8,7 +8,7 @@
 
 | 동작 | 계약을 구현한 위치 |
 | --- | --- |
-| 기존 몬스터의 서로 다른 두 위치 | `_setup_interactions` |
+| 기존 몬스터의 서로 다른 두 위치 | `world_builder.gd`의 `setup_interactions` |
 | 각 위치의 독립 예약·해제 | `reserve`, `release` |
 | 배우별 공격 중복 억제와 짧은 피격 | `record_hunting_attack`, `_emit_work_marker` |
 | 도착 차이와 한 배우의 이탈 처리 | `start_work`, `_complete_cycle`, `release` |
