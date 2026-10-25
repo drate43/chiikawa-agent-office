@@ -57,6 +57,9 @@ func _ready() -> void:
 	add_to_group("village_agents")
 	_build_action_motions()
 	sprite.sprite_frames = sprite.sprite_frames.duplicate(true)
+	var character_id: String = behavior_profile.character_id if behavior_profile != null else action_manifest.character_id if action_manifest != null else ""
+	clips = ActionClips.new(character_id)
+	clips.merge_into(sprite.sprite_frames)
 	for direction in DIRECTIONS:
 		var animation: String = "idle_" + direction
 		if sprite.sprite_frames.has_animation(animation):
@@ -86,9 +89,6 @@ func _ready() -> void:
 		var rear_pose: Texture2D = sprite.sprite_frames.get_frame_texture("idle_N", 0)
 		for _frame in range(4):
 			sprite.sprite_frames.add_frame(GRASS_PULL_PREVIEW, rear_pose)
-	var character_id: String = behavior_profile.character_id if behavior_profile != null else action_manifest.character_id if action_manifest != null else ""
-	clips = ActionClips.new(character_id)
-	clips.merge_into(sprite.sprite_frames)
 	sprite.position = _base_sprite_position()
 	sprite.play("idle_" + facing)
 

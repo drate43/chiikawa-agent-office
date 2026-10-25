@@ -21,10 +21,10 @@
 | D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 완료: 카메라·방문객·Mock 시연·소셜·주민·에이전트 슬롯을 모듈로 분리, `village_world.gd` 2,919→1,314줄. 이후 분리 후보는 [MODULES.md](MODULES.md)의 다음 분리 후보 |
 | D4 | 개발 | 활동 매핑 보완: 의뢰 게시판의 승인 대기, 작업 실패 리액션, 의뢰 게시판·보수 수령의 노동 갑옷 NPC | 완료([기록](D4_ACTIVITY_MAPPING.md)). Orca의 질문·승인·입력 대기도 게시판으로 보냄 |
 | D5 | 개발 | 정규화 이벤트 필드 보완(`confidence`, 전 이벤트 `eventId`) | 완료: `confidence`(explicit·heuristic) 추가. `eventId`는 Provider ID만 유지(합성 ID는 Bridge 중복 제거가 정상 반복 이벤트를 버리게 되어 제외, `bridge/registry.ts`) |
-| D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | D6a 완료([기록](D6A_WALK_INGEST.md)): 계약 기반 8방향 걷기 빌드(반전), 계약 Pivot, 치이카와 새 걷기 연결(NE는 이전 후보로 대체). D6b 행동 슬롯·후처리 도구는 다음 |
+| D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | D6a 완료([기록](D6A_WALK_INGEST.md)): 계약 기반 8방향 걷기 빌드(반전), 계약 Pivot, 치이카와 새 걷기 연결(NE는 이전 후보로 대체). D6b 완료([기록](D6B_ACTION_CLIPS.md)): 캐릭터별 클립 인덱스로 행동 클립 재생(없으면 기존 모션), Godot 후처리 도구(기존 Python 결과와 IoU 0.99) |
 | D7 | 개발 | 에이전트별 표시·숨기기, 이벤트·애니메이션 디버그 패널 | 설계 완료([D7_DESIGN.md](D7_DESIGN.md), 디버그 패널은 일반 실행에서도 사용). D6b 후 구현 |
 | D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 일부: D3 후 실제 Bridge 읽기 전용 확인에서 메인 Claude 세션→0번 슬롯, Claude 서브에이전트→임시 주민 배정 확인(2026-10-25). Orca 자식 Worker·승인·장시간은 대기 |
-| A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 8방향 후보 완료(그린 5방향 + 반전 3방향, 런타임 연결됨). 다음: 행동 키포즈 13종 생성, Canon Inspector 검수 |
+| A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 8방향 후보 완료(그린 5방향 + 반전 3방향, 런타임 연결됨). 행동 키포즈 12종은 프롬프트 준비 완료(`chiikawa_actions_v1/PROMPTS.md`), agy 이미지 할당량 소진(복구 약 2026-10-30)으로 대기 |
 | A2 | 에셋 | 하치와레 | A1 후 |
 | A3 | 에셋 | 우사기 | 출발점 후보 있음: `godot/assets/candidates/usagi_walk_4dir_poc/`(S·E·N·W, 다른 AI 세션이 생성). 걷기 동작 보강과 NE·SE 추가 필요 |
 | A4 | 에셋 | 노동 갑옷: 정면 키포즈 4종 | 준비 완료([지시서](../art/characters/labor_armor/A4_GENERATION_SPEC.md), 공식 정면 참고는 `references/local/armor/`). A1 후 생성 |

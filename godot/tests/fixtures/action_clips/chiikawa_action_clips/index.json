@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "clips": ["hunting/action.json", "surprised/action.json"]
+}

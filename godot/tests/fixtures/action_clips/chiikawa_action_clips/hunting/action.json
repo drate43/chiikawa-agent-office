@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "action_id": "hunting",
+  "behavior": "hunting",
+  "directions": ["E", "W"],
+  "mirrored_from": {"W": "E"},
+  "frames_per_direction": 2,
+  "fps": 8,
+  "frame_size": 128,
+  "foot_pivot": [64, 114],
+  "loop_policy": "loop",
+  "minimum_duration": 7.0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "sheet_path": "sheet.png"
+}
