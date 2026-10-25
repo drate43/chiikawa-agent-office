@@ -11,8 +11,6 @@ const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeom
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
 const GRASS_PULL_PREVIEW := "grass_pull_N_preview"
 const GRASS_PULL_FINAL := "grass_pull_N"
-const USAGI_SPRITE_SCALE := 1.1
-const USAGI_FOOT_OFFSET := Vector2(0, -5)
 const ACTION_MARKERS := {
 	"hunting": ["prepare", "attack", "react"],
 	"studying": ["open_book", "page_turn", "think"],
@@ -23,6 +21,7 @@ const ACTION_MARKERS := {
 @export var action_manifest: Resource
 @export var behavior_profile: Resource
 
+var display_scale := 1.0 # set from CHARACTER_CAST before _ready
 var controlled := false
 var task_state := "idle"
 var route := PackedVector2Array()
@@ -282,10 +281,6 @@ func _physics_process(delta: float) -> void:
 		sprite.rotation = 0.0
 		var octant := posmod(roundi(wrapf(velocity.angle(), 0.0, TAU) / (PI / 4.0)), 8)
 		facing = DIRECTIONS[octant]
-		# S/E walk frames are 104px tall; their idle frames are 96px tall.
-		if (behavior_profile == null or behavior_profile.character_id == "chiikawa") and (facing == "S" or facing == "E"):
-			sprite.scale = Vector2.ONE * (12.0 / 13.0)
-			sprite.position.y += 3.0
 		var animation := "walk_" + facing
 		if sprite.sprite_frames.has_animation(animation):
 			if sprite.animation != animation or not sprite.is_playing():
@@ -441,11 +436,12 @@ func _play_placeholder_action(delta: float) -> void:
 
 
 func _base_sprite_scale() -> Vector2:
-	return Vector2.ONE * (USAGI_SPRITE_SCALE if behavior_profile != null and behavior_profile.character_id == "usagi" else 1.0)
+	return Vector2.ONE * display_scale
 
 
 func _base_sprite_position() -> Vector2:
-	return BASE_SPRITE_POSITION + (USAGI_FOOT_OFFSET if behavior_profile != null and behavior_profile.character_id == "usagi" else Vector2.ZERO)
+	# Scaling a centered sprite moves the foot pivot; scale the pivot offset so feet stay on the ground at any size.
+	return FrameGeometry.SPRITE_OFFSET * display_scale + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 
 
 func _build_action_motions() -> void:

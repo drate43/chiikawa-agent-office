@@ -97,7 +97,8 @@ func _run() -> void:
 	var frames: SpriteFrames = world.agents[0].sprite.sprite_frames
 	var chi_texture: Texture2D = frames.get_frame_texture("idle_S", 0) if frames.has_animation("idle_S") else load("res://assets/candidates/chiikawa_user_sheet/idle_S.png")
 	var chi_size := chi_texture.get_image().get_used_rect().size
-	_check(absf(float(chi_size.y) - 86.0) < 12.0, "Shisa height comparable with existing Chiikawa at 1:1")
+	# Compare as displayed: Chiikawa's cast display_scale matches body heights across the cast.
+	_check(absf(float(chi_size.y) * world.agents[0].sprite.scale.y - 86.0) < 12.0, "Shisa height comparable with existing Chiikawa at 1:1")
 	print("SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible ", chi_size)
 	var start: Vector2 = world.agents[0].position
 	await _step()

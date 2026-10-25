@@ -20,6 +20,7 @@ func _run() -> void:
 		return
 	var ids := {}
 	var visible_widths: Array[float] = []
+	var visible_heights := {}
 	var foot_positions: Array[float] = []
 	for index in range(world.CHARACTER_CAST.size()):
 		var character: Dictionary = world.CHARACTER_CAST[index]
@@ -38,6 +39,7 @@ func _run() -> void:
 		var visible_rect := idle_front.get_image().get_used_rect()
 		var sprite: AnimatedSprite2D = world.agents[index].sprite
 		visible_widths.append(float(visible_rect.size.x) * sprite.scale.x)
+		visible_heights[character_id] = float(visible_rect.size.y) * sprite.scale.y
 		foot_positions.append(sprite.position.y + (float(visible_rect.end.y) - idle_front.get_height() / 2.0) * sprite.scale.y)
 		for direction in DIRECTIONS:
 			var animation: String = "idle_" + direction
@@ -61,9 +63,16 @@ func _run() -> void:
 	if not failure.is_empty():
 		_fail(failure)
 		return
-	if visible_widths.max() / visible_widths.min() > 1.12:
-		_fail("Visible front widths drifted: " + str(visible_widths))
+	# Sizes are matched by body height (agreed 2026-10-25), not width: Chiikawa is rounder by design.
+	# Usagi is excluded because its long ears dominate the visible height.
+	if absf(visible_heights.chiikawa - visible_heights.hachiware) / visible_heights.hachiware > 0.05:
+		_fail("Visible front body heights drifted: " + str(visible_heights))
 		return
+	for index in range(world.CHARACTER_CAST.size()):
+		var agent = world.agents[index]
+		if agent.display_scale != float(world.CHARACTER_CAST[index].get("display_scale", 1.0)) or agent.sprite.scale != Vector2.ONE * agent.display_scale:
+			_fail("Display scale does not come from the cast entry: " + str(agent.behavior_profile.character_id))
+			return
 	if foot_positions.max() - foot_positions.min() > 2.0:
 		_fail("Front foot pivots drifted: " + str(foot_positions))
 		return

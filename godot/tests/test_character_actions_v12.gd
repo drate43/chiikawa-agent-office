@@ -45,17 +45,15 @@ func _run() -> void:
 	for actor in world.agents.slice(0, 3):
 		var idle_frame: Texture2D = actor.sprite.sprite_frames.get_frame_texture("idle_S", 0)
 		visible_widths.append(float(idle_frame.get_image().get_used_rect().size.x) * actor.sprite.scale.x)
-	var front_path := "res://assets/candidates/chiikawa_user_sheet/idle_S.png"
-	if FileAccess.get_sha256(front_path) != "d9d06c7cf2a58d6f3c2d160d5d77f2add64ba147e9b57aecfba815edf38a374c":
-		_fail("Selected Chiikawa front candidate changed")
+	# The Chiikawa front is the standing pose of its registered runtime walk build (v2 art since 2026-10-25).
+	var registered: SpriteFrames = world.CHARACTER_CAST[0].walk
+	if not registered.has_animation("idle_S"):
+		_fail("Chiikawa runtime walk has no standing front")
 		return
-	var front_image := Image.new()
-	if front_image.load(ProjectSettings.globalize_path(front_path)) != OK:
-		_fail("Selected Chiikawa front source could not be read")
-		return
+	var front_image: Image = registered.get_frame_texture("idle_S", 0).get_image()
 	var active_front: Image = world.agents[0].sprite.sprite_frames.get_frame_texture("idle_S", 0).get_image()
-	if front_image.get_size() != Vector2i(128, 128) or front_image.get_format() != Image.FORMAT_RGBA8 or front_image.get_used_rect() != active_front.get_used_rect():
-		_fail("Chiikawa front import differs from the selected transparent source")
+	if front_image.get_size() != Vector2i(128, 128) or front_image.get_data() != active_front.get_data():
+		_fail("Chiikawa front differs from its registered runtime walk")
 		return
 	if visible_widths.max() / visible_widths.min() > 1.12:
 		_fail("Character body width mismatch: " + str(visible_widths))

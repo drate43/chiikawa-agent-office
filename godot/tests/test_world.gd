@@ -86,11 +86,12 @@ func _run() -> void:
 	Input.action_press("move_right")
 	await physics_frame
 	Input.action_release("move_right")
-	if player_sprite.animation != &"walk_E" or not is_equal_approx(player_sprite.scale.x, 12.0 / 13.0):
+	# Walk and idle come from the same art, so both use the cast display scale (no per-direction size fix).
+	if player_sprite.animation != &"walk_E" or not player_sprite.scale.is_equal_approx(Vector2.ONE * player.display_scale):
 		_fail("E walk pose did not match the idle character size")
 		return
 	await physics_frame
-	if player_sprite.animation != &"idle_E" or player_sprite.scale != Vector2.ONE:
+	if player_sprite.animation != &"idle_E" or not player_sprite.scale.is_equal_approx(Vector2.ONE * player.display_scale):
 		_fail("E idle pose did not restore its original size")
 		return
 
