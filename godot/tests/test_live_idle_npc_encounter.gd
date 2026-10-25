@@ -148,7 +148,7 @@ func _run() -> void:
 					"unknown": world._on_live_session(_session(index, "unknown", "turn_started", "running", 2))
 					"approval": world._on_live_session(_session(index, "waiting_approval", "approval", "waiting", 2))
 					"disconnect": world._on_bridge_connection(false)
-					"social": world.social_scene = {"indices": [index], "phase": "greet"}
+					"social": world.social_director.social_scene = {"indices": [index], "phase": "greet"}
 					"pending": world.controllers[index].pending_activity = "testing"
 					"release": world._release_live_session(world.actor_keys[index])
 				world.guest_visitors.tick_momonga_encounter(0.0)

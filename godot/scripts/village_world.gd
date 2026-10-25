@@ -17,6 +17,7 @@ const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const VILLAGE_MINIMAP := preload("res://scripts/village_minimap.gd")
 const CAMERA_DIRECTOR := preload("res://scripts/camera_director.gd")
 const MOCK_DEMO := preload("res://scripts/mock_demo.gd")
+const SOCIAL_DIRECTOR := preload("res://scripts/social_director.gd")
 const GUEST_VISITORS := preload("res://scripts/guest_visitors.gd")
 const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
@@ -25,8 +26,6 @@ const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet", "east_trail", "riverside"]
 const BACKGROUND_MAX_FPS := 30
 const MAX_MOCK_AGENTS := 10
-const SOCIAL_PHASES := ["greet", "acknowledge", "gather", "encourage", "relax"]
-const SOCIAL_SECONDS := {"greet": 1.0, "acknowledge": 0.8, "gather": 2.2, "encourage": 1.0, "celebrate": 1.2, "relax": 1.0}
 const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "study": "StudyBook", "exam": "ExamDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
 const WORLD_SIZE := Vector2i(2560, 960)
 const EXPANDED_SIZE := Vector2i(3200, 960)
@@ -87,6 +86,7 @@ var minimap: Control
 var camera_director: Node
 var guest_visitors: Node
 var mock_demo: Node
+var social_director: Node
 var controls_host: ScrollContainer
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -127,12 +127,7 @@ var village_view_mode := false
 var panels_before_hide := {}
 var resident_greeting := {}
 var resident_greeting_seen := {}
-var social_scene := {}
-var social_seen_runs := {}
-var social_success_pending := {}
-var social_cooldown := 0.0
 var social_effects: Array[Label] = []
-var social_tweens := {}
 
 @onready var ground: TileMapLayer = $Ground
 @onready var navigation_region: NavigationRegion2D = $NavigationRegion2D
@@ -211,6 +206,11 @@ func _ready() -> void:
 	mock_demo.name = "MockDemo"
 	add_child(mock_demo)
 	mock_demo.set_process(false)
+	social_director = SOCIAL_DIRECTOR.new()
+	social_director.world = self
+	social_director.name = "SocialDirector"
+	add_child(social_director)
+	social_director.set_process(false)
 	_setup_controls()
 	_setup_monitor()
 	_setup_controls_help()
@@ -262,7 +262,7 @@ func _process(delta: float) -> void:
 		if district_rest.visit.is_empty() and _actors_inside_existing():
 			_apply_map_comparison(false)
 	guest_visitors._process(delta)
-	_tick_social(delta)
+	social_director.tick_social(delta)
 	_tick_resident_greeting(delta)
 	mock_demo._process(delta)
 	for key in orca_completion_elapsed.keys():
@@ -392,7 +392,7 @@ func _refresh_monitor() -> void:
 	var selected_key: String = monitor_panel.selected_key
 	var index := actor_keys.find(selected_key)
 	if index >= 0:
-		monitor_panel.social_reaction = String(social_scene.get("phase", "")) if social_scene.get("indices", []).has(index) else ""
+		monitor_panel.social_reaction = String(social_director.social_scene.get("phase", "")) if social_director.social_scene.get("indices", []).has(index) else ""
 		monitor_panel.refresh(controllers[index].behavior_state, controllers[index].zone_name)
 	else:
 		monitor_panel.social_reaction = ""
@@ -1117,8 +1117,8 @@ func _worker_state_label(record: Dictionary, status: String, activity: String, b
 func assign_agent_state(agent_index: int, new_state: String) -> void:
 	if agent_index < 0 or agent_index >= agents.size() or not STATE_ZONES.has(new_state):
 		return
-	if new_state not in ["idle", "unknown"] and social_scene.get("indices", []).has(agent_index):
-		_end_social()
+	if new_state not in ["idle", "unknown"] and social_director.social_scene.get("indices", []).has(agent_index):
+		social_director.end_social()
 	if guest_visitors.momonga_encounter.get("index", -1) == agent_index and new_state not in ["idle", "unknown"]:
 		guest_visitors.end_momonga_encounter()
 	if new_state != "idle":
@@ -1219,127 +1219,10 @@ func _refresh_behavior_detail() -> void:
 	var point: String = "없음" if controller.action_point == null else controller.action_point.interaction_id
 	var action_name: String = "exam (게임 검정시험 연출)" if controller.current_action_type == "exam" else controller.current_action_type
 	var social := "없음"
-	if social_scene.get("indices", []).has(selected_agent):
-		social = "%s (게임 연출)" % social_scene.get("phase", "")
+	if social_director.social_scene.get("indices", []).has(selected_agent):
+		social = "%s (게임 연출)" % social_director.social_scene.get("phase", "")
 	behavior_detail.text = "행동: %s | 장소: %s\n작업: %s | 지점: %s | 재생: %s\n소셜 반응: %s" % [controller.behavior_state, controller.zone_name, action_name, point, controller.current_animation, social]
 	transition_log.text = "\n".join(controller.event_log)
-
-
-func _social_available(index: int) -> bool:
-	if index < 0 or index >= mini(3, agents.size()):
-		return false
-	if district_rest.owns(actor_keys[index]):
-		return false
-	var controller = controllers[index]
-	var record: Dictionary = registry.records.get(actor_keys[index], {})
-	return controller.agent_activity in ["idle", "unknown"] and controller.pending_activity.is_empty() and agents[index].task_state == "idle" and agents[index].route.is_empty() and not agents[index].controlled and registry.status(actor_keys[index]) not in ["waiting_approval", "disconnected", "failed", "interrupted"] and record.get("lifecycle") != "waiting"
-
-
-func _start_social(indices: Array, run_id: String, mock_success: bool = false, celebration_only: bool = false) -> void:
-	if not social_scene.is_empty() or social_cooldown > 0.0 or indices.is_empty():
-		return
-	for index in indices:
-		if not _social_available(index):
-			return
-	guest_visitors.end_momonga_encounter()
-	_end_resident_greeting()
-	social_scene = {"indices": indices.duplicate(), "run_id": run_id, "mock_success": mock_success,
-		"success": celebration_only, "phases": ["celebrate", "relax"] if celebration_only else SOCIAL_PHASES.duplicate(),
-		"step": -1, "timer": 0.0, "phase": ""}
-	_advance_social()
-
-
-func _tick_social(delta: float) -> void:
-	social_cooldown = maxf(0.0, social_cooldown - delta)
-	if social_scene.is_empty():
-		if social_cooldown <= 0.0:
-			for run_id in social_success_pending.keys():
-				var idle_indices := []
-				for key in orca_slots:
-					var index: int = orca_slots[key]
-					if registry.records.get(key, {}).get("runId", "") == run_id and _social_available(index):
-						idle_indices.append(index)
-				social_success_pending.erase(run_id)
-				if not idle_indices.is_empty():
-					_start_social(idle_indices.slice(0, 3), run_id, false, true)
-				break
-		return
-	for index in social_scene.indices:
-		if not _social_available(index):
-			_end_social()
-			return
-	social_scene.timer -= delta
-	if social_scene.timer <= 0.0:
-		_advance_social()
-
-
-func _advance_social() -> void:
-	if social_scene.is_empty():
-		return
-	social_scene.step += 1
-	if social_scene.step >= social_scene.phases.size():
-		_end_social()
-		return
-	var phase: String = social_scene.phases[social_scene.step]
-	if phase == "relax" and (bool(social_scene.mock_success) or bool(social_scene.success)):
-		social_scene.mock_success = false
-		social_scene.success = false
-		social_success_pending.erase(social_scene.run_id)
-		social_scene.phases.insert(social_scene.step, "celebrate")
-		phase = "celebrate"
-	social_scene.phase = phase
-	social_scene.timer = SOCIAL_SECONDS[phase]
-	camera_director.focus_social_moment(phase)
-	var indices: Array = social_scene.indices
-	var center := Vector2.ZERO
-	for index in indices:
-		center += agents[index].global_position
-	center /= float(indices.size())
-	for order in range(indices.size()):
-		var index: int = indices[order]
-		var actor = agents[index]
-		var style: String = controllers[index].style
-		var cue := "…" if style == "cautious" else "♪" if style == "cheerful" else "!"
-		var label: String = {"greet": "인사", "acknowledge": "화답", "gather": "모임", "encourage": "응원", "celebrate": "축하", "relax": "휴식"}[phase]
-		social_effects[index].text = "%s %s" % [cue, label]
-		actor.show_reaction("social_" + phase)
-		if social_tweens.has(index):
-			social_tweens[index].kill()
-		actor.social_lift = 0.0
-		if phase == "gather":
-			# Keep separate standing spots; collision bodies perform the short approach.
-			var target := center + Vector2((order - (indices.size() - 1) / 2.0) * 105.0, 0)
-			if actor.global_position.distance_to(target) <= 220.0:
-				actor.social_destination = target
-		elif phase in ["greet", "acknowledge", "encourage", "celebrate"]:
-			actor.face_toward(center + Vector2(0, -30))
-			var lift := -3.0 if style == "cautious" else -7.0 if style == "cheerful" else -12.0
-			var tween := create_tween()
-			tween.tween_property(actor, "social_lift", lift, 0.18 if style == "energetic" else 0.3)
-			tween.tween_property(actor, "social_lift", 0.0, 0.25)
-			social_tweens[index] = tween
-		else:
-			actor.social_destination = Vector2.INF
-
-
-func _end_social() -> void:
-	camera_director.social_focus_remaining = 0.0
-	camera_director.social_focus_indices.clear()
-	if social_scene.is_empty():
-		return
-	for index in social_scene.indices:
-		agents[index].social_destination = Vector2.INF
-		if social_tweens.has(index):
-			social_tweens[index].kill()
-			social_tweens.erase(index)
-		agents[index].social_lift = 0.0
-		if agents[index].reaction_kind.begins_with("social_"):
-			agents[index].clear_reaction()
-		social_effects[index].text = ""
-	social_scene.clear()
-	social_cooldown = 8.0
-	if live_mode == 1 and not live_sessions.values().has(0) and not orca_slots.values().has(0):
-		agents[0].controlled = true
 
 
 func _on_orca_history(history: Dictionary) -> void:
@@ -1355,7 +1238,7 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 	if connection != "connected":
 		guest_visitors.end_momonga_encounter()
 		_end_resident_greeting()
-		_end_social()
+		social_director.end_social()
 		for key in orca_workers:
 			registry.mark_disconnected(key)
 		for key in orca_slots:
@@ -1446,8 +1329,8 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 				continue
 			if confirmed_child:
 				if orca_slots.has(key):
-					if social_scene.get("indices", []).has(orca_slots[key]):
-						_end_social()
+					if social_director.social_scene.get("indices", []).has(orca_slots[key]):
+						social_director.end_social()
 					_release_orca_slot(key)
 				_update_orca_resident(key, lifecycle, activity)
 				continue
@@ -1455,9 +1338,9 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 				var index: int = orca_slots[key]
 				agent_labels[index].text = String(agents[index].behavior_profile.display_name)
 				if lifecycle == "completed" and previous.get("lifecycle") != "completed":
-					social_success_pending[String(run.get("id", ""))] = true
-					if social_scene.get("run_id", "") == String(run.get("id", "")):
-						social_scene.success = true
+					social_director.social_success_pending[String(run.get("id", ""))] = true
+					if social_director.social_scene.get("run_id", "") == String(run.get("id", "")):
+						social_director.social_scene.success = true
 				if lifecycle == "completed" and previous.get("lifecycle") != "completed":
 					orca_completion_elapsed[key] = 0.0
 					assign_agent_state(index, "completed")
@@ -1502,19 +1385,19 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 			agent_labels[index].text = String(agents[index].behavior_profile.display_name)
 			assign_agent_state(index, activity if activity != "unknown" else "idle")
 	# Run membership proves only the social group, never a Provider session or activity.
-	if social_scene.is_empty() and social_cooldown <= 0.0:
+	if social_director.social_scene.is_empty() and social_director.social_cooldown <= 0.0:
 		for run in runs:
 			var run_id := String(run.get("id", ""))
-			if run_id.is_empty() or social_seen_runs.has(run_id):
+			if run_id.is_empty() or social_director.social_seen_runs.has(run_id):
 				continue
 			var idle_indices := []
 			for key in orca_slots:
 				var index: int = orca_slots[key]
-				if registry.records.get(key, {}).get("runId", "") == run_id and _social_available(index):
+				if registry.records.get(key, {}).get("runId", "") == run_id and social_director.social_available(index):
 					idle_indices.append(index)
 			if idle_indices.size() >= 2:
-				social_seen_runs[run_id] = true
-				_start_social(idle_indices.slice(0, 3), run_id)
+				social_director.social_seen_runs[run_id] = true
+				social_director.start_social(idle_indices.slice(0, 3), run_id)
 				break
 	_tick_resident_greeting(0.0, false)
 	monitor_panel.set_orca_runs(orca_runs, connection)
@@ -1531,7 +1414,7 @@ func _resident_greeting_neutral(key: String) -> bool:
 func _resident_greeting_available(child_key: String, parent_key: String) -> bool:
 	if riverside.owns(child_key) or riverside.owns(parent_key) or district_rest.owns(child_key) or district_rest.owns(parent_key):
 		return false
-	if live_mode == 1 or orca_connection != "connected" or not social_scene.is_empty() or not orca_residents.has(child_key) or not orca_slots.has(parent_key):
+	if live_mode == 1 or orca_connection != "connected" or not social_director.social_scene.is_empty() or not orca_residents.has(child_key) or not orca_slots.has(parent_key):
 		return false
 	if house_interior.owns(child_key):
 		return false
@@ -1553,7 +1436,7 @@ func _resident_greeting_available(child_key: String, parent_key: String) -> bool
 	var own_reply: bool = resident_greeting.get("parent") == parent_key and resident_greeting.get("phase") == "greet" and agents[index].reaction_kind == "social_acknowledge"
 	if not agents[index].reaction_kind.is_empty() and not own_reply:
 		return false
-	return _social_available(index) and controllers[index].behavior_state == "Resting" and agents[index].social_destination == Vector2.INF
+	return social_director.social_available(index) and controllers[index].behavior_state == "Resting" and agents[index].social_destination == Vector2.INF
 
 
 func _tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
@@ -1580,7 +1463,7 @@ func _tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
 			agents[index].show_reaction("social_acknowledge")
 			social_effects[index].text = "화답 (게임 연출)"
 		return
-	if not allow_start or social_cooldown > 0.0:
+	if not allow_start or social_director.social_cooldown > 0.0:
 		return
 	for child_key in orca_residents:
 		var child: Dictionary = registry.records.get(child_key, {})

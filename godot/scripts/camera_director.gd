@@ -276,7 +276,7 @@ func update_group_camera(delta: float = 0.0) -> void:
 		return
 	if social_focus_remaining > 0.0:
 		for index in social_focus_indices:
-			if not indices.has(index) or not world._social_available(index):
+			if not indices.has(index) or not world.social_director.social_available(index):
 				social_focus_remaining = 0.0
 				break
 		social_focus_remaining = maxf(0.0, social_focus_remaining - delta)
@@ -413,7 +413,7 @@ func update_companion_indicators() -> void:
 
 
 func focus_social_moment(phase: String) -> void:
-	var social_scene: Dictionary = world.social_scene
+	var social_scene: Dictionary = world.social_director.social_scene
 	# Explicit tour ownership takes priority over social camera emphasis.
 	if auto_camera_tour:
 		return
@@ -431,7 +431,7 @@ func focus_social_moment(phase: String) -> void:
 		return
 	var assigned := group_camera_indices()
 	for index in indices:
-		if not assigned.has(index) or not world._social_available(index):
+		if not assigned.has(index) or not world.social_director.social_available(index):
 			return
 	# Only the existing scene phase starts this timer; snapshots cannot extend it.
 	social_focus_indices.assign(indices)

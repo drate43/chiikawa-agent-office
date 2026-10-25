@@ -27,7 +27,7 @@ func _run() -> void:
 	world.set_process(false)
 	world.registry.records.clear()
 	world.orca_workers.clear()
-	world.social_cooldown = 10000.0
+	world.social_director.social_cooldown = 10000.0
 	# Same snapshot shape/path as test_orca_group_camera; never published to Bridge.
 	var workers := []
 	for index in range(4):
@@ -117,8 +117,8 @@ func _run() -> void:
 	world.monitor_panel.show_agent("orca:edge_0")
 	await _press(KEY_G)
 	var positions := _positions()
-	world.social_cooldown = 0.0
-	world._start_social([0, 1], "observed_edge_run")
+	world.social_director.social_cooldown = 0.0
+	world.social_director.start_social([0, 1], "observed_edge_run")
 	_expect(world.camera_director.social_focus_remaining > 0.0, "Existing social focus did not start")
 	for _step in range(20):
 		world.camera_director.update_group_camera(0.05)

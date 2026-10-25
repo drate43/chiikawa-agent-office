@@ -25,7 +25,7 @@ func _run() -> void:
 	world.live_bridge.connection_changed.disconnect(world._on_bridge_connection)
 	world.registry.records.clear()
 	world.orca_workers.clear()
-	world.social_cooldown = 10000.0
+	world.social_director.social_cooldown = 10000.0
 	world.mock_demo.scenario_remaining = -1.0
 	var workers := []
 	for index in range(4):

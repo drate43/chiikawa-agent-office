@@ -179,7 +179,7 @@ func _run() -> void:
 				"unrelated_parent":
 					world.registry.records[CHILD]["parentAgentId"] = "ctx_someone_else"
 				"social_scene":
-					world._start_social([world.orca_slots[PARENT]], "run_greeting")
+					world.social_director.start_social([world.orca_slots[PARENT]], "run_greeting")
 				"parent_route":
 					world.agents[world.orca_slots[PARENT]].route.append(Vector2(100, 100))
 				"parent_pending":

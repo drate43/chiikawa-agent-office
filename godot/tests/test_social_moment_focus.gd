@@ -27,7 +27,7 @@ func _run() -> void:
 	world.set_process(false)
 	world.registry.records.clear()
 	world.orca_workers.clear()
-	world.social_cooldown = 10000.0
+	world.social_director.social_cooldown = 10000.0
 	var workers := []
 	for index in range(3):
 		workers.append({"dispatchId": "moment_%d" % index, "taskId": "moment_task_%d" % index,
@@ -51,7 +51,7 @@ func _run() -> void:
 	var general_zoom: Vector2 = world.camera.zoom
 	var positions := _positions()
 	_start_from_snapshot()
-	_expect(world.social_scene.get("phase") == "greet" and world.social_scene.get("indices") == [0, 1], "Existing snapshot path did not start two assigned participants")
+	_expect(world.social_director.social_scene.get("phase") == "greet" and world.social_director.social_scene.get("indices") == [0, 1], "Existing snapshot path did not start two assigned participants")
 	_expect(world.camera_director.social_focus_remaining == 1.5 and world.camera_director.social_focus_indices == [0, 1], "Greeting did not start focus")
 	_expect(world.camera.global_position == general_position, "Focus start jumped camera")
 	world.camera_director.update_group_camera(0.05)
@@ -74,8 +74,8 @@ func _run() -> void:
 	_expect(world.camera.global_position.distance_to(general_position) < 0.1 and world.camera.zoom.distance_to(general_zoom) < 0.001, "Focus did not return to general group")
 	_expect(_positions() == positions and world.registry.records["orca:moment_0"].currentActivity == "unknown", "Focus changed motion or Provider activity")
 	for _phase in range(3):
-		world._tick_social(3.0)
-	_expect(world.social_scene.get("phase") == "encourage" and world.camera_director.social_focus_remaining == 1.5, "Existing encourage phase did not focus")
+		world.social_director.tick_social(3.0)
+	_expect(world.social_director.social_scene.get("phase") == "encourage" and world.camera_director.social_focus_remaining == 1.5, "Existing encourage phase did not focus")
 	await _press(KEY_H)
 	world.camera_director.update_group_camera(0.1)
 	_expect(world.village_view_mode and not world.camera_director.group_camera_run_id.is_empty() and world.camera_director.social_focus_remaining > 0.0, "H lost focus/group")
@@ -115,26 +115,26 @@ func _run() -> void:
 	_expect(world.camera_director.social_focus_remaining == 0.0 and world.camera_director.group_camera_run_id.is_empty(), "Quick Focus did not cancel")
 	await create_timer(0.5).timeout
 	await _press(KEY_G)
-	world._end_social()
-	world.social_cooldown = 0.0
-	world._start_social([0, 1], "other_run")
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 0.0
+	world.social_director.start_social([0, 1], "other_run")
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Other Run focused")
-	world._end_social()
-	world.social_cooldown = 0.0
-	world._start_social([0, 1], "observed_moment", true)
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 0.0
+	world.social_director.start_social([0, 1], "observed_moment", true)
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Mock scene focused")
 	# Three participants and unassigned/other-Run participants are never a pair focus.
-	world._end_social()
+	world.social_director.end_social()
 	world.controllers[2].clear_assignment()
 	world.agents[2].task_state = "idle"
 	world.agents[2].route.clear()
-	world.social_cooldown = 0.0
-	world._start_social([0, 1, 2], "observed_moment")
+	world.social_director.social_cooldown = 0.0
+	world.social_director.start_social([0, 1, 2], "observed_moment")
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Three-participant scene focused")
-	world._end_social()
+	world.social_director.end_social()
 	world.registry.records["orca:moment_1"].runId = "other_run"
-	world.social_cooldown = 0.0
-	world._start_social([0, 1], "observed_moment")
+	world.social_director.social_cooldown = 0.0
+	world.social_director.start_social([0, 1], "observed_moment")
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Other-Run participant entered focus")
 	_start_from_snapshot()
 	run.workers[2].workerState = "succeeded"
@@ -145,9 +145,9 @@ func _run() -> void:
 	world._release_orca_slot("orca:moment_1")
 	world.camera_director.update_group_camera(0.05)
 	_expect(world.camera_director.social_focus_remaining == 0.0 and world.camera_director.group_camera_indices() == [0, 2], "Release kept stale pair focus")
-	world._end_social()
+	world.social_director.end_social()
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Ending scene kept focus")
-	world.social_cooldown = 10000.0
+	world.social_director.social_cooldown = 10000.0
 	world._on_orca_snapshot([run], "connected")
 	world.controllers[1].clear_assignment()
 	world.agents[1].route.clear()
@@ -158,7 +158,7 @@ func _run() -> void:
 	run.workers[0].outcome = "succeeded"
 	var before_completion: Vector2 = world.camera.global_position
 	world._on_orca_snapshot([run], "connected")
-	_expect(world.camera_director.social_focus_remaining == 0.0 and world.social_scene.is_empty(), "Participant completion left focus/social active")
+	_expect(world.camera_director.social_focus_remaining == 0.0 and world.social_director.social_scene.is_empty(), "Participant completion left focus/social active")
 	_expect(world.camera.global_position == before_completion, "Completion jumped camera")
 	world._release_orca_slot("orca:moment_1")
 	world._release_orca_slot("orca:moment_2")
@@ -182,7 +182,7 @@ func _check_exact_two_person_focus() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	run = {"id": "exact_pair_run", "tasks": [], "workers": workers}
-	world.social_cooldown = 10000.0
+	world.social_director.social_cooldown = 10000.0
 	world._on_orca_snapshot([run], "connected")
 	for index in range(2):
 		world.controllers[index].clear_assignment()
@@ -197,7 +197,7 @@ func _check_exact_two_person_focus() -> void:
 	var positions := _positions()
 	_check_bounds([0, 1])
 	_start_from_snapshot()
-	_expect(world.social_scene.get("phase") == "greet" and world.camera_director.social_focus_remaining == 1.5, "Exact-pair snapshot did not start greeting focus")
+	_expect(world.social_director.social_scene.get("phase") == "greet" and world.camera_director.social_focus_remaining == 1.5, "Exact-pair snapshot did not start greeting focus")
 	_expect(world.camera.zoom == normal_zoom and world.camera.global_position == normal_position, "Exact-pair focus start jumped camera")
 	world.camera_director.update_group_camera(0.05)
 	_expect(world.camera.zoom.x > normal_zoom.x and world.camera.zoom.x < 1.55, "Exact-pair zoom did not ease in")
@@ -222,9 +222,9 @@ func _check_exact_two_person_focus() -> void:
 
 
 func _start_from_snapshot() -> void:
-	world._end_social()
-	world.social_cooldown = 0.0
-	world.social_seen_runs.clear()
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 0.0
+	world.social_director.social_seen_runs.clear()
 	world._on_orca_snapshot([run], "connected")
 
 

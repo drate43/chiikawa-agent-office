@@ -51,7 +51,7 @@ func _trip(key: String, actor, prefix: String) -> void:
 	_check(not world.district_rest.start(key) and not world.riverside.start(key), "single shared reservation and no double activity")
 	_check(world.district_rest.rest_point.reserved_by == actor.get_instance_id(), "real RestSpot reserved")
 	if prefix == "main":
-		_check(not world._social_available(0), "rest visit excludes overlapping social movement")
+		_check(not world.social_director.social_available(0), "rest visit excludes overlapping social movement")
 	await _capture(prefix + "-village", actor)
 	var resting := false
 	var returning := false

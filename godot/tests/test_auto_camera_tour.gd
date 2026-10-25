@@ -24,7 +24,7 @@ func _run() -> void:
 	for _frame in range(8):
 		await process_frame
 	world.set_process(false)
-	world.social_cooldown = 10000.0
+	world.social_director.social_cooldown = 10000.0
 	world.mock_demo.scenario_remaining = -1.0
 	for index in range(4):
 		workers.append({"dispatchId": "tour_%d" % index, "taskId": "task_%d" % index,
@@ -69,10 +69,10 @@ func _run() -> void:
 		_snapshot()
 	_expect(world.camera_director.tour_remaining == 10.0 and get_processed_tweens().is_empty(), "Snapshots duplicated or reset tour scheduling")
 	# Tour owns the camera while actor social behavior remains independent.
-	world.social_scene = {"phase": "greet", "run_id": "tour_fixture", "indices": [0, 1], "mock_success": false}
+	world.social_director.social_scene = {"phase": "greet", "run_id": "tour_fixture", "indices": [0, 1], "mock_success": false}
 	world.camera_director.focus_social_moment("greet")
 	_expect(world.camera_director.social_focus_remaining == 0.0, "Social camera stole tour priority")
-	world.social_scene.clear()
+	world.social_director.social_scene.clear()
 	await _press(KEY_H)
 	_expect(world.camera_director.auto_camera_tour and not world.village_view_mode and world.monitor_panel.visible, "H did not reveal panels during tour")
 	await _press(KEY_H)

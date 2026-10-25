@@ -34,7 +34,7 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 
 
 func start_mock_social_demo() -> void:
-	if world.agents.size() < 3 or not world.social_scene.is_empty() or world.social_cooldown > 0.0:
+	if world.agents.size() < 3 or not world.social_director.social_scene.is_empty() or world.social_director.social_cooldown > 0.0:
 		return
 	for index in range(3):
 		if world.live_sessions.values().has(index) or world.orca_slots.values().has(index):
@@ -45,7 +45,7 @@ func start_mock_social_demo() -> void:
 		world.controllers[index].clear_assignment()
 		world.controllers[index].agent_activity = "idle"
 		world.registry.upsert_mock(index, "idle")
-	world._start_social([0, 1, 2], "mock-demo", true)
+	world.social_director.start_social([0, 1, 2], "mock-demo", true)
 	world.status_label.text = "Mock 소셜 데모: 인사 → 모임 → 확인된 Mock 성공 → 휴식"
 
 
@@ -61,8 +61,8 @@ func start_mock_village_demo() -> void:
 	scenario_remaining = -1.0
 	mock_demo_phase = "work"
 	world._update_village_panels()
-	world._end_social()
-	world.social_cooldown = 0.0
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 0.0
 	for index in range(3):
 		world.agents[index].controlled = false
 		world.controllers[index].clear_assignment()
@@ -76,7 +76,7 @@ func start_mock_village_demo() -> void:
 
 func stop_mock_village_demo() -> void:
 	mock_demo_phase = ""
-	world._end_social()
+	world.social_director.end_social()
 	world.agents[0].controlled = true
 	world._update_village_panels()
 	world.status_label.text = "Mock 마을 작업 시연 정지"
@@ -101,15 +101,15 @@ func _process(delta: float) -> void:
 		world.status_label.text = "Mock 시연: 세 친구가 인사하러 이동합니다."
 	elif mock_demo_phase == "rest_for_greeting":
 		for index in range(3):
-			if not world._social_available(index):
+			if not world.social_director.social_available(index):
 				return
-		world.social_cooldown = 0.0
-		world._start_social([0, 1, 2], "mock-village-demo")
-		if not world.social_scene.is_empty():
+		world.social_director.social_cooldown = 0.0
+		world.social_director.start_social([0, 1, 2], "mock-village-demo")
+		if not world.social_director.social_scene.is_empty():
 			mock_demo_phase = "greeting"
 			world.status_label.text = "Mock 시연: 세 친구가 인사하고 응원합니다."
 	elif mock_demo_phase == "greeting":
-		if not world.social_scene.is_empty():
+		if not world.social_director.social_scene.is_empty():
 			return
 		mock_demo_phase = "clear_rest"
 		mock_demo_elapsed = 0.0

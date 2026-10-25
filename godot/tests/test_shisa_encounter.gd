@@ -171,7 +171,7 @@ func _run() -> void:
 				"orca_disconnect": world._on_orca_snapshot([], "disconnected")
 				"remove": world.guest_visitors.shisa_guest.queue_free()
 				"stop": world.guest_visitors.stop_shisa_guest_demo()
-				"social": world.social_scene = {"indices": [1], "phase": "greet"}
+				"social": world.social_director.social_scene = {"indices": [1], "phase": "greet"}
 			world.guest_visitors.tick_momonga_encounter(0.0)
 			_check(world.guest_visitors.momonga_encounter.is_empty() and world.social_effects[0].text.is_empty(), "cancel " + interruption + " during " + phase)
 			if interruption == "coding":
@@ -187,8 +187,8 @@ func _run() -> void:
 	world.agents[0].position = world.guest_visitors.momonga_encounter.destination
 	world.agents[0]._arrive()
 	world.guest_visitors.tick_momonga_encounter(0.0)
-	world._start_social([0], "fixture_social")
-	_check(world.guest_visitors.momonga_encounter.is_empty() and not world.social_scene.is_empty() and world.agents[0].route.is_empty(), "existing social takes ownership without idle route conflict")
+	world.social_director.start_social([0], "fixture_social")
+	_check(world.guest_visitors.momonga_encounter.is_empty() and not world.social_director.social_scene.is_empty() and world.agents[0].route.is_empty(), "existing social takes ownership without idle route conflict")
 	await _fixture()
 	# Real resident creation path with synthetic Orca input; no live claim.
 	world.live_mode = 0

@@ -21,7 +21,7 @@ func _run() -> void:
 	for index in range(3):
 		world.controllers[index].clear_assignment()
 	world._on_orca_snapshot([run], "connected")
-	if world.social_scene.get("phase") != "greet" or world.social_scene.get("indices", []).size() != 3:
+	if world.social_director.social_scene.get("phase") != "greet" or world.social_director.social_scene.get("indices", []).size() != 3:
 		_fail("Same Run did not start a three-actor greeting")
 		return
 	if world.controllers[0].agent_activity != "idle" or world.registry.records["orca:ctx_social_0"].currentActivity != "unknown":
@@ -32,19 +32,19 @@ func _run() -> void:
 		_fail("Click detail omitted the separate game effect")
 		return
 	for expected in ["acknowledge", "gather", "encourage", "relax"]:
-		world._tick_social(3.0)
-		if world.social_scene.get("phase") != expected:
+		world.social_director.tick_social(3.0)
+		if world.social_director.social_scene.get("phase") != expected:
 			_fail("Social sequence skipped " + expected)
 			return
-	if world.social_scene.get("phase") == "celebrate":
+	if world.social_director.social_scene.get("phase") == "celebrate":
 		_fail("Unconfirmed completion played celebration")
 		return
-	world._tick_social(3.0)
-	if not world.social_scene.is_empty() or not world.social_seen_runs.has("run_social"):
+	world.social_director.tick_social(3.0)
+	if not world.social_director.social_scene.is_empty() or not world.social_director.social_seen_runs.has("run_social"):
 		_fail("Social sequence did not end and dedupe")
 		return
 	world._on_orca_snapshot([run], "connected")
-	if not world.social_scene.is_empty():
+	if not world.social_director.social_scene.is_empty():
 		_fail("Duplicate snapshot restarted greeting")
 		return
 	workers[0].activity = "coding"
@@ -56,18 +56,18 @@ func _run() -> void:
 	workers[0].dispatchStatus = "completed"
 	workers[0].outcome = "succeeded"
 	world._on_orca_snapshot([run], "connected")
-	world._tick_social(9.0)
-	if world.social_scene.get("phase") != "celebrate" or world.social_scene.get("indices", []).has(0):
+	world.social_director.tick_social(9.0)
+	if world.social_director.social_scene.get("phase") != "celebrate" or world.social_director.social_scene.get("indices", []).has(0):
 		_fail("Confirmed success did not celebrate with available peers only")
 		return
 	world.assign_agent_state(1, "testing")
-	if not world.social_scene.is_empty() or world.agents[1].social_destination != Vector2.INF:
+	if not world.social_director.social_scene.is_empty() or world.agents[1].social_destination != Vector2.INF:
 		_fail("New work did not cancel the social action")
 		return
 	workers[2].requiresAction = true
 	workers[2].attentionCategories = ["question"]
 	world._on_orca_snapshot([run], "connected")
-	if world._social_available(2):
+	if world.social_director.social_available(2):
 		_fail("Attention state remained eligible for social activity")
 		return
 	print("SOCIAL INTERACTION PASS: Run grouping, neutral activity, finite phases, no premature celebration, dedupe, confirmed success, work and attention priority")

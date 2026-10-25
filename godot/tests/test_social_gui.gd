@@ -15,7 +15,7 @@ func _run() -> void:
 	for _frame in range(6):
 		await physics_frame
 	world.mock_demo.start_mock_social_demo()
-	if world.social_scene.get("phase") != "greet":
+	if world.social_director.social_scene.get("phase") != "greet":
 		_fail("Mock greeting did not start")
 		return
 	if world.social_effects[0].text == world.social_effects[1].text or world.social_effects[1].text == world.social_effects[2].text:
@@ -33,15 +33,15 @@ func _run() -> void:
 	var minimum_distance := INF
 	for _frame in range(420):
 		await physics_frame
-		if world.social_scene.get("phase") == "gather":
+		if world.social_director.social_scene.get("phase") == "gather":
 			saw_gather = true
-		if world.social_scene.get("phase") == "celebrate":
+		if world.social_director.social_scene.get("phase") == "celebrate":
 			saw_celebrate = true
 		for left in range(3):
 			for right in range(left + 1, 3):
 				minimum_distance = minf(minimum_distance, world.agents[left].global_position.distance_to(world.agents[right].global_position))
 	var collision_diameter: float = world.agents[0].get_node("CollisionShape2D").shape.radius * 2.0
-	if not saw_gather or not saw_celebrate or not world.social_scene.is_empty() or minimum_distance < collision_diameter - 2.0:
+	if not saw_gather or not saw_celebrate or not world.social_director.social_scene.is_empty() or minimum_distance < collision_diameter - 2.0:
 		_fail("Mock sequence, return to idle, or spacing failed: distance=" + str(minimum_distance))
 		return
 	print("SOCIAL GUI PASS: three-character greeting/gather/confirmed Mock success/relax, spacing=" + str(minimum_distance) + ", capture=" + capture)

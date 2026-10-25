@@ -21,9 +21,9 @@ func _run() -> void:
 		for key in world.orca_slots:
 			if world.registry.records.get(key, {}).get("runId", "") == run_id:
 				keys.append(key)
-		if keys.size() >= 2 and world.social_scene.get("phase", "") == "greet":
+		if keys.size() >= 2 and world.social_director.social_scene.get("phase", "") == "greet":
 			break
-	if keys.size() < 2 or world.social_scene.get("phase", "") != "greet":
+	if keys.size() < 2 or world.social_director.social_scene.get("phase", "") != "greet":
 		_fail("Two actual same-Run Workers did not start a greeting")
 		return
 	for key in keys:
