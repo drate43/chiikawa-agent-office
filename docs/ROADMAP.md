@@ -27,7 +27,7 @@
 | A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 S·N·E·SE 후보 완료(W·SW는 반전). NE는 이미지 생성 할당량(429) 소진으로 미생성, 복구 후 재요청 |
 | A2 | 에셋 | 하치와레 | A1 후 |
 | A3 | 에셋 | 우사기 | 출발점 후보 있음: `godot/assets/candidates/usagi_walk_4dir_poc/`(S·E·N·W, 다른 AI 세션이 생성). 걷기 동작 보강과 NE·SE 추가 필요 |
-| A4 | 에셋 | 노동 갑옷: 정면 키포즈(`../agent-office-next`의 v1 그림을 참고 후보로 사용) | A1 후 |
+| A4 | 에셋 | 노동 갑옷: 정면 키포즈 4종 | 준비 완료([지시서](../art/characters/labor_armor/A4_GENERATION_SPEC.md), 공식 정면 참고는 `references/local/armor/`). A1 후 생성 |
 
 1.0 이후에는 캐릭터 한 명마다 에셋 트랙과 작은 개발(캐릭터 등록·고유 행동 3개)을 반복합니다. 기획서 밖 기능은 [추가개발요건](BRIEF_GAP_REVIEW.md#추가개발요건)에서 골라 진행합니다.
 
