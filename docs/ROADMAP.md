@@ -23,7 +23,7 @@
 | D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | 대기 |
 | D7 | 개발 | 에이전트별 표시·숨기기, 이벤트·애니메이션 디버그 패널 | 대기 |
 | D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 대기 |
-| A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 나머지 걷기 방향 진행 중 |
+| A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 S·N·E·SE 후보 완료(W·SW는 반전). NE는 이미지 생성 할당량(429) 소진으로 미생성, 복구 후 재요청 |
 | A2 | 에셋 | 하치와레 | A1 후 |
 | A3 | 에셋 | 우사기 | A2 후 |
 | A4 | 에셋 | 노동 갑옷: 정면 키포즈(`../agent-office-next`의 v1 그림을 참고 후보로 사용) | A1 후 |
