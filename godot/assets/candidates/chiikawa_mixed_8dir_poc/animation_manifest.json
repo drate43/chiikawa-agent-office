@@ -1,0 +1,45 @@
+{
+  "animation_id": "walk",
+  "cardinal_source": "res://assets/candidates/chiikawa_orca_4dir_poc/chiikawa_walk_8dir.png",
+  "character_id": "chiikawa_mixed_8dir_poc",
+  "curated_diagonal_frames": {
+    "NW": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "SW": [
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "diagonal_source": "res://assets/candidates/chiikawa_user_sheet_v2/chiikawa_walk_8dir.png",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "fps": 8,
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "layout": "direction_rows_frame_columns",
+  "manual_approved": false,
+  "note": "NW and SW use two-pose loops because source F2/F3 face or limb orientation changes; all diagonal art remains unapproved",
+  "official_reference_exists": false,
+  "sheet_path": "res://assets/candidates/chiikawa_mixed_8dir_poc/chiikawa_walk_8dir.png",
+  "sheet_sha256": "db81e752294c26dc4ea5797b4c461cf4c35e63574067c348e25dff48ebed3c75",
+  "version": 1
+}

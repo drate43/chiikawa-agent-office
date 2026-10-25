@@ -1,0 +1,92 @@
+[
+  {
+    "path": "docs/task75-fixture-after-exit.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "5279ba572d45ca94baef72121bd30be9af993f8f30278b711d3cfa12a77fae51",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-after-frozen-bridge.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "5473cd926710c6b55287786225cb815322534129855c2370080928d74da46274",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-after-frozen-disconnect.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "c7fdd223aa0ce85a78fe206b16c6925c58612b70c34145b7fd558dd661e57734",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-after-home-return.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "474931e87c5a66c2d1cdb4ee34872c85286021dd582da959a10501336e471243",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-after-respawn.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "ad5d7694982ba7dccf834788fce9ea0a3d927183e90ff516af23823d4d9d1db5",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-after-target-exit.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "e3a32ad8ff6869bae768daf2a1896cb9337d2c4682bd8b4e091de596f717e7eb",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-before-road-entry.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "c4d9321f7b2047ec515459eb46862df38019bf5596ef4f06c302f476df2acae6",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-mid-attack.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "8647145db3966f69014b447ecf02132229b10e524ecbb9d61b1801ae3fbc7b01",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-mid-hit.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "e8904bb675ad507b77a642d130bbb51e4e4176d7c99e3ff323fccca0d5700417",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  },
+  {
+    "path": "docs/task75-fixture-mid-walking.png",
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "3561de8989d09bd4c0059433e73633453af802d8f9ad830c9a490686e97667b5",
+    "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
+  }
+]

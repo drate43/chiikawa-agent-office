@@ -1,0 +1,177 @@
+{
+  "received": {
+    "claude": 17,
+    "codex": 28,
+    "mock": 0
+  },
+  "receivedKinds": {
+    "tool_started": 18,
+    "session_end": 19,
+    "session_started": 2,
+    "tool_completed": 2,
+    "turn_completed": 1,
+    "plan": 3
+  },
+  "recentEvents": [
+    {
+      "provider": "claude",
+      "kind": "turn_completed",
+      "activity": "completed"
+    },
+    {
+      "provider": "claude",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "tool_started",
+      "activity": "debugging"
+    },
+    {
+      "provider": "codex",
+      "kind": "plan",
+      "activity": "planning"
+    },
+    {
+      "provider": "codex",
+      "kind": "tool_started",
+      "activity": "testing"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "tool_started",
+      "activity": "debugging"
+    },
+    {
+      "provider": "codex",
+      "kind": "plan",
+      "activity": "planning"
+    },
+    {
+      "provider": "codex",
+      "kind": "tool_started",
+      "activity": "testing"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "tool_started",
+      "activity": "debugging"
+    },
+    {
+      "provider": "codex",
+      "kind": "plan",
+      "activity": "planning"
+    },
+    {
+      "provider": "codex",
+      "kind": "tool_started",
+      "activity": "testing"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_end",
+      "activity": "idle"
+    }
+  ],
+  "codexLogsEnabled": false,
+  "sessions": [],
+  "orcaConnection": "connected",
+  "orcaWorkers": [
+    {
+      "dispatchId": "ctx_1296d3dd3bbc",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_a5eed0fa2edf",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_3f7d39a88a94",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_7426699795e6",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_024ac9cd3a96",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_28b03cf17608",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_ff5afa2ea1af",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_9242f88a4cf2",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_8369825755cd",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_cc715f027645",
+      "activity": "unknown",
+      "activityEvidence": null
+    },
+    {
+      "dispatchId": "ctx_870277c74a2b",
+      "activity": "unknown",
+      "activityEvidence": null
+    }
+  ]
+}

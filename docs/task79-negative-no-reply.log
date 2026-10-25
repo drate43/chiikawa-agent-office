@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREETING_FAILURE frame=5 greeting={ "child": "orca:ctx_greeting_child", "parent": "orca:ctx_greeting_parent", "index": 0, "phase": "greet", "remaining": 1.5 } child={ "key": "orca:ctx_greeting_child", "provider": "orca", "sessionId": "ctx_greeting_child", "agentId": "ctx_greeting_child", "parentAgentId": "ctx_greeting_parent", "worldRole": "resident", "projectName": "Orca", "taskTitle": "", "runId": "run_greeting", "orcaTaskId": "", "dispatchId": "ctx_greeting_child", "providerSessionId": "", "orcaSignature": "ready||in_progress|unknown|false|[]", "orcaOutcome": "in_progress", "orcaWorkerState": "ready", "orcaRequiresAction": false, "orcaAttentionCategories": [], "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "worker_activity", "lastEventAt": 0.0, "eventSequence": 1, "activity": "unknown", "taskProgress": { "taskId": "orca:ctx_greeting_child", "provider": "orca", "sessionId": "ctx_greeting_child", "parentAgentId": "ctx_greeting_parent", "projectName": "Orca", "taskTitle": "", "currentActivity": "unknown", "currentStep": "", "steps": [], "completedSteps": <null>, "totalSteps": <null>, "progressType": "event_only", "lifecycle": "running", "startedAt": 0.0, "updatedAt": 0, "lastEventAt": 0.0, "latestTool": "", "latestToolResult": "", "blockedReason": "", "connectionStatus": "connected" }, "characterName": "임시 주민" } resident={ "position": (947.0, 765.0), "passage": "", "route": [], "greeting_route": [], "reservation": <null> }
+ERROR: RESIDENT GREETING FAIL: Child did not walk near its parent and receive a safe social reply
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (/tmp/task79-original/negative-no-reply.gd:247)
+       [1] _run (/tmp/task79-original/negative-no-reply.gd:111)
+       [2] _fixture (/tmp/task79-original/negative-no-reply.gd:61)
+
+EXIT=1

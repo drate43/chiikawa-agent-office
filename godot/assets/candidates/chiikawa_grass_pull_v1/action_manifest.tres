@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterActionManifest" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_action_manifest.gd" id="1_manifest"]
+[ext_resource type="SpriteFrames" path="res://assets/candidates/chiikawa_grass_pull_v1/grass_pull_N.res" id="2_frames"]
+
+[resource]
+script = ExtResource("1_manifest")
+character_id = "chiikawa"
+action_frames = ExtResource("2_frames")
+animations = {
+"grass_pull_N": "grass_pull_N"
+}

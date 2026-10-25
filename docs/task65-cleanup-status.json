@@ -1,0 +1,20 @@
+{
+  "8765": {
+    "sessions": [],
+    "received": {
+      "claude": 17,
+      "codex": 28,
+      "mock": 0
+    },
+    "orcaConnection": "connected"
+  },
+  "18765": {
+    "sessions": [],
+    "received": {
+      "claude": 0,
+      "codex": 16,
+      "mock": 0
+    },
+    "orcaConnection": "disconnected"
+  }
+}

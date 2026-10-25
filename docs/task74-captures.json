@@ -1,0 +1,66 @@
+[
+  {
+    "path": "docs/task74-fixture-exit.png",
+    "sha256": "0b1e8191b27fd34273f5a6de216bf9c76e4d10e9a157a5733b7595958335bfaf",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-frozen-bridge.png",
+    "sha256": "b4b7206fedab6f2f96872ce859241b7d1212092a3f06c180ec5ee2f4d2e8f69c",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-frozen-disconnect.png",
+    "sha256": "650e752218005a332d66a1c568aa5b5e141ce652e245d96d4de096aa12017610",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-home-return.png",
+    "sha256": "398f26c96cd33af4f1dd9ae9a7fb773d8cf1f5cf97b8599f845e200139a9166b",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-repeat.png",
+    "sha256": "a83810b47d41dcf6f00af93c2f5c87ccd6687d556ae6ccd47de00de6502af897",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-road-entry.png",
+    "sha256": "df1619afd1b5d7aad2ec39a28da299c0d9f9d708514c4ddab8af3dccf135d954",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-walking.png",
+    "sha256": "0b819a722bd3926e082b7e53e245999746bb5bb2b626d51f1248c39587cf933d",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  },
+  {
+    "path": "docs/task74-fixture-writing.png",
+    "sha256": "ebffbc5c1be96351ea9498c8622d5d697257de72420e1a8c3a2602a8c43db7ac",
+    "width": 900,
+    "height": 600,
+    "label": "Fixture",
+    "live": "NOT_TESTED"
+  }
+]

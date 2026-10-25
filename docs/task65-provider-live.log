@@ -1,0 +1,31 @@
+Managed Codex thread: 01a16f22-e5f7-7f11-80bc-85412859aead
+{"observedAt":1792865920645,"method":"thread/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_started","activity":"unknown"}
+{"observedAt":1792865920812,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792865924589,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792865924591,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed
+Managed Codex ready: send a line for another read-only turn; EOF closes the session
+{"observedAt":1792865983082,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792865985068,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792865985071,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed
+{"observedAt":1792866024018,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792866025386,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792866025389,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed
+{"observedAt":1792866122706,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792866123962,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792866123964,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed
+{"observedAt":1792866208877,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792866210312,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792866210314,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed
+{"observedAt":1792866316359,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792866318360,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792866318361,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed
+{"observedAt":1792866402139,"method":"turn/started","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_started","activity":"unknown"}
+{"observedAt":1792866403265,"method":"thread/status/changed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"session_idle","activity":"idle","status":"idle"}
+{"observedAt":1792866403267,"method":"turn/completed","threadId":"01a16f22-e5f7-7f11-80bc-85412859aead","kind":"turn_completed","activity":"completed"}
+Managed Codex turn: completed

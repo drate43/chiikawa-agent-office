@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "character_id": "chiikawa_user_sheet_v2_candidate",
+  "animation_id": "walk",
+  "layout": "direction_rows_frame_columns",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "frames_per_direction": 4,
+  "frame_size": 128,
+  "sheet_path": "res://assets/candidates/chiikawa_user_sheet_v2/chiikawa_walk_8dir.png",
+  "sheet_sha256": "c89a78ddc7d9b3ee104ee27988fc41e309094987442844fd5d144c99b24e7f7f",
+  "fps": 8,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "manual_approved": false,
+  "official_reference_exists": false,
+  "source_sheet": "art/characters/chiikawa/from_user_sheet_v2/source_sheet.png",
+  "corrections": {
+    "NE_NW": "reused prior rear-diagonal candidate; new source exposes facial details",
+    "W_F2_F3": "mirrored new E frames because source faces right",
+    "SW_F2_F3": "mirrored new SE frames because source faces right",
+    "SE_SW_faces": "F0 head reused for consistent expression"
+  },
+  "inspector_sheet_path": "res://assets/candidates/chiikawa_user_sheet_v2/chiikawa_walk_inspector_order.png"
+}

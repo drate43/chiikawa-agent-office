@@ -1,0 +1,35 @@
+{
+  "animation_id": "walk",
+  "cardinal_source": "res://assets/candidates/chiikawa_feet_8dir_poc/cardinal_source.png",
+  "character_id": "chiikawa_feet_8dir_poc",
+  "diagonal_source": "res://assets/candidates/chiikawa_feet_8dir_poc/diagonal_source.png",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "fps": 8,
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "layout": "direction_rows_frame_columns",
+  "manual_approved": false,
+  "mirrored_diagonals": {
+    "NW": "NE",
+    "SW": "SE"
+  },
+  "note": "S, E and N use new unapproved walking candidates with clearer foot steps; W mirrors E. NW mirrors NE and SW mirrors SE to keep all four frames facing the same direction. All art remains unapproved",
+  "official_reference_exists": false,
+  "sheet_path": "res://assets/candidates/chiikawa_feet_8dir_poc/chiikawa_walk_8dir.png",
+  "sheet_sha256": "4c31ce3fa46eb95fa46b03123920f61bc00826a44280d04d793b05e9d0d11a6c",
+  "version": 1
+}

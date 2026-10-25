@@ -1,0 +1,39 @@
+--- a/godot/scripts/temporary_resident.gd
++++ b/godot/scripts/temporary_resident.gd
+@@ -56,7 +56,7 @@
+ 	foraging_graph = graph
+ 	forest_zone_id = zone_id
+ 	route.clear()
+-	if resource_activity == "coding":
++	if resource_activity in ["coding", "testing"]:
+ 		_tick_foraging(0.0)
+ 
+ 
+@@ -72,6 +72,9 @@
+ 
+ 
+ func _on_forage_cycle(_interaction_id: String) -> void:
++	# Exam writing repeats on the same shared seat until observed activity changes.
++	if resource_activity == "testing":
++		return
+ 	# One bounded game cycle, with no registry/progress/reward mutation.
+ 	_release_foraging()
+ 	forage_cooldown = 3.0
+--- a/godot/scripts/village_world.gd
++++ b/godot/scripts/village_world.gd
+@@ -2503,12 +2503,12 @@
+ 		resident.passage_paused = false
+ 		resident.status_label.text = "임시 주민 · 입장 (게임)"
+ 		return
+-	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity == "coding" and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
+-	var resource_zone := "meadow" if activity == "coding" else "forest"
++	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing"] and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
++	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "forest"
+ 	resident.set_foraging(confirmed_resource, interactions[resource_zone], path_graph, zone_ids[resource_zone], activity)
+ 	if confirmed_resource:
+ 		resident.zone_name = resource_zone
+-		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 채집 (게임)"
++		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 채집 (게임)"
+ 		return
+ 	var zone_name: String = "hamlet" if lifecycle == "waiting" or activity in ["unknown", "idle", "waiting_approval"] else STATE_ZONES[activity]
+ 	resident.status_label.text = "임시 주민 · " + ("조치 필요" if lifecycle == "waiting" else "상태 미확인" if activity == "unknown" else STATE_LABELS[STATES.find(activity)])

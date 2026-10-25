@@ -1,0 +1,227 @@
+--- before/godot/scripts/interaction_object.gd
++++ after/godot/scripts/interaction_object.gd
+@@ -36,6 +36,34 @@
+ var regrow_seconds := 0.0
+ var regrow_remaining := 0.0
+ var cycle_sequence := 0
++# Two independently reserved positions share only this existing monster lifecycle.
++var hunting_target: Node2D
++var hunting_points: Array = []
++var hunting_finished := false
++var hunting_hits: Dictionary = {}
++var hunting_hit_remaining := 0.0
++
++
++func record_hunting_attack(owner: int, sequence: int) -> bool:
++	var target = hunting_target if hunting_target != null else self
++	if sequence != target.cycle_sequence or target.reservation_state != "occupied":
++		return false
++	var event := str(owner) + ":" + str(sequence)
++	if target.hunting_hits.has(event):
++		return false
++	for point in target.hunting_points:
++		if point.reserved_by == owner and point.animation_state == "working":
++			target.hunting_hits[event] = true
++			target.hunting_hit_remaining = 0.3
++			target.queue_redraw()
++			return true
++	return false
++
++
++func _emit_work_marker(marker: String) -> void:
++	action_marker.emit(interaction_id, marker)
++	if marker == "attack" and not hunting_points.is_empty():
++		record_hunting_attack(reserved_by, cycle_sequence)
+ 
+ 
+ func configure(new_kind: String, new_id: String, stand_at: Vector2) -> void:
+@@ -48,13 +76,18 @@
+ 
+ 
+ func reserve(agent_index: int, activity: String) -> bool:
+-	if regrow_seconds > 0.0 and reservation_state != "available":
++	if hunting_target != null and hunting_target.reservation_state in ["depleted", "regrowing"]:
++		return false
++	if regrow_seconds > 0.0 and reservation_state != "available" and not (not hunting_points.is_empty() and reservation_state == "occupied"):
+ 		return false
+ 	if reserved_by != -1 and reserved_by != agent_index:
+ 		return false
+ 	if not supported_actions.has(activity):
+ 		return false
+ 	reserved_by = agent_index
++	hunting_finished = false
++	if hunting_target != null:
++		hunting_target.reservation_state = "occupied"
+ 	reservation_state = "occupied" if regrow_seconds > 0.0 else "reserved"
+ 	visible = true
+ 	queue_redraw()
+@@ -68,15 +101,32 @@
+ 	reserved_by = -1
+ 	if regrow_seconds <= 0.0 or reservation_state == "occupied":
+ 		reservation_state = "available"
++	if not hunting_points.is_empty():
++		var target = hunting_target if hunting_target != null else self
++		if target.reservation_state not in ["depleted", "regrowing"]:
++			target.reservation_state = "available"
++			for point in hunting_points:
++				if point.reserved_by != -1:
++					target.reservation_state = "occupied"
+ 	visual_offset = Vector2.ZERO
+ 	z_index = 0
+ 	visible = show_when_available and not (kind == "TrainingMonster" and reservation_state in ["depleted", "regrowing"])
+ 	queue_redraw()
++	if not hunting_points.is_empty():
++		for point in hunting_points:
++			if point.reserved_by != -1 and point.hunting_finished and point.reservation_state == "occupied":
++				point._complete_cycle()
++				break
+ 	if regrow_seconds > 0.0 and reservation_state == "available":
+ 		resource_available.emit(interaction_id)
+ 
+ 
+ func _process(delta: float) -> void:
++	if hunting_hit_remaining > 0.0:
++		hunting_hit_remaining = maxf(0.0, hunting_hit_remaining - delta)
++		queue_redraw()
++	if hunting_target != null:
++		return
+ 	if regrow_seconds <= 0.0 or reservation_state not in ["depleted", "regrowing"]:
+ 		return
+ 	if reservation_state == "depleted":
+@@ -84,6 +134,9 @@
+ 	regrow_remaining = maxf(0.0, regrow_remaining - delta)
+ 	if regrow_remaining == 0.0:
+ 		reservation_state = "available"
++		hunting_hits.clear()
++		for point in hunting_points:
++			point.reservation_state = "available"
+ 		visible = show_when_available
+ 		resource_available.emit(interaction_id)
+ 	queue_redraw()
+@@ -103,26 +156,32 @@
+ func start_work(agent_index: int, speed: float = 1.0, eating: bool = false) -> void:
+ 	if reserved_by != agent_index or (regrow_seconds > 0.0 and reservation_state != "occupied"):
+ 		return
++	hunting_finished = false
++	# An earlier arrival waits at its position, then replays the existing attack
++	# alongside the arriving partner. Its already accepted event cannot hit twice.
++	for point in hunting_points:
++		if point != self and point.hunting_finished and point.animation_state == "working":
++			point.start_work(point.reserved_by, speed)
+ 	stop_work()
+ 	animation_state = "working"
+ 	food_visible = kind == "RestSpot" and eating and not interaction_id.begins_with("central_")
+ 	work_tween = create_tween().set_loops().set_speed_scale(speed)
+ 	var first_marker := "contact" if kind == "Weed" else "prepare" if kind == "TrainingMonster" else "open_book" if kind == "StudyBook" else "exam_start" if kind == "ExamDesk" else "contact"
+ 	var second_marker := "pull" if kind == "Weed" else "attack" if kind == "TrainingMonster" else "page_turn" if kind == "StudyBook" else "writing" if kind == "ExamDesk" else "cycle"
+-	work_tween.tween_callback(func() -> void: action_marker.emit(interaction_id, first_marker))
++	work_tween.tween_callback(func() -> void: _emit_work_marker(first_marker))
+ 	work_tween.tween_property(self, "motion_phase", 0.32, 0.25).set_trans(Tween.TRANS_SINE)
+ 	if kind != "Weed":
+-		work_tween.tween_callback(func() -> void: action_marker.emit(interaction_id, second_marker))
++		work_tween.tween_callback(func() -> void: _emit_work_marker(second_marker))
+ 	work_tween.tween_property(self, "motion_phase", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
+ 	if kind == "Weed":
+-		work_tween.tween_callback(func() -> void: action_marker.emit(interaction_id, second_marker))
++		work_tween.tween_callback(func() -> void: _emit_work_marker(second_marker))
+ 	# Hunting keeps the existing react marker and recoil before leaving the scene.
+ 	var hunting_cycle := kind == "TrainingMonster" and regrow_seconds > 0.0
+ 	if not hunting_cycle:
+ 		work_tween.tween_callback(_complete_cycle)
+ 	if kind in ["TrainingMonster", "StudyBook", "ExamDesk"]:
+ 		var end_marker := "react" if kind == "TrainingMonster" else "think" if kind == "StudyBook" else "waiting"
+-		work_tween.tween_callback(func() -> void: action_marker.emit(interaction_id, end_marker))
++		work_tween.tween_callback(func() -> void: _emit_work_marker(end_marker))
+ 	work_tween.tween_property(self, "motion_phase", 0.0, 0.45).set_trans(Tween.TRANS_SINE)
+ 	if hunting_cycle:
+ 		work_tween.tween_callback(_complete_cycle)
+@@ -130,6 +189,24 @@
+ 
+ 
+ func _complete_cycle() -> void:
++	if not hunting_points.is_empty():
++		hunting_finished = true
++		if work_tween != null:
++			work_tween.pause()
++		var target = hunting_target if hunting_target != null else self
++		for point in hunting_points:
++			if point.reserved_by != -1 and not point.hunting_finished:
++				return
++		# Mark every slot before emitting: callbacks may release and route actors.
++		for point in hunting_points:
++			point.stop_work()
++			point.reservation_state = "depleted"
++			point.cycle_sequence += 1
++			target.regrow_remaining = target.regrow_seconds
++			target.visible = false
++		for point in hunting_points:
++			point.cycle_completed.emit(point.interaction_id)
++		return
+ 	cycle_sequence += 1
+ 	# Cycles are game choreography, never evidence of tool or Worker success.
+ 	food_visible = false
+@@ -153,7 +230,7 @@
+ 
+ 
+ func stop_work() -> void:
+-	if work_tween != null and work_tween.is_running():
++	if work_tween != null:
+ 		work_tween.kill()
+ 	work_tween = null
+ 	animation_state = "idle"
+@@ -162,6 +239,8 @@
+ 
+ 
+ func _draw() -> void:
++	if hunting_target != null:
++		return
+ 	var active := reservation_state in ["reserved", "occupied"]
+ 	var ink := Color("#594b3b")
+ 	var green := Color("#43884a")
+@@ -204,7 +283,7 @@
+ 			draw_rect(Rect2(-16, -10, 32, 20), Color("#f3ecd8"))
+ 			draw_line(Vector2(8 + sway, -5), Vector2(10 + sway, 3), ink, 2.0)
+ 		"TrainingMonster":
+-			var recoil := 7.0 if active and motion_phase > 0.75 else 0.0
++			var recoil := 7.0 if hunting_hit_remaining > 0.0 or (active and motion_phase > 0.75) else 0.0
+ 			draw_circle(Vector2(sway + recoil, -8), 21.0, Color("#c78774"))
+ 			draw_circle(Vector2(-6 + sway + recoil, -12), 2.0, ink)
+ 			draw_circle(Vector2(6 + sway + recoil, -12), 2.0, ink)
+--- before/godot/scripts/village_world.gd
++++ after/godot/scripts/village_world.gd
+@@ -870,6 +870,19 @@
+ 			object.z_index = 0
+ 			add_child(object)
+ 			interactions[zone_name].append(object)
++
++	var target = interactions.battle[0]
++	var partner = INTERACTION_OBJECT.new()
++	partner.position = target.position
++	partner.configure("TrainingMonster", "battle_partner", target.action_position + Vector2(-100, 0))
++	partner.regrow_seconds = target.HUNTING_RESPAWN_SECONDS
++	partner.hunting_target = target
++	target.hunting_points = [target, partner]
++	partner.hunting_points = target.hunting_points
++	partner.cycle_completed.connect(_on_interaction_cycle)
++	partner.resource_available.connect(_on_resource_available)
++	add_child(partner)
++	interactions.battle.append(partner)
+ 
+ 
+ func _setup_day_night() -> void:
+@@ -1773,11 +1786,14 @@
+ 
+ func _find_action_point(zone_name: String, agent_index: int, activity: String, exclude_current: bool = false):
+ 	var slots: Array = interactions[zone_name]
++	if zone_name == "battle" and not exclude_current:
++		# Prefer the same monster's two real positions before static training props.
++		slots = [slots[0], slots[-1]] + slots.slice(1, slots.size() - 1)
+ 	var current = controllers[agent_index].action_point
+ 	if not exclude_current and current != null and slots.has(current) and current.supported_actions.has(activity) and current.reserved_by == agent_index and (current.regrow_seconds <= 0.0 or current.reservation_state == "occupied"):
+ 		return current
+ 	for offset in range(slots.size()):
+-		var slot = slots[(agent_index + offset) % slots.size()]
++		var slot = slots[offset if zone_name == "battle" and not exclude_current else (agent_index + offset) % slots.size()]
+ 		if slot == current:
+ 			continue
+ 		if slot.reserve(agent_index, activity):

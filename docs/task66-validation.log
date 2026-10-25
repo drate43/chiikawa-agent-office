@@ -1,0 +1,92 @@
+Task66 FINAL VERIFICATION / Godot 4.7.2 / synthetic snapshot Fixture
+13 headless scripts PASS; actual 900x600 window+viewport GUI PASS.
+Nested Orca Worker Live NOT_TESTED: no combined official parent/child and coding tool evidence.
+Existing Bridge 8765 and user GUI preserved; no Bridge, image asset, map or depth configuration edits.
+
+$ godot --headless --path godot --script res://tests/test_resident_coding_weeding.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_resident_foraging.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_resident_greeting.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT GREETING PASS: verified same-Run approach/reply/hamlet return, natural movement, unchanged unknown/event/cast semantics, dedup, unrelated/foreign/absent parent rejection, work/action/disconnect/terminal/slot/Mock/social/route/pending/reaction interruptions; synthetic input/time only
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_resident_stroll.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_resident_hamlet.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT HAMLET PASS: connected village, separate neutral child, three main slots, stable mapping, duplicate snapshots, click/detail, observed activity/movement, disconnect/reconnect, missing membership, terminal removal and stale outcome protection
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_claude_child_resident.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLAUDE CHILD RESIDENT PASS: parent/child slots, click/detail, duplicates, activity, disconnect/reconnect, session_end, outcomes, Mock/Live, independent Orca residents
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_living_grass.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVING GRASS PASS: exclusive reservation, depletion, next weed, activity, regrowth, reuse, all-busy wait
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_living_foraging.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVING FORAGING PASS: occupancy, depletion, reroute, activity, interruption, regrowth, reuse, all-busy wait
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_behavior_interactions.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_orca_world.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_foraging_inventory.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FORAGING INVENTORY PASS: three owners, real cycles, duplicate completion, interruptions, one meal per visit, empty rest, reconnect replay
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_character_cast.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+EXIT 0
+
+$ godot --headless --path godot --script res://tests/test_orca_churn_stability.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORCA CHURN PASS: 20 fixture Runs, 60 Worker completions, 100 duplicate snapshots, no slot/group residue or terminal reversal
+EXIT 0
+
+$ godot --path godot --fixed-fps 60 --script res://tests/test_resident_coding_weeding.gd -- --gui
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+RESIDENT CODING WEEDING GUI PASS: actual 900x600 Fixture natural move/pull/deplete/next; Live NOT_TESTED
+
+EXIT 0

@@ -1,0 +1,365 @@
+--- before/test_resident_greeting.gd
++++ after/test_resident_greeting.gd
+@@ -17,6 +17,7 @@
+ 	if main != null:
+ 		main.free()
+ 	main = load("res://scenes/main.tscn").instantiate()
++	main.get_node("World").map_settings_path = "user://task79_headless_%d.cfg" % OS.get_process_id()
+ 	root.add_child(main)
+ 	world = main.get_node("World")
+ 	world.live_bridge.set_process(false)
+@@ -24,6 +25,10 @@
+ 	for _frame in range(5):
+ 		await physics_frame
+ 	world.set_process(false)
++	world.riverside.set_process(false)
++	world.district_rest.set_process(false)
++	if "--expanded" in OS.get_cmdline_user_args():
++		world.set_map_comparison(true)
+ 	parent = {"dispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
+ 	child = {"dispatchId": "ctx_greeting_child", "parentDispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
+ 	run = {"id": "run_greeting", "workers": [parent, child]}
+@@ -38,7 +43,23 @@
+ 	world.agents[index].clear_reaction()
+ 	world.agents[index].position = world.ZONES["rest"]
+ 	world.agents[index].controlled = false
+-	world.orca_residents[CHILD].set_process(false)
++	var resident = world.orca_residents[CHILD]
++	resident.set_process(false)
++	world._tick_resident_greeting(0.1)
++	if not world.resident_greeting.is_empty():
++		_fail("Greeting interrupted arrival")
++		return
++	# Task68 arrival owns passage_route; an empty stroll route is not arrival.
++	for _tick in range(1000):
++		if resident.passage_phase.is_empty():
++			break
++		var before: Vector2 = resident.position
++		resident._process(0.1)
++		if resident.position.distance_to(before) > 10.51:
++			_fail("Arrival teleported")
++			return
++	if not resident.passage_phase.is_empty() or not resident.strolling:
++		_fail("Arrival did not finish before greeting eligibility")
+ 
+ 
+ func _advance(delta: float = 0.1) -> void:
+@@ -168,12 +189,38 @@
+ 			if interruption in ["child_work", "parent_work", "child_action", "parent_action", "child_succeeded", "child_failed", "child_cancelled", "parent_succeeded", "parent_absent"]:
+ 				world._on_orca_snapshot([run], "connected")
+ 			world._tick_resident_greeting(0.1)
+-			if not world.resident_greeting.is_empty() or resident.position != before:
++			if not world.resident_greeting.is_empty() or resident.position != before or resident.greeting_active or not resident.greeting_route.is_empty():
+ 				_fail("Interruption failed or teleported: " + interruption)
+ 				return
+ 			if interruption == "child_work" and (resident.zone_name != "meadow" or resident.route.is_empty() or resident.strolling):
+ 				_fail("Verified work lost its existing activity route")
+ 				return
++			if interruption == "child_work":
++				var point = resident.foraging_point
++				if point == null or point.reserved_by != resident.get_instance_id():
++					_fail("Work interruption lost resource ownership")
++					return
++				child["outcome"] = "cancelled"
++				world._on_orca_snapshot([run], "connected")
++				if point.reserved_by != -1 or world.orca_residents.has(CHILD):
++					_fail("Cancelled work retained resource or home reservation")
++					return
++			if interruption == "child_succeeded":
++				var home: int = resident.home_index
++				if resident.passage_phase != "departing":
++					_fail("Greeting cancellation skipped departure walking")
++					return
++				for _tick in range(2000):
++					if not world.orca_residents.has(CHILD):
++						break
++					var previous: Vector2 = resident.position
++					resident._process(0.1)
++					if resident.position.distance_to(previous) > 10.51 or resident.home_index != home:
++						_fail("Departure teleported or released home early")
++						return
++				if world.orca_residents.has(CHILD):
++					_fail("Departure retained resident home reservation")
++					return
+ 			if interruption.ends_with("disconnect"):
+ 				for _tick in range(100):
+ 					resident._process(0.1)
+@@ -193,5 +240,7 @@
+ 
+ 
+ func _fail(message: String) -> void:
++	var resident = world.orca_residents.get(CHILD)
++	print("GREETING_FAILURE frame=", Engine.get_process_frames(), " greeting=", world.resident_greeting, " child=", world.registry.records.get(CHILD), " resident=", {"position": resident.position, "passage": resident.passage_phase, "route": resident.route, "greeting_route": resident.greeting_route, "reservation": resident.foraging_point} if is_instance_valid(resident) else {})
+ 	push_error("RESIDENT GREETING FAIL: " + message)
+ 	quit(1)
+--- before/test_resident_greeting_gui.gd
++++ after/test_resident_greeting_gui.gd
+@@ -1,94 +1,185 @@
+ extends SceneTree
++
++var world
++var run: Dictionary
++var child: Dictionary
++var actor
++var resident
++var banner: Label
++var checks := 0
++const PARENT := "orca:ctx_gui_greeting_parent"
++const CHILD := "orca:ctx_gui_greeting_child"
+ 
+ 
+ func _initialize() -> void:
+ 	call_deferred("_run")
+ 
+ 
+-func _run() -> void:
+-	root.size = Vector2i(900, 600)
+-	var main: Node = load("res://scenes/main.tscn").instantiate()
+-	root.add_child(main)
+-	var world = main.get_node("World")
+-	world.live_bridge.set_process(false)
+-	world.village_view_mode = true
+-	world._update_village_panels()
+-	for _frame in range(5):
+-		await physics_frame
+-	var workers := [
+-		{"dispatchId": "ctx_gui_greeting_parent", "taskId": "task_parent", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+-		{"dispatchId": "ctx_gui_greeting_child", "parentDispatchId": "ctx_gui_greeting_parent", "taskId": "task_child", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+-	]
+-	var run := {"id": "run_greeting_gui_fixture", "derivedStatus": "running", "tasks": [
+-		{"id": "task_parent", "title": "확인된 부모 작업", "status": "dispatched"},
+-		{"id": "task_child", "title": "확인된 자식 작업", "status": "dispatched"}], "workers": workers}
+-	world._on_orca_snapshot([run], "connected")
+-	var parent_key := "orca:ctx_gui_greeting_parent"
+-	var child_key := "orca:ctx_gui_greeting_child"
+-	if not world.orca_slots.has(parent_key) or not world.orca_residents.has(child_key):
+-		_fail("Confirmed parent and independent resident were not visible")
+-		return
+-	var actor = world.agents[world.orca_slots[parent_key]]
+-	var resident = world.orca_residents[child_key]
+-	world.follow_selected = false
+-	world.camera.zoom = Vector2.ONE * 1.45
+-	world.camera.global_position = world.ZONES["rest"] + Vector2(0, -90)
+-	world.camera.force_update_scroll()
+-	var approached := false
+-	for _frame in range(3600):
+-		await physics_frame
+-		if world.resident_greeting.get("phase") == "approach" and resident.global_position.distance_to(actor.global_position) < 270.0:
+-			approached = true
+-			break
+-	if not approached:
+-		_fail("Confirmed child did not naturally approach its resting parent")
+-		return
+-	if not await _capture("/private/tmp/chiikawa-resident-greeting-approach.png", 2):
+-		return
+-	var greeted := false
+-	for _frame in range(900):
+-		await physics_frame
+-		if world.resident_greeting.get("phase") == "greet":
+-			greeted = true
+-			break
+-	if not greeted or not resident.greeting_label.text.contains("게임 연출") or actor.reaction_kind != "social_acknowledge":
+-		_fail("Parent-child game greeting did not appear")
+-		return
+-	if not await _capture("/private/tmp/chiikawa-resident-greeting-together.png", 2):
+-		return
+-	var returned := false
+-	for _frame in range(3600):
+-		await physics_frame
+-		if world.resident_greeting.is_empty() and resident.strolling and resident.global_position.distance_to(resident.stroll_anchor) < 71.0:
+-			returned = true
+-			break
+-	if not returned or world.orca_slots.size() != 1 or world.registry.records[child_key].currentActivity != "unknown":
+-		_fail("Resident did not return home without changing Worker state")
+-		return
+-	world.camera.global_position = resident.global_position
+-	world.camera.force_update_scroll()
+-	if not await _capture("/private/tmp/chiikawa-resident-greeting-home.png"):
+-		return
+-	print("RESIDENT GREETING GUI PASS: parent rests, child walks in, game-only greeting, child walks home")
+-	quit(0)
++func _check(value: bool, message: String) -> void:
++	checks += 1
++	if not value:
++		push_error("RESIDENT GREETING GUI FAIL: " + message)
++		quit(1)
++		assert(value, message)
+ 
+ 
+-func _capture(path: String, settle_frames: int = 12) -> bool:
+-	root.size = Vector2i(900, 600)
+-	for _frame in range(settle_frames):
+-		await process_frame
+-	var frame: Image
+-	for _attempt in range(60):
+-		await process_frame
+-		frame = root.get_texture().get_image()
+-		if frame.get_pixel(450, 300).r > 0.1:
+-			break
+-	if frame.get_pixel(450, 300).r <= 0.1 or frame.save_png(path) != OK:
+-		_fail("Could not capture a rendered GUI frame: " + path)
+-		return false
+-	return true
++func _frame() -> void:
++	var before: Vector2 = resident.position if is_instance_valid(resident) else Vector2.ZERO
++	await process_frame
++	world._tick_resident_greeting(1.0 / 60.0)
++	if is_instance_valid(resident):
++		_check(resident.position.distance_to(before) <= 1.76, "continuous movement")
+ 
+ 
+-func _fail(message: String) -> void:
+-	push_error("RESIDENT GREETING GUI FAIL: " + message)
+-	quit(1)
++func _capture(phase: String) -> void:
++	banner.text = "Task79 FIXTURE | " + phase + " | Live NOT_TESTED"
++	if is_instance_valid(resident):
++		world.camera.position = resident.position + Vector2(0, -60)
++	world.camera.zoom = Vector2.ONE
++	world.camera.reset_smoothing()
++	world.camera.force_update_scroll()
++	await _frame()
++	await _frame()
++	var image: Image = root.get_texture().get_image()
++	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual 900x600 window and render")
++	_check(image.save_png("res://../docs/task79-" + phase + ".png") == OK, "capture " + phase)
++	print("GUI_CAPTURE ", phase, " frame=", Engine.get_process_frames(), " greeting=", world.resident_greeting, " position=", resident.position if is_instance_valid(resident) else Vector2.ZERO)
++
++
++func _wait_phase(phase: String) -> void:
++	for _tick in range(9000):
++		if world.resident_greeting.get("phase", "") == phase:
++			return
++		await _frame()
++	_check(false, "timeout greeting " + phase)
++
++
++func _new_child(suffix: String, expanded: bool = false) -> void:
++	if world.orca_residents.has(CHILD):
++		child.outcome = "cancelled"
++		world._on_orca_snapshot([run], "connected")
++		await process_frame
++	# New fixture dispatch identity; never restart the same dispatch greeting.
++	child = {"dispatchId": "ctx_gui_greeting_child" + suffix, "parentDispatchId": "ctx_gui_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
++	run.workers = [run.workers[0], child]
++	world._on_orca_snapshot([run], "connected")
++	resident = world.orca_residents["orca:" + child.dispatchId]
++	_check(resident.passage_phase == "arriving", "entry walking precedes greeting")
++	_check((resident.home_index >= 0) == expanded, "expected district home reservation")
++	await _capture("entry" + suffix)
++	await _wait_phase("approach")
++	_check(resident.passage_phase.is_empty(), "arrival completed before approach")
++
++
++func _run() -> void:
++	_check(DisplayServer.get_name() != "headless", "requires actual GUI")
++	root.size = Vector2i(900, 600)
++	DisplayServer.window_set_size(root.size)
++	var main = load("res://scenes/main.tscn").instantiate()
++	main.get_node("World").map_settings_path = "user://task79_gui_%d.cfg" % OS.get_process_id()
++	root.add_child(main)
++	world = main.get_node("World")
++	world.live_bridge.set_process(false)
++	for _tick in range(5):
++		await process_frame
++	world.set_process(false)
++	world.riverside.set_process(false)
++	world.district_rest.set_process(false)
++	world.day_night.set_phase(0.5)
++	world.controls_panel.hide()
++	world.monitor_panel.hide()
++	var layer := CanvasLayer.new()
++	root.add_child(layer)
++	banner = Label.new()
++	banner.position = Vector2(12, 12)
++	banner.add_theme_color_override("font_shadow_color", Color.BLACK)
++	banner.add_theme_constant_override("shadow_offset_x", 1)
++	layer.add_child(banner)
++	run = {"id": "run_greeting_gui_fixture", "workers": [{"dispatchId": "ctx_gui_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
++	world._on_orca_snapshot([run], "connected")
++	for controller in world.controllers:
++		controller.set_process(false)
++	for agent in world.agents:
++		agent.set_physics_process(false)
++	var index: int = world.orca_slots[PARENT]
++	actor = world.agents[index]
++	world.controllers[index].clear_assignment()
++	actor.clear_reaction()
++	# Only the initial neutral parent fixture is placed; resident movement is real frames.
++	actor.position = world.ZONES.rest
++	actor.controlled = false
++	for expanded in [false, true]:
++		if expanded:
++			world.set_map_comparison(true)
++		await _new_child("_district" if expanded else "", expanded)
++		var key: String = "orca:" + child.dispatchId
++		var instance: int = resident.get_instance_id()
++		var home: int = resident.home_index
++		var sequence: int = world.registry.records[key].eventSequence
++		await _capture("approach-district" if expanded else "approach")
++		await _wait_phase("greet")
++		_check(actor.reaction_kind == "social_acknowledge" and resident.greeting_label.text.contains("게임 연출"), "parent reply")
++		await _capture("reply-district" if expanded else "reply")
++		for _tick in range(9000):
++			world._on_orca_snapshot([run], "connected")
++			await _frame()
++			if world.resident_greeting.is_empty() and resident.strolling:
++				break
++		_check(resident.strolling and resident.position.distance_to(resident.stroll_anchor) <= 70.0, "returned to assigned home")
++		_check(resident.get_instance_id() == instance and resident.home_index == home, "same resident and stable home reservation")
++		_check(world.registry.records[key].currentActivity == "unknown" and world.registry.records[key].eventSequence == sequence, "visual movement preserves observations")
++		await _capture("home-district" if expanded else "home")
++		for _tick in range(120):
++			world._on_orca_snapshot([run], "connected")
++			await _frame()
++			_check(world.resident_greeting.is_empty(), "duplicate snapshot did not restart greeting")
++		child.outcome = "succeeded"
++		world._on_orca_snapshot([run], "connected")
++		_check(resident.passage_phase == "departing", "departure walks")
++		await _capture("departure-district" if expanded else "departure")
++		for _tick in range(9000):
++			if not world.orca_residents.has(key):
++				break
++			await _frame()
++		_check(not world.orca_residents.has(key), "departure removed resident and home reservation")
++	# Negative scenarios each begin with a newly confirmed child and actual approach.
++	for interruption in ["work", "disconnect", "departure"]:
++		await _new_child("_" + interruption, true)
++		var key: String = "orca:" + child.dispatchId
++		await _capture(interruption + "-before")
++		if interruption == "work":
++			child.activity = "coding"
++			child.activityEvidence = {"source": "official_worker_transcript", "tool": "apply_patch"}
++			world._on_orca_snapshot([run], "connected")
++			_check(resident.foraging_enabled and resident.foraging_point != null, "confirmed work wins")
++			_check(resident.foraging_point.reserved_by == resident.get_instance_id(), "resource owner")
++		elif interruption == "disconnect":
++			world._on_bridge_connection(false)
++		else:
++			child.outcome = "succeeded"
++			world._on_orca_snapshot([run], "connected")
++		world._tick_resident_greeting(0.0)
++		_check(world.resident_greeting.is_empty() and not resident.greeting_active and resident.greeting_route.is_empty(), "cancel greeting on " + interruption)
++		await _capture(interruption + "-cancelled")
++		if interruption == "disconnect":
++			var frozen: Vector2 = resident.position
++			for _tick in range(120):
++				await _frame()
++			_check(resident.position == frozen, "disconnect freezes resident")
++			world._on_orca_snapshot([run], "connected")
++		elif interruption == "departure":
++			for _tick in range(9000):
++				if not world.orca_residents.has(key):
++					break
++				await _frame()
++			_check(not world.orca_residents.has(key), "cancelled greeting exits naturally")
++		if world.orca_residents.has(key):
++			child.outcome = "cancelled"
++			world._on_orca_snapshot([run], "connected")
++		await process_frame
++		for points in world.interactions.values():
++			for point in points:
++				_check(point.reserved_by == -1 or point.reserved_by in [0, 1, 2], "no stale resident resource reservation")
++	_check(world.orca_residents.is_empty(), "no stale resident home reservations")
++	print("RESIDENT GREETING GUI PASS: ", checks, " checks; actual continuous 900x600 Fixture base/district arrival, approach, reply, home, duplicate, departure, work/disconnect/departure cancellation; Live NOT_TESTED")
++	quit(0)

@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible (76, 83)
+SHISA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju/Momonga; fixture only, Live NOT_TESTED; GUI frames=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: ORCA WORLD FAIL: Unknown Orca activity was inferred or assigned to the wrong actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_orca_world.gd:140)
+       [1] _run (res://tests/test_orca_world.gd:29)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: AGENT MONITOR FAIL: Mock activity/history did not update independently
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_agent_monitor.gd:208)
+       [1] _run (res://tests/test_agent_monitor.gd:54)

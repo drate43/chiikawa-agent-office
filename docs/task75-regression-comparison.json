@@ -1,0 +1,198 @@
+{
+  "before": {
+    "agent_monitor": {
+      "exit": [
+        "1"
+      ],
+      "failures": [
+        "AGENT MONITOR FAIL: Mock activity/history did not update independently"
+      ]
+    },
+    "navigation_contacts": {
+      "exit": [
+        "1"
+      ],
+      "failures": [
+        "NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot"
+      ]
+    },
+    "resident_greeting": {
+      "exit": [
+        "1"
+      ],
+      "failures": [
+        "RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach"
+      ]
+    },
+    "hunting_target_cycle": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_testing_exam": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_coding_weeding": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_foraging": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_stroll": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_district_homes": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "orca_world": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "behavior_interactions": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "live_map_selection": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "expandable_district": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "claude_child_resident": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_arrival_departure": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    }
+  },
+  "after": {
+    "agent_monitor": {
+      "exit": [
+        "1"
+      ],
+      "failures": [
+        "AGENT MONITOR FAIL: Mock activity/history did not update independently"
+      ]
+    },
+    "navigation_contacts": {
+      "exit": [
+        "1"
+      ],
+      "failures": [
+        "NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot"
+      ]
+    },
+    "resident_greeting": {
+      "exit": [
+        "1"
+      ],
+      "failures": [
+        "RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach"
+      ]
+    },
+    "hunting_target_cycle": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_testing_exam": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_coding_weeding": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_foraging": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_stroll": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_district_homes": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "orca_world": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "behavior_interactions": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "live_map_selection": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "expandable_district": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "claude_child_resident": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    },
+    "resident_arrival_departure": {
+      "exit": [
+        "0"
+      ],
+      "failures": []
+    }
+  }
+}

@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+JOIN obs (1085.686, 599.7262) (989.4369, 596.0831) target=(1101.0, 659.0) states=Working/Working routes=[]/[] points=battle_00:<Node2D#42983229220>/battle_partner:<Node2D#43570431815>
+RES JOIN obs main=(990.8276, 594.8532) route=[] point=battle_partner:<Node2D#43570431815> resident=(1081.0, 589.0) route=[] passage= point=battle_00:<Node2D#42983229220> target=(1081.0, 589.0) partner=(981.0, 589.0)
+TASK82 PASS checks=62 Fixture; Live NOT_TESTED; captures=["res://../docs/task82-fixture-cast-walking.png", "res://../docs/task82-fixture-cast-joint-attack.png", "res://../docs/task82-fixture-cast-monster-hit.png", "res://../docs/task82-fixture-cast-departure.png", "res://../docs/task82-fixture-cast-respawn.png", "res://../docs/task82-fixture-resident-road-entry.png", "res://../docs/task82-fixture-resident-joint-attack.png", "res://../docs/task82-fixture-resident-monster-hit.png", "res://../docs/task82-fixture-resident-departure.png", "res://../docs/task82-fixture-resident-respawn.png", "res://../docs/task82-fixture-work-return.png"]

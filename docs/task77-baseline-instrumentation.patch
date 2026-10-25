@@ -1,0 +1,58 @@
+--- original/test_navigation_contacts.gd
++++ instrumented/test_navigation_contacts.gd
+@@ -6,12 +6,16 @@
+ 
+ 
+ func _run() -> void:
++	root.size = Vector2i(900, 600)
+ 	var main: Node = load("res://scenes/main.tscn").instantiate()
++	main.get_node("World").map_settings_path = "user://task77_fixture_%d.cfg" % OS.get_process_id()
+ 	root.add_child(main)
+ 	var mode: OptionButton = main.find_child("AgentMode", true, false)
+ 	mode.select(1)
+ 	mode.item_selected.emit(1)
+ 	var world = main.get_node("World")
++	world.live_bridge.set_process(false)
++	world.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
+ 	for _frame in range(5):
+ 		await physics_frame
+ 	for index in range(3, 10):
+@@ -22,13 +26,22 @@
+ 		world.agents[index].global_position = world.ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
+ 		world.agents[index].velocity = Vector2.ZERO
+ 		world.assign_agent_state(index, "coding")
++	for index in range(10):
++		world.agents[index].arrived.connect(func(state: String): print("TRACE arrival frame=", Engine.get_physics_frames(), " agent=", index, " state=", state))
++		world.agents[index].navigation_failed.connect(func(): print("TRACE navigation_failed frame=", Engine.get_physics_frames(), " agent=", index))
++	world.camera.position = Vector2(330, 660)
++	world.camera.zoom = Vector2.ONE * 1.0
++	world.controls_panel.hide()
++	world.monitor_panel.hide()
+ 	var minimum_distance := INF
+ 	var radius: float = world.agents[0].get_node("CollisionShape2D").shape.radius
+ 	for _frame in range(1800):
+ 		await physics_frame
+-		if _frame == 449 and DisplayServer.get_name() != "headless":
++		if _frame % 300 == 0 or _frame == 1799:
++			_dump(world, _frame)
++		if _frame in [90, 449, 1799] and DisplayServer.get_name() != "headless":
+ 			RenderingServer.force_draw()
+-			if root.get_texture().get_image().save_png("/private/tmp/chiikawa-navigation-10-agents.png") != OK:
++			if root.get_texture().get_image().save_png("res://../docs/task77-%s-%04d.png" % [OS.get_environment("TASK77_CAPTURE_LABEL"), _frame]) != OK:
+ 				push_error("NAVIGATION CONTACTS FAIL: GUI capture failed")
+ 				quit(1)
+ 				return
+@@ -48,3 +61,13 @@
+ 		return
+ 	print("NAVIGATION CONTACTS PASS: ten reserved slots reached; minimum center distance=", minimum_distance)
+ 	quit(0)
++
++
++func _dump(world, frame: int) -> void:
++	print("TRACE frame=", frame, " map=", world.expanded_map, " residents=", world.orca_residents.keys(), " scenario_remaining=", world.scenario_remaining)
++	for index in range(10):
++		var actor = world.agents[index]
++		var c = world.controllers[index]
++		print("TRACE actor=", index, " pos=", actor.position, " route=", actor.route, " ri=", actor.route_index, " yield=", actor.yield_target, " repath=", actor.repath_attempts, " task=", actor.task_state, " behavior=", c.behavior_state, " activity=", c.agent_activity, " waiting=", c.waiting_for_resource, " point=", c.action_point.interaction_id if c.action_point != null else "none", " events=", c.event_log)
++	for point in world.interactions.meadow:
++		print("TRACE slot=", point.interaction_id, " at=", point.action_position, " owner=", point.reserved_by, " state=", point.reservation_state, " animation=", point.animation_state, " regrow=", point.regrow_remaining, " cycles=", point.cycle_sequence)

@@ -1,0 +1,40 @@
+--- before/godot/scripts/temporary_resident.gd
++++ after/godot/scripts/temporary_resident.gd
+@@ -56,7 +56,7 @@
+ 	foraging_graph = graph
+ 	forest_zone_id = zone_id
+ 	route.clear()
+-	if resource_activity in ["coding", "testing", "debugging"]:
++	if resource_activity in ["coding", "testing", "debugging", "planning"]:
+ 		_tick_foraging(0.0)
+ 
+ 
+@@ -72,8 +72,8 @@
+ 
+ 
+ func _on_forage_cycle(_interaction_id: String) -> void:
+-	# Exam writing repeats on the same shared seat until observed activity changes.
+-	if resource_activity == "testing":
++	# Seated writing/reading repeats until observed activity changes.
++	if resource_activity in ["testing", "planning"]:
+ 		return
+ 	# One bounded game cycle, with no registry/progress/reward mutation.
+ 	_release_foraging()
+--- before/godot/scripts/village_world.gd
++++ after/godot/scripts/village_world.gd
+@@ -2503,12 +2503,12 @@
+ 		resident.passage_paused = false
+ 		resident.status_label.text = "임시 주민 · 입장 (게임)"
+ 		return
+-	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing", "debugging"] and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
+-	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "battle" if activity == "debugging" else "forest"
++	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing", "debugging", "planning"] and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
++	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "battle" if activity == "debugging" else "study" if activity == "planning" else "forest"
+ 	resident.set_foraging(confirmed_resource, interactions[resource_zone], path_graph, zone_ids[resource_zone], activity)
+ 	if confirmed_resource:
+ 		resident.zone_name = resource_zone
+-		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 토벌 (게임)" if activity == "debugging" else "주민 · 채집 (게임)"
++		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 토벌 (게임)" if activity == "debugging" else "주민 · 독서 (게임)" if activity == "planning" else "주민 · 채집 (게임)"
+ 		return
+ 	var zone_name: String = "hamlet" if lifecycle == "waiting" or activity in ["unknown", "idle", "waiting_approval"] else STATE_ZONES[activity]
+ 	resident.status_label.text = "임시 주민 · " + ("조치 필요" if lifecycle == "waiting" else "상태 미확인" if activity == "unknown" else STATE_LABELS[STATES.find(activity)])

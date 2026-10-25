@@ -1,0 +1,79 @@
+--- a/godot/scripts/riverside_life.gd
++++ b/godot/scripts/riverside_life.gd
+@@ -43,6 +43,8 @@
+ 		return false
+ 	if world.orca_residents.has(key):
+ 		var resident = world.orca_residents[key]
++		if owns(key) and visit.get("resident_meal", false) and not _resident_pantry_allowed(key):
++			return false
+ 		# Free residents may wander while activity is unknown; this does not infer Idle.
+ 		return record.get("worldRole") == "resident" and record.get("lifecycle") == "running" and record.get("currentActivity") in ["idle", "unknown"] and resident.passage_phase.is_empty() and not resident.foraging_enabled and not resident.greeting_active
+ 	var index: int = world.actor_keys.find(key)
+@@ -69,7 +71,8 @@
+ 	else:
+ 		actor.set_strolling(false)
+ 		actor.stroll_when_arrived = false
+-	visit = {"key": key, "actor": actor, "index": index, "origin": actor.position, "phase": "approach", "remaining": 90.0}
++	var resident_meal: bool = index < 0 and pantry_item and _resident_pantry_allowed(key)
++	visit = {"key": key, "actor": actor, "index": index, "origin": actor.stroll_anchor if resident_meal else actor.position, "phase": "approach", "remaining": 90.0, "resident_meal": resident_meal}
+ 	if index >= 0:
+ 		actor.navigation_failed.connect(_navigation_failed, CONNECT_ONE_SHOT)
+ 	_move(world.ZONES[zone_name])
+@@ -143,11 +146,28 @@
+ 	return eligible(world.actor_keys[index]) and (record.get("currentActivity") == "idle" or (world.live_mode == 1 and record.get("provider") == "mock" and world.controllers[index].agent_activity == "idle"))
+ 
+ 
++# Registry worldRole is assigned only after the existing same-Run parent check.
++func _resident_pantry_allowed(key: String) -> bool:
++	if not is_rest_place or not world.expanded_map or world.pending_existing_map or not world.restoration.is_open() or not world.orca_residents.has(key):
++		return false
++	var record: Dictionary = world.registry.records.get(key, {})
++	var resident = world.orca_residents[key]
++	return record.get("provider") == "orca" and record.get("worldRole") == "resident" and not String(record.get("runId", "")).is_empty() and not String(record.get("parentAgentId", "")).is_empty() and record.get("currentActivity") == "idle" and record.get("lifecycle") == "running" and record.get("connectionStatus") == "connected" and not record.get("orcaRequiresAction", false) and resident.home_index >= 0 and (owns(key) or (resident.zone_name == "hamlet" and resident.position.distance_to(resident.stroll_anchor) <= 70.0))
++
++
+ func _transfer_item() -> void:
+ 	if visit.is_empty() or visit.has("sharing") or visit.phase != "resting":
+ 		return
+ 	var index: int = visit.index
+-	if not _pantry_allowed(index) or rest_point.reserved_by != visit.actor.get_instance_id():
++	if rest_point.reserved_by != visit.actor.get_instance_id():
++		return
++	if index < 0:
++		if visit.get("resident_meal", false) and _resident_pantry_allowed(visit.key) and pantry_item:
++			pantry_item = false
++			pantry_donor = -1
++			visit["sharing"] = "resident_meal"
++		return
++	if not _pantry_allowed(index):
+ 		return
+ 	var controller = world.controllers[index]
+ 	if not pantry_item and controller.foraged_items == 1:
+@@ -173,7 +193,8 @@
+ 	if visit.is_empty():
+ 		return
+ 	if is_rest_place:
+-		rest_point.stop_work()
++		if rest_point.reserved_by == visit.actor.get_instance_id():
++			rest_point.stop_work()
+ 		if rest_tween != null:
+ 			rest_tween.kill()
+ 		rest_tween = null
+@@ -211,7 +232,7 @@
+ 	if visit.index >= 0 and visit.actor.controlled and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
+ 		cancel()
+ 		return
+-	if not eligible(visit.key) or not is_instance_valid(visit.actor):
++	if not is_instance_valid(visit.actor) or not eligible(visit.key) or (is_rest_place and rest_point.reserved_by != visit.actor.get_instance_id()):
+ 		cancel()
+ 		return
+ 	visit.remaining -= delta
+@@ -228,7 +249,7 @@
+ 		if is_rest_place:
+ 			visit.phase = "resting"
+ 			_transfer_item()
+-			rest_point.start_work(actor.get_instance_id())
++			rest_point.start_work(actor.get_instance_id(), 1.0, visit.get("sharing") == "resident_meal")
+ 			if visit.get("sharing") == "pickup":
+ 				visit.phase = "pickup"
+ 				visit.remaining = 0.45

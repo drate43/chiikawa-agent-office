@@ -1,0 +1,22 @@
+[
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19777 godot --headless --fixed-fps 60 --path godot --script res://tests/test_navigation_diagnostic.gd",
+    "exit": 0
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19777 godot --headless --fixed-fps 60 --path godot --script res://tests/test_navigation_diagnostic.gd -- --expanded",
+    "exit": 0
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19777 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_debugging_hunt.gd -- --expanded",
+    "exit": 0
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19777 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_planning_study.gd -- --expanded",
+    "exit": 0
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19777 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_testing_exam.gd -- --expanded",
+    "exit": 0
+  }
+]

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterBehaviorProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_behavior_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+character_id = "chiikawa"
+display_name = "치이카와"
+personality = "cautious"
+available_animations = Array[String](["grass_pull_N"])
+behavior_variants = {"grass_pull": "grass_pull"}
+animation_speed = 0.9
+reaction_weights = {"work": 1.0, "completed": 0.8}
+cooldowns = {"cheer": 1.0}
+canon_status = "inspired"

@@ -1,0 +1,110 @@
+--- a/godot/tests/test_agent_monitor.gd
++++ b/godot/tests/test_agent_monitor.gd
+@@ -6,6 +6,9 @@
+ 
+ 
+ func _run() -> void:
++	root.size = Vector2i(900, 600)
++	if DisplayServer.get_name() != "headless":
++		DisplayServer.window_set_size(root.size)
+ 	var main: Node = load("res://scenes/main.tscn").instantiate()
+ 	root.add_child(main)
+ 	var world = main.get_node("World")
+@@ -13,7 +16,11 @@
+ 	var mode: OptionButton = main.find_child("AgentMode", true, false)
+ 	mode.select(1)
+ 	mode.item_selected.emit(1)
+-	await physics_frame
++	# World._ready assigns initial activities after four physics frames.
++	# Wait for that producer before measuring a user-driven history transition.
++	for _frame in range(6):
++		await physics_frame
++	await process_frame
+ 	if world.agents.size() != 3 or world.registry.records.size() != 3:
+ 		_fail("Three Mock actors/records missing")
+ 		return
+@@ -23,6 +30,8 @@
+ 	if world.selected_agent != 1 or not world.monitor_panel.visible or world.monitor_panel.selected_key != "mock:1":
+ 		_fail("Click did not open selected Mock detail")
+ 		return
++	# Overview replacement uses queue_free; inspect after deferred deletion.
++	await process_frame
+ 	if world.overview_rows.get_child_count() != 3 or world.agent_badges[1].text.is_empty():
+ 		_fail("Compact dashboard or character badge missing")
+ 		return
+@@ -50,6 +59,9 @@
+ 	world.assign_agent_state(1, "coding")
+ 	await process_frame
+ 	await process_frame
++	print("MONITOR MEASURE expected_events=%d actual_events=%d activity=%s selected=%s/%s history=%s" % [
++		previous_events + 1, world.registry.recent("mock:1").size(), world.registry.records["mock:1"].currentActivity,
++		world.selected_agent, world.monitor_panel.selected_key, world.registry.recent("mock:1")])
+ 	if world.registry.records["mock:1"].currentActivity != "coding" or world.registry.recent("mock:1").size() != previous_events + 1:
+ 		_fail("Mock activity/history did not update independently")
+ 		return
+@@ -157,6 +169,20 @@
+ 	ended.connected = false
+ 	ended.connectionStatus = "disconnected"
+ 	world._on_live_session(ended)
++	# Explicit session_end now walks to the gate (TASK68); retain the record.
++	if not world.orca_residents.has(child.key) or world.orca_residents[child.key].passage_phase != "departing":
++		_fail("Ended child did not begin its confirmed departure")
++		return
++	var departing = world.orca_residents[child.key]
++	departing.set_process(false)
++	for _tick in range(1000):
++		if not world.orca_residents.has(child.key):
++			break
++		var before: Vector2 = departing.position
++		departing._process(0.1)
++		if departing.position.distance_to(before) > 10.51:
++			_fail("Ended child exceeded natural departure speed")
++			return
+ 	if world.registry.status(child.key) != "disconnected" or world.orca_residents.has(child.key) or not world.live_sessions.has(parent.key):
+ 		_fail("Ended child did not leave with retained record and parent actor")
+ 		return
+@@ -200,6 +226,44 @@
+ 	if world.monitor_panel.detail.text.find("마지막 활동: 2026-10-24T04:05:06Z") == -1:
+ 		_fail("Official Orca activity timestamp is missing")
+ 		return
++	# Wrong Run and wrong Worker must never supply another Worker's timestamp.
++	var wrong_run := orca_run.duplicate(true)
++	wrong_run.id = "run_wrong"
++	var wrong_worker := orca_run.duplicate(true)
++	wrong_worker.workers[0].dispatchId = "ctx_wrong"
++	world.monitor_panel.set_orca_runs([wrong_run, wrong_worker], "connected")
++	if world.monitor_panel.detail.text.find("마지막 활동: 정보 없음") == -1 or world.monitor_panel.detail.text.find("2026-10-24T04:05:06Z") != -1:
++		_fail("Wrong Worker/Run reused a previously selected activity timestamp")
++		return
++	world.monitor_panel.set_orca_runs([], "disconnected")
++	if world.monitor_panel.detail.text.find("마지막 활동: 정보 없음") == -1 or world.registry.records[orca_key].currentActivity != "unknown":
++		_fail("Missing snapshot inferred stale activity")
++		return
++	world.monitor_panel.set_orca_runs([orca_run], "connected")
++	world.monitor_panel.show_agent(orca_key)
++	world.monitor_panel.provider_filter.select(3)
++	world.monitor_panel.refresh()
++	if DisplayServer.get_name() != "headless":
++		world._resize_ui()
++		var fixture_label := Label.new()
++		fixture_label.text = "FIXTURE Monitor · actual Live NOT_TESTED"
++		fixture_label.position = Vector2(12, 560)
++		var fixture_layer := CanvasLayer.new()
++		main.add_child(fixture_layer)
++		fixture_layer.add_child(fixture_label)
++		for _frame in range(3):
++			await process_frame
++		var detail_scroll: ScrollContainer = world.monitor_panel.detail.get_parent().get_parent()
++		detail_scroll.scroll_vertical = 92
++		await RenderingServer.frame_post_draw
++		var image := root.get_texture().get_image()
++		if image.get_size() != Vector2i(900, 600) or DisplayServer.window_get_size() != Vector2i(900, 600):
++			_fail("Monitor GUI is not actual 900x600")
++			return
++		if image.save_png("res://../docs/task78-monitor-900x600.png") != OK:
++			_fail("Monitor GUI capture failed")
++			return
++		print("MONITOR GUI PASS: actual 900x600; FIXTURE; actual Live NOT_TESTED")
+ 	print("AGENT MONITOR PASS: compact list, badge, click, follow, 2/4 plan, event-only, approval, parent/child, dedup, order, disconnect, reconnect, filters")
+ 	quit(0)
+ 

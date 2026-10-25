@@ -1,0 +1,11 @@
+
+> check
+> tsc --noEmit
+
+
+> test
+> node test_bridge.ts && node test_orca_adapter.ts && node test_orca_history.ts
+
+BRIDGE PASS: normalization, privacy, plan steps, event-only reset, independent sessions, ordering, lifecycle, hook merge, Codex log append/partial/complete
+Orca adapter fixture tests passed
+Orca history tests passed

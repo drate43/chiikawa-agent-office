@@ -1,0 +1,216 @@
+Task71 / Run run_84434cc5583f
+Godot 4.7.2.stable.official.ed1daf0bf
+Fixture only; Live NOT_TESTED; release export NOT_TESTED.
+Headless command: godot --headless --path godot --fixed-fps 60 --script res://tests/test_<name>.gd
+
+FOCUSED FINAL headless exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISTRICT PASS: 9831 checks; real Chii/resident round trips, shared RestSpot, rest animation, bounds/camera/minimap/loop/switch, no progress, snapshot/interruption/reconnect; GUI=false; Fixture only, Live NOT_TESTED
+
+RIVERSIDE existing headless exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RIVERSIDE PASS: 7219 checks; real main/resident round trips, shared reservation, prop/ripple, no progress, snapshot/interruption/reconnect; GUI=false; Fixture only, Live NOT_TESTED
+
+RIVERSIDE expanded headless exit=0 (temporary test copy sets expanded mode, camera=3200, original water path index=14)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RIVERSIDE PASS: 7219 checks; real main/resident round trips, shared reservation, prop/ripple, no progress, snapshot/interruption/reconnect; GUI=false; Fixture only, Live NOT_TESTED
+
+REGRESSION behavior_interactions exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+
+REGRESSION character_actions_v12 exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER V1.2 PASS: three character motions, hunting/study/exam props and markers, explicit exam result, idle interruption
+
+REGRESSION character_cast exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+
+REGRESSION claude_child_resident exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLAUDE CHILD RESIDENT PASS: parent/child slots, click/detail, duplicates, activity, disconnect/reconnect, session_end, outcomes, Mock/Live, independent Orca residents
+
+REGRESSION east_trail exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EAST TRAIL PASS: 2560x960, original eight zones/activity mapping, scenic bounds/entry/zero work, road clearance, keyboard outward/navigation return without teleport, eight directions, camera/H/minimap
+
+REGRESSION live_idle_npc_encounter exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVE IDLE NPC PASS: 5431 checks; both visitors x slots 0..2 real navigation; explicit idle gates, four-phase cancellation, one reservation, three cast work, Mock; actual Orca Live Idle NOT_TESTED
+
+REGRESSION living_foraging exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVING FORAGING PASS: occupancy, depletion, reroute, activity, interruption, regrowth, reuse, all-busy wait
+
+REGRESSION living_grass exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVING GRASS PASS: exclusive reservation, depletion, next weed, activity, regrowth, reuse, all-busy wait
+
+REGRESSION mock_village_demo exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOCK VILLAGE DEMO PASS: work, greeting, explicit Mock exam result, completion, idle; phases={ "work": true, "rest_for_greeting": true, "greeting": true, "clear_rest": true, "exam": true, "exam_result": true, "completion": true, "idle": true }
+
+REGRESSION momonga_encounter exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=0
+
+REGRESSION navigation_contacts exit=1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+REGRESSION navigation_crossing exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CROSSING PASS: three characters arrived, minimum foot-center distance=46.0158805847168 at frame 63, maximum sampled opaque overlap=2464 pixels at frame 99, accumulated overlap=58869, overlapping pair samples=71, longest overlapping run=123 frames, yield starts=[-1, 29, 13], ends=[-1, 127, 106], texture-bottom offsets from body feet=[16.0, 16.0, 17.4000015258789], z_index=0, parent y_sort=true, GUI capture=false
+
+REGRESSION orca_world exit=1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: ORCA WORLD FAIL: Unknown Orca activity was inferred or assigned to the wrong actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_orca_world.gd:140)
+       [1] _run (res://tests/test_orca_world.gd:29)
+
+REGRESSION organic_village exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORGANIC VILLAGE PASS: all zone paths, obstacle clearance, activities, camera pan/zoom, stuck recovery
+
+REGRESSION resident_arrival_departure exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK68 HEADLESS PASS: Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED
+
+REGRESSION resident_coding_weeding exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+REGRESSION resident_foraging exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+REGRESSION resident_greeting exit=1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_resident_greeting.gd:196)
+       [1] _run (res://tests/test_resident_greeting.gd:67)
+       [2] _fixture (res://tests/test_resident_greeting.gd:41)
+
+REGRESSION resident_hamlet exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT HAMLET PASS: connected village, separate neutral child, three main slots, stable mapping, duplicate snapshots, click/detail, observed activity/movement, disconnect/reconnect, missing membership, terminal removal and stale outcome protection
+
+REGRESSION resident_stroll exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+
+REGRESSION rest_guest exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REST GUEST PASS: unchanged cup pixels, fixed rest-zone guest, local PoC label, exactly three agent slots, intact rest reservations, no invented monitoring records or completion
+REST GUEST LIFECYCLE PASS: initial phase, fades, wrap/reentry, phase jumps, zero/large delta, singleton/restart, missing candidate, unchanged agents and rest behavior
+
+REGRESSION shisa_encounter exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible (76, 83)
+SHISA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju/Momonga; fixture only, Live NOT_TESTED; GUI frames=0
+
+REGRESSION social_moment_focus exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EXACT PAIR CAMERA: normal zoom 1.400 at (895.0, 534.2857); focus zoom 1.550 at (880.9679, 536.7741); returned zoom 1.400 at (895.0, 534.2857)
+SOCIAL MOMENT PASS: snapshot greeting/encourage, exact pair, dedupe, 1.5s smooth return, Run/Mock isolation, G/H/F1/0/Quick Focus/drag/wheel, completion/release, motion/activity preservation and 900x600 bounds
+
+REGRESSION village_day_night exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DAY NIGHT PASS: 12-minute elapsed-time cycle, smooth transitions/wrap, phase preview, environment scope, original art/UI/characters/camera/monitoring preserved, night eight-way input/animation
+
+REGRESSION village_dust_trails exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK69 repeat_usec=119090; cycles=120; physics_steps=4560; nodes=478
+TASK69 HEADLESS PASS; Fixture only; Live NOT_TESTED; peak_puffs=40; effect_nodes=1
+
+REGRESSION village_minimap exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MINIMAP PASS: coordinates, actual actors, movement/departure, canvas camera clipping, 900x600 placement, view/demo/help lifecycle
+
+REGRESSION village_view_mode exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VILLAGE VIEW PASS: H hide/restore, selection, History, camera/Follow/drag/zoom, Mock interplay, focus
+
+REGRESSION world exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WORLD PASS: ground, navigation, three agents, eight-way input, normalized diagonal movement, independent work slots, route and arrival
+
+BEFORE CHANGE navigation_contacts exit=1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+BEFORE CHANGE orca_world exit=1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: ORCA WORLD FAIL: Unknown Orca activity was inferred or assigned to the wrong actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_orca_world.gd:140)
+       [1] _run (res://tests/test_orca_world.gd:29)
+
+BEFORE CHANGE resident_greeting exit=1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_resident_greeting.gd:196)
+       [1] _run (res://tests/test_resident_greeting.gd:67)
+       [2] _fixture (res://tests/test_resident_greeting.gd:41)
+
+GUI FINAL exit=0
+Command: godot --path godot --max-fps 60 --resolution 900x600 --script res://tests/test_expandable_district.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+DISTRICT PASS: 9857 checks; real Chii/resident round trips, shared RestSpot, rest animation, bounds/camera/minimap/loop/switch, no progress, snapshot/interruption/reconnect; GUI=true; Fixture only, Live NOT_TESTED
+
+SELECTOR separate GUI recapture exit=0 (higher contrast Fixture label)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+SELECTOR rect=[P: (603.0, 535.0), S: (296.0, 31.0)] host=[P: (594.0, 16.0), S: (322.0, 568.0)] visible=true scroll=0
+SELECTOR GUI PASS: 900x600, actual expanded selector, Fixture / Live NOT_TESTED

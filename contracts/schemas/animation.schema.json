@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Eight-direction animation manifest v1",
+  "type": "object",
+  "required": ["version", "character_id", "animation_id", "layout", "directions", "frames_per_direction", "frame_size", "sheet_path", "sheet_sha256"],
+  "properties": {
+    "version": { "const": 1 },
+    "character_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "animation_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "layout": { "const": "direction_rows_frame_columns" },
+    "directions": { "const": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] },
+    "frames_per_direction": { "const": 4 },
+    "frame_size": { "const": 128 },
+    "sheet_path": { "type": "string", "minLength": 1 },
+    "sheet_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  },
+  "additionalProperties": true
+}

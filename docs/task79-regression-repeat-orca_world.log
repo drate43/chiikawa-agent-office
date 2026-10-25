@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+
+EXIT=0

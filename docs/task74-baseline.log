@@ -1,0 +1,45 @@
+
+=== test_behavior_interactions BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+EXIT 0
+
+=== test_resident_coding_weeding BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+EXIT 0
+
+=== test_resident_stroll BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+EXIT 0
+
+=== test_orca_world BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+EXIT 0
+
+=== test_agent_monitor BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: AGENT MONITOR FAIL: Ended child did not leave with retained record and parent actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_agent_monitor.gd:208)
+       [1] _run (res://tests/test_agent_monitor.gd:161)
+EXIT 1
+
+=== test_resident_district_homes BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1914 Fixture; nested Orca Live NOT_TESTED
+EXIT 0
+
+=== test_live_map_selection BEFORE ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TIMEOUT 35s

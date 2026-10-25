@@ -1,0 +1,89 @@
+PRE-CHANGE actual GUI encounter: EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=359
+
+PRE-CHANGE navigation_contacts: EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+FOCUSED HEADLESS labels: EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA LABELS PASS: 900x600 min/default/max zoom, H/panels, rendered bounds, speech priority, restoration, hit testing; fixture only; Live NOT_TESTED
+
+ACTUAL GUI labels: EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+MOMONGA LABELS PASS: 900x600 min/default/max zoom, H/panels, rendered bounds, speech priority, restoration, hit testing; fixture only; Live NOT_TESTED
+
+POST-CHANGE regressions
+COMMAND: godot --headless --path godot --script res://tests/test_momonga_encounter.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=0
+
+COMMAND: godot --headless --path godot --script res://tests/test_momonga_guest.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA GUEST PASS: 900x600; startup isolation, exact pixels, fixed anchor, 0.35px bob, three cast slots, Kurimanju coexistence, no Worker records, singleton, Escape/repeated exit/teardown
+
+COMMAND: godot --headless --path godot --script res://tests/test_rest_guest.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REST GUEST PASS: unchanged cup pixels, fixed rest-zone guest, local PoC label, exactly three agent slots, intact rest reservations, no invented monitoring records or completion
+REST GUEST LIFECYCLE PASS: initial phase, fades, wrap/reentry, phase jumps, zero/large delta, singleton/restart, missing candidate, unchanged agents and rest behavior
+
+COMMAND: godot --headless --path godot --script res://tests/test_social_interaction.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOCIAL INTERACTION PASS: Run grouping, neutral activity, finite phases, no premature celebration, dedupe, confirmed success, work and attention priority
+
+COMMAND: godot --headless --path godot --script res://tests/test_resident_greeting.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT GREETING PASS: verified same-Run approach/reply/hamlet return, natural movement, unchanged unknown/event/cast semantics, dedup, unrelated/foreign/absent parent rejection, work/action/disconnect/terminal/slot/Mock/social/route/pending/reaction interruptions; synthetic input/time only
+
+COMMAND: godot --headless --path godot --script res://tests/test_character_cast.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+
+COMMAND: godot --headless --path godot --script res://tests/test_behavior_interactions.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+
+COMMAND: godot --headless --path godot --script res://tests/test_agent_monitor.gd
+EXIT: 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AGENT MONITOR PASS: compact list, badge, click, follow, 2/4 plan, event-only, approval, parent/child, dedup, order, disconnect, reconnect, filters
+
+COMMAND: godot --headless --path godot --script res://tests/test_navigation_contacts.gd
+EXIT: 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+
+Continuous GUI frame counts, final run only (older leftover frames excluded):
+[('z0_8-H', 206), ('z0_8-panels', 198), ('z1_0-H', 210), ('z1_0-panels', 201), ('z1_55-H', 199), ('z1_55-panels', 192)]
+ad68e53a6ec839668c6f033c9531fdd5d607b55679d2eac5492322ab6acc3a3e  godot/assets/candidates/momonga_front_poc/front_reference_S.png
+f4a97b2200a855eaf9047c4cd240d49f47c6d5c15c253c126921a8e2bf7a77c0  godot/assets/candidates/kurimanju_front_poc/front_reference_S.png

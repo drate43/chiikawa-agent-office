@@ -1,0 +1,126 @@
+Task64 validation · Godot 4.7.2 · 2026-10-25 KST
+
+=== New Headless (exit 0) ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVE IDLE NPC PASS: 5431 checks; both visitors x slots 0..2 real navigation; explicit idle gates, four-phase cancellation, one reservation, three cast work, Mock; actual Orca Live Idle NOT_TESTED
+
+
+=== Actual GUI 900x600 (exit 0) ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+LIVE IDLE NPC PASS: 5453 checks; both visitors x slots 0..2 real navigation; explicit idle gates, four-phase cancellation, one reservation, three cast work, Mock; actual Orca Live Idle NOT_TESTED
+
+
+=== Momonga encounter (exit 0) ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=0
+
+
+=== Shisa encounter (exit 0) ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible (76, 83)
+SHISA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju/Momonga; fixture only, Live NOT_TESTED; GUI frames=0
+
+
+=== Labels (exit 0) ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA LABELS PASS: 900x600 min/default/max zoom, H/panels, rendered bounds, speech priority, restoration, hit testing; fixture only; Live NOT_TESTED
+
+
+=== Cast (exit 0) ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+
+
+=== Explicit idle adapter Node execution (exit 0) ===
+EXPLICIT IDLE ADAPTER PASS: Codex thread/status/changed idle => session_idle, idle, waiting, connected; Claude Stop => turn_completed (not Idle)
+
+
+=== Actual Live observation, no event injection ===
+{
+  "orcaConnection": "connected",
+  "providerSessions": [],
+  "orcaWorkers": [
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "ready",
+      "outcome": "in_progress",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "failed",
+      "outcome": "failed",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    },
+    {
+      "activity": "unknown",
+      "workerState": "succeeded",
+      "outcome": "succeeded",
+      "evidence": null
+    }
+  ]
+}
+
+=== Bridge npm test (exit 0; captured tool stdout) ===
+BRIDGE PASS: normalization, privacy, plan steps, event-only reset, independent sessions, ordering, lifecycle, hook merge, Codex log append/partial/complete
+Orca adapter fixture tests passed
+Orca history tests passed
+
+All Godot executions use --path godot --fixed-fps 60 --script res://tests/<test>.gd; GUI additionally --resolution 900x600, others --headless.
+Initial old coexistence fixture expected Orca unknown to visit: rejected by the new gate. Final tests separately reject unknown and retain coexistence through an explicit Codex Idle slot.
+Actual Orca Live Worker Idle encounter: NOT_TESTED. No Provider sessions or explicit Idle were observed.

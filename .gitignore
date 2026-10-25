@@ -1,0 +1,17 @@
+godot/.godot/
+godot/.agent_bridge_token
+bridge/node_modules/
+bridge/.orca_history.json
+godot/*.log
+.DS_Store
+*.tmp
+dist/
+
+# Local source artwork and private reference material never enter a release.
+art/source/*
+!art/source/.gitkeep
+references/private/*
+!references/private/.gitkeep
+references/local/
+art/characters/*/source/
+art/characters/*/review/

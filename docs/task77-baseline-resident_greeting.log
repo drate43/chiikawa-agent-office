@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_resident_greeting.gd:196)
+       [1] _run (res://tests/test_resident_greeting.gd:67)
+       [2] _fixture (res://tests/test_resident_greeting.gd:41)

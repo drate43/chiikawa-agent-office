@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/mock_agent.gd" id="1_agent"]
+[ext_resource type="SpriteFrames" path="res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.res" id="2_frames"]
+[ext_resource type="Resource" path="res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres" id="3_action"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 24.0
+
+[node name="MockAgent" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 6
+script = ExtResource("1_agent")
+action_manifest = ExtResource("3_action")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -48)
+sprite_frames = ExtResource("2_frames")
+animation = &"walk_S"
+
+[node name="ActionMotion" type="AnimationPlayer" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_feet")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 10.0
+target_desired_distance = 10.0

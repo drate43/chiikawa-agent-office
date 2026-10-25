@@ -1,0 +1,202 @@
+
+=== agent_monitor BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: AGENT MONITOR FAIL: Mock activity/history did not update independently
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_agent_monitor.gd:208)
+       [1] _run (res://tests/test_agent_monitor.gd:54)
+EXIT 1
+
+=== navigation_contacts BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+EXIT 1
+
+=== resident_greeting BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_resident_greeting.gd:196)
+       [1] _run (res://tests/test_resident_greeting.gd:67)
+       [2] _fixture (res://tests/test_resident_greeting.gd:41)
+EXIT 1
+
+=== hunting_target_cycle BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+HUNTING TARGET PASS: real attack/react cycle, departure, reroute, respawn, exclusive waiters, interruption, pending activity, no inferred outcome
+EXIT 0
+
+=== resident_testing_exam BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK74 HEADLESS PASS checks=380 Fixture; nested Orca Live NOT_TESTED
+EXIT 0
+
+=== resident_coding_weeding BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+EXIT 0
+
+=== resident_foraging BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+EXIT 0
+
+=== resident_stroll BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+EXIT 0
+
+=== resident_district_homes BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1914 Fixture; nested Orca Live NOT_TESTED
+EXIT 0
+
+=== orca_world BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+EXIT 0
+
+=== behavior_interactions BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+EXIT 0
+
+=== live_map_selection BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 WRITE PASS: 7019; PID=70643; GUI=false; Fixture in Live mode; real Live E2E left to coordinator
+EXIT 0
+
+=== expandable_district BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISTRICT PASS: 7271 checks; real Chii/resident round trips, shared RestSpot, rest animation, bounds/camera/minimap/loop/switch, no progress, snapshot/interruption/reconnect; GUI=false; Fixture only, Live NOT_TESTED
+EXIT 0
+
+=== claude_child_resident BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLAUDE CHILD RESIDENT PASS: parent/child slots, click/detail, duplicates, activity, disconnect/reconnect, session_end, outcomes, Mock/Live, independent Orca residents
+EXIT 0
+
+=== resident_arrival_departure BEFORE fixed-fps60 port18775 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK68 HEADLESS PASS: Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED
+EXIT 0

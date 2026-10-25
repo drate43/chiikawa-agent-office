@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "character_id": "chiikawa_orca_4dir_poc",
+  "animation_id": "walk",
+  "layout": "direction_rows_frame_columns",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "frames_per_direction": 4,
+  "frame_size": 128,
+  "sheet_path": "res://assets/candidates/chiikawa_orca_4dir_poc/chiikawa_walk_8dir.png",
+  "sheet_sha256": "76d1402d700f7ee550311a18d23bd8b2d81307f77da517c751e20a947847d6da",
+  "fps": 8,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "manual_approved": false,
+  "official_reference_exists": false,
+  "distribution_allowed": false,
+  "source": "art/characters/chiikawa/source/user_walk_4dir_expression_20261023.webp",
+  "cardinal_directions": "user-provided sheet processed in Orca tab 0672bb5b-fb7e-4cc8-aa81-fa82c14e04ee",
+  "diagonal_directions": "prior candidate F0 repeated as temporary placeholder to avoid inconsistent feet"
+}

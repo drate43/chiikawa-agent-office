@@ -1,0 +1,287 @@
+extends Node
+
+signal transition_requested(activity: String)
+signal behavior_changed(state: String)
+signal next_action_requested(activity: String)
+
+const EVENT_AGGREGATION_SECONDS := 1.5
+const MINIMUM_DWELL_SECONDS := 6.0
+const REACTION_SECONDS := 0.45
+const STYLE_SOURCE := "game_reinterpretation"
+const STYLES := ["cautious", "cheerful", "energetic"]
+const ACTIVITY_ACTIONS := {
+	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
+	"reviewing": "studying", "testing": "exam", "debugging": "hunting",
+	"completed": "receive_reward", "idle": "resting",
+	"waiting_approval": "resting", "unknown": "resting",
+}
+
+var agent_activity := "idle"
+var behavior_state := "Resting"
+var zone_name := "rest"
+var action_point
+var pending_activity := ""
+var pending_force := false
+var aggregation_remaining := 0.0
+var dwell_remaining := 0.0
+var reaction_remaining := 0.0
+var notice_remaining := 0.0
+var cheer_remaining := 0.0
+var arrival_remaining := 0.0
+var completed_cycles := 0
+var foraged_items := 0
+var last_foraging_cycle := 0
+var idle_meal_started := false
+var pending_next_point := false
+var waiting_for_resource := false
+var last_test_result_sequence := -1
+var pending_test_result := ""
+var pending_test_sequence := -1
+var current_animation := "idle"
+var current_action_type := "resting"
+var event_log: Array[String] = []
+var agent_index := -1
+var actor: CharacterBody2D
+var style := "cautious"
+
+
+func setup(index: int, character: CharacterBody2D) -> void:
+	agent_index = index
+	actor = character
+	style = String(actor.behavior_profile.personality) if actor.behavior_profile != null else STYLES[index % STYLES.size()]
+	actor.arrived.connect(_on_arrived)
+	actor.navigation_failed.connect(clear_assignment)
+
+
+func request_activity(activity: String, immediate: bool = false) -> void:
+	agent_activity = activity
+	if activity != "idle" and action_point != null and action_point.kind == "RestSpot" and action_point.animation_state == "working":
+		action_point.stop_work()
+	if activity != "testing":
+		pending_test_result = ""
+		pending_test_sequence = -1
+	if activity == actor.task_state and pending_activity.is_empty() and action_point != null:
+		return
+	pending_activity = activity
+	pending_force = immediate
+	aggregation_remaining = 0.0 if immediate else EVENT_AGGREGATION_SECONDS
+	_log("Activity: " + activity)
+	_try_transition()
+
+
+func begin_navigation(activity: String, zone: String, target, route: PackedVector2Array) -> void:
+	waiting_for_resource = false
+	actor.bind_action_point(null)
+	dwell_remaining = 0.0
+	if action_point != null and action_point != target:
+		action_point.release(agent_index)
+	elif action_point == target:
+		action_point.stop_work()
+	action_point = target
+	last_foraging_cycle = target.cycle_sequence
+	idle_meal_started = false
+	zone_name = zone
+	current_animation = "walk"
+	current_action_type = ""
+	_set_state("Navigating")
+	actor.show_reaction("notice")
+	notice_remaining = 0.5 if style == "cautious" else 0.35 if style == "cheerful" else 0.2
+	actor.assign_task(activity, PackedVector2Array() if actor.global_position.distance_to(target.action_position) < 15.0 else route)
+	_log("예약: " + target.interaction_id)
+
+
+func clear_assignment() -> void:
+	waiting_for_resource = false
+	actor.bind_action_point(null)
+	if action_point != null:
+		action_point.release(agent_index)
+	action_point = null
+	pending_activity = ""
+	pending_force = false
+	pending_test_result = ""
+	pending_test_sequence = -1
+	aggregation_remaining = 0.0
+	dwell_remaining = 0.0
+	notice_remaining = 0.0
+	actor.route.clear()
+	actor.task_state = "idle"
+	current_animation = "idle"
+	current_action_type = "resting"
+	_set_state("Resting")
+
+
+func _process(delta: float) -> void:
+	if behavior_state == "Navigating" and actor.route.is_empty() and actor.task_state == "idle":
+		clear_assignment()
+		return
+	aggregation_remaining = maxf(0.0, aggregation_remaining - delta)
+	dwell_remaining = maxf(0.0, dwell_remaining - delta)
+	cheer_remaining = maxf(0.0, cheer_remaining - delta)
+	if notice_remaining > 0.0:
+		notice_remaining = maxf(0.0, notice_remaining - delta)
+		if notice_remaining == 0.0 and actor.reaction_kind == "notice":
+			actor.clear_reaction()
+	if behavior_state == "Arriving":
+		arrival_remaining -= delta
+		if arrival_remaining <= 0.0:
+			_start_work()
+	if behavior_state == "Reacting":
+		reaction_remaining -= delta
+		if reaction_remaining <= 0.0:
+			if actor.task_state == "testing" and current_animation.begins_with("exam_"):
+				current_animation = "actions/" + style + "_exam"
+			_set_state("Working" if actor.task_state != "idle" else "Resting")
+	if pending_next_point and dwell_remaining <= 0.0 and behavior_state == "Working":
+		pending_next_point = false
+		next_action_requested.emit(actor.task_state)
+	_try_transition()
+
+
+func _try_transition() -> void:
+	if pending_activity.is_empty() or aggregation_remaining > 0.0 or dwell_remaining > 0.0:
+		return
+	if action_point != null and behavior_state in ["Working", "Reacting"] and actor.task_state == "coding" and action_point.kind == "Weed" and action_point.animation_state == "working" and action_point.motion_phase < 0.8:
+		# Finish the visible tug before changing zones; the observed activity is already updated.
+		return
+	if behavior_state in ["Arriving", "Reacting"] and not pending_force:
+		return
+	var next := pending_activity
+	pending_activity = ""
+	pending_force = false
+	transition_requested.emit(next)
+
+
+func _on_arrived(_state: String) -> void:
+	if action_point == null:
+		return
+	_set_state("Arriving")
+	arrival_remaining = 0.28 if style == "cautious" else 0.22 if style == "cheerful" else 0.12
+	actor.face_toward(action_point.global_position)
+	if action_point.kind == "Weed":
+		var front_action: String = actor.action_animation_for("grass_pull", "S")
+		actor.facing = "S" if not front_action.is_empty() and actor.sprite.sprite_frames.has_animation(front_action) else action_point.facing_direction
+	current_animation = "idle_" + actor.facing
+	_log("도착: " + action_point.interaction_id)
+
+
+func _start_work() -> void:
+	if action_point == null:
+		return
+	if actor.task_state == "idle" and idle_meal_started:
+		return
+	current_action_type = String(ACTIVITY_ACTIONS.get(actor.task_state, "resting"))
+	current_animation = "object_" + action_point.kind
+	_set_state("Resting" if actor.task_state in ["idle", "waiting_approval", "unknown"] else "Working")
+	if actor.task_state == "completed":
+		actor.show_reaction("completed")
+	if actor.task_state in ["waiting_approval", "unknown"]:
+		current_animation = "approval_wait" if actor.task_state == "waiting_approval" else "idle_" + actor.facing
+	else:
+		actor.bind_action_point(action_point, current_action_type)
+		if actor.task_state == "completed" and zone_name == "central":
+			action_point.start_reward_pickup(agent_index)
+		else:
+			var action_speed: float = float(actor.behavior_profile.animation_speed) if actor.behavior_profile != null else 1.0
+			if actor.task_state == "idle":
+				start_idle_rest(action_point, agent_index)
+				idle_meal_started = true
+			else:
+				action_point.start_work(agent_index, action_speed)
+		var action_animation: String = actor.action_animation_for(current_action_type, actor.facing)
+		if not action_animation.is_empty() and actor.sprite.sprite_frames.has_animation(action_animation):
+			current_animation = action_animation
+		elif actor.task_state == "coding" and action_point.kind == "Weed" and actor.facing == "N":
+			current_animation = actor.grass_animation
+		elif current_action_type in ["hunting", "studying", "exam"]:
+			current_animation = "actions/" + style + "_" + current_action_type
+	dwell_remaining = MINIMUM_DWELL_SECONDS
+	completed_cycles = 0
+	pending_next_point = false
+	_log("상호작용: " + action_point.interaction_id)
+	if actor.task_state == "testing" and not pending_test_result.is_empty():
+		var result := pending_test_result
+		var sequence := pending_test_sequence
+		pending_test_result = ""
+		pending_test_sequence = -1
+		apply_verified_test_result(result, sequence)
+
+
+# Shared rest visits use the same one-item meal and existing food Tween.
+func start_idle_rest(point, reservation_id: int) -> void:
+	if agent_activity != "idle" or not pending_activity.is_empty() or point.reserved_by != reservation_id:
+		return
+	var speed: float = float(actor.behavior_profile.animation_speed) if actor.behavior_profile != null else 1.0
+	point.start_work(reservation_id, speed, foraged_items > 0)
+	if point.food_visible:
+		foraged_items -= 1
+
+
+func on_interaction_cycle(interaction_id: String) -> void:
+	if action_point == null or action_point.interaction_id != interaction_id or action_point.reserved_by != agent_index:
+		return
+	if action_point.kind == "GatheringBush":
+		if action_point.cycle_sequence <= last_foraging_cycle:
+			return
+		last_foraging_cycle = action_point.cycle_sequence
+		if actor.task_state == "researching" and agent_activity == "researching" and behavior_state in ["Working", "Reacting"] and action_point.reserved_by == agent_index:
+			foraged_items = 1
+	if action_point.regrow_seconds > 0.0 and action_point.reservation_state == "depleted":
+		actor.bind_action_point(null)
+		action_point.release(agent_index)
+		action_point = null
+		current_animation = "idle_" + actor.facing
+		current_action_type = ""
+		_set_state("Resting")
+		if agent_activity == actor.task_state and agent_activity in ["coding", "researching", "debugging"] and pending_activity.is_empty():
+			waiting_for_resource = true
+			next_action_requested.emit(agent_activity)
+		return
+	completed_cycles += 1
+	if completed_cycles >= 5 and actor.task_state in ["coding", "researching"]:
+		pending_next_point = true
+	if behavior_state == "Working" and actor.task_state in ["coding", "researching", "planning", "debugging"]:
+		_set_state("Reacting")
+		var weight: float = float(actor.behavior_profile.reaction_weights.get("work", 1.0)) if actor.behavior_profile != null else 1.0
+		reaction_remaining = REACTION_SECONDS * weight * (1.5 if style == "cautious" else 0.75 if style == "energetic" else 1.0)
+		actor.show_reaction("thought" if actor.task_state == "planning" else "work")
+		_log("작업 반응: " + interaction_id)
+
+
+func apply_verified_test_result(result: String, event_sequence: int) -> void:
+	if agent_activity != "testing" or not result in ["passed", "failed"] or event_sequence <= last_test_result_sequence or event_sequence <= pending_test_sequence:
+		return
+	if actor.task_state != "testing" or behavior_state in ["Navigating", "Arriving"]:
+		pending_test_result = result
+		pending_test_sequence = event_sequence
+		return
+	last_test_result_sequence = event_sequence
+	_set_state("Reacting")
+	reaction_remaining = 0.9
+	current_animation = "exam_" + result
+	actor.show_reaction("test_" + result)
+	_log("확인된 실제 도구 테스트 결과: " + result)
+
+
+func show_cheer() -> void:
+	if style != "cheerful" or behavior_state != "Working" or cheer_remaining > 0.0:
+		return
+	_set_state("Reacting")
+	reaction_remaining = 0.6
+	cheer_remaining = float(actor.behavior_profile.cooldowns.get("cheer", 1.0)) if actor.behavior_profile != null else 1.0
+	actor.show_reaction("cheer")
+	_log("주변 응원 (게임 연출)")
+
+
+func _set_state(next: String) -> void:
+	if behavior_state == next:
+		return
+	behavior_state = next
+	if next != "Reacting":
+		actor.clear_reaction()
+	behavior_changed.emit(next)
+
+
+func _log(entry: String) -> void:
+	event_log.append(entry)
+	if event_log.size() > 6:
+		event_log.pop_front()

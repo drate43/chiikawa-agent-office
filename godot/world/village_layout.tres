@@ -1,0 +1,92 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://world/village_layout.gd" id="1_gbtgc"]
+
+[resource]
+script = ExtResource("1_gbtgc")
+zones = {
+"battle": Vector2(1265, 635),
+"central": Vector2(620, 515),
+"east_trail": Vector2(2330, 530),
+"riverside": Vector2(2350, 835),
+"exam": Vector2(1155, 285),
+"forest": Vector2(365, 235),
+"hamlet": Vector2(1780, 565),
+"meadow": Vector2(295, 650),
+"rest": Vector2(875, 765),
+"study": Vector2(765, 235)
+}
+zone_info = {
+"riverside": {
+"bounds": Rect2(2240, 775, 280, 176),
+"entryPoints": [Vector2(2350, 790)],
+"environmentProps": ["water", "bucket"],
+"interactionSlots": 0,
+"supportedActivities": []
+},
+"battle": {
+"bounds": Rect2(1045, 515, 440, 240),
+"entryPoints": [Vector2(1180, 540), Vector2(1110, 710)],
+"environmentProps": ["trees", "target"],
+"interactionSlots": 10,
+"supportedActivities": ["debugging"]
+},
+"central": {
+"bounds": Rect2(400, 395, 440, 240),
+"entryPoints": [Vector2(530, 485), Vector2(720, 520)],
+"environmentProps": ["sign", "flowers"],
+"interactionSlots": 10,
+"supportedActivities": ["completed"]
+},
+"east_trail": {
+"bounds": Rect2(2080, 320, 416, 384),
+"entryPoints": [Vector2(2100, 540)],
+"environmentProps": ["trees", "sign", "flowers"],
+"interactionSlots": 0,
+"supportedActivities": []
+},
+"exam": {
+"bounds": Rect2(935, 165, 440, 240),
+"entryPoints": [Vector2(1030, 300), Vector2(1200, 410)],
+"environmentProps": ["desks", "paper"],
+"interactionSlots": 10,
+"supportedActivities": ["testing"]
+},
+"forest": {
+"bounds": Rect2(145, 115, 440, 240),
+"entryPoints": [Vector2(405, 350), Vector2(525, 230)],
+"environmentProps": ["trees", "bushes"],
+"interactionSlots": 10,
+"supportedActivities": ["researching"]
+},
+"hamlet": {
+"bounds": Rect2(1560, 445, 440, 240),
+"entryPoints": [Vector2(1600, 565), Vector2(1800, 445)],
+"environmentProps": ["homes", "flowers"],
+"interactionSlots": 5,
+"supportedActivities": ["idle", "waiting_approval", "unknown"]
+},
+"meadow": {
+"bounds": Rect2(75, 530, 440, 240),
+"entryPoints": [Vector2(425, 600), Vector2(330, 535)],
+"environmentProps": ["weeds", "flowers"],
+"interactionSlots": 10,
+"supportedActivities": ["coding"]
+},
+"rest": {
+"bounds": Rect2(655, 645, 440, 240),
+"entryPoints": [Vector2(760, 710), Vector2(1000, 770)],
+"environmentProps": ["bench", "flowers"],
+"interactionSlots": 10,
+"supportedActivities": ["idle", "waiting_approval", "unknown"]
+},
+"study": {
+"bounds": Rect2(545, 115, 440, 240),
+"entryPoints": [Vector2(665, 260), Vector2(900, 255)],
+"environmentProps": ["books", "table"],
+"interactionSlots": 10,
+"supportedActivities": ["planning", "reviewing"]
+}
+}
+links = [["central", "meadow", Vector2(450, 510)], ["meadow", "forest", Vector2(215, 430)], ["forest", "study", Vector2(565, 178)], ["study", "exam", Vector2(970, 190)], ["exam", "battle", Vector2(1305, 430)], ["battle", "rest", Vector2(1110, 795)], ["rest", "central", Vector2(680, 765)], ["central", "study", Vector2(685, 340)], ["meadow", "rest", Vector2(540, 830)], ["central", "exam", Vector2(950, 480)], ["forest", "central", Vector2(430, 355)], ["battle", "hamlet", Vector2(1510, 620)], ["hamlet", "exam", Vector2(1580, 330)], ["hamlet", "east_trail", Vector2(2090, 640)], ["east_trail", "riverside", Vector2(2340, 710)]]
+props = [["tree", Vector2(92, 100)], ["tree", Vector2(95, 245)], ["tree", Vector2(86, 363)], ["tree", Vector2(170, 815)], ["tree", Vector2(410, 75)], ["tree", Vector2(566, 72)], ["tree", Vector2(930, 73)], ["tree", Vector2(1450, 116)], ["tree", Vector2(1500, 340)], ["tree", Vector2(1525, 520)], ["tree", Vector2(1500, 826)], ["tree", Vector2(1110, 880)], ["tree", Vector2(645, 880)], ["tree", Vector2(75, 755)], ["tree", Vector2(1070, 95)], ["tree", Vector2(1950, 170)], ["tree", Vector2(1955, 800)], ["tree", Vector2(1660, 850)], ["rock", Vector2(148, 453)], ["rock", Vector2(535, 830)], ["rock", Vector2(1430, 430)], ["rock", Vector2(1390, 865)], ["rock", Vector2(975, 875)], ["bush", Vector2(225, 108)], ["bush", Vector2(485, 100)], ["bush", Vector2(560, 330)], ["bush", Vector2(130, 500)], ["bush", Vector2(1070, 126)], ["bush", Vector2(1400, 246)], ["bush", Vector2(1420, 765)], ["bush", Vector2(1030, 830)], ["bush", Vector2(1860, 770)], ["tree", Vector2(2160, 340)], ["tree", Vector2(2290, 310)], ["tree", Vector2(2425, 365)], ["tree", Vector2(2450, 680)], ["tree", Vector2(2230, 740)], ["bush", Vector2(2140, 690)], ["bush", Vector2(2470, 495)]]

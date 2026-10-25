@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MONITOR MEASURE expected_events=3 actual_events=3 activity=coding selected=1/mock:1 history=[{ "sequence": 1, "at": 1792872592136.23, "kind": "mock_started", "activity": "idle", "simulated": true }, { "sequence": 2, "at": 1792872592176.95, "kind": "mock_activity_changed", "activity": "testing", "simulated": true }, { "sequence": 3, "at": 1792872592209.06, "kind": "mock_activity_changed", "activity": "coding", "simulated": true }]
+AGENT MONITOR PASS: compact list, badge, click, follow, 2/4 plan, event-only, approval, parent/child, dedup, order, disconnect, reconnect, filters

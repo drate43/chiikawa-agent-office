@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://world/village_layout.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+zones = {
+"outer_living": Vector2(2860, 530)
+}
+zone_info = {
+"outer_living": {
+"bounds": Rect2(2660, 330, 440, 360),
+"entryPoints": [Vector2(2660, 500), Vector2(2780, 690)],
+"environmentProps": ["homes", "bench"],
+"homeOffsets": [Vector2(-100, -100), Vector2(105, -95)],
+"interactionSlots": 1,
+"supportedActivities": ["idle"]
+}
+}
+links = [["east_trail", "outer_living", Vector2(2620, 400)], ["outer_living", "riverside", Vector2(2800, 830)]]

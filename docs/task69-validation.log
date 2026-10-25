@@ -1,0 +1,59 @@
+Task69 final validation, Godot 4.7.2, Fixture only, Live NOT_TESTED
+All final runs exit 0; GUI is separate 900x600 window.
+Initial failures: focus scene-node baseline before fixture reconnect (corrected baseline); day/night exact renderer count (updated new renderer expectation); foraging assertion before arrival completed (terminated exit 130, fixture passage waits added).
+
+=== headless | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK69 repeat_usec=118311; cycles=120; physics_steps=4560; nodes=460
+TASK69 HEADLESS PASS; Fixture only; Live NOT_TESTED; peak_puffs=40; effect_nodes=1
+
+=== gui | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+TASK69 GUI PASS; Fixture only; Live NOT_TESTED; peak_puffs=20; effect_nodes=1
+
+=== reg-arrival | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK68 HEADLESS PASS: Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED
+
+=== reg-daynight | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DAY NIGHT PASS: 12-minute elapsed-time cycle, smooth transitions/wrap, phase preview, environment scope, original art/UI/characters/camera/monitoring preserved, night eight-way input/animation
+
+=== reg-navigation | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CROSSING PASS: three characters arrived, minimum foot-center distance=46.0158805847168 at frame 63, maximum sampled opaque overlap=2464 pixels at frame 99, accumulated overlap=58862, overlapping pair samples=71, longest overlapping run=123 frames, yield starts=[-1, 29, 13], ends=[-1, 127, 106], texture-bottom offsets from body feet=[16.0, 16.0, 17.4000015258789], z_index=0, parent y_sort=true, GUI capture=false
+
+=== reg-stroll | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+
+=== reg-camera | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CAMERA UX world wheel: 0.850 -> 0.952
+CAMERA UX controls wheel: camera=1.000
+CAMERA UX monitor wheel: camera=1.000 scroll=35
+CAMERA UX key 0: camera=1.000 follow=true position=(641.7847, 535.1199)
+CAMERA UX PASS: world zoom, panel isolation, reset, Follow and position
+
+=== reg-foraging | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+=== reg-cast | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+
+=== reg-coding | final exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred

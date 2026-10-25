@@ -1,0 +1,98 @@
+[
+  {
+    "phase": "before",
+    "test": "agent_quick_focus",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_quick_focus.gd"
+  },
+  {
+    "phase": "before",
+    "test": "orca_history",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_orca_history.gd"
+  },
+  {
+    "phase": "before",
+    "test": "agent_quick_filter",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_quick_filter.gd"
+  },
+  {
+    "phase": "before",
+    "test": "agent_live_search",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_live_search.gd"
+  },
+  {
+    "phase": "before",
+    "test": "agent_filter_reset",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_filter_reset.gd"
+  },
+  {
+    "phase": "before",
+    "test": "agent_keyboard_focus",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_keyboard_focus.gd"
+  },
+  {
+    "phase": "before",
+    "test": "claude_child_resident",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_claude_child_resident.gd"
+  },
+  {
+    "phase": "before",
+    "test": "resident_arrival_departure",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_arrival_departure.gd"
+  },
+  {
+    "phase": "after",
+    "test": "agent_quick_focus",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_quick_focus.gd"
+  },
+  {
+    "phase": "after",
+    "test": "orca_history",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_orca_history.gd"
+  },
+  {
+    "phase": "after",
+    "test": "agent_quick_filter",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_quick_filter.gd"
+  },
+  {
+    "phase": "after",
+    "test": "agent_live_search",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_live_search.gd"
+  },
+  {
+    "phase": "after",
+    "test": "agent_filter_reset",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_filter_reset.gd"
+  },
+  {
+    "phase": "after",
+    "test": "agent_keyboard_focus",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_keyboard_focus.gd"
+  },
+  {
+    "phase": "after",
+    "test": "claude_child_resident",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_claude_child_resident.gd"
+  },
+  {
+    "phase": "after",
+    "test": "resident_arrival_departure",
+    "code": 0,
+    "command": "CHIIKAWA_BRIDGE_PORT=19779 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_arrival_departure.gd"
+  }
+]

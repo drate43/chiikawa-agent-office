@@ -1,0 +1,168 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+TRACE frame=0 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(478.1766, 550.8093) route=[(500.0, 510.0), (111.0, 510.0), (111.0, 604.0)] ri=1 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_00 events=["Activity: planning", "예약: study_00", "Activity: coding", "예약: meadow_00"]
+TRACE actor=1 pos=(618.0286, 550.3264) route=[(500.0, 510.0), (203.0, 510.0), (203.0, 604.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_01 events=["Activity: testing", "예약: exam_01", "Activity: coding", "예약: meadow_01"]
+TRACE actor=2 pos=(757.4482, 550.5976) route=[(500.0, 510.0), (295.0, 510.0), (295.0, 604.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_02 events=["Activity: planning", "예약: study_02", "Activity: coding", "예약: meadow_02"]
+TRACE actor=3 pos=(480.2649, 645.1859) route=[(500.0, 510.0), (387.0, 510.0), (387.0, 604.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_03 events=["Activity: coding", "예약: meadow_03"]
+TRACE actor=4 pos=(618.6273, 645.4328) route=[(500.0, 510.0), (479.0, 510.0), (479.0, 604.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_04 events=["Activity: coding", "예약: meadow_04"]
+TRACE actor=5 pos=(757.689, 648.1545) route=[(500.0, 790.0), (111.0, 790.0), (111.0, 696.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_05 events=["Activity: coding", "예약: meadow_05"]
+TRACE actor=6 pos=(480.5994, 744.7326) route=[(500.0, 790.0), (203.0, 790.0), (203.0, 696.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_06 events=["Activity: coding", "예약: meadow_06"]
+TRACE actor=7 pos=(617.9918, 743.5544) route=[(500.0, 790.0), (295.0, 790.0), (295.0, 696.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_07 events=["Activity: coding", "예약: meadow_07"]
+TRACE actor=8 pos=(757.4309, 743.2708) route=[(500.0, 790.0), (387.0, 790.0), (387.0, 696.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_08 events=["Activity: coding", "예약: meadow_08"]
+TRACE actor=9 pos=(478.6509, 840.2414) route=[(500.0, 790.0), (479.0, 790.0), (479.0, 696.0)] ri=0 yield=(432.9037, 882.3351) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_09 events=["Activity: coding", "예약: meadow_09"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=0 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=1 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=2 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=3 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=4 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=5 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=6 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=7 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=8 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=9 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE arrival frame=179 agent=6 state=coding
+TRACE arrival frame=204 agent=4 state=coding
+TRACE arrival frame=215 agent=3 state=coding
+TRACE arrival frame=231 agent=0 state=coding
+TRACE arrival frame=233 agent=1 state=coding
+TRACE arrival frame=243 agent=7 state=coding
+TRACE arrival frame=266 agent=8 state=coding
+TRACE arrival frame=292 agent=2 state=coding
+TRACE frame=300 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(115.8532, 594.8989) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_00", "Activity: coding", "예약: meadow_00", "도착: meadow_00", "상호작용: meadow_00"]
+TRACE actor=1 pos=(208.2209, 593.5488) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: testing", "예약: exam_01", "Activity: coding", "예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01"]
+TRACE actor=2 pos=(299.9171, 593.9281) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Working activity=coding waiting=false point=meadow_02 events=["Activity: planning", "예약: study_02", "Activity: coding", "예약: meadow_02", "도착: meadow_02", "상호작용: meadow_02"]
+TRACE actor=3 pos=(392.1027, 593.8261) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03"]
+TRACE actor=4 pos=(483.1868, 593.8188) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04"]
+TRACE actor=5 pos=(200.1467, 869.567) route=[(500.0, 790.0), (111.0, 790.0), (111.0, 696.0)] ri=1 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_05 events=["Activity: coding", "예약: meadow_05"]
+TRACE actor=6 pos=(208.4007, 705.4521) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_06", "도착: meadow_06", "상호작용: meadow_06"]
+TRACE actor=7 pos=(300.3926, 706.4415) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_07", "도착: meadow_07", "상호작용: meadow_07"]
+TRACE actor=8 pos=(391.2821, 704.429) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_08", "도착: meadow_08", "상호작용: meadow_08"]
+TRACE actor=9 pos=(468.6679, 733.4857) route=[(500.0, 790.0), (479.0, 790.0), (479.0, 696.0)] ri=2 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_09 events=["Activity: coding", "예약: meadow_09"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=-1 state=regrowing animation=idle regrow=17.9 cycles=1
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=-1 state=regrowing animation=idle regrow=17.6833333333334 cycles=1
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=2 state=occupied animation=working regrow=0.0 cycles=0
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=-1 state=regrowing animation=idle regrow=17.6333333333334 cycles=1
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=-1 state=regrowing animation=idle regrow=17.2 cycles=1
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=5 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=-1 state=regrowing animation=idle regrow=17.0333333333334 cycles=1
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=-1 state=regrowing animation=idle regrow=17.85 cycles=1
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=-1 state=regrowing animation=idle regrow=17.9666666666667 cycles=1
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=9 state=occupied animation=idle regrow=0.0 cycles=0
+TRACE arrival frame=322 agent=9 state=coding
+TRACE arrival frame=474 agent=5 state=coding
+TRACE frame=600 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(115.8532, 594.8989) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_00", "Activity: coding", "예약: meadow_00", "도착: meadow_00", "상호작용: meadow_00"]
+TRACE actor=1 pos=(208.2209, 593.5488) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: testing", "예약: exam_01", "Activity: coding", "예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01"]
+TRACE actor=2 pos=(299.9171, 593.9281) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_02", "Activity: coding", "예약: meadow_02", "도착: meadow_02", "상호작용: meadow_02"]
+TRACE actor=3 pos=(392.1027, 593.8261) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03"]
+TRACE actor=4 pos=(483.1868, 593.8188) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04"]
+TRACE actor=5 pos=(120.4381, 703.0353) route=[] ri=0 yield=(inf, inf) repath=1 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_05", "도착: meadow_05", "상호작용: meadow_05"]
+TRACE actor=6 pos=(208.4007, 705.4521) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_06", "도착: meadow_06", "상호작용: meadow_06"]
+TRACE actor=7 pos=(300.3926, 706.4415) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_07", "도착: meadow_07", "상호작용: meadow_07"]
+TRACE actor=8 pos=(391.2821, 704.429) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_08", "도착: meadow_08", "상호작용: meadow_08"]
+TRACE actor=9 pos=(476.0827, 707.0041) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_09", "도착: meadow_09", "상호작용: meadow_09"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=-1 state=regrowing animation=idle regrow=12.9 cycles=1
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=-1 state=regrowing animation=idle regrow=12.6833333333333 cycles=1
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=-1 state=regrowing animation=idle regrow=13.4 cycles=1
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=-1 state=regrowing animation=idle regrow=12.6333333333333 cycles=1
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=-1 state=regrowing animation=idle regrow=12.1999999999999 cycles=1
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=-1 state=regrowing animation=idle regrow=16.4333333333334 cycles=1
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=-1 state=regrowing animation=idle regrow=12.0333333333332 cycles=1
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=-1 state=regrowing animation=idle regrow=12.85 cycles=1
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=-1 state=regrowing animation=idle regrow=12.9666666666666 cycles=1
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=-1 state=regrowing animation=idle regrow=14.4166666666667 cycles=1
+TRACE frame=900 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(115.8532, 594.8989) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_00", "Activity: coding", "예약: meadow_00", "도착: meadow_00", "상호작용: meadow_00"]
+TRACE actor=1 pos=(208.2209, 593.5488) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: testing", "예약: exam_01", "Activity: coding", "예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01"]
+TRACE actor=2 pos=(299.9171, 593.9281) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_02", "Activity: coding", "예약: meadow_02", "도착: meadow_02", "상호작용: meadow_02"]
+TRACE actor=3 pos=(392.1027, 593.8261) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03"]
+TRACE actor=4 pos=(483.1868, 593.8188) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04"]
+TRACE actor=5 pos=(120.4381, 703.0353) route=[] ri=0 yield=(inf, inf) repath=1 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_05", "도착: meadow_05", "상호작용: meadow_05"]
+TRACE actor=6 pos=(208.4007, 705.4521) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_06", "도착: meadow_06", "상호작용: meadow_06"]
+TRACE actor=7 pos=(300.3926, 706.4415) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_07", "도착: meadow_07", "상호작용: meadow_07"]
+TRACE actor=8 pos=(391.2821, 704.429) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_08", "도착: meadow_08", "상호작용: meadow_08"]
+TRACE actor=9 pos=(476.0827, 707.0041) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_09", "도착: meadow_09", "상호작용: meadow_09"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=-1 state=regrowing animation=idle regrow=7.89999999999972 cycles=1
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=-1 state=regrowing animation=idle regrow=7.68333333333305 cycles=1
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=-1 state=regrowing animation=idle regrow=8.39999999999974 cycles=1
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=-1 state=regrowing animation=idle regrow=7.63333333333305 cycles=1
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=-1 state=regrowing animation=idle regrow=7.19999999999972 cycles=1
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=-1 state=regrowing animation=idle regrow=11.4333333333332 cycles=1
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=-1 state=regrowing animation=idle regrow=7.03333333333305 cycles=1
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=-1 state=regrowing animation=idle regrow=7.84999999999972 cycles=1
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=-1 state=regrowing animation=idle regrow=7.96666666666638 cycles=1
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=-1 state=regrowing animation=idle regrow=9.41666666666645 cycles=1
+TRACE frame=1200 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(115.8532, 594.8989) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_00", "Activity: coding", "예약: meadow_00", "도착: meadow_00", "상호작용: meadow_00"]
+TRACE actor=1 pos=(208.2209, 593.5488) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: testing", "예약: exam_01", "Activity: coding", "예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01"]
+TRACE actor=2 pos=(299.9171, 593.9281) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: planning", "예약: study_02", "Activity: coding", "예약: meadow_02", "도착: meadow_02", "상호작용: meadow_02"]
+TRACE actor=3 pos=(392.1027, 593.8261) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03"]
+TRACE actor=4 pos=(483.1868, 593.8188) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04"]
+TRACE actor=5 pos=(120.4381, 703.0353) route=[] ri=0 yield=(inf, inf) repath=1 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_05", "도착: meadow_05", "상호작용: meadow_05"]
+TRACE actor=6 pos=(208.4007, 705.4521) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_06", "도착: meadow_06", "상호작용: meadow_06"]
+TRACE actor=7 pos=(300.3926, 706.4415) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_07", "도착: meadow_07", "상호작용: meadow_07"]
+TRACE actor=8 pos=(391.2821, 704.429) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_08", "도착: meadow_08", "상호작용: meadow_08"]
+TRACE actor=9 pos=(476.0827, 707.0041) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_09", "도착: meadow_09", "상호작용: meadow_09"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=-1 state=regrowing animation=idle regrow=2.89999999999973 cycles=1
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=-1 state=regrowing animation=idle regrow=2.68333333333307 cycles=1
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=-1 state=regrowing animation=idle regrow=3.39999999999973 cycles=1
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=-1 state=regrowing animation=idle regrow=2.63333333333307 cycles=1
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=-1 state=regrowing animation=idle regrow=2.19999999999974 cycles=1
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=-1 state=regrowing animation=idle regrow=6.43333333333306 cycles=1
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=-1 state=regrowing animation=idle regrow=2.03333333333307 cycles=1
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=-1 state=regrowing animation=idle regrow=2.84999999999973 cycles=1
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=-1 state=regrowing animation=idle regrow=2.9666666666664 cycles=1
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=-1 state=regrowing animation=idle regrow=4.4166666666664 cycles=1
+TRACE frame=1500 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(376.3846, 719.9481) route=[(500.0, 790.0), (203.0, 790.0), (203.0, 696.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_06 events=["예약: study_00", "Activity: coding", "예약: meadow_00", "도착: meadow_00", "상호작용: meadow_00", "예약: meadow_06"]
+TRACE actor=1 pos=(407.9786, 522.4675) route=[(500.0, 510.0), (479.0, 510.0), (479.0, 604.0)] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_04 events=["예약: exam_01", "Activity: coding", "예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01", "예약: meadow_04"]
+TRACE actor=2 pos=(455.7563, 513.1596) route=[(500.0, 510.0), (387.0, 510.0), (387.0, 604.0)] ri=1 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_03 events=["예약: study_02", "Activity: coding", "예약: meadow_02", "도착: meadow_02", "상호작용: meadow_02", "예약: meadow_03"]
+TRACE actor=3 pos=(375.7828, 477.8462) route=[(500.0, 510.0), (203.0, 510.0), (203.0, 604.0)] ri=1 yield=(294.3984, 477.631) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_01 events=["Activity: coding", "예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03", "예약: meadow_01"]
+TRACE actor=4 pos=(440.116, 665.5518) route=[(500.0, 790.0), (295.0, 790.0), (295.0, 696.0)] ri=0 yield=(425.5844, 666.0559) repath=1 task=coding behavior=Navigating activity=coding waiting=false point=meadow_07 events=["Activity: coding", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04", "예약: meadow_07"]
+TRACE actor=5 pos=(373.8663, 618.9797) route=[(500.0, 510.0), (111.0, 510.0), (111.0, 604.0)] ri=0 yield=(389.1997, 636.328) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_00 events=["Activity: coding", "예약: meadow_05", "도착: meadow_05", "상호작용: meadow_05", "예약: meadow_00"]
+TRACE actor=6 pos=(381.6679, 769.5422) route=[(500.0, 790.0), (387.0, 790.0), (387.0, 696.0)] ri=0 yield=(376.2393, 824.1622) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_08 events=["Activity: coding", "예약: meadow_06", "도착: meadow_06", "상호작용: meadow_06", "예약: meadow_08"]
+TRACE actor=7 pos=(400.1451, 577.9559) route=[(500.0, 510.0), (295.0, 510.0), (295.0, 604.0)] ri=0 yield=(362.4169, 555.6074) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_02 events=["Activity: coding", "예약: meadow_07", "도착: meadow_07", "상호작용: meadow_07", "예약: meadow_02"]
+TRACE actor=8 pos=(425.9294, 748.5407) route=[(500.0, 790.0), (479.0, 790.0), (479.0, 696.0)] ri=0 yield=(375.3526, 772.5247) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_09 events=["Activity: coding", "예약: meadow_08", "도착: meadow_08", "상호작용: meadow_08", "예약: meadow_09"]
+TRACE actor=9 pos=(476.0827, 707.0041) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["Activity: coding", "예약: meadow_09", "도착: meadow_09", "상호작용: meadow_09"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=5 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=3 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=7 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=2 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=1 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=-1 state=regrowing animation=idle regrow=1.43333333333307 cycles=1
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=0 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=4 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=6 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=8 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE arrival frame=1633 agent=3 state=coding
+TRACE arrival frame=1699 agent=2 state=coding
+TRACE arrival frame=1712 agent=1 state=coding
+TRACE arrival frame=1804 agent=6 state=coding
+TRACE frame=1799 map=false residents=[] scenario_remaining=-1.0
+TRACE actor=0 pos=(300.423, 774.6024) route=[(500.0, 790.0), (203.0, 790.0), (203.0, 696.0)] ri=1 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_06 events=["예약: study_00", "Activity: coding", "예약: meadow_00", "도착: meadow_00", "상호작용: meadow_00", "예약: meadow_06"]
+TRACE actor=1 pos=(473.9845, 593.4762) route=[] ri=0 yield=(inf, inf) repath=1 task=coding behavior=Resting activity=coding waiting=true point=none events=["예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04"]
+TRACE actor=2 pos=(384.8168, 594.4249) route=[] ri=0 yield=(inf, inf) repath=1 task=coding behavior=Resting activity=coding waiting=true point=none events=["예약: meadow_02", "도착: meadow_02", "상호작용: meadow_02", "예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03"]
+TRACE actor=3 pos=(207.6421, 593.7267) route=[] ri=0 yield=(inf, inf) repath=0 task=coding behavior=Resting activity=coding waiting=true point=none events=["예약: meadow_03", "도착: meadow_03", "상호작용: meadow_03", "예약: meadow_01", "도착: meadow_01", "상호작용: meadow_01"]
+TRACE actor=4 pos=(397.6058, 772.1976) route=[(500.0, 790.0), (295.0, 790.0), (295.0, 696.0)] ri=1 yield=(inf, inf) repath=1 task=coding behavior=Navigating activity=coding waiting=false point=meadow_07 events=["Activity: coding", "예약: meadow_04", "도착: meadow_04", "상호작용: meadow_04", "예약: meadow_07"]
+TRACE actor=5 pos=(211.8401, 519.826) route=[(500.0, 510.0), (111.0, 510.0), (111.0, 604.0)] ri=1 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_00 events=["Activity: coding", "예약: meadow_05", "도착: meadow_05", "상호작용: meadow_05", "예약: meadow_00"]
+TRACE actor=6 pos=(379.3212, 704.8176) route=[] ri=0 yield=(430.4385, 676.1658) repath=0 task=coding behavior=Arriving activity=coding waiting=false point=meadow_08 events=["Activity: coding", "예약: meadow_06", "도착: meadow_06", "상호작용: meadow_06", "예약: meadow_08", "도착: meadow_08"]
+TRACE actor=7 pos=(412.7006, 500.3715) route=[(500.0, 510.0), (295.0, 510.0), (295.0, 604.0)] ri=1 yield=(inf, inf) repath=1 task=coding behavior=Navigating activity=coding waiting=false point=meadow_02 events=["Activity: coding", "예약: meadow_07", "도착: meadow_07", "상호작용: meadow_07", "예약: meadow_02"]
+TRACE actor=8 pos=(432.8268, 836.6757) route=[(500.0, 790.0), (479.0, 790.0), (479.0, 696.0)] ri=2 yield=(380.5798, 789.2958) repath=1 task=coding behavior=Navigating activity=coding waiting=false point=meadow_09 events=["Activity: coding", "예약: meadow_08", "도착: meadow_08", "상호작용: meadow_08", "예약: meadow_09"]
+TRACE actor=9 pos=(456.7828, 788.54) route=[(500.0, 790.0), (111.0, 790.0), (111.0, 696.0)] ri=1 yield=(inf, inf) repath=0 task=coding behavior=Navigating activity=coding waiting=false point=meadow_05 events=["Activity: coding", "예약: meadow_09", "도착: meadow_09", "상호작용: meadow_09", "예약: meadow_05"]
+TRACE slot=meadow_00 at=(111.0, 604.0) owner=5 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_01 at=(203.0, 604.0) owner=-1 state=regrowing animation=idle regrow=16.2833333333334 cycles=2
+TRACE slot=meadow_02 at=(295.0, 604.0) owner=7 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_03 at=(387.0, 604.0) owner=-1 state=regrowing animation=idle regrow=16.8666666666667 cycles=2
+TRACE slot=meadow_04 at=(479.0, 604.0) owner=-1 state=regrowing animation=idle regrow=17.35 cycles=2
+TRACE slot=meadow_05 at=(111.0, 696.0) owner=9 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_06 at=(203.0, 696.0) owner=0 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_07 at=(295.0, 696.0) owner=4 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_08 at=(387.0, 696.0) owner=6 state=occupied animation=idle regrow=0.0 cycles=1
+TRACE slot=meadow_09 at=(479.0, 696.0) owner=8 state=occupied animation=idle regrow=0.0 cycles=1
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:55)

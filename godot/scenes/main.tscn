@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/village_world.gd" id="1_world"]
+
+[node name="Main" type="Node2D"]
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("1_world")
+
+[node name="Ground" type="TileMapLayer" parent="World"]
+z_index = -10
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="World"]
+
+[node name="Camera2D" type="Camera2D" parent="World"]
+enabled = true
+zoom = Vector2(0.85, 0.85)
+limit_left = 0
+limit_top = 0
+limit_right = 2048
+limit_bottom = 960
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="CanvasLayer"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 870.0
+offset_bottom = 78.0
+text = "WASD / 방향키: 이동"

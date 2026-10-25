@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterBehaviorProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_behavior_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+character_id = "hachiware"
+display_name = "하치와레"
+personality = "cheerful"
+available_animations = Array[String](["cheerful_grass_pull_N"])
+behavior_variants = {"grass_pull": "cheerful_grass_pull"}
+animation_speed = 1.15
+reaction_weights = {"work": 1.1, "completed": 1.2}
+cooldowns = {"cheer": 0.75}
+canon_status = "inspired"

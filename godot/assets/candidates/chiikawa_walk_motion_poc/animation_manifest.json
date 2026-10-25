@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "character_id": "chiikawa_walk_motion_poc",
+  "animation_id": "walk",
+  "layout": "direction_rows_frame_columns",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "frames_per_direction": 4,
+  "frame_size": 128,
+  "sheet_path": "res://assets/candidates/chiikawa_walk_motion_poc/chiikawa_walk_8dir.png",
+  "sheet_sha256": "e9b94b810f6cccf6ca543b1ca5bf2dd493219731341258a15f3a079dc233f912",
+  "fps": 8,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "manual_approved": false,
+  "official_reference_exists": false,
+  "distribution_allowed": false,
+  "source": "S and E image-generated from local temporary candidate strips; other six directions reused unchanged"
+}

@@ -1,0 +1,53 @@
+--- before/godot/scripts/temporary_resident.gd
++++ after/godot/scripts/temporary_resident.gd
+@@ -56,7 +56,7 @@
+ 	foraging_graph = graph
+ 	forest_zone_id = zone_id
+ 	route.clear()
+-	if resource_activity in ["coding", "testing"]:
++	if resource_activity in ["coding", "testing", "debugging"]:
+ 		_tick_foraging(0.0)
+ 
+ 
+@@ -93,6 +93,10 @@
+ 		if forage_cooldown > 0.0:
+ 			return
+ 		for point in foraging_points:
++			# Only the existing reusable target has the hit/exit/three-second return cycle.
++			# Static main-actor training points keep their existing behavior.
++			if resource_activity == "debugging" and is_instance_valid(point) and point.regrow_seconds <= 0.0:
++				continue
+ 			if is_instance_valid(point) and point.reserve(get_instance_id(), resource_activity):
+ 				foraging_point = point
+ 				point.cycle_completed.connect(_on_forage_cycle)
+@@ -106,6 +110,12 @@
+ 		foraging_point.start_work(get_instance_id())
+ 		forage_tween = create_tween().set_loops()
+ 		var pulling := resource_activity == "coding"
++		if resource_activity == "debugging":
++			# Match the shared target's prepare, attack, and recoil timing on this body.
++			forage_tween.tween_property(self, "body_offset", Vector2(-3, -2), 0.25).set_trans(Tween.TRANS_SINE)
++			forage_tween.tween_property(self, "body_offset", Vector2(8, 8), 0.55).set_trans(Tween.TRANS_SINE)
++			forage_tween.tween_property(self, "body_offset", Vector2.ZERO, 0.45).set_trans(Tween.TRANS_SINE)
++			return
+ 		forage_tween.tween_property(self, "body_offset", Vector2(0, 5) if pulling else Vector2(2, -2), 0.25).set_trans(Tween.TRANS_SINE)
+ 		forage_tween.tween_property(self, "body_offset", Vector2(0, -8) if pulling else Vector2(-2, 1), 0.55).set_trans(Tween.TRANS_SINE)
+ 		forage_tween.tween_property(self, "body_offset", Vector2.ZERO, 0.45).set_trans(Tween.TRANS_SINE)
+--- before/godot/scripts/village_world.gd
++++ after/godot/scripts/village_world.gd
+@@ -2503,12 +2503,12 @@
+ 		resident.passage_paused = false
+ 		resident.status_label.text = "임시 주민 · 입장 (게임)"
+ 		return
+-	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing"] and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
+-	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "forest"
++	var confirmed_resource: bool = lifecycle == "running" and (activity == "researching" or (activity in ["coding", "testing", "debugging"] and registry.records[key].get("provider") == "orca")) and registry.records[key].get("worldRole") == "resident" and registry.records[key].get("connectionStatus") == "connected" and not registry.records[key].get("orcaRequiresAction", false)
++	var resource_zone := "meadow" if activity == "coding" else "exam" if activity == "testing" else "battle" if activity == "debugging" else "forest"
+ 	resident.set_foraging(confirmed_resource, interactions[resource_zone], path_graph, zone_ids[resource_zone], activity)
+ 	if confirmed_resource:
+ 		resident.zone_name = resource_zone
+-		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 채집 (게임)"
++		resident.status_label.text = "주민 · 잡초 뽑기 (게임)" if activity == "coding" else "주민 · 시험 필기 (게임)" if activity == "testing" else "주민 · 토벌 (게임)" if activity == "debugging" else "주민 · 채집 (게임)"
+ 		return
+ 	var zone_name: String = "hamlet" if lifecycle == "waiting" or activity in ["unknown", "idle", "waiting_approval"] else STATE_ZONES[activity]
+ 	resident.status_label.text = "임시 주민 · " + ("조치 필요" if lifecycle == "waiting" else "상태 미확인" if activity == "unknown" else STATE_LABELS[STATES.find(activity)])

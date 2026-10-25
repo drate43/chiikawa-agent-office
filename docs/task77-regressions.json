@@ -1,0 +1,72 @@
+[
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_world.gd",
+    "exit": 0,
+    "seconds": 0.45
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_navigation_crossing.gd",
+    "exit": 0,
+    "seconds": 1.44
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_behavior_interactions.gd",
+    "exit": 0,
+    "seconds": 0.75
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_living_grass.gd",
+    "exit": 0,
+    "seconds": 0.66
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_coding_weeding.gd",
+    "exit": 0,
+    "seconds": 0.46
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_foraging.gd",
+    "exit": 0,
+    "seconds": 0.47
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_debugging_hunt.gd",
+    "exit": 0,
+    "seconds": 6.02
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_planning_study.gd",
+    "exit": 0,
+    "seconds": 8.23
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_testing_exam.gd",
+    "exit": 0,
+    "seconds": 4.14
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_stroll.gd",
+    "exit": 0,
+    "seconds": 0.57
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_expandable_district.gd",
+    "exit": 0,
+    "seconds": 5.92
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_live_map_selection.gd",
+    "exit": 0,
+    "seconds": 6.86
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_agent_monitor.gd",
+    "exit": 1,
+    "seconds": 0.47
+  },
+  {
+    "command": "CHIIKAWA_BRIDGE_PORT=19778 godot --headless --fixed-fps 60 --path godot --script res://tests/test_resident_greeting.gd",
+    "exit": 1,
+    "seconds": 0.47
+  }
+]

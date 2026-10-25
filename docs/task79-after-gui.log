@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+GUI_CAPTURE entry frame=6 greeting={  } position=(1600.301, 568.4871)
+GUI_CAPTURE approach frame=90 greeting={ "child": "orca:ctx_gui_greeting_child", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "approach", "remaining": 59.9666666666667 } position=(1706.7, 566.2932)
+GUI_CAPTURE reply frame=975 greeting={ "child": "orca:ctx_gui_greeting_child", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "greet", "remaining": 1.46666666666667 } position=(947.0, 765.0)
+GUI_CAPTURE home frame=1610 greeting={  } position=(1708.0, 565.0)
+GUI_CAPTURE departure frame=1732 greeting={  } position=(1705.519, 567.4689)
+GUI_CAPTURE entry_district frame=1816 greeting={  } position=(1600.301, 568.4871)
+GUI_CAPTURE approach-district frame=2533 greeting={ "child": "orca:ctx_gui_greeting_child_district", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "approach", "remaining": 59.9666666666667 } position=(2761.794, 490.375)
+GUI_CAPTURE reply-district frame=4628 greeting={ "child": "orca:ctx_gui_greeting_child_district", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "greet", "remaining": 1.46666666666667 } position=(947.0, 765.0)
+GUI_CAPTURE home-district frame=5817 greeting={  } position=(2760.057, 490.0119)
+GUI_CAPTURE departure-district frame=5939 greeting={  } position=(2763.483, 490.7278)
+GUI_CAPTURE entry_work frame=6656 greeting={  } position=(1600.301, 568.4871)
+GUI_CAPTURE work-before frame=7373 greeting={ "child": "orca:ctx_gui_greeting_child_work", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "approach", "remaining": 59.9666666666667 } position=(2761.794, 490.375)
+GUI_CAPTURE work-cancelled frame=7375 greeting={  } position=(2765.22, 491.0909)
+GUI_CAPTURE entry_disconnect frame=7378 greeting={  } position=(1600.301, 568.4871)
+GUI_CAPTURE disconnect-before frame=8095 greeting={ "child": "orca:ctx_gui_greeting_child_disconnect", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "approach", "remaining": 59.9666666666667 } position=(2761.794, 490.375)
+GUI_CAPTURE disconnect-cancelled frame=8097 greeting={  } position=(2761.794, 490.375)
+GUI_CAPTURE entry_departure frame=8220 greeting={  } position=(1600.301, 568.4871)
+GUI_CAPTURE departure-before frame=8937 greeting={ "child": "orca:ctx_gui_greeting_child_departure", "parent": "orca:ctx_gui_greeting_parent", "index": 0, "phase": "approach", "remaining": 59.9666666666667 } position=(2761.794, 490.375)
+GUI_CAPTURE departure-cancelled frame=8939 greeting={  } position=(2765.22, 491.0909)
+RESIDENT GREETING GUI PASS: 10183 checks; actual continuous 900x600 Fixture base/district arrival, approach, reply, home, duplicate, departure, work/disconnect/departure cancellation; Live NOT_TESTED

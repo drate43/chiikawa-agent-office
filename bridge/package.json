@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node test_bridge.ts && node test_orca_adapter.ts && node test_orca_history.ts",
+    "start": "node server.ts"
+  },
+  "dependencies": {
+    "ws": "8.21.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.11",
+    "@types/ws": "8.18.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,83 @@
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_shared_pantry.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK83 PASS: 575 checks; continuous travel/one meal/home; competition/empty/unknown/interruptions/five work activities; GUI=false; FIXTURE; Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_shared_pantry.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PANTRY PASS: 42 checks; A gather/deposit -> B pickup/existing meal; conservation, duplicate/cancel/failure/status/maps; GUI=false; FIXTURE; Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_district_homes.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1914 Fixture; nested Orca Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORATION PASS: 5492 checks; 2 distinct confirmed successes, exclusions, persistence, source isolation, maps, natural Chiikawa/resident rest reservations; GUI=false; FIXTURE ONLY; Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_foraging.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_coding_weeding.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_testing_exam.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK74 HEADLESS PASS checks=380 Fixture; nested Orca Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_debugging_hunt.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESPAWN observed visible=true state=available owner=-1 cooldown=0.6 remaining=0.0
+TASK75 HEADLESS PASS checks=677 Fixture; nested Orca Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_planning_study.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK76 HEADLESS PASS checks=775 Fixture; nested Orca Live NOT_TESTED
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_orca_world.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+EXIT: 0
+
+COMMAND: CHIIKAWA_BRIDGE_PORT=19884 godot --headless --path godot --fixed-fps 60 --script res://tests/test_live_map_selection.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 WRITE PASS: 7068; PID=21731; GUI=false; Fixture in Live mode; real Live E2E left to coordinator
+EXIT: 0
+
+FINAL FOCUSED TEST (single-child isolated Fixture):
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK83 PASS: 575 checks; continuous travel/one meal/home; competition/empty/unknown/interruptions/five work activities; GUI=false; FIXTURE; Live NOT_TESTED
+
+FINAL GUI COMMAND: CHIIKAWA_BRIDGE_PORT=19883 godot --path godot --disable-vsync --resolution 900x600 --fixed-fps 60 --max-fps 60 --script res://tests/test_resident_shared_pantry.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+TASK83 GUI PASS: 994 checks; 261 continuous frames; departure/arrival/eating/home; actual 900x600 FIXTURE; Live NOT_TESTED
+GUI trace: 261 consecutive frames; max step 1.751117px; phases approach/resting/return.

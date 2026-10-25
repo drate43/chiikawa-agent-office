@@ -1,0 +1,51 @@
+
+=== resident_testing_exam exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK74 HEADLESS PASS checks=380 Fixture; nested Orca Live NOT_TESTED
+
+=== resident_debugging_hunt exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESPAWN observed visible=true state=available owner=-1 cooldown=0.6 remaining=0.0
+TASK75 HEADLESS PASS checks=677 Fixture; nested Orca Live NOT_TESTED
+
+=== resident_coding_weeding exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+=== resident_foraging exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+=== resident_district_homes exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1914 Fixture; nested Orca Live NOT_TESTED
+
+=== live_map_selection exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 WRITE PASS: 7027; PID=93855; GUI=false; Fixture in Live mode; real Live E2E left to coordinator
+
+=== behavior_interactions exit=0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+
+=== study_exam_gui TIMEOUT 150s ===
+subprocess.TimeoutExpired: Godot --headless --fixed-fps 60 --script tests/test_study_exam_gui.gd timed out after 150 seconds; GUI-only capture test.

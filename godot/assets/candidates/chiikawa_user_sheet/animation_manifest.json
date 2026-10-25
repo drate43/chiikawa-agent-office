@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "character_id": "chiikawa_user_sheet_candidate",
+  "animation_id": "walk",
+  "layout": "direction_rows_frame_columns",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "frames_per_direction": 4,
+  "frame_size": 128,
+  "sheet_path": "res://assets/candidates/chiikawa_user_sheet/chiikawa_walk_8dir.png",
+  "sheet_sha256": "5636b4aebe2fbc3b7595c6b5c6ca0d318b2124aa56f553ab7bb0debdf5196f65",
+  "fps": 8,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "manual_approved": false,
+  "official_reference_exists": false,
+  "reconstruction_required": [
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "source": "user_supplied_sheet",
+  "notes": "This candidate follows user row order, not Canon Inspector v1 row order.",
+  "corrections": [
+    "head_and_face_locked_to_F0_for_S_SE_SW",
+    "neutral_arms_from_F0_on_S_SE_F3",
+    "removed_rear_diagonal_cheek_on_NE_F3",
+    "NW_mirrored_from_NE"
+  ]
+}

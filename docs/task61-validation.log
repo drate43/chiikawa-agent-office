@@ -1,0 +1,57 @@
+Task61 validation: Godot 4.7.2; Fixture only; Live NOT_TESTED
+
+[focused]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+[gui]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+RESIDENT FORAGING GUI PASS: 900x600 Fixture continuous natural move/body+bush/cancel/return, three cast; Live NOT_TESTED
+
+[resident_greeting]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT GREETING PASS: verified same-Run approach/reply/hamlet return, natural movement, unchanged unknown/event/cast semantics, dedup, unrelated/foreign/absent parent rejection, work/action/disconnect/terminal/slot/Mock/social/route/pending/reaction interruptions; synthetic input/time only
+
+[resident_stroll]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+
+[resident_hamlet]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT HAMLET PASS: connected village, separate neutral child, three main slots, stable mapping, duplicate snapshots, click/detail, observed activity/movement, disconnect/reconnect, missing membership, terminal removal and stale outcome protection
+
+[claude_child_resident]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLAUDE CHILD RESIDENT PASS: parent/child slots, click/detail, duplicates, activity, disconnect/reconnect, session_end, outcomes, Mock/Live, independent Orca residents
+
+[living_foraging]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVING FORAGING PASS: occupancy, depletion, reroute, activity, interruption, regrowth, reuse, all-busy wait
+
+[behavior_interactions]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+
+[orca_world]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+
+[foraging_inventory]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FORAGING INVENTORY PASS: three owners, real cycles, duplicate completion, interruptions, one meal per visit, empty rest, reconnect replay
+
+[character_cast]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]

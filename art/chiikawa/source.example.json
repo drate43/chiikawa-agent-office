@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "display_name": "Chiikawa",
+  "distribution_allowed": false,
+  "fps": 6,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "review_path": "../../reviews/approved/chiikawa_walk.json",
+  "poses": {
+    "N": {
+      "path": "../poses/8dir/chiikawa/N.png",
+      "sha256": "",
+      "approved": false
+    },
+    "NE": {
+      "path": "../poses/8dir/chiikawa/NE.png",
+      "sha256": "",
+      "approved": false
+    },
+    "E": {
+      "path": "../poses/8dir/chiikawa/E.png",
+      "sha256": "",
+      "approved": false
+    },
+    "SE": {
+      "path": "../poses/8dir/chiikawa/SE.png",
+      "sha256": "",
+      "approved": false
+    },
+    "S": {
+      "path": "../poses/8dir/chiikawa/S.png",
+      "sha256": "",
+      "approved": false
+    },
+    "SW": {
+      "path": "../poses/8dir/chiikawa/SW.png",
+      "sha256": "",
+      "approved": false
+    },
+    "W": {
+      "path": "../poses/8dir/chiikawa/W.png",
+      "sha256": "",
+      "approved": false
+    },
+    "NW": {
+      "path": "../poses/8dir/chiikawa/NW.png",
+      "sha256": "",
+      "approved": false
+    }
+  },
+  "walk_frames": {
+    "N": [
+      "../frames/chiikawa/walk/N_0.png",
+      "../frames/chiikawa/walk/N_1.png",
+      "../frames/chiikawa/walk/N_2.png",
+      "../frames/chiikawa/walk/N_3.png"
+    ],
+    "NE": [
+      "../frames/chiikawa/walk/NE_0.png",
+      "../frames/chiikawa/walk/NE_1.png",
+      "../frames/chiikawa/walk/NE_2.png",
+      "../frames/chiikawa/walk/NE_3.png"
+    ],
+    "E": [
+      "../frames/chiikawa/walk/E_0.png",
+      "../frames/chiikawa/walk/E_1.png",
+      "../frames/chiikawa/walk/E_2.png",
+      "../frames/chiikawa/walk/E_3.png"
+    ],
+    "SE": [
+      "../frames/chiikawa/walk/SE_0.png",
+      "../frames/chiikawa/walk/SE_1.png",
+      "../frames/chiikawa/walk/SE_2.png",
+      "../frames/chiikawa/walk/SE_3.png"
+    ],
+    "S": [
+      "../frames/chiikawa/walk/S_0.png",
+      "../frames/chiikawa/walk/S_1.png",
+      "../frames/chiikawa/walk/S_2.png",
+      "../frames/chiikawa/walk/S_3.png"
+    ],
+    "SW": [
+      "../frames/chiikawa/walk/SW_0.png",
+      "../frames/chiikawa/walk/SW_1.png",
+      "../frames/chiikawa/walk/SW_2.png",
+      "../frames/chiikawa/walk/SW_3.png"
+    ],
+    "W": [
+      "../frames/chiikawa/walk/W_0.png",
+      "../frames/chiikawa/walk/W_1.png",
+      "../frames/chiikawa/walk/W_2.png",
+      "../frames/chiikawa/walk/W_3.png"
+    ],
+    "NW": [
+      "../frames/chiikawa/walk/NW_0.png",
+      "../frames/chiikawa/walk/NW_1.png",
+      "../frames/chiikawa/walk/NW_2.png",
+      "../frames/chiikawa/walk/NW_3.png"
+    ]
+  }
+}

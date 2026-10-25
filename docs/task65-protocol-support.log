@@ -1,0 +1,8 @@
+codex-cli 0.163.0
+Installed CLI-generated protocol (codex app-server generate-ts --out /tmp/task65-schema):
+/tmp/task65-schema/ClientRequest.ts: { "method": "thread/start", id: RequestId, params: ThreadStartParams, }
+/tmp/task65-schema/ClientRequest.ts: { "method": "turn/start", id: RequestId, params: TurnStartParams, }
+/tmp/task65-schema/ServerNotification.ts: { "method": "thread/status/changed", "params": ThreadStatusChangedNotification }
+/tmp/task65-schema/v2/ThreadStatus.ts: ThreadStatus = { "type": "notLoaded" } | { "type": "idle" } | { "type": "systemError" } | { "type": "active", activeFlags: Array<ThreadActiveFlag>, };
+
+/tmp/task65-schema/v2/SandboxMode.ts: SandboxMode = "read-only" | "workspace-write" | "danger-full-access";

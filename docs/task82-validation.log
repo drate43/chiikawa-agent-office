@@ -1,0 +1,77 @@
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_cooperative_hunting.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+JOIN obs (1085.686, 599.7262) (989.4369, 596.0831) target=(1101.0, 659.0) states=Working/Working routes=[]/[] points=battle_00:<Node2D#44056971137>/battle_partner:<Node2D#44644173732>
+RES JOIN obs main=(990.8276, 594.8532) route=[] point=battle_partner:<Node2D#44644173732> resident=(1081.0, 589.0) route=[] passage= point=battle_00:<Node2D#44056971137> target=(1081.0, 589.0) partner=(981.0, 589.0)
+TASK82 PASS checks=40 Fixture; Live NOT_TESTED; captures=[]
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_cooperative_hunting.gd -- --expanded
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+JOIN obs (1085.686, 599.7262) (989.4369, 596.0831) target=(1101.0, 659.0) states=Working/Working routes=[]/[] points=battle_00:<Node2D#44056971137>/battle_partner:<Node2D#44644173732>
+RES JOIN obs main=(990.8276, 594.8532) route=[] point=battle_partner:<Node2D#44644173732> resident=(1081.0, 589.0) route=[] passage= point=battle_00:<Node2D#44056971137> target=(1081.0, 589.0) partner=(981.0, 589.0)
+TASK82 PASS checks=40 Fixture; Live NOT_TESTED; captures=[]
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_hunting_target_cycle.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+HUNTING TARGET PASS: real attack/react cycle, departure, reroute, respawn, cooperative waiters, interruption, pending activity, no inferred outcome
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_debugging_hunt.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESPAWN observed visible=true state=available owner=-1 cooldown=0.6 remaining=0.0
+TASK75 HEADLESS PASS checks=677 Fixture; nested Orca Live NOT_TESTED
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_coding_weeding.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_foraging.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_testing_exam.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK74 HEADLESS PASS checks=380 Fixture; nested Orca Live NOT_TESTED
+
+COMMAND godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_planning_study.gd
+EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK76 HEADLESS PASS checks=775 Fixture; nested Orca Live NOT_TESTED
+

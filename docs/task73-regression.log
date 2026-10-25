@@ -1,0 +1,111 @@
+resident_district_homes: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1804 Fixture; nested Orca Live NOT_TESTED
+
+navigation_contacts: exit 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+orca_world: exit 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: ORCA WORLD FAIL: Unknown Orca activity was inferred or assigned to the wrong actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_orca_world.gd:140)
+       [1] _run (res://tests/test_orca_world.gd:29)
+
+resident_greeting: exit 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: RESIDENT GREETING FAIL: Confirmed same-Run child failed to start a game-only approach
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_resident_greeting.gd:196)
+       [1] _run (res://tests/test_resident_greeting.gd:67)
+       [2] _fixture (res://tests/test_resident_greeting.gd:41)
+
+resident_arrival_departure: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK68 HEADLESS PASS: Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED
+
+resident_hamlet: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT HAMLET PASS: connected village, separate neutral child, three main slots, stable mapping, duplicate snapshots, click/detail, observed activity/movement, disconnect/reconnect, missing membership, terminal removal and stale outcome protection
+
+resident_stroll: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only
+
+resident_coding_weeding: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+resident_foraging: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+claude_child_resident: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLAUDE CHILD RESIDENT PASS: parent/child slots, click/detail, duplicates, activity, disconnect/reconnect, session_end, outcomes, Mock/Live, independent Orca residents
+
+expandable_district: exit 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: DISTRICT FAIL: switch back bounds/camera
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/test_expandable_district.gd:17)
+       [1] _run (res://tests/test_expandable_district.gd:268)
+SCRIPT ERROR: Assertion failed: switch back bounds/camera
+          at: _check (res://tests/test_expandable_district.gd:19)
+          GDScript backtrace (most recent call first):
+              [0] _check (res://tests/test_expandable_district.gd:19)
+              [1] _run (res://tests/test_expandable_district.gd:268)
+ERROR: DISTRICT FAIL: switch back graph/tiles/zone
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://tests/test_expandable_district.gd:17)
+       [1] _run (res://tests/test_expandable_district.gd:269)
+SCRIPT ERROR: Assertion failed: switch back graph/tiles/zone
+          at: _check (res://tests/test_expandable_district.gd:19)
+          GDScript backtrace (most recent call first):
+              [0] _check (res://tests/test_expandable_district.gd:19)
+              [1] _run (res://tests/test_expandable_district.gd:269)
+
+live_map_selection: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 WRITE PASS: 7025; PID=9205; GUI=false; Fixture in Live mode; real Live E2E left to coordinator
+
+navigation_crossing: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CROSSING PASS: three characters arrived, minimum foot-center distance=46.0158805847168 at frame 63, maximum sampled opaque overlap=2464 pixels at frame 99, accumulated overlap=58869, overlapping pair samples=71, longest overlapping run=123 frames, yield starts=[-1, 29, 13], ends=[-1, 127, 106], texture-bottom offsets from body feet=[16.0, 16.0, 17.4000015258789], z_index=0, parent y_sort=true, GUI capture=false
+
+organic_village: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ORGANIC VILLAGE PASS: all zone paths, obstacle clearance, activities, camera pan/zoom, stuck recovery
+
+world: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WORLD PASS: ground, navigation, three agents, eight-way input, normalized diagonal movement, independent work slots, route and arrival
+
+riverside: exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RIVERSIDE PASS: 7219 checks; real main/resident round trips, shared reservation, prop/ripple, no progress, snapshot/interruption/reconnect; GUI=false; Fixture only, Live NOT_TESTED
+

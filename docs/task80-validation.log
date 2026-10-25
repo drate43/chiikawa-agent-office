@@ -1,0 +1,205 @@
+TASK80 VALIDATION — Fixture PASS; actual Orca Live NOT_TESTED
+Godot 4.7.2.stable.official.ed1daf0bf
+Bridge/Adapter/8765/user GUI untouched; isolated test port 19780 without a Bridge server.
+
+=== headless-final ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORATION PASS: 5492 checks; 2 distinct confirmed successes, exclusions, persistence, source isolation, maps, natural Chiikawa/resident rest reservations; GUI=false; FIXTURE ONLY; Live NOT_TESTED
+
+EXIT: 0
+
+=== headless-restore-final ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd -- --stage=restore
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORATION RESTORE PASS: fresh-process fixture persistence; Live ledger absent
+
+EXIT: 0
+
+=== gui-restore ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd -- --stage=restore
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORATION RESTORE PASS: fresh-process fixture persistence; Live ledger absent
+
+EXIT: 0
+
+=== map-restore ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_live_map_selection.gd -- --stage=restore
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 RESTORE PASS: 5; PID=8449; GUI=false
+
+EXIT: 0
+
+=== map-base ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_live_map_selection.gd -- --stage=base
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 BASE RESTART PASS: 3; PID=8504; GUI=false
+
+EXIT: 0
+
+=== Actual isolated GUI, final captures ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --path godot --disable-vsync --resolution 900x600 --fixed-fps 60 --script res://tests/test_community_restoration.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+RESTORATION PASS: 5512 checks; 2 distinct confirmed successes, exclusions, persistence, source isolation, maps, natural Chiikawa/resident rest reservations; GUI=true; FIXTURE ONLY; Live NOT_TESTED
+
+EXIT: 0 (PTY completion observed)
+GUI covers continuous natural trips; final headless additionally covers history payload and missing-dispatch exclusion.
+
+=== test_world ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_world.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WORLD PASS: ground, navigation, three agents, eight-way input, normalized diagonal movement, independent work slots, route and arrival
+
+EXIT: 0 (process completion observed)
+
+=== test_behavior_interactions ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_behavior_interactions.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+
+EXIT: 0 (process completion observed)
+
+=== test_reward_loop ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_reward_loop.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REWARD LOOP PASS: confirmed Worker/Mock pickup, one-shot prop motion, duplicate guard, failed/stopped/abandoned/unknown exclusion, slot release
+
+EXIT: 0 (process completion observed)
+
+=== test_idle_rest ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_idle_rest.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+IDLE REST PASS: walking arrival, three profiles, no food without gathering, immediate cancellation, neutral approval/unknown, reward exclusion
+
+EXIT: 0 (process completion observed)
+
+=== test_village_life ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_village_life.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+VILLAGE LIFE PASS: three profile cues, immediate moving reroute, no teleport, point release, study/exam/hunting bubbles
+
+EXIT: 0 (process completion observed)
+
+=== test_navigation_crossing ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_navigation_crossing.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+NAVIGATION CROSSING PASS: three characters arrived, minimum foot-center distance=46.0158805847168 at frame 63, maximum sampled opaque overlap=2464 pixels at frame 99, accumulated overlap=58869, overlapping pair samples=71, longest overlapping run=123 frames, yield starts=[-1, 29, 13], ends=[-1, 127, 106], texture-bottom offsets from body feet=[16.0, 16.0, 17.4000015258789], z_index=0, parent y_sort=true, GUI capture=false
+
+EXIT: 0 (process completion observed)
+
+=== test_live_idle_npc_encounter ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_live_idle_npc_encounter.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIVE IDLE NPC PASS: 5431 checks; both visitors x slots 0..2 real navigation; explicit idle gates, four-phase cancellation, one reservation, three cast work, Mock; actual Orca Live Idle NOT_TESTED
+
+EXIT: 0 (process completion observed)
+
+=== test_orca_world ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_orca_world.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle
+
+EXIT: 0 (process completion observed)
+
+=== test_expandable_district ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_expandable_district.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DISTRICT PASS: 7271 checks; real Chii/resident round trips, shared RestSpot, rest animation, bounds/camera/minimap/loop/switch, no progress, snapshot/interruption/reconnect; GUI=false; Fixture only, Live NOT_TESTED
+
+EXIT: 0 (process completion observed)
+
+=== test_resident_district_homes ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_resident_district_homes.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1914 Fixture; nested Orca Live NOT_TESTED
+
+EXIT: 0 (process completion observed)
+
+=== test_live_map_selection ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_live_map_selection.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK72 WRITE PASS: 7061; PID=2892; GUI=false; Fixture in Live mode; real Live E2E left to coordinator
+
+EXIT: 0 (process completion observed)
+
+=== Actual Live harness guard, NOT an E2E result ===
+COMMAND: CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --script res://tests/test_community_restoration_live.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORATION LIVE NOT_TESTED: requires --run-id=<actual coordinator run>, isolated CHIIKAWA_BRIDGE_PORT (not 8765), actual 900x600 GUI
+
+EXIT: 1 expected: missing real run ID / actual GUI. No Worker or Bridge created.

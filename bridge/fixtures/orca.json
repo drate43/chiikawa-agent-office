@@ -1,0 +1,50 @@
+{
+  "runs": {
+    "runs": [
+      { "id": "run_other", "objective": "Unrelated work" },
+      { "id": "run_project", "objective": "Track office work" }
+    ],
+    "nextCursor": null
+  },
+  "otherTasks": {
+    "tasks": [
+      { "id": "task_other", "task_title": "Unrelated", "status": "dispatched", "spec": "Target: /tmp/other_project" }
+    ]
+  },
+  "activeTasks": {
+    "tasks": [
+      { "id": "task_one", "task_title": "Build bridge", "parent_id": null, "status": "dispatched", "spec": "Target: /Users/ymkim/Desktop/playground/chiikawa_agent_office. Bridge only" },
+      { "id": "task_child", "task_title": "Child without repeated path", "parent_id": "task_one", "status": "dispatched", "spec": "Inspect bridge adapter" },
+      { "id": "task_hidden", "task_title": "Other project task", "parent_id": null, "status": "dispatched", "spec": "Target: /Users/ymkim/Desktop/playground/chiikawa_agent_office.extra" }
+    ]
+  },
+  "completedTasks": {
+    "tasks": [
+      { "id": "task_one", "task_title": "Build bridge", "parent_id": null, "status": "completed", "spec": "Target: /Users/ymkim/Desktop/playground/chiikawa_agent_office. Bridge only" },
+      { "id": "task_child", "task_title": "Child without repeated path", "parent_id": "task_one", "status": "completed", "spec": "Inspect bridge adapter" },
+      { "id": "task_hidden", "task_title": "Other project task", "parent_id": null, "status": "dispatched", "spec": "Target: /Users/ymkim/Desktop/playground/chiikawa_agent_office.extra" }
+    ]
+  },
+  "activeWorkers": {
+    "workers": [
+      { "dispatchId": "dispatch_one", "taskId": "task_one", "workerState": "ready", "dispatchStatus": "dispatched", "projection": { "outcome": "in_progress", "stage": { "activity": "unknown" }, "attention": { "categories": ["question"], "requiresAction": true }, "evidence": { "lastObservedAt": null } } },
+      { "dispatchId": "dispatch_hidden", "taskId": "task_hidden", "workerState": "ready", "dispatchStatus": "dispatched", "projection": { "outcome": "in_progress", "stage": { "activity": "unknown" } } }
+    ],
+    "page": { "nextCursor": null }
+  },
+  "completedWorkers": {
+    "workers": [
+      { "dispatchId": "dispatch_one", "taskId": "task_one", "workerState": "settled", "dispatchStatus": "completed", "projection": { "outcome": "succeeded", "stage": { "activity": "unknown" }, "evidence": { "lastObservedAt": "2026-10-24T01:00:00Z" } } },
+      { "dispatchId": "dispatch_hidden", "taskId": "task_hidden", "workerState": "ready", "dispatchStatus": "dispatched", "projection": { "outcome": "in_progress", "stage": { "activity": "unknown" } } }
+    ],
+    "page": { "nextCursor": null }
+  },
+  "workerShow": {
+    "dispatch": { "creatorDispatchId": null },
+    "worker": { "startOptions": { "agent": "codex" } }
+  },
+  "workerShowMissingProvider": {
+    "dispatch": { "creatorDispatchId": null },
+    "worker": { "startOptions": {} }
+  }
+}

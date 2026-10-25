@@ -1,0 +1,57 @@
+=== Task59 headless ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=0
+
+=== Task59 gui ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=361
+
+=== Task59 regressions ===
+=== momonga_guest: exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA GUEST PASS: 900x600; startup isolation, exact pixels, fixed anchor, 0.35px bob, three cast slots, Kurimanju coexistence, no Worker records, singleton, Escape/repeated exit/teardown
+=== rest_guest: exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REST GUEST PASS: unchanged cup pixels, fixed rest-zone guest, local PoC label, exactly three agent slots, intact rest reservations, no invented monitoring records or completion
+REST GUEST LIFECYCLE PASS: initial phase, fades, wrap/reentry, phase jumps, zero/large delta, singleton/restart, missing candidate, unchanged agents and rest behavior
+=== social_interaction: exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOCIAL INTERACTION PASS: Run grouping, neutral activity, finite phases, no premature celebration, dedupe, confirmed success, work and attention priority
+=== resident_greeting: exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT GREETING PASS: verified same-Run approach/reply/hamlet return, natural movement, unchanged unknown/event/cast semantics, dedup, unrelated/foreign/absent parent rejection, work/action/disconnect/terminal/slot/Mock/social/route/pending/reaction interruptions; synthetic input/time only
+=== character_cast: exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.19866943359375, 2.0, 2.19867062568665]
+=== behavior_interactions: exit 0 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+=== navigation_contacts: exit 1 ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+=== Task59 navigation-baseline ===
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NAVIGATION CONTACTS FAIL: Agent 0 missed its reserved work slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_navigation_contacts.gd:42)
+
+Baseline: /private/tmp/task59-navigation-baseline is a project copy with only Task59 encounter additions removed from village_world.gd; main workspace preserved.
+Candidate SHA256: ad68e53a6ec839668c6f033c9531fdd5d607b55679d2eac5492322ab6acc3a3e unchanged/unapproved.
+Live NOT_TESTED; synthetic fixture only.
+GUI video: 361 consecutive captured frames, 900x600, encoded at 30fps (not original timing).

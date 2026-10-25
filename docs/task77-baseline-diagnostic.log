@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+ERROR: NAVIGATION DIAGNOSTIC FAIL: Travel did not finish after 1800 physics frames: 0: start=(480.0, 551.0) position=(300.423, 774.6024) last10s=257.603088378906 state=Navigating task=coding route=1/3 repaths=0 waypoint=(203.0, 790.0) point=meadow_06 | 1: start=(620.0, 551.0) position=(473.9845, 593.4762) last10s=265.763549804688 state=Resting task=coding route=0/0 repaths=1 waypoint=(inf, inf) point=none | 2: start=(760.0, 551.0) position=(384.8168, 594.4249) last10s=84.9011459350586 state=Resting task=coding route=0/0 repaths=1 waypoint=(inf, inf) point=none | 3: start=(480.0, 647.0) position=(207.6421, 593.7267) last10s=184.460586547852 state=Resting task=coding route=0/0 repaths=0 waypoint=(inf, inf) point=none | 4: start=(620.0, 647.0) position=(397.6058, 772.1976) last10s=197.846130371094 state=Navigating task=coding route=1/3 repaths=1 waypoint=(295.0, 790.0) point=meadow_07 | 5: start=(760.0, 647.0) position=(211.8401, 519.826) last10s=204.743713378906 state=Navigating task=coding route=1/3 repaths=0 waypoint=(111.0, 510.0) point=meadow_00 | 7: start=(620.0, 743.0) position=(412.7006, 500.3715) last10s=234.686889648438 state=Navigating task=coding route=1/3 repaths=1 waypoint=(295.0, 510.0) point=meadow_02 | 8: start=(760.0, 743.0) position=(432.8268, 836.6757) last10s=138.618789672852 state=Navigating task=coding route=2/3 repaths=1 waypoint=(479.0, 696.0) point=meadow_09 | 9: start=(480.0, 839.0) position=(456.7828, 788.54) last10s=83.7890090942383 state=Navigating task=coding route=1/3 repaths=0 waypoint=(111.0, 790.0) point=meadow_05
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_navigation_diagnostic.gd:56)
+       [1] _run (res://tests/test_navigation_diagnostic.gd:49)

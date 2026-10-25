@@ -1,0 +1,77 @@
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_village_house_interior.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK84 HEADLESS PASS checks=4429 continuous_frames=2734 FIXTURE; Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_foraging.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_coding_weeding.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT CODING WEEDING PASS: fixture start/reserve/dedup/body/weed/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_testing_exam.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK74 HEADLESS PASS checks=380 Fixture; nested Orca Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_debugging_hunt.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESPAWN observed visible=true state=available owner=-1 cooldown=0.6 remaining=0.0
+TASK75 HEADLESS PASS checks=677 Fixture; nested Orca Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_planning_study.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK76 HEADLESS PASS checks=775 Fixture; nested Orca Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_arrival_departure.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK68 HEADLESS PASS: Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_district_homes.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK73 HEADLESS PASS checks=1914 Fixture; nested Orca Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_resident_shared_pantry.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TASK83 PASS: 575 checks; continuous travel/one meal/home; competition/empty/unknown/interruptions/five work activities; GUI=false; FIXTURE; Live NOT_TESTED
+
+CHIIKAWA_BRIDGE_PORT=19886 godot --path godot --headless --fixed-fps 60 --script res://tests/test_camera_ux.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Unable to set TCP no delay option.
+     at: set_tcp_no_delay_enabled (drivers/unix/net_socket_unix.cpp:719)
+     GDScript backtrace (most recent call first):
+         [0] _process (res://scripts/live_agent_bridge.gd:27)
+CAMERA UX world wheel: 0.850 -> 0.952
+CAMERA UX controls wheel: camera=1.000
+CAMERA UX monitor wheel: camera=1.000 scroll=35
+CAMERA UX key 0: camera=1.000 follow=true position=(642.3974, 533.9605)
+CAMERA UX PASS: world zoom, panel isolation, reset, Follow and position
+
+CHIIKAWA_BRIDGE_PORT=19885 godot --path godot --disable-vsync --resolution 900x600 --fixed-fps 60 --max-fps 60 --script res://tests/test_village_house_interior.gd
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+TASK84 GUI PASS checks=4000 continuous_frames=3991 FIXTURE; Live NOT_TESTED
+
+GUI physics-frame CSV: frames=3991, maximum outdoor step=1.7511px, inside frames=55

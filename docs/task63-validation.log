@@ -1,0 +1,124 @@
+Focused headless
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible (76, 83)
+SHISA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju/Momonga; fixture only, Live NOT_TESTED; GUI frames=0
+
+GUI continuous capture
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible (76, 83)
+SHISA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju/Momonga; fixture only, Live NOT_TESTED; GUI frames=1817
+
+Final GUI labels/freed-guest/coexistence checks
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4 Pro
+
+SHISA SIZE: visible 96x86 scale=(1,1); Chiikawa visible (76, 83)
+SHISA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju/Momonga; fixture only, Live NOT_TESTED; GUI frames=6
+
+Momonga encounter regression
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA ENCOUNTER PASS: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=0
+
+Existing regressions
+test_momonga_labels EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA LABELS PASS: 900x600 min/default/max zoom, H/panels, rendered bounds, speech priority, restoration, hit testing; fixture only; Live NOT_TESTED
+
+test_rest_guest EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REST GUEST PASS: unchanged cup pixels, fixed rest-zone guest, local PoC label, exactly three agent slots, intact rest reservations, no invented monitoring records or completion
+REST GUEST LIFECYCLE PASS: initial phase, fades, wrap/reentry, phase jumps, zero/large delta, singleton/restart, missing candidate, unchanged agents and rest behavior
+
+test_momonga_guest EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MOMONGA GUEST PASS: 900x600; startup isolation, exact pixels, fixed anchor, 0.35px bob, three cast slots, Kurimanju coexistence, no Worker records, singleton, Escape/repeated exit/teardown
+
+test_social_interaction EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: SOCIAL INTERACTION FAIL: Same Run did not start a three-actor greeting
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_social_interaction.gd:78)
+       [1] _run (res://tests/test_social_interaction.gd:25)
+
+test_resident_greeting EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT GREETING PASS: verified same-Run approach/reply/hamlet return, natural movement, unchanged unknown/event/cast semantics, dedup, unrelated/foreign/absent parent rejection, work/action/disconnect/terminal/slot/Mock/social/route/pending/reaction interruptions; synthetic input/time only
+
+test_resident_foraging EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESIDENT FORAGING PASS: fixture start/reserve/dedup/body/bush/cadence/regrow/three-cast/cancel/failure; no AI progress inferred
+
+test_character_cast EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths [76.0, 77.0, 80.3000017404556], foot pivots [2.0, 2.0, 2.0000011920929]
+
+test_behavior_interactions EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEHAVIOR PASS: six interactions, depleted weed reroute, ten moving agents and reservations, release, fallback, style, aggregation, dwell, verified-result-only reaction
+
+test_east_trail EXIT 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EAST TRAIL PASS: 2560x960, original eight zones/activity mapping, scenic bounds/entry/zero work, road clearance, keyboard outward/navigation return without teleport, eight directions, camera/H/minimap
+
+test_orca_world EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: ORCA WORLD FAIL: Unknown Orca activity was inferred or assigned to the wrong actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_orca_world.gd:140)
+       [1] _run (res://tests/test_orca_world.gd:29)
+
+test_live_character_actions_v12 EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: LIVE CHARACTER V1.2 FAIL: Missing Live session codex:character-v12-0-368471
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_live_character_actions_v12.gd:68)
+       [1] _run (res://tests/test_live_character_actions_v12.gd:29)
+
+
+Pre-change project copy baseline
+test_social_interaction EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: SOCIAL INTERACTION FAIL: Same Run did not start a three-actor greeting
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_social_interaction.gd:78)
+       [1] _run (res://tests/test_social_interaction.gd:25)
+
+test_orca_world EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: ORCA WORLD FAIL: Unknown Orca activity was inferred or assigned to the wrong actor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_orca_world.gd:140)
+       [1] _run (res://tests/test_orca_world.gd:29)
+
+test_live_character_actions_v12 EXIT 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: LIVE CHARACTER V1.2 FAIL: Missing Live session codex:character-v12-0-372767
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/test_live_character_actions_v12.gd:68)
+       [1] _run (res://tests/test_live_character_actions_v12.gd:29)
+
+

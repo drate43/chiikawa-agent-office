@@ -1,0 +1,47 @@
+{
+  "animation_id": "walk",
+  "cardinal_source": "res://assets/candidates/chiikawa_orca_4dir_poc/chiikawa_walk_8dir.png",
+  "character_id": "chiikawa_agy_motion_poc",
+  "curated_diagonal_frames": {
+    "NW": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "SW": [
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "diagonal_source": "res://assets/candidates/chiikawa_user_sheet_v2/chiikawa_walk_8dir.png",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    112
+  ],
+  "fps": 8,
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "front_motion_source": "res://assets/candidates/chiikawa_agy_motion_poc/walk_S.png",
+  "layout": "direction_rows_frame_columns",
+  "manual_approved": false,
+  "note": "S and E use unapproved Antigravity motion candidates; N and W reuse existing cardinals; NW and SW retain two-pose loops; all art remains unapproved",
+  "official_reference_exists": false,
+  "right_motion_source": "res://assets/candidates/chiikawa_agy_motion_poc/walk_E.png",
+  "sheet_path": "res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.png",
+  "sheet_sha256": "4374171eeb6333736b0ea36f8c35ab04f82174a59e62a74a422c83f7ccf5ee16",
+  "version": 1
+}

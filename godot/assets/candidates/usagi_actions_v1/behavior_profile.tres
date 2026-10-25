@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterBehaviorProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_behavior_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+character_id = "usagi"
+display_name = "우사기"
+personality = "energetic"
+available_animations = Array[String](["energetic_grass_pull_N"])
+behavior_variants = {"grass_pull": "energetic_grass_pull"}
+animation_speed = 1.5
+reaction_weights = {"work": 0.75, "completed": 1.4}
+cooldowns = {"cheer": 0.5}
+canon_status = "inspired"

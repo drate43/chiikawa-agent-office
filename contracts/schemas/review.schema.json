@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character Canon Inspector review v1",
+  "type": "object",
+  "required": ["version", "reference_path", "sheet_path", "reference_hash", "sheet_hash", "official_reference_exists", "manual_approved", "stale", "reviews"],
+  "properties": {
+    "version": { "const": 1 },
+    "reference_path": { "type": "string" },
+    "sheet_path": { "type": "string" },
+    "reference_hash": { "type": "string", "pattern": "^$|^[a-f0-9]{64}$" },
+    "sheet_hash": { "type": "string", "pattern": "^$|^[a-f0-9]{64}$" },
+    "official_reference_exists": { "type": "boolean", "description": "Reviewer-reported provenance, not automatic canon approval." },
+    "manual_approved": { "type": "boolean", "description": "Human review decision, independent of source existence and distribution rights." },
+    "stale": { "type": "boolean" },
+    "reviews": {
+      "type": "object",
+      "patternProperties": {
+        "^(N|NE|E|SE|S|SW|W|NW):[0-3]$": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["status", "memo"],
+            "properties": {
+              "status": { "enum": ["pending", "pass", "fix", "unknown"] },
+              "memo": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,915 @@
+{
+  "received": {
+    "claude": 0,
+    "codex": 3,
+    "mock": 0
+  },
+  "receivedKinds": {
+    "turn_started": 1,
+    "session_idle": 1,
+    "turn_completed": 1
+  },
+  "recentEvents": [
+    {
+      "provider": "codex",
+      "kind": "turn_started",
+      "activity": "unknown"
+    },
+    {
+      "provider": "codex",
+      "kind": "session_idle",
+      "activity": "idle"
+    },
+    {
+      "provider": "codex",
+      "kind": "turn_completed",
+      "activity": "completed"
+    }
+  ],
+  "codexLogsEnabled": false,
+  "sessions": [
+    {
+      "key": "codex:01a16f22-e5f7-7f11-80bc-85412859aead",
+      "provider": "codex",
+      "sessionId": "01a16f22-e5f7-7f11-80bc-85412859aead",
+      "threadId": "01a16f22-e5f7-7f11-80bc-85412859aead",
+      "turnId": "01a16f24-7a3c-7601-b488-fe6a55c399db",
+      "state": "idle",
+      "currentActivity": "idle",
+      "lifecycle": "waiting",
+      "connected": true,
+      "connectionStatus": "connected",
+      "lastEvent": "session_idle",
+      "lastEventAt": 1792866025386,
+      "eventSequence": 3,
+      "updatedAt": 1792866025390,
+      "taskProgress": {
+        "taskId": "codex:01a16f22-e5f7-7f11-80bc-85412859aead:01a16f24-7a3c-7601-b488-fe6a55c399db",
+        "provider": "codex",
+        "sessionId": "01a16f22-e5f7-7f11-80bc-85412859aead",
+        "parentAgentId": null,
+        "projectName": null,
+        "taskTitle": null,
+        "currentActivity": "completed",
+        "currentStep": null,
+        "steps": [],
+        "completedSteps": null,
+        "totalSteps": null,
+        "progressType": "event_only",
+        "lifecycle": "completed",
+        "startedAt": 1792866024018,
+        "updatedAt": 1792866025390,
+        "lastEventAt": 1792866025389,
+        "latestTool": null,
+        "latestToolResult": null,
+        "blockedReason": null,
+        "connectionStatus": "connected"
+      }
+    }
+  ],
+  "orcaRuns": [
+    {
+      "id": "run_0c29fe957f4f",
+      "objective": "Task63: 시사 개발 전용 동쪽 산책길 방문과 치이카와 만남을 기존 Godot 시스템으로 구현",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_54b426b67ad0",
+          "title": "동쪽 산책길 시사 방문객·만남 구현",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_1296d3dd3bbc",
+          "taskId": "task_54b426b67ad0",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_28b2326f3250",
+      "objective": "Task65: 실제 Codex App Server Idle 이벤트를 기존 Bridge와 Godot NPC 방문까지 Live E2E 검증",
+      "derivedStatus": "active",
+      "tasks": [
+        {
+          "id": "task_aeeeb7a40fb2",
+          "title": "실제 Codex App Server Idle→Godot NPC Live E2E",
+          "status": "dispatched",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_a5eed0fa2edf",
+          "taskId": "task_aeeeb7a40fb2",
+          "agent": "codex",
+          "workerState": "ready",
+          "dispatchStatus": "dispatched",
+          "outcome": "in_progress",
+          "activity": "researching",
+          "activityEvidence": {
+            "source": "official_worker_transcript",
+            "tool": "shell"
+          },
+          "parentDispatchId": null,
+          "lastEventAt": 1792866012401,
+          "attentionCategories": [
+            "unverifiable"
+          ],
+          "requiresAction": true
+        }
+      ]
+    },
+    {
+      "id": "run_2b51a1b44640",
+      "objective": "Task 55 Kurimanju guest visit and exit lifecycle using game time",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_4ccd280d2612",
+          "title": "Project /Users/ymkim/Desktop/playground/chiikawa_agent_office. Orca Run run_2...",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_3f7d39a88a94",
+          "taskId": "task_4ccd280d2612",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_36807ba49493",
+      "objective": "Task64: 확인된 Live Idle Worker가 개발용 NPC를 방문하고 새 작업 때 즉시 복귀하도록 기존 Godot Encounter 확장",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_f77d374c0750",
+          "title": "확인된 Live Idle Worker의 NPC 방문 연동",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_7426699795e6",
+          "taskId": "task_f77d374c0750",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_862a3bc8774c",
+      "objective": "Gemini Antigravity로 하치와레 정면 걷기 한 포즈를 기존 공식 참고와 재시험하고 후보 품질 비교",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_fa10632b0ff0",
+          "title": "프로젝트 /Users/ymkim/Desktop/playground/chiikawa_agent_office. 당신은 유일한 Antigravi...",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_024ac9cd3a96",
+          "taskId": "task_fa10632b0ff0",
+          "agent": "antigravity",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_8cad11ca1dfe",
+      "objective": "Task 56 one playable eastern village trail expansion",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_d679478e2002",
+          "title": "Project /Users/ymkim/Desktop/playground/chiikawa_agent_office. Orca Task 56 i...",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_28b03cf17608",
+          "taskId": "task_d679478e2002",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_a29ee1ce6c2e",
+      "objective": "Gemini original temporary resident sprite local PoC integration and GUI validation",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_ff977652cecc",
+          "title": "Project /Users/ymkim/Desktop/playground/chiikawa_agent_office. You are Codex...",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_ff5afa2ea1af",
+          "taskId": "task_ff977652cecc",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_a4d15174aad3",
+      "objective": "쿠리만쥬 공식 정면 컵 포즈를 로컬 마을 휴식 손님으로 표시하고 기존 에이전트 동작을 보호한다",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_71c2b50bbe1c",
+          "title": "Project absolute path: /Users/ymkim/Desktop/playground/chiikawa_agent_office....",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_9242f88a4cf2",
+          "taskId": "task_71c2b50bbe1c",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_a971472fe6ff",
+      "objective": "Task62: 공식 시사 정면 자료와 Gemini 후보를 비교해 게임용 캐릭터 에셋 가능성을 검증한다",
+      "derivedStatus": "failed",
+      "tasks": [
+        {
+          "id": "task_67f99bc5849f",
+          "title": "공개 공식 URL 기반 시사 Gemini 후보 실험",
+          "status": "failed",
+          "parentId": null
+        },
+        {
+          "id": "task_d70aeb4c9a62",
+          "title": "시사 공식 정면 픽셀 후보와 Godot 크기 비교",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_8369825755cd",
+          "taskId": "task_67f99bc5849f",
+          "agent": "antigravity",
+          "workerState": "failed",
+          "dispatchStatus": "failed",
+          "outcome": "failed",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "failure",
+            "unverifiable"
+          ],
+          "requiresAction": true
+        },
+        {
+          "dispatchId": "ctx_cc715f027645",
+          "taskId": "task_d70aeb4c9a62",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    },
+    {
+      "id": "run_d70ecf933e52",
+      "objective": "Task59 Chiikawa and Momonga development-only NPC encounter",
+      "derivedStatus": "completed",
+      "tasks": [
+        {
+          "id": "task_9b2f4a866888",
+          "title": "Chiikawa Momonga NPC encounter",
+          "status": "completed",
+          "parentId": null
+        }
+      ],
+      "workers": [
+        {
+          "dispatchId": "ctx_870277c74a2b",
+          "taskId": "task_9b2f4a866888",
+          "agent": "codex",
+          "workerState": "succeeded",
+          "dispatchStatus": "completed",
+          "outcome": "succeeded",
+          "activity": "unknown",
+          "activityEvidence": null,
+          "parentDispatchId": null,
+          "lastEventAt": null,
+          "attentionCategories": [
+            "root_completion"
+          ],
+          "requiresAction": false
+        }
+      ]
+    }
+  ],
+  "orcaConnection": "disconnected",
+  "orcaHistory": {
+    "entries": [
+      {
+        "entityType": "run",
+        "runId": "run_0c29fe957f4f",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_0c29fe957f4f",
+        "taskId": "task_54b426b67ad0",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_0c29fe957f4f",
+        "taskId": "task_54b426b67ad0",
+        "dispatchId": "ctx_1296d3dd3bbc",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_28b2326f3250",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "active",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_28b2326f3250",
+        "taskId": "task_aeeeb7a40fb2",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "dispatched",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_28b2326f3250",
+        "taskId": "task_aeeeb7a40fb2",
+        "dispatchId": "ctx_a5eed0fa2edf",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "dispatched",
+        "workerState": "ready",
+        "outcome": "in_progress",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_2b51a1b44640",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_2b51a1b44640",
+        "taskId": "task_4ccd280d2612",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_2b51a1b44640",
+        "taskId": "task_4ccd280d2612",
+        "dispatchId": "ctx_3f7d39a88a94",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_36807ba49493",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_36807ba49493",
+        "taskId": "task_f77d374c0750",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_36807ba49493",
+        "taskId": "task_f77d374c0750",
+        "dispatchId": "ctx_7426699795e6",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_862a3bc8774c",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_862a3bc8774c",
+        "taskId": "task_fa10632b0ff0",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_862a3bc8774c",
+        "taskId": "task_fa10632b0ff0",
+        "dispatchId": "ctx_024ac9cd3a96",
+        "agent": "antigravity",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_8cad11ca1dfe",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_8cad11ca1dfe",
+        "taskId": "task_d679478e2002",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_8cad11ca1dfe",
+        "taskId": "task_d679478e2002",
+        "dispatchId": "ctx_28b03cf17608",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_a29ee1ce6c2e",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_a29ee1ce6c2e",
+        "taskId": "task_ff977652cecc",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_a29ee1ce6c2e",
+        "taskId": "task_ff977652cecc",
+        "dispatchId": "ctx_ff5afa2ea1af",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_a4d15174aad3",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_a4d15174aad3",
+        "taskId": "task_71c2b50bbe1c",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_a4d15174aad3",
+        "taskId": "task_71c2b50bbe1c",
+        "dispatchId": "ctx_9242f88a4cf2",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_a971472fe6ff",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "failed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_a971472fe6ff",
+        "taskId": "task_67f99bc5849f",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "failed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_a971472fe6ff",
+        "taskId": "task_d70aeb4c9a62",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_a971472fe6ff",
+        "taskId": "task_67f99bc5849f",
+        "dispatchId": "ctx_8369825755cd",
+        "agent": "antigravity",
+        "eventType": "first_observed",
+        "lifecycle": "failed",
+        "workerState": "failed",
+        "outcome": "failed",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_a971472fe6ff",
+        "taskId": "task_d70aeb4c9a62",
+        "dispatchId": "ctx_cc715f027645",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "run",
+        "runId": "run_d70ecf933e52",
+        "taskId": null,
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "task",
+        "runId": "run_d70ecf933e52",
+        "taskId": "task_9b2f4a866888",
+        "dispatchId": null,
+        "agent": null,
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": null,
+        "outcome": null,
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      },
+      {
+        "entityType": "worker",
+        "runId": "run_d70ecf933e52",
+        "taskId": "task_9b2f4a866888",
+        "dispatchId": "ctx_870277c74a2b",
+        "agent": "codex",
+        "eventType": "first_observed",
+        "lifecycle": "completed",
+        "workerState": "succeeded",
+        "outcome": "succeeded",
+        "observedAt": null,
+        "receivedAt": "2026-10-24T18:18:42.969Z",
+        "lastReceivedAt": "2026-10-24T18:20:35.730Z",
+        "source": "orca"
+      }
+    ],
+    "pollingGaps": [
+      {
+        "startedAt": "2026-10-24T18:19:24.503Z",
+        "endedAt": "2026-10-24T18:19:32.602Z"
+      },
+      {
+        "startedAt": "2026-10-24T18:19:40.491Z",
+        "endedAt": "2026-10-24T18:19:49.047Z"
+      },
+      {
+        "startedAt": "2026-10-24T18:19:58.737Z",
+        "endedAt": "2026-10-24T18:20:06.932Z"
+      },
+      {
+        "startedAt": "2026-10-24T18:20:18.835Z",
+        "endedAt": "2026-10-24T18:20:30.152Z"
+      },
+      {
+        "startedAt": "2026-10-24T18:20:39.771Z",
+        "endedAt": null
+      }
+    ]
+  }
+}
