@@ -12,9 +12,7 @@
     "NW"
   ],
   "distribution_allowed": false,
-  "fallback_directions": {
-    "NE": "res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.res"
-  },
+  "fallback_directions": {},
   "foot_pivot": [
     64,
     114
@@ -31,7 +29,7 @@
   },
   "official_reference_exists": false,
   "sheet_path": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.png",
-  "sheet_sha256": "a26e8a2b39977a4c6ab56056a001440c20932ada18ae9df6d10e7fa02cb69e43",
+  "sheet_sha256": "6fd3901553e3d1ff69961dde25ba73e8dde337d08e707ecca79226c6a216e4e5",
   "source_dir": "res://assets/candidates/chiikawa_walk_v2_pilot",
   "version": 1
 }

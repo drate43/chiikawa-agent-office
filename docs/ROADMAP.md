@@ -24,7 +24,7 @@
 | D6 | 개발 | 에셋 반입: 계약을 읽는 행동 슬롯(에셋이 없으면 플레이스홀더), `agy` 결과 후처리(배경 제거·128px·Pivot) | D6a 완료([기록](D6A_WALK_INGEST.md)): 계약 기반 8방향 걷기 빌드(반전), 계약 Pivot, 치이카와 새 걷기 연결(NE는 이전 후보로 대체). D6b 행동 슬롯·후처리 도구는 다음 |
 | D7 | 개발 | 에이전트별 표시·숨기기, 이벤트·애니메이션 디버그 패널 | 설계 완료([D7_DESIGN.md](D7_DESIGN.md), 디버그 패널은 일반 실행에서도 사용). D6b 후 구현 |
 | D8 | 개발 | Live 검증: 서브에이전트(Orca 깊이 2 필요), 승인 요청, 장시간 실행 | 일부: D3 후 실제 Bridge 읽기 전용 확인에서 메인 Claude 세션→0번 슬롯, Claude 서브에이전트→임시 주민 배정 확인(2026-10-25). Orca 자식 Worker·승인·장시간은 대기 |
-| A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 S·N·E·SE 후보 완료(W·SW는 반전). NE는 이미지 생성 할당량(429) 소진으로 미생성, 복구 후 재요청 |
+| A1 | 에셋 | 치이카와: 생성 → 후처리 → 검수 → `generated/` | 파일럿 완료(S방향 걷기, 1회 생성, [기록](../godot/assets/candidates/chiikawa_walk_v2_pilot/PILOT_REPORT.md)). 걷기 8방향 후보 완료(그린 5방향 + 반전 3방향, 런타임 연결됨). 다음: 행동 키포즈 13종 생성, Canon Inspector 검수 |
 | A2 | 에셋 | 하치와레 | A1 후 |
 | A3 | 에셋 | 우사기 | 출발점 후보 있음: `godot/assets/candidates/usagi_walk_4dir_poc/`(S·E·N·W, 다른 AI 세션이 생성). 걷기 동작 보강과 NE·SE 추가 필요 |
 | A4 | 에셋 | 노동 갑옷: 정면 키포즈 4종 | 준비 완료([지시서](../art/characters/labor_armor/A4_GENERATION_SPEC.md), 공식 정면 참고는 `references/local/armor/`). A1 후 생성 |
