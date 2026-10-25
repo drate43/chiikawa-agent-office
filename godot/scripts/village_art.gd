@@ -126,7 +126,7 @@ func _draw_landmarks() -> void:
 		draw_rect(Rect2(exam + offset, Vector2(13, 18)), Color("#fbf1d9"))
 	var rest: Vector2 = zones["rest"] + Vector2(43, -54)
 	_draw_bench(rest)
-	var plaza: Vector2 = zones["central"] + Vector2(4, -76)
+	var plaza: Vector2 = zones["central"] + Vector2(46, -39) # gap between central_02 and central_03 markers
 	_draw_sign(plaza, "생활 광장")
 	var reward: Vector2 = zones["central"] + Vector2(144, -65)
 	_draw_table(reward + Vector2(0, 10), Color("#c49b6e"))
