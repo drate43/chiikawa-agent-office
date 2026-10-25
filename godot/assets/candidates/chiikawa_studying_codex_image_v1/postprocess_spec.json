@@ -1,0 +1,8 @@
+{
+  "input": "res://assets/candidates/chiikawa_studying_codex_image_v1/source.png",
+  "output_dir": "res://assets/candidates/chiikawa_studying_codex_image_v1",
+  "name_pattern": "studying_S_%d.png",
+  "columns": 1,
+  "rows": 1,
+  "target_height": 104
+}
