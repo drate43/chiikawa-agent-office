@@ -15,6 +15,7 @@
 | 단계 | 트랙 | 작업 | 상태 |
 | --- | --- | --- | --- |
 | M0 | 공통 | 에셋 계약: [action.schema.json](../contracts/schemas/action.schema.json), 1.0 행동 목록 [action_catalog.json](../contracts/action_catalog.json). 걷기는 5방향을 그리고 W·NW·SW는 반전, 행동은 키포즈 2~4장 + Godot 모션 | 완료 |
+| C1 | 고증 | 1.0 행동 13종의 원작 근거([action_catalog.json](../contracts/action_catalog.json)의 `canon_status`·`original_reference_url`) | 1차 완료: verified 5·inspired 3·invented 5. 감정 리액션·채집·휴식 근거 추가 조사 필요(공식 캐릭터 소개 본문은 이미지라 텍스트 확인 불가) |
 | D1 | 개발 | 테스트가 저장된 개발 지도 선택을 읽지 않도록 격리 | 완료: headless 68개 중 60 통과, 실패 8개는 D2 대상과 일치 |
 | D2 | 개발 | 회귀 8건 원인 조사와 수정 | 완료: 8건 모두 낡은 테스트 기대값, 테스트만 수정. headless 68/68 통과([기록](D2_REGRESSION_FIXES.md)) |
 | D3 | 개발 | `village_world.gd` 모듈 분리(카메라·슬롯·주민·소셜·손님·Mock 데모), 한 Task에 모듈 하나, 동작 불변 | 완료: 카메라·방문객·Mock 시연·소셜·주민·에이전트 슬롯을 모듈로 분리, `village_world.gd` 2,919→1,314줄. 이후 분리 후보는 [MODULES.md](MODULES.md)의 다음 분리 후보 |

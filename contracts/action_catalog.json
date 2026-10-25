@@ -1,23 +1,204 @@
 {
   "version": 1,
   "description": "Release 1.0 behaviors every main character delivers (agreed 2026-10-25). Each character makes its own clip per behavior; per-clip manifests follow schemas/action.schema.json. Walking follows schemas/animation.schema.json with W, NW, SW mirrored from E, NE, SE.",
-  "characters": ["chiikawa", "hachiware", "usagi"],
-  "walk": { "drawn_directions": ["N", "NE", "E", "SE", "S"], "mirrored_from": { "W": "E", "NW": "NE", "SW": "SE" }, "frames_per_direction": 4 },
-  "keypose_frames": { "min": 2, "max": 4, "note": "Loops add motion with Godot tweens instead of extra frames." },
-  "behaviors": [
-    { "behavior": "idle", "activity": "neutral", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "grass_pull", "activity": "coding", "directions": ["N", "S"], "loop_policy": "loop" },
-    { "behavior": "gathering", "activity": "researching", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "studying", "activity": "planning", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "qualification_exam", "activity": "testing", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "hunting", "activity": "debugging", "directions": ["E", "W"], "mirrored_from": { "W": "E" }, "loop_policy": "loop" },
-    { "behavior": "waiting", "activity": "waiting_approval", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "receive_reward", "activity": "completed", "directions": ["S"], "loop_policy": "once" },
-    { "behavior": "eating", "activity": "idle", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "resting", "activity": "idle", "directions": ["S"], "loop_policy": "loop" },
-    { "behavior": "surprised", "activity": "failed", "directions": ["S"], "loop_policy": "once" },
-    { "behavior": "celebrating", "activity": "test_passed", "directions": ["S"], "loop_policy": "once" },
-    { "behavior": "disappointed", "activity": "test_failed", "directions": ["S"], "loop_policy": "once" }
+  "characters": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
   ],
-  "deferred": ["sticker_work", "sleeping", "waking_up", "grass_pull_hard", "character_unique_01", "character_unique_02", "character_unique_03"]
+  "walk": {
+    "drawn_directions": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S"
+    ],
+    "mirrored_from": {
+      "W": "E",
+      "NW": "NE",
+      "SW": "SE"
+    },
+    "frames_per_direction": 4
+  },
+  "keypose_frames": {
+    "min": 2,
+    "max": 4,
+    "note": "Loops add motion with Godot tweens instead of extra frames."
+  },
+  "behaviors": [
+    {
+      "behavior": "idle",
+      "activity": "neutral",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "canon_note": "중립 대기 자세."
+    },
+    {
+      "behavior": "grass_pull",
+      "activity": "coding",
+      "directions": [
+        "N",
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "verified",
+      "original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+      "references": [
+        "https://abema.tv/video/episode/19-181_s1_p18"
+      ],
+      "canon_note": "공식 소개의 풀 뽑기 노동과 18화. 클립 자세는 게임용 재작화."
+    },
+    {
+      "behavior": "gathering",
+      "activity": "researching",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "canon_note": "조사 활동을 숲 채집으로 바꾼 게임 은유. 원작 채집 장면 근거는 아직 확보하지 못함."
+    },
+    {
+      "behavior": "studying",
+      "activity": "planning",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "verified",
+      "original_reference_url": "https://www.hulu.jp/watch/100172373",
+      "references": [
+        "https://www.hulu.jp/watch/100220206"
+      ],
+      "canon_note": "58화 치이카와 공부, 249화 시사 자격 공부(공식 배급 페이지)."
+    },
+    {
+      "behavior": "qualification_exam",
+      "activity": "testing",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "inspired",
+      "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+      "references": [
+        "https://kitan.jp/wp-content/uploads/2022/06/3524bdef8d0d240423b0a8cfab98616a.pdf"
+      ],
+      "canon_note": "잡초 뽑기 검정은 원작 설정이나, 확인 자료가 비공식 리뷰와 라이선스 상품 문서뿐이라 공식 장면 확인 전까지 inspired."
+    },
+    {
+      "behavior": "hunting",
+      "activity": "debugging",
+      "directions": [
+        "E",
+        "W"
+      ],
+      "mirrored_from": {
+        "W": "E"
+      },
+      "loop_policy": "loop",
+      "canon_status": "verified",
+      "original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+      "references": [
+        "https://abema.tv/video/episode/19-181_s1_p18"
+      ],
+      "canon_note": "공식 소개의 토벌 생활과 18화의 사스마타·우사기 봉. 공격 연결 동작은 재작화."
+    },
+    {
+      "behavior": "waiting",
+      "activity": "waiting_approval",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "inspired",
+      "original_reference_url": "https://www.anime-chiikawa.jp/info.html?k=%2Fentry%2F20220728",
+      "canon_note": "노동 접수 창구·일감 게시판은 18화 공지로 확인. 게시판 앞 대기 자세는 재작화."
+    },
+    {
+      "behavior": "receive_reward",
+      "activity": "completed",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "once",
+      "canon_status": "verified",
+      "original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+      "references": [
+        "https://www.pashplus.jp/anime/283762/"
+      ],
+      "canon_note": "공식 소개의 노동 갑옷 역할과 64화 소개의 풀 검사·보상 전달. 수령 자세는 재작화."
+    },
+    {
+      "behavior": "eating",
+      "activity": "idle",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "verified",
+      "original_reference_url": "https://game.watch.impress.co.jp/docs/news/1471327.html",
+      "canon_note": "42화 郎 식사(치이카와·하치와레). 다른 음식·자세는 재작화."
+    },
+    {
+      "behavior": "resting",
+      "activity": "idle",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "loop",
+      "canon_status": "inspired",
+      "original_reference_url": "",
+      "canon_note": "쉬는 장면은 원작 일상에 흔하나 특정 장면을 연결하지 못함. 근거 조사 필요."
+    },
+    {
+      "behavior": "surprised",
+      "activity": "failed",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "once",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "canon_note": "작업 실패 리액션. 원작의 놀람·울먹임 장면 근거를 찾으면 inspired로 올림."
+    },
+    {
+      "behavior": "celebrating",
+      "activity": "test_passed",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "once",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "canon_note": "테스트 통과 리액션. 원작 기뻐하는 장면 근거를 찾으면 inspired로 올림."
+    },
+    {
+      "behavior": "disappointed",
+      "activity": "test_failed",
+      "directions": [
+        "S"
+      ],
+      "loop_policy": "once",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "canon_note": "테스트 실패 리액션. 원작 장면 근거를 찾으면 inspired로 올림."
+    }
+  ],
+  "deferred": [
+    "sticker_work",
+    "sleeping",
+    "waking_up",
+    "grass_pull_hard",
+    "character_unique_01",
+    "character_unique_02",
+    "character_unique_03"
+  ],
+  "canon_checked": "2026-10-25 (출처는 ../agent-office-next/docs/visual-reference.md의 2026-10-21 조사와 원 기획 대화 [55]). 행동 단위 판정이며 클립 자세의 원화 일치를 뜻하지 않습니다."
 }
