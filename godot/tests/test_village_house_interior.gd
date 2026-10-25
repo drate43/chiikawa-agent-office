@@ -119,7 +119,7 @@ func _run() -> void:
 	_check(world.orca_residents[A] == original and house.rest_tween == tween and house.occupant_key == A and world.orca_residents.size() == 2, "duplicate has one actor one occupant one rest tween")
 	_check(not house.try_enter(world.orca_residents[B]), "second house cannot occupy first room")
 	world.monitor_panel.selected_key = A
-	world.follow_selected = true
+	world.camera_director.follow_selected = true
 	var selected: int = world.selected_agent
 	var camera_position: Vector2 = world.camera.position
 	var camera_zoom: Vector2 = world.camera.zoom
@@ -142,7 +142,7 @@ func _run() -> void:
 	if gui:
 		await _click(house.back_button.position + Vector2(80, 15))
 	else: house.close()
-	_check(not house.room.visible and world.camera.position == camera_position and world.camera.zoom == camera_zoom and world.selected_agent == selected and world.monitor_panel.selected_key == A and world.follow_selected, "back restores same camera selection follow and controls")
+	_check(not house.room.visible and world.camera.position == camera_position and world.camera.zoom == camera_zoom and world.selected_agent == selected and world.monitor_panel.selected_key == A and world.camera_director.follow_selected, "back restores same camera selection follow and controls")
 	await _capture("click-back")
 	run.workers[1].activity = "coding"
 	_snapshot()

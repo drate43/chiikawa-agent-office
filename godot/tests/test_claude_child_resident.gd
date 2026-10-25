@@ -61,7 +61,7 @@ func _run() -> void:
 	child.currentActivity = "coding"
 	world._on_live_session(child.duplicate(true))
 	_expect(resident.zone_name == "meadow" and not resident.route.is_empty(), "Observed coding did not route to work")
-	world.follow_selected = false
+	world.camera_director.follow_selected = false
 	world._on_live_snapshot([parent.key])
 	_expect(world.orca_residents[key] == resident and resident.route.is_empty() and world.registry.status(key) == "disconnected" and world.registry.records[key].lifecycle == "running", "Missing snapshot invented an outcome or kept moving")
 	world._on_live_session(child.duplicate(true))

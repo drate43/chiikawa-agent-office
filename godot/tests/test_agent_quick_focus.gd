@@ -84,7 +84,7 @@ func _run() -> void:
 	press.pressed = false
 	root.push_input(press, true)
 	await process_frame
-	if world.follow_selected or world.camera.global_position.distance_to(before_drag) < 1.0:
+	if world.camera_director.follow_selected or world.camera.global_position.distance_to(before_drag) < 1.0:
 		_fail("Middle drag did not move camera and stop Follow")
 		return
 	var zoom_before: float = world.camera.zoom.x
@@ -125,7 +125,7 @@ func _run() -> void:
 	world._on_orca_snapshot([run], "connected")
 	world._release_orca_slot(key)
 	world._refresh_monitor()
-	if world.actor_keys[1] != "mock:1" or world.monitor_panel.selected_key != key or world.follow_selected:
+	if world.actor_keys[1] != "mock:1" or world.monitor_panel.selected_key != key or world.camera_director.follow_selected:
 		_fail("Completed Worker remained mapped or selection changed to Mock")
 		return
 	if world.monitor_panel.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:

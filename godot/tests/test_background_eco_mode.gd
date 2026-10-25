@@ -42,31 +42,31 @@ func _run() -> void:
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "eco_fixture", "tasks": [], "workers": workers}
 	world._on_orca_snapshot([run], "connected")
-	_expect(world.orca_slots.size() == 3 and world._tour_worker_keys().size() == 3, "Three Workers did not occupy distinct Live slots")
+	_expect(world.orca_slots.size() == 3 and world.camera_director.tour_worker_keys().size() == 3, "Three Workers did not occupy distinct Live slots")
 	world.monitor_panel.show_agent("orca:eco_0")
 	world.monitor_panel.agent_list.grab_focus()
 	await _press(KEY_T)
-	_expect(world.auto_camera_tour and world.tour_target_key == "orca:eco_0", "T tour did not start at background cap")
+	_expect(world.camera_director.auto_camera_tour and world.camera_director.tour_target_key == "orca:eco_0", "T tour did not start at background cap")
 	# Calibrate under the background cap: `--fixed-fps` advances engine timers faster than the wall clock.
 	var clock_started := Time.get_ticks_msec()
 	await create_timer(0.25).timeout
 	real_time_clock = Time.get_ticks_msec() - clock_started >= 200
 	if not real_time_clock:
 		print("BACKGROUND ECO NOTE: engine clock is not real-time (--fixed-fps); wall-clock tour timing not observable")
-	world.tour_remaining = 0.45
+	world.camera_director.tour_remaining = 0.45
 	var started := Time.get_ticks_msec()
 	await create_timer(0.8).timeout
-	_expect((not real_time_clock or Time.get_ticks_msec() - started >= 750) and world.tour_target_key == "orca:eco_1", "T tour did not advance by elapsed time at background cap")
+	_expect((not real_time_clock or Time.get_ticks_msec() - started >= 750) and world.camera_director.tour_target_key == "orca:eco_1", "T tour did not advance by elapsed time at background cap")
 	await _press(KEY_H)
-	_expect(world.auto_camera_tour and world.monitor_panel.visible, "H failed while background-capped")
+	_expect(world.camera_director.auto_camera_tour and world.monitor_panel.visible, "H failed while background-capped")
 	await _press(KEY_F1)
-	_expect(world.controls_help.visible and world.auto_camera_tour, "F1 failed while background-capped")
+	_expect(world.controls_help.visible and world.camera_director.auto_camera_tour, "F1 failed while background-capped")
 	await _press(KEY_F1)
 	await _press(KEY_T)
 	world.monitor_panel.show_agent("orca:eco_0")
 	world.monitor_panel.agent_list.grab_focus()
 	await _press(KEY_G)
-	_expect(world.group_camera_run_id == "eco_fixture", "G failed while background-capped")
+	_expect(world.camera_director.group_camera_run_id == "eco_fixture", "G failed while background-capped")
 	await _press(KEY_G)
 	world.monitor_panel.agent_selected.emit("orca:eco_1")
 	# Quick Focus moves to the character's position at selection; Live neutral actors may keep walking to rest.
@@ -79,9 +79,9 @@ func _run() -> void:
 		workers[index].workerState = "succeeded"
 		workers[index].outcome = "succeeded"
 		world._on_orca_snapshot([run], "connected")
-		world._update_auto_camera_tour(0.0)
-		_expect(world._tour_worker_keys().size() == 2 - index and world.registry.status("orca:eco_%d" % index) == "completed", "Worker completion did not update tour/Registry at step %d" % index)
-	_expect(world.tour_target_key.is_empty() and world.auto_camera_tour and world.live_bridge.is_processing(), "Empty tour or Bridge processing stopped")
+		world.camera_director.update_auto_camera_tour(0.0)
+		_expect(world.camera_director.tour_worker_keys().size() == 2 - index and world.registry.status("orca:eco_%d" % index) == "completed", "Worker completion did not update tour/Registry at step %d" % index)
+	_expect(world.camera_director.tour_target_key.is_empty() and world.camera_director.auto_camera_tour and world.live_bridge.is_processing(), "Empty tour or Bridge processing stopped")
 	await _press(KEY_T)
 	world.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
 	_expect(Engine.max_fps == 120, "Focus restore lost the pre-background 120 FPS limit")

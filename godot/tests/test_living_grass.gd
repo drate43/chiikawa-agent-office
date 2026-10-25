@@ -103,7 +103,7 @@ func _fail(message: String) -> void:
 
 func _capture(world: Node, weed: Node2D, path: String) -> bool:
 	root.size = Vector2i(1280, 720)
-	world.follow_selected = false
+	world.camera_director.follow_selected = false
 	world.camera.global_position = weed.global_position
 	world.camera.zoom = Vector2.ONE * 2.0
 	await process_frame

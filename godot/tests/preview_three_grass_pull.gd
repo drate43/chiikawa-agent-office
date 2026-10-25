@@ -13,7 +13,7 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	var world = main.get_node("World")
 	world.scenario_remaining = -1.0
-	world.follow_selected = false
+	world.camera_director.follow_selected = false
 	for _frame in range(5):
 		await physics_frame
 	for index in range(3):

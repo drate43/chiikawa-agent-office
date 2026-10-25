@@ -80,8 +80,8 @@ func open() -> void:
 	if not world.expanded_map or world.pending_existing_map or room.visible:
 		return
 	camera_before = {"position": world.camera.position, "zoom": world.camera.zoom}
-	if world.focus_tween != null and world.focus_tween.is_running():
-		world.focus_tween.pause()
+	if world.camera_director.focus_tween != null and world.camera_director.focus_tween.is_running():
+		world.camera_director.focus_tween.pause()
 		camera_before["paused_focus"] = true
 	var focus := get_viewport().gui_get_focus_owner()
 	previous_focus = weakref(focus) if focus != null else null
@@ -90,7 +90,7 @@ func open() -> void:
 		if actor.controlled:
 			manual_actors.append(actor)
 			actor.controlled = false
-	world.drag_camera = false
+	world.camera_director.drag_camera = false
 	room.show()
 	back_button.grab_focus()
 
@@ -110,8 +110,8 @@ func close() -> void:
 	world.camera.zoom = camera_before.zoom
 	world.camera.reset_smoothing()
 	world.camera.force_update_scroll()
-	if camera_before.get("paused_focus", false) and world.focus_tween != null:
-		world.focus_tween.play()
+	if camera_before.get("paused_focus", false) and world.camera_director.focus_tween != null:
+		world.camera_director.focus_tween.play()
 	camera_before.clear()
 
 func _process(_delta: float) -> void:

@@ -31,7 +31,7 @@ func _run() -> void:
 		return
 	var resident = world.orca_residents[child_key]
 	resident.stroll_random.seed = 44
-	world.follow_selected = false
+	world.camera_director.follow_selected = false
 	world.camera.zoom = Vector2.ONE * 1.55
 	world.camera.global_position = resident.global_position
 	world.camera.force_update_scroll()

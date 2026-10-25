@@ -59,7 +59,7 @@ func _run() -> void:
 			return
 		if OS.get_cmdline_user_args().has("--fixture-gui"):
 			world.monitor_panel.hide()
-			world.follow_selected = false
+			world.camera_director.follow_selected = false
 			world.camera.zoom = Vector2.ONE
 			world.camera.global_position = resident.global_position
 			world.camera.force_update_scroll()

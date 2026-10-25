@@ -31,7 +31,7 @@ func _run() -> void:
 	world.agents[1].move_speed = 0.0
 	world.camera.global_position = world.agents[1].global_position
 	world.camera.zoom = Vector2.ONE * 1.3
-	world.follow_selected = true
+	world.camera_director.follow_selected = true
 	world.monitor_panel.follow_button.set_pressed_no_signal(true)
 	var selected_key: String = world.monitor_panel.selected_key
 	var animation: String = world.controllers[1].current_animation
@@ -60,13 +60,13 @@ func _run() -> void:
 	if not world.village_view_mode or world.controls_host.visible or world.monitor_panel.visible or world.overview_panel.visible:
 		_fail("H did not hide all side panels after ItemList selection")
 		return
-	if world.selected_agent != 1 or world.monitor_panel.selected_key != selected_key or not world.follow_selected or world.camera.global_position.distance_to(camera_position) > 0.1 or world.camera.zoom != camera_zoom or world.controllers[1].current_animation != animation:
+	if world.selected_agent != 1 or world.monitor_panel.selected_key != selected_key or not world.camera_director.follow_selected or world.camera.global_position.distance_to(camera_position) > 0.1 or world.camera.zoom != camera_zoom or world.controllers[1].current_animation != animation:
 		_fail("H changed selection, Follow, camera, or animation")
 		return
 	if not _capture("hidden"):
 		return
 	await _press_h()
-	if world.village_view_mode or not world.monitor_panel.visible or world.controls_host.visible or world.monitor_panel.selected_key != selected_key or not world.follow_selected:
+	if world.village_view_mode or not world.monitor_panel.visible or world.controls_host.visible or world.monitor_panel.selected_key != selected_key or not world.camera_director.follow_selected:
 		_fail("H did not restore the selected Live panel and Follow")
 		return
 	if not _capture("restored"):
@@ -128,11 +128,11 @@ func _run() -> void:
 	press.pressed = false
 	root.push_input(press, true)
 	await process_frame
-	if world.follow_selected or world.camera.global_position.distance_to(camera_position) < 1.0 or world.camera.zoom != camera_zoom:
+	if world.camera_director.follow_selected or world.camera.global_position.distance_to(camera_position) < 1.0 or world.camera.zoom != camera_zoom:
 		_fail("Village view blocked camera drag or changed zoom")
 		return
 	await _press_h()
-	if world.follow_selected or world.camera.zoom != camera_zoom:
+	if world.camera_director.follow_selected or world.camera.zoom != camera_zoom:
 		_fail("Restoring panels reset camera controls")
 		return
 	print("VILLAGE VIEW PASS: H hide/restore, selection, History, camera/Follow/drag/zoom, Mock interplay, focus")

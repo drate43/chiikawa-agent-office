@@ -42,17 +42,17 @@ func _run() -> void:
 	world.agents[1].move_speed = 0.0
 	world.camera.global_position = world.agents[1].global_position
 	world.camera.zoom = Vector2.ONE * 1.4
-	world.follow_selected = true
+	world.camera_director.follow_selected = true
 	var position_before: Vector2 = world.camera.position
 	var reset := InputEventKey.new()
 	reset.keycode = KEY_0
 	reset.pressed = true
 	root.push_input(reset, true)
 	await process_frame
-	print("CAMERA UX key 0: camera=%.3f follow=%s position=%s" % [world.camera.zoom.x, world.follow_selected, world.camera.position])
+	print("CAMERA UX key 0: camera=%.3f follow=%s position=%s" % [world.camera.zoom.x, world.camera_director.follow_selected, world.camera.position])
 	if not is_equal_approx(world.camera.zoom.x, 1.0):
 		failures.append("Key 0 did not reset zoom")
-	if not world.follow_selected or world.camera.position.distance_to(position_before) > 0.1:
+	if not world.camera_director.follow_selected or world.camera.position.distance_to(position_before) > 0.1:
 		failures.append("Key 0 changed Follow or camera position")
 	if DisplayServer.get_name() != "headless":
 		var screenshot := "/private/tmp/chiikawa-camera-ux-verified.png"

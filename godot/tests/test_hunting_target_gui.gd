@@ -22,7 +22,7 @@ func _run() -> void:
 	var actor = world.agents[0]
 	var controller = world.controllers[0]
 	controller.clear_assignment()
-	world.follow_selected = false
+	world.camera_director.follow_selected = false
 	world.camera.zoom = Vector2.ONE * 1.55
 	world.camera.global_position = target.global_position
 	world.camera.force_update_scroll()

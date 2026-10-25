@@ -15,12 +15,12 @@ const AGENT_MONITOR := preload("res://scripts/agent_monitor_panel.gd")
 const VILLAGE_ART := preload("res://scripts/village_art.gd")
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const VILLAGE_MINIMAP := preload("res://scripts/village_minimap.gd")
+const CAMERA_DIRECTOR := preload("res://scripts/camera_director.gd")
 const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet", "east_trail", "riverside"]
-const TOUR_DWELL_SECONDS := 10.0
 const BACKGROUND_MAX_FPS := 30
 const MAX_MOCK_AGENTS := 10
 const SOCIAL_PHASES := ["greet", "acknowledge", "gather", "encourage", "relax"]
@@ -95,8 +95,8 @@ var riverside: Node2D
 var movement_dust: Node2D
 var day_night: Node
 var minimap: Control
+var camera_director: Node
 var controls_host: ScrollContainer
-var drag_camera := false
 var path_graph := AStar2D.new()
 var zone_ids := {}
 var selected_agent := 0
@@ -112,22 +112,7 @@ var attention_signature := ""
 var controls_panel: PanelContainer
 var controls_help: PanelContainer
 var focus_before_help: Control
-var follow_selected := false
-var focus_tween: Tween
-var auto_camera_tour := false
-var tour_target_key := ""
-var tour_target_slot := -1
-var tour_remaining := 0.0
-var camera_before_tour := {}
-var tour_forced_village_view := false
 var foreground_max_fps := -1
-var group_camera_run_id := ""
-var camera_before_group := {}
-var group_camera_fits := true
-var companion_indicators := {}
-var social_focus_remaining := 0.0
-var social_focus_indices: Array[int] = []
-var social_focus_returning := false
 var monitor_refresh_remaining := 0.0
 var live_sessions := {}
 var live_records := {}
@@ -224,6 +209,11 @@ func _ready() -> void:
 	house_interior.world = self
 	house_interior.name = "HouseInterior"
 	add_child(house_interior)
+	camera_director = CAMERA_DIRECTOR.new()
+	camera_director.world = self
+	camera_director.name = "CameraDirector"
+	add_child(camera_director)
+	camera_director.set_process(false)
 	_setup_agents()
 	_setup_rest_guest()
 	_setup_controls()
@@ -256,7 +246,7 @@ func _ready() -> void:
 	queue_redraw()
 	for frame in range(4):
 		await get_tree().physics_frame
-	monitor_panel.view_mode.item_selected.connect(func(_mode: int) -> void: _update_companion_indicators())
+	monitor_panel.view_mode.item_selected.connect(func(_mode: int) -> void: camera_director.update_companion_indicators())
 	if not live_sessions.values().has(0) and not orca_slots.values().has(0):
 		assign_agent_state(0, "planning")
 	if not live_sessions.values().has(1) and not orca_slots.values().has(1):
@@ -297,15 +287,7 @@ func _process(delta: float) -> void:
 			orca_completion_elapsed[key] += delta
 			if orca_completion_elapsed[key] >= 2.5:
 				_release_orca_slot(key)
-	if house_interior.room.visible:
-		pass
-	elif auto_camera_tour:
-		_update_auto_camera_tour(delta)
-	elif not group_camera_run_id.is_empty():
-		_update_group_camera(delta)
-	_update_companion_indicators()
-	if not house_interior.room.visible and follow_selected and not agents.is_empty() and (focus_tween == null or not focus_tween.is_running()):
-		camera.global_position = orca_residents[monitor_panel.selected_key].global_position if orca_residents.has(monitor_panel.selected_key) else agents[selected_agent].global_position
+	camera_director._process(delta)
 	for index in range(agents.size()):
 		if not live_sessions.values().has(index) and not orca_slots.values().has(index):
 			registry.upsert_mock(index, controllers[index].agent_activity)
@@ -342,53 +324,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if house_interior.room.visible:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
-		var focus_owner := get_viewport().gui_get_focus_owner()
-		if controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
-			return
-		if auto_camera_tour:
-			_stop_auto_camera_tour(true)
-		else:
-			camera_before_tour = {"position": camera.global_position, "zoom": camera.zoom, "follow": follow_selected}
-			_exit_group_camera(false)
-			if focus_tween != null:
-				focus_tween.kill()
-			drag_camera = false
-			follow_selected = false
-			monitor_panel.follow_button.set_pressed_no_signal(false)
-			if not village_view_mode:
-				village_view_mode = true
-				tour_forced_village_view = true
-				_update_village_panels()
-			auto_camera_tour = true
-			_update_auto_camera_tour(0.0)
-		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G:
-		var focus_owner := get_viewport().gui_get_focus_owner()
-		if controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
-			return
-		_stop_auto_camera_tour(false)
-		if not group_camera_run_id.is_empty():
-			_exit_group_camera(true)
-		elif monitor_panel.view_mode.selected == 0:
-			var record: Dictionary = registry.records.get(monitor_panel.selected_key, {})
-			var run_id := String(record.get("runId", "")).strip_edges()
-			if record.get("provider", "") == "orca" and orca_slots.has(monitor_panel.selected_key) and not run_id.is_empty():
-				group_camera_run_id = run_id
-				if _group_camera_indices().size() >= 2:
-					camera_before_group = {"position": camera.global_position, "zoom": camera.zoom, "follow": follow_selected}
-					if focus_tween != null:
-						focus_tween.kill()
-					follow_selected = false
-					monitor_panel.follow_button.set_pressed_no_signal(false)
-					_update_group_camera()
-				else:
-					group_camera_run_id = ""
-					status_label.text = "그룹 카메라: 같은 Run의 배정 캐릭터가 2명 이상 필요합니다."
-			else:
-				status_label.text = "그룹 카메라: runId가 확인된 배정 Live Orca Worker를 선택하세요."
-		get_viewport().set_input_as_handled()
+	if camera_director.handle_unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 		if monitor_panel == null or not monitor_panel.visible or monitor_panel.view_mode.selected != 0:
@@ -403,8 +339,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var focus_owner := get_viewport().gui_get_focus_owner()
 		if focus_owner != null and not focus_owner is ItemList:
 			return
-		if auto_camera_tour:
-			tour_forced_village_view = false
+		if camera_director.auto_camera_tour:
+			camera_director.tour_forced_village_view = false
 		village_view_mode = not village_view_mode
 		_update_village_panels()
 		get_viewport().set_input_as_handled()
@@ -418,12 +354,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		stop_mock_village_demo()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_0:
-		_stop_auto_camera_tour(false)
-		_exit_group_camera(false)
-		camera.zoom = Vector2.ONE
-		get_viewport().set_input_as_handled()
-		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
@@ -432,262 +362,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			else:
 				_select_actor_at(clicked)
-		elif event.button_index in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
-			drag_camera = event.pressed
-			if drag_camera:
-				_stop_auto_camera_tour(false)
-				_exit_group_camera(false)
-				if focus_tween != null:
-					focus_tween.kill()
-				follow_selected = false
-				if monitor_panel != null:
-					monitor_panel.follow_button.set_pressed_no_signal(false)
-		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			_stop_auto_camera_tour(false)
-			_exit_group_camera(false)
-			var step := 1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12
-			var scale_value := clampf(camera.zoom.x * step, 0.8, 1.55)
-			camera.zoom = Vector2.ONE * scale_value
-	elif event is InputEventMouseMotion and drag_camera:
-		camera.position -= event.relative / camera.zoom
-
-
-func _tour_worker_keys() -> Array[String]:
-	var keys: Array[String] = []
-	if orca_connection != "connected":
-		return keys
-	# Current snapshot membership, not retained history or Provider Session IDs.
-	for run in orca_runs:
-		if typeof(run) != TYPE_DICTIONARY:
-			continue
-		for worker in run.get("workers", []):
-			if typeof(worker) != TYPE_DICTIONARY:
-				continue
-			var key := "orca:" + String(worker.get("dispatchId", ""))
-			if not orca_slots.has(key) or keys.has(key):
-				continue
-			var index: int = orca_slots[key]
-			var record: Dictionary = registry.records.get(key, {})
-			if index >= 0 and index < agents.size() and actor_keys[index] == key and record.get("provider", "") == "orca" and record.get("connectionStatus", "") == "connected" and record.get("lifecycle", "") not in ["completed", "failed", "interrupted"]:
-				keys.append(key)
-	keys.sort_custom(func(a: String, b: String) -> bool: return orca_slots[a] < orca_slots[b])
-	return keys
-
-
-func _stop_auto_camera_tour(restore: bool) -> void:
-	if not auto_camera_tour:
-		return
-	auto_camera_tour = false
-	tour_target_key = ""
-	tour_target_slot = -1
-	tour_remaining = 0.0
-	if tour_forced_village_view:
-		village_view_mode = false
-		_update_village_panels()
-	tour_forced_village_view = false
-	if restore and not camera_before_tour.is_empty():
-		camera.global_position = camera_before_tour.position
-		camera.zoom = camera_before_tour.zoom
-		follow_selected = camera_before_tour.follow
-		monitor_panel.follow_button.set_pressed_no_signal(follow_selected)
-	camera_before_tour.clear()
-	status_label.text = "자동 투어 종료 · T: 다시 시작"
-
-
-func _update_auto_camera_tour(delta: float) -> void:
-	var keys := _tour_worker_keys()
-	if keys.is_empty():
-		tour_target_key = ""
-		tour_remaining = 0.0
-		status_label.text = "자동 투어: 배정 Live Worker 대기 중 · T: 이전 카메라 복원"
-		return
-	if not keys.has(tour_target_key):
-		tour_target_key = keys[0]
-		for key in keys:
-			if orca_slots[key] >= tour_target_slot:
-				tour_target_key = key
-				break
-		tour_remaining = TOUR_DWELL_SECONDS
-	else:
-		tour_remaining -= delta
-		if tour_remaining <= 0.0:
-			tour_target_key = keys[(keys.find(tour_target_key) + 1) % keys.size()]
-			tour_remaining = TOUR_DWELL_SECONDS
-	tour_target_slot = orca_slots[tour_target_key]
-	var screen := _group_world_screen_rect()
-	var target_zoom := Vector2.ONE * clampf(camera_before_tour.zoom.x, 0.8, 1.55)
-	var target_position: Vector2 = agents[tour_target_slot].global_position + Vector2(0, -48) - (screen.get_center() - get_viewport_rect().size * 0.5) / target_zoom
-	var weight := 1.0 - exp(-5.0 * delta)
-	camera.zoom = camera.zoom.lerp(target_zoom, weight)
-	camera.global_position = camera.global_position.lerp(target_position, weight)
-	status_label.text = "자동 투어: %d/%d · %s · T: 이전 카메라 복원" % [keys.find(tour_target_key) + 1, keys.size(), agents[tour_target_slot].behavior_profile.display_name]
-
-
-func _group_camera_indices() -> Array[int]:
-	var indices: Array[int] = []
-	for key in orca_slots:
-		var index: int = orca_slots[key]
-		if registry.records.get(key, {}).get("runId", "") == group_camera_run_id and index >= 0 and index < agents.size() and actor_keys[index] == key and not indices.has(index):
-			indices.append(index)
-	return indices
-
-
-func _exit_group_camera(restore: bool) -> void:
-	for label in companion_indicators.values():
-		label.free()
-	companion_indicators.clear()
-	social_focus_remaining = 0.0
-	social_focus_indices.clear()
-	social_focus_returning = false
-	if group_camera_run_id.is_empty():
-		return
-	group_camera_run_id = ""
-	if restore and not camera_before_group.is_empty():
-		camera.global_position = camera_before_group.position
-		camera.zoom = camera_before_group.zoom
-		follow_selected = camera_before_group.follow
-		monitor_panel.follow_button.set_pressed_no_signal(follow_selected)
-	camera_before_group.clear()
-
-
-func _update_group_camera(delta: float = 0.0) -> void:
-	var indices := _group_camera_indices()
-	if indices.size() < 2:
-		_exit_group_camera(true)
-		status_label.text = "그룹 카메라 종료: 같은 Run의 배정 캐릭터가 2명 미만입니다."
-		return
-	if social_focus_remaining > 0.0:
-		for index in social_focus_indices:
-			if not indices.has(index) or not _social_available(index):
-				social_focus_remaining = 0.0
-				break
-		social_focus_remaining = maxf(0.0, social_focus_remaining - delta)
-		if social_focus_remaining > 0.0:
-			indices = social_focus_indices.duplicate()
-		else:
-			social_focus_indices.clear()
-	var bounds := Rect2(agents[indices[0]].global_position, Vector2.ZERO)
-	for index in indices:
-		bounds = bounds.expand(agents[index].global_position)
-	# Include the sprite above its feet and a margin on every side.
-	bounds.position -= Vector2(64, 120)
-	bounds.size += Vector2(128, 160)
-	var screen := _group_world_screen_rect()
-	var fit_zoom := minf(screen.size.x / bounds.size.x, screen.size.y / bounds.size.y)
-	group_camera_fits = fit_zoom >= 0.8
-	# Reserve a little room for social emphasis even when the whole Run is a pair.
-	var max_zoom := 1.4 if indices.size() == 2 and social_focus_remaining <= 0.0 else 1.55
-	var target_zoom := Vector2.ONE * clampf(fit_zoom, 0.8, max_zoom)
-	var target_position := bounds.get_center() - (screen.get_center() - get_viewport_rect().size * 0.5) / target_zoom
-	if social_focus_returning:
-		var weight := 1.0 - exp(-8.0 * delta)
-		camera.zoom = camera.zoom.lerp(target_zoom, weight)
-		camera.global_position = camera.global_position.lerp(target_position, weight)
-		if social_focus_remaining <= 0.0 and camera.global_position.distance_to(target_position) < 0.1 and camera.zoom.distance_to(target_zoom) < 0.001:
-			social_focus_returning = false
-	else:
-		camera.zoom = target_zoom
-		camera.global_position = target_position
-	status_label.text = "그룹 카메라: %d명 · G: 이전 카메라 복원" % indices.size() if group_camera_fits else "그룹 카메라: 최소 배율 0.8에서도 모두 담을 수 없습니다."
-
-
-func _group_world_screen_rect() -> Rect2:
-	var screen := Rect2(Vector2(16, 88), get_viewport_rect().size - Vector2(32, 104))
-	if monitor_panel.visible:
-		screen.size.x = maxf(1.0, monitor_panel.position.x - 16.0 - screen.position.x)
-	elif controls_host.visible:
-		screen.size.x = maxf(1.0, controls_host.position.x - 16.0 - screen.position.x)
-	if overview_panel.visible or attention_panel.visible:
-		var left_edge: float = maxf(overview_panel.position.x + overview_panel.size.x if overview_panel.visible else 0.0, attention_panel.position.x + attention_panel.size.x if attention_panel.visible else 0.0) + 16.0
-		screen.size.x = maxf(1.0, screen.end.x - left_edge)
-		screen.position.x = left_edge
-	screen.size = Vector2(maxf(1.0, screen.size.x), maxf(1.0, screen.size.y))
-	return screen
-
-
-func _update_companion_indicators() -> void:
-	var eligible := {}
-	if not group_camera_run_id.is_empty() and monitor_panel.view_mode.selected == 0:
-		for index in _group_camera_indices():
-			var key: String = actor_keys[index]
-			if registry.records.get(key, {}).get("provider", "") == "orca" and registry.status(key) not in ["completed", "failed", "interrupted"]:
-				eligible[key] = index
-	for key in companion_indicators.keys():
-		if not eligible.has(key):
-			companion_indicators[key].free()
-			companion_indicators.erase(key)
-	if eligible.is_empty():
-		return
-	# Use the actual camera transform, including Camera2D's world limits.
-	camera.force_update_scroll()
-	var transform := get_viewport().get_canvas_transform()
-	var screen := _group_world_screen_rect()
-	if screen.size.x <= 20.0 or screen.size.y <= 20.0:
-		for key in eligible:
-			if companion_indicators.has(key):
-				companion_indicators[key].hide()
-		return
-	var obstacles: Array[Rect2] = []
-	for panel in [controls_help, status_label]:
-		if panel.is_visible_in_tree():
-			obstacles.append(panel.get_global_rect().grow(4.0))
-	for bubble in agent_badges + agent_labels + social_effects:
-		if is_instance_valid(bubble) and bubble.is_visible_in_tree():
-			obstacles.append(bubble.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, bubble.size))
-	for key in eligible:
-		var index: int = eligible[key]
-		var projected: Vector2 = transform * (agents[index].global_position + Vector2(0, -48))
-		var showing: bool = companion_indicators.has(key) and companion_indicators[key].visible
-		# Retain visibility until ten pixels inside; new indicators need six outside.
-		var inside := screen.grow(-10.0 if showing else 6.0).has_point(projected)
-		if inside:
-			if companion_indicators.has(key):
-				companion_indicators[key].hide()
-			continue
-		if not companion_indicators.has(key):
-			var label := Label.new()
-			label.name = "OffscreenCompanion%d" % index
-			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			label.add_theme_font_size_override("font_size", 14)
-			label.add_theme_color_override("font_color", Color("#fff9e6"))
-			var style := StyleBoxFlat.new()
-			style.bg_color = Color("#273d31", 0.96)
-			style.set_corner_radius_all(6)
-			style.set_content_margin_all(6)
-			label.add_theme_stylebox_override("normal", style)
-			$"../CanvasLayer".add_child(label)
-			companion_indicators[key] = label
-		var label: Label = companion_indicators[key]
-		var direction := projected - screen.get_center()
-		var arrows := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
-		var arrow: String = arrows[posmod(roundi(direction.angle() / (PI / 4.0)), 8)]
-		label.text = "%s %s" % [agents[index].behavior_profile.display_name, arrow]
-		label.size = label.get_combined_minimum_size()
-		label.show()
-		# Pick the nearest edge position that avoids other labels and world bubbles.
-		var safe := screen.grow(-6.0)
-		var limit := safe.end - label.size
-		var ideal := projected.clamp(safe.position, limit)
-		var candidates: Array[Vector2] = [Vector2(safe.position.x, ideal.y), Vector2(limit.x, ideal.y), Vector2(ideal.x, safe.position.y), Vector2(ideal.x, limit.y)]
-		for y in range(ceili(safe.position.y), floori(limit.y) + 1, 8):
-			candidates.append(Vector2(safe.position.x, y))
-			candidates.append(Vector2(limit.x, y))
-		for x in range(ceili(safe.position.x), floori(limit.x) + 1, 8):
-			candidates.append(Vector2(x, safe.position.y))
-			candidates.append(Vector2(x, limit.y))
-		var best := ideal
-		var best_score := INF
-		for candidate in candidates:
-			var rect := Rect2(candidate, label.size)
-			var score := (rect.get_center() - projected).length_squared()
-			for obstacle in obstacles:
-				if rect.grow(3.0).intersects(obstacle):
-					score += 10000000.0
-			if score < best_score:
-				best_score = score
-				best = candidate
-		label.position = best
-		obstacles.append(label.get_rect())
 
 
 func _select_actor_at(world_position: Vector2) -> bool:
@@ -718,10 +392,7 @@ func _select_actor_at(world_position: Vector2) -> bool:
 func _select_agent(index: int) -> void:
 	if index < 0 or index >= agents.size():
 		return
-	_stop_auto_camera_tour(false)
-	_exit_group_camera(false)
-	if focus_tween != null:
-		focus_tween.kill()
+	camera_director.release_to_manual()
 	selected_agent = index
 	agent_select.select(index)
 	controls_host.hide()
@@ -1293,7 +964,7 @@ func _setup_controls() -> void:
 		agent_select.add_item("Agent %d" % (index + 1))
 	layout.add_child(agent_select)
 	agent_select.item_selected.connect(func(index: int) -> void:
-		_stop_auto_camera_tour(false)
+		camera_director.stop_auto_camera_tour(false)
 		selected_agent = index
 		_refresh_monitor()
 	)
@@ -1468,31 +1139,14 @@ func _setup_monitor() -> void:
 			panels_before_hide.controls = true
 	)
 	monitor_panel.agent_selected.connect(func(key: String) -> void:
-		_stop_auto_camera_tour(false)
-		_exit_group_camera(false)
+		camera_director.quick_focus(key)
 		var index := actor_keys.find(key)
-		if focus_tween != null:
-			focus_tween.kill()
 		if index >= 0:
 			selected_agent = index
 			agent_select.select(index)
-			focus_tween = create_tween()
-			focus_tween.tween_property(camera, "global_position", agents[index].global_position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		elif orca_residents.has(key):
-			follow_selected = false
-			monitor_panel.follow_button.set_pressed_no_signal(false)
-			focus_tween = create_tween()
-			focus_tween.tween_property(camera, "global_position", orca_residents[key].global_position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		elif follow_selected:
-			follow_selected = false
-			monitor_panel.follow_button.set_pressed_no_signal(false)
 		_refresh_monitor()
 	)
-	monitor_panel.follow_changed.connect(func(enabled: bool) -> void:
-		_stop_auto_camera_tour(false)
-		_exit_group_camera(false)
-		follow_selected = enabled
-	)
+	monitor_panel.follow_changed.connect(camera_director.set_follow)
 	_refresh_overview()
 
 
@@ -2043,7 +1697,7 @@ func _advance_social() -> void:
 		phase = "celebrate"
 	social_scene.phase = phase
 	social_scene.timer = SOCIAL_SECONDS[phase]
-	_focus_social_moment(phase)
+	camera_director.focus_social_moment(phase)
 	var indices: Array = social_scene.indices
 	var center := Vector2.ZERO
 	for index in indices:
@@ -2076,35 +1730,9 @@ func _advance_social() -> void:
 			actor.social_destination = Vector2.INF
 
 
-func _focus_social_moment(phase: String) -> void:
-	# Explicit tour ownership takes priority over social camera emphasis.
-	if auto_camera_tour:
-		return
-	if phase not in ["greet", "encourage"]:
-		return
-	var seen: Array = social_scene.get("camera_phases", [])
-	if seen.has(phase):
-		return
-	seen.append(phase)
-	social_scene["camera_phases"] = seen
-	if group_camera_run_id.is_empty() or social_scene.run_id != group_camera_run_id or social_scene.mock_success or orca_connection != "connected":
-		return
-	var indices: Array = social_scene.indices
-	if indices.size() != 2:
-		return
-	var assigned := _group_camera_indices()
-	for index in indices:
-		if not assigned.has(index) or not _social_available(index):
-			return
-	# Only the existing scene phase starts this timer; snapshots cannot extend it.
-	social_focus_indices.assign(indices)
-	social_focus_remaining = 1.5
-	social_focus_returning = true
-
-
 func _end_social() -> void:
-	social_focus_remaining = 0.0
-	social_focus_indices.clear()
+	camera_director.social_focus_remaining = 0.0
+	camera_director.social_focus_indices.clear()
 	if social_scene.is_empty():
 		return
 	for index in social_scene.indices:
@@ -2300,7 +1928,7 @@ func _on_orca_snapshot(runs: Array, connection: String, live_input: bool = false
 	monitor_panel.set_orca_runs(orca_runs, connection)
 	_refresh_live_list()
 	_refresh_monitor()
-	_update_companion_indicators()
+	camera_director.update_companion_indicators()
 
 
 func _resident_greeting_neutral(key: String) -> bool:
@@ -2493,7 +2121,7 @@ func _remove_resident(key: String) -> void:
 	if resident_greeting.get("child", "") == key:
 		_end_resident_greeting()
 	if monitor_panel.selected_key == key:
-		follow_selected = false
+		camera_director.follow_selected = false
 		monitor_panel.follow_button.set_pressed_no_signal(false)
 	orca_residents[key].set_foraging(false)
 	orca_residents[key].queue_free()
@@ -2616,16 +2244,7 @@ func _release_orca_slot(key: String) -> void:
 	var index: int = orca_slots[key]
 	if momonga_encounter.get("index", -1) == index:
 		_end_momonga_encounter()
-	if monitor_panel.selected_key == key:
-		if not camera_before_group.is_empty():
-			camera_before_group.follow = false
-		if focus_tween != null:
-			focus_tween.kill()
-		follow_selected = false
-		monitor_panel.follow_button.set_pressed_no_signal(false)
-	if companion_indicators.has(key):
-		companion_indicators[key].free()
-		companion_indicators.erase(key)
+	camera_director.forget_slot(key)
 	orca_slots.erase(key)
 	orca_completion_elapsed.erase(key)
 	controllers[index].clear_assignment()
@@ -2907,9 +2526,9 @@ func _apply_map_comparison(expanded: bool) -> void:
 	district_rest.visible = expanded
 	camera.limit_right = world_size.x
 	camera.limit_bottom = world_size.y
-	follow_selected = false
-	_stop_auto_camera_tour(false)
-	_exit_group_camera(false)
+	camera_director.follow_selected = false
+	camera_director.stop_auto_camera_tour(false)
+	camera_director.exit_group_camera(false)
 	camera.position = Vector2(world_size) / 2.0
 	camera.zoom = Vector2.ONE * minf(get_viewport_rect().size.x / world_size.x, get_viewport_rect().size.y / world_size.y)
 	camera.reset_smoothing()

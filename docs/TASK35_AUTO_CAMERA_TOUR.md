@@ -4,7 +4,7 @@ Orca Run `run_4c8ba25ccdf3`에서 Codex 구현 Worker `ctx_26c13836ff3e`와 읽�
 
 ## 구현
 
-`godot/scripts/village_world.gd`의 기존 Camera2D·Quick Focus·그룹 카메라·관람 화면을 재사용합니다. `T`를 누르면 현재 스냅샷에서 실제 캐릭터 슬롯에 배정된 비종료 Orca Worker만 슬롯 순서로 약 10초씩 순회합니다. 시작 시 패널을 숨겨 가장자리 캐릭터를 볼 수 있게 하고, `H`로 패널을 다시 표시할 수 있습니다. `T`로 종료하면 이전 카메라 위치·배율·Follow와 자동으로 숨긴 패널을 복원합니다. 직접 드래그·휠·`0`·`G`·Quick Focus·캐릭터 선택은 투어를 종료하고 해당 조작을 수행합니다. 새 타이머·Tween은 만들지 않으며, Worker가 0명이면 카메라를 움직이지 않습니다. 실제 Activity가 확인되지 않으면 `unknown`으로 유지하고 Provider Session ID를 추정하지 않습니다.
+`godot/scripts/camera_director.gd`의 기존 Camera2D·Quick Focus·그룹 카메라·관람 화면을 재사용합니다. `T`를 누르면 현재 스냅샷에서 실제 캐릭터 슬롯에 배정된 비종료 Orca Worker만 슬롯 순서로 약 10초씩 순회합니다. 시작 시 패널을 숨겨 가장자리 캐릭터를 볼 수 있게 하고, `H`로 패널을 다시 표시할 수 있습니다. `T`로 종료하면 이전 카메라 위치·배율·Follow와 자동으로 숨긴 패널을 복원합니다. 직접 드래그·휠·`0`·`G`·Quick Focus·캐릭터 선택은 투어를 종료하고 해당 조작을 수행합니다. 새 타이머·Tween은 만들지 않으며, Worker가 0명이면 카메라를 움직이지 않습니다. 실제 Activity가 확인되지 않으면 `unknown`으로 유지하고 Provider Session ID를 추정하지 않습니다.
 
 ## 검증 결과
 
@@ -23,4 +23,4 @@ Orca Run `run_4c8ba25ccdf3`에서 Codex 구현 Worker `ctx_26c13836ff3e`와 읽�
 
 실제 Live Worker를 대상으로 한 **수정 후 15분 지속 실행은 NOT_TESTED**입니다. 수정 전 Live 2→1→0과 수정 후 입력 격리 GUI fixture 결과는 서로 다른 검증 범위입니다. 장시간 fixture는 합성 Orca 스냅샷으로 카메라 반복 순회를 검증합니다.
 
-원본 동작 계약은 `godot/scripts/village_world.gd`, 재현 가능한 집중 검사는 `godot/tests/test_auto_camera_tour.gd`입니다.
+원본 동작 계약은 `godot/scripts/camera_director.gd`, 재현 가능한 집중 검사는 `godot/tests/test_auto_camera_tour.gd`입니다.

@@ -39,7 +39,7 @@ func _run() -> void:
 		world.monitor_panel.show_agent(keys[0])
 		world.monitor_panel.agent_list.grab_focus()
 		await _press(KEY_G)
-		if world.group_camera_run_id != run_id or world._group_camera_indices().size() != 3:
+		if world.camera_director.group_camera_run_id != run_id or world.camera_director.group_camera_indices().size() != 3:
 			_fail("Three-member group missing in cycle %d" % cycle)
 			return
 		for worker in workers:
@@ -55,7 +55,7 @@ func _run() -> void:
 			actor._arrive()
 		await create_timer(0.35).timeout
 		world._process(3.0)
-		if not world.orca_slots.is_empty() or not world.group_camera_run_id.is_empty() or not world.companion_indicators.is_empty():
+		if not world.orca_slots.is_empty() or not world.camera_director.group_camera_run_id.is_empty() or not world.camera_director.companion_indicators.is_empty():
 			_fail("Completed slots or group remained in cycle %d" % cycle)
 			return
 		for key in keys:

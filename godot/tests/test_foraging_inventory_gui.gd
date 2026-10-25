@@ -69,7 +69,7 @@ func _run() -> void:
 
 func _capture(world: Node, actor: Node2D, path: String, settle_frames: int = 12) -> bool:
 	root.size = Vector2i(900, 600)
-	world.follow_selected = false
+	world.camera_director.follow_selected = false
 	world.camera.zoom = Vector2.ONE * 1.4
 	world.camera.global_position = actor.global_position
 	world.camera.force_update_scroll()
