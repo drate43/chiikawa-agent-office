@@ -136,7 +136,8 @@ func _run() -> void:
 	world.agent_slots.on_live_session(_session(2, "unknown", "tool_finished", "running"))
 	_check(not world.district_rest.eligible("codex:district"), "unknown main remains ineligible")
 	var child := {"dispatchId": "task72-child", "parentDispatchId": "task72-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
-	var run := {"id": "task72-fixture", "workers": [{"dispatchId": "task72-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
+	# Keep the main cast occupied so this case exercises the resident path after child-slot support was added.
+	var run := {"id": "task72-fixture", "workers": [{"dispatchId": "task72-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, {"dispatchId": "task72-occupant", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:task72-child"]
 	for frame in range(1200):
