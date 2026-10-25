@@ -37,7 +37,8 @@ func setup_paths() -> void:
 	var next_id := 0
 	for zone_name in ZONE_ORDER + (["outer_living"] if world.expanded_map else []):
 		world.zone_ids[zone_name] = next_id
-		world.path_graph.add_point(next_id, world.ZONES[zone_name])
+		# The battle clearing remains reachable, while ordinary through-traffic prefers the home-to-rest lane.
+		world.path_graph.add_point(next_id, world.ZONES[zone_name], 2.0 if zone_name == "battle" else 1.0)
 		next_id += 1
 	for link in world.LINKS:
 		var start: Vector2 = world.ZONES[link[0]]

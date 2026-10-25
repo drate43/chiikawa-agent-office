@@ -105,7 +105,7 @@ func _run() -> void:
 	var progress: Dictionary = world.registry.records["codex:river"].taskProgress.duplicate(true)
 	_check(world.agents.size() == 3 and world.STATE_ZONES.idle == "rest" and world.WORLD_SIZE == Vector2i(2560, 960), "cast, activity mapping, bounds preserved")
 	_check(world.camera.limit_right == 2560 and world.minimap.map_rect().has_point(world.minimap.world_to_map(world.ZONES.riverside)), "camera/minimap include water")
-	var road: PackedVector2Array = world.paths[-1]
+	var road: PackedVector2Array = world.paths[14]
 	_check(road[0] == world.ZONES.east_trail and road[-1] == world.ZONES.riverside, "connected visible path")
 	for i in range(road.size() - 1):
 		for obstacle in world.blocking_props:

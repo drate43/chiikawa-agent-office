@@ -130,7 +130,7 @@ func _run() -> void:
 	actor.position = world.ZONES.rest + Vector2(-100, 20)
 	var progress: Dictionary = world.registry.records["codex:district"].taskProgress.duplicate(true)
 	_check(world.live_mode == 0 and world.world_size == Vector2i(2560, 960), "Live startup existing bounds")
-	_check(not world.ZONES.has("outer_living") and world.paths.size() == 15, "existing layout default")
+	_check(not world.ZONES.has("outer_living") and world.paths.size() == 16, "existing layout default")
 	var original_zones: Dictionary = world.ZONES.duplicate(true)
 	var original_props: Array[Vector2] = world.blocking_props.duplicate()
 	await _overview("existing")
@@ -140,7 +140,7 @@ func _run() -> void:
 		await physics_frame
 	_check(world.expanded_map and world.world_size == Vector2i(3200, 960), "GUI selector changes actual bounds")
 	_check(world.camera.limit_right == 3200 and world.ground.get_used_cells().size() == 3000, "camera and ground grow")
-	_check(world.paths.size() == 17 and world.path_graph.are_points_connected(world.zone_ids.outer_living, world.path_graph.get_point_connections(world.zone_ids.outer_living)[0]), "loop graph connected")
+	_check(world.paths.size() == 18 and world.path_graph.are_points_connected(world.zone_ids.outer_living, world.path_graph.get_point_connections(world.zone_ids.outer_living)[0]), "loop graph connected")
 	_check(world.blocking_props == original_props, "existing obstacles unchanged")
 	for zone in original_zones:
 		_check(world.ZONES[zone] == original_zones[zone], "existing zone coordinates " + zone)
@@ -287,7 +287,7 @@ func _run() -> void:
 		await physics_frame
 		world._process(0.0)
 	_check(not world.expanded_map and world.world_size == world.WORLD_SIZE and world.camera.limit_right == 2560, "switch back bounds/camera")
-	_check(world.paths.size() == 15 and world.ground.get_used_cells().size() == 2400 and not world.ZONES.has("outer_living"), "switch back graph/tiles/zone")
+	_check(world.paths.size() == 16 and world.ground.get_used_cells().size() == 2400 and not world.ZONES.has("outer_living"), "switch back graph/tiles/zone")
 	for frame in range(8): await physics_frame
 	var removed_path := NavigationServer2D.map_get_path(nav_map, world.ZONES.east_trail, Vector2(2860, 530), true)
 	_check(removed_path.is_empty() or removed_path[-1].x < 2560, "shrunken navigation excludes district")

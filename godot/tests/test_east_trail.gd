@@ -25,7 +25,7 @@ func _run() -> void:
 	if world.WORLD_SIZE != Vector2i(2560, 960) or world.WORLD_SIZE.x % world.TILE_SIZE != 0 or world.ground.get_used_cells().size() != 2400:
 		_fail("World size or tile coverage changed")
 		return
-	if world.STATE_ZONES != ORIGINAL_STATES or world.ZONES.size() != 10 or world.LINKS.size() != 15 or world.interactions.size() != 8:
+	if world.STATE_ZONES != ORIGINAL_STATES or world.ZONES.size() != 10 or world.LINKS.size() != 16 or world.interactions.size() != 8:
 		_fail("Existing activities or work zones changed")
 		return
 	for zone in ORIGINAL_ZONES:

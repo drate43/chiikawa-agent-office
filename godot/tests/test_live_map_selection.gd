@@ -83,7 +83,7 @@ func _run() -> void:
 	_check(world.live_mode == 0, "actual development UI starts in Live mode")
 	if stage == "restore":
 		_check(world.expanded_map and world.map_comparison.selected == 1 and world.world_size == Vector2i(3200, 960), "fresh process restores explicit candidate selection")
-		_check(world.camera.limit_right == 3200 and world.paths.size() == 17, "restored actual map, camera and navigation graph")
+		_check(world.camera.limit_right == 3200 and world.paths.size() == 18, "restored actual map, camera and navigation graph")
 		await _selector_capture("restored-expanded")
 		_choose(false)
 		_check(not world.expanded_map, "explicit base selection")
@@ -168,7 +168,7 @@ func _run() -> void:
 	_check(not world.expanded_map and not world.pending_existing_map and actor.position.x < 2560, "shrink completes after continuous return")
 	_check(world.district_rest.rest_point.reserved_by == -1, "switch releases reservation")
 	_check(world.registry.records["codex:district"].taskProgress == progress, "map selection creates no worker progress")
-	_check(world.paths.size() == 15 and world.camera.limit_right == 2560, "base graph/camera restored")
+	_check(world.paths.size() == 16 and world.camera.limit_right == 2560, "base graph/camera restored")
 	world.resident_manager.end_resident_greeting() # End unrelated greeting fixture before the next isolated case.
 	# A visit whose origin is already outside must still find a safe home.
 	world.map_switcher.set_map_comparison(true)
