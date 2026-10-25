@@ -1,0 +1,39 @@
+# 이어받기 안내
+
+다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-10-25.
+
+## 먼저 읽을 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [ROADMAP.md](ROADMAP.md) | 작업 순서와 상태의 원본입니다. "진행 중" 행부터 이어갑니다. |
+| [BRIEF_GAP_REVIEW.md](BRIEF_GAP_REVIEW.md) | 기획 이후 확정된 결정표, 추가개발요건, 결정 대기 항목입니다. |
+| [MODULES.md](MODULES.md) | `village_world.gd` 모듈 분리 방식과 남은 분리 계획입니다. 분리 작업은 이 패턴을 그대로 따릅니다. |
+| [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | 최종 목표 기획서 원문입니다. 수정하지 않습니다. |
+| [../contracts/](../contracts/) | 에셋 계약(스키마, 1.0 행동 카탈로그)입니다. |
+
+## 작업 방식
+
+- 한 작업이 끝날 때마다 검증 → 로컬 커밋 → ROADMAP 상태 갱신 순서로 마무리합니다. 커밋은 확인 없이 해도 됩니다. 푸시는 하지 않습니다(원격 없음).
+- 기능은 책임별 모듈로 나누고, 캐릭터·장소·행동은 데이터(계약·카탈로그·레이아웃)를 늘려 확장합니다.
+- 리팩토링은 동작을 바꾸지 않으며 headless 테스트 전체 통과로 확인합니다.
+
+## 검증 명령
+
+macOS에는 `timeout`이 없어 `perl alarm`을 씁니다. 실행마다 포트를 다르게 줍니다(사용자 Bridge가 8765를 씁니다).
+
+```sh
+CHIIKAWA_BRIDGE_PORT=19xxx perl -e 'alarm 300; exec @ARGV' godot --headless --path godot --fixed-fps 60 --script res://tests/<name>.gd
+npm test --prefix bridge && npm run check --prefix bridge
+godot --headless --path godot --import   # 새 스크립트의 .uid 생성
+```
+
+headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live`·`live_gui`·`real_multi`·`canon_gui`·`preview`가 들어간 것과 `test_real_agent_flow`·`test_real_completion`·`test_large_snapshot_reconnect`를 뺀 68개이며, 전부 통과해야 합니다. 빠진 테스트 중 바꾼 코드를 쓰는 것은 따로 실행하고, GUI 전용은 `--check-only`로 문법만 확인합니다. 화면을 캡처하는 GUI 테스트(`test_social_gui` 등)는 headless에서 `save_png` null 오류로 멈추므로 headless로 돌리지 않습니다. GUI 창을 사용자 화면에 띄우는 테스트는 실행하지 않습니다.
+
+## 환경 사실
+
+- Bridge는 `bridge/`에서 `node server.ts`로 분리 실행 중입니다. 인증 토큰(`godot/.agent_bridge_token`)은 재시작해도 유지되며 Godot은 재연결 때 다시 읽습니다.
+- 이미지 생성은 `agy -p "<프롬프트>" --add-dir <폴더> --mode accept-edits`의 `image-generator`를 씁니다. print 모드는 생성이 끝나기 전에 종료되고, 결과는 요청 경로가 아니라 `~/.gemini/antigravity-cli/brain/<대화ID>/`에 1024px JPG(흰 배경)로 저장됩니다. `agy`는 `/private/tmp` 경로를 읽지 못하므로 참고 이미지는 `references/local/`에 둡니다. 할당량(HTTP 429)이 있습니다.
+- 공식 참고 이미지를 생성 요청에 보내는 것은 사용자가 승인했습니다. 참고 원본은 `references/local/`(git 제외)에 있고 수정하지 않습니다.
+- 사용자에게 보여 줄 마을 화면은 작업 트리가 아니라 검증된 커밋을 워크트리로 꺼내 `tools/launch_local.command`로 실행합니다. 작업 중인 파일을 실행하면 깨질 수 있습니다.
+- 원 기획 대화는 ChatGPT 공유 대화이며, 결정 사항은 BRIEF_GAP_REVIEW.md 결정표에 메시지 순번과 함께 옮겨 두었습니다.

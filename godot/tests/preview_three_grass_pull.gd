@@ -12,7 +12,7 @@ func _run() -> void:
 	mode.select(1)
 	mode.item_selected.emit(1)
 	var world = main.get_node("World")
-	world.scenario_remaining = -1.0
+	world.mock_demo.scenario_remaining = -1.0
 	world.camera_director.follow_selected = false
 	for _frame in range(5):
 		await physics_frame

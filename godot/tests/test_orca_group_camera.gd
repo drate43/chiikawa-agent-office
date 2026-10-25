@@ -26,7 +26,7 @@ func _run() -> void:
 	world.registry.records.clear()
 	world.orca_workers.clear()
 	world.social_cooldown = 10000.0
-	world.scenario_remaining = -1.0
+	world.mock_demo.scenario_remaining = -1.0
 	var workers := []
 	for index in range(4):
 		workers.append({"dispatchId": "group_%d" % index, "taskId": "task_%d" % index,

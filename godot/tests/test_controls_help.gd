@@ -75,10 +75,10 @@ func _run() -> void:
 	if not _expect(root.gui_get_focus_owner() == null and world.village_view_mode, "Close restored focus into a hidden monitor"):
 		return
 	await _press(KEY_H)
-	world.start_mock_village_demo()
+	world.mock_demo.start_mock_village_demo()
 	await _press(KEY_F1)
 	await _press(KEY_ESCAPE)
-	if not _expect(world.mock_demo_phase.is_empty() and world.controls_help.visible, "Help stole ESC from the Mock demo"):
+	if not _expect(world.mock_demo.mock_demo_phase.is_empty() and world.controls_help.visible, "Help stole ESC from the Mock demo"):
 		return
 	await _press(KEY_F1)
 	# A saved control can be removed by a UI refresh while help is open.

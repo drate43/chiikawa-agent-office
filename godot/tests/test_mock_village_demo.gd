@@ -21,7 +21,7 @@ func _run() -> void:
 	if main.find_child("MockVillageDemo", true, false) == null:
 		_fail("Mock demo button missing")
 		return
-	world.start_mock_village_demo()
+	world.mock_demo.start_mock_village_demo()
 	if world.controls_host.visible or world.overview_panel.visible:
 		_fail("Mock presentation panels still obscure the village")
 		return
@@ -31,8 +31,8 @@ func _run() -> void:
 	var start := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - start < 65000:
 		await physics_frame
-		var phase: String = world.mock_demo_phase
-		if phase == "exam" and world.controllers[1].action_point == null and world.mock_demo_elapsed > 2.0:
+		var phase: String = world.mock_demo.mock_demo_phase
+		if phase == "exam" and world.controllers[1].action_point == null and world.mock_demo.mock_demo_elapsed > 2.0:
 			_fail("Hachi exam navigation lost: position=" + str(world.agents[1].global_position) + ", events=" + str(world.controllers[1].event_log))
 			return
 		if not phase.is_empty() and not seen.has(phase):
@@ -46,7 +46,7 @@ func _run() -> void:
 				if world.agents[1].reaction_kind != "test_passed" or world.controllers[1].last_test_result_sequence < 0:
 					_fail("Explicit Mock exam result did not reach Hachiware")
 					return
-		if phase == "completion" and world.controllers[1].behavior_state == "Working" and world.mock_demo_elapsed > 0.2:
+		if phase == "completion" and world.controllers[1].behavior_state == "Working" and world.mock_demo.mock_demo_elapsed > 0.2:
 			if world.agent_badges[1].text != "Mock 완료" or not world.status_label.text.begins_with("Mock 시연: 확인된 Mock 작업 완료"):
 				_fail("Mock completion was not readable in the village")
 				return
@@ -65,7 +65,7 @@ func _run() -> void:
 			break
 	for required in ["work", "rest_for_greeting", "greeting", "clear_rest", "exam", "exam_result", "completion", "idle"]:
 		if not seen.has(required):
-			_fail("Mock sequence stopped before " + required + ": " + str(seen) + ", phase=" + world.mock_demo_phase + ", Hachi state=" + world.controllers[1].behavior_state + ", task=" + world.agents[1].task_state + ", route=" + str(world.agents[1].route_index) + "/" + str(world.agents[1].route.size()) + ", pos=" + str(world.agents[1].global_position) + ", others=" + str([world.agents[0].global_position, world.agents[2].global_position]) + ", point=" + str(world.controllers[1].action_point))
+			_fail("Mock sequence stopped before " + required + ": " + str(seen) + ", phase=" + world.mock_demo.mock_demo_phase + ", Hachi state=" + world.controllers[1].behavior_state + ", task=" + world.agents[1].task_state + ", route=" + str(world.agents[1].route_index) + "/" + str(world.agents[1].route.size()) + ", pos=" + str(world.agents[1].global_position) + ", others=" + str([world.agents[0].global_position, world.agents[2].global_position]) + ", point=" + str(world.controllers[1].action_point))
 			return
 	if not completion_visual_verified:
 		_fail("Mock completion did not remain visible")
@@ -80,12 +80,12 @@ func _run() -> void:
 	if not world.controls_host.visible or not world.overview_panel.visible:
 		_fail("Mock presentation did not restore village controls")
 		return
-	world.start_mock_village_demo()
+	world.mock_demo.start_mock_village_demo()
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
 	world._unhandled_input(escape)
-	if not world.mock_demo_phase.is_empty() or not world.controls_host.visible or not world.overview_panel.visible:
+	if not world.mock_demo.mock_demo_phase.is_empty() or not world.controls_host.visible or not world.overview_panel.visible:
 		_fail("Escape did not stop Mock presentation and restore controls")
 		return
 	print("MOCK VILLAGE DEMO PASS: work, greeting, explicit Mock exam result, completion, idle; phases=" + str(seen))

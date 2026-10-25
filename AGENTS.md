@@ -10,3 +10,4 @@
 - `godot/assets/samples/`의 합성 테스트 에셋과 최종 승인 에셋을 구분합니다. 합성 에셋은 공식 자료나 승인 에셋이 아닙니다.
 - 에셋 제작·검수·런타임의 경계는 `docs/ASSET_ARCHITECTURE.md`를 따릅니다. JSON 필드 계약은 `contracts/schemas/`를 원본으로 사용합니다.
 - 원화 원본·비공개 참고 자료·편집용 원본은 앱 릴리스에 포함하지 않습니다. 로컬 마을 PoC에서는 미승인 후보 시트를 임시로 사용할 수 있으며, 앱 릴리스에는 승인된 `godot/assets/generated/` 결과만 사용합니다.
+- 작업을 이어받을 때는 `docs/HANDOFF.md`를 먼저 읽습니다. 진행 상태의 원본은 `docs/ROADMAP.md`입니다.

@@ -72,9 +72,9 @@ func _run() -> void:
 	world.village_view_mode = false
 	world._update_village_panels()
 	_check(map.visible, "village view restores map")
-	world.start_mock_village_demo()
+	world.mock_demo.start_mock_village_demo()
 	_check(not map.visible, "mock demo hides map")
-	world.stop_mock_village_demo()
+	world.mock_demo.stop_mock_village_demo()
 	_check(map.visible, "mock stop restores map")
 	world.controls_help.show()
 	await process_frame

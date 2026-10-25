@@ -14,7 +14,7 @@ func _run() -> void:
 	var world = main.get_node("World")
 	for _frame in range(6):
 		await physics_frame
-	world.start_mock_social_demo()
+	world.mock_demo.start_mock_social_demo()
 	if world.social_scene.get("phase") != "greet":
 		_fail("Mock greeting did not start")
 		return

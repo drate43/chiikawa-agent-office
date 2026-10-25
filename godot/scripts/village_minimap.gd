@@ -12,7 +12,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	visible = not world.village_view_mode and world.mock_demo_phase.is_empty() and not world.controls_help.visible
+	visible = not world.village_view_mode and world.mock_demo.mock_demo_phase.is_empty() and not world.controls_help.visible
 	if visible:
 		queue_redraw()
 

@@ -56,7 +56,7 @@ func eligible(key: String) -> bool:
 
 
 func start(key: String) -> bool:
-	if not visit.is_empty() or not eligible(key) or not world.social_scene.is_empty() or not world.resident_greeting.is_empty() or not world.guest_visitors.momonga_encounter.is_empty() or not world.mock_demo_phase.is_empty():
+	if not visit.is_empty() or not eligible(key) or not world.social_scene.is_empty() or not world.resident_greeting.is_empty() or not world.guest_visitors.momonga_encounter.is_empty() or not world.mock_demo.mock_demo_phase.is_empty():
 		return false
 	var index: int = world.actor_keys.find(key)
 	var actor = world.orca_residents[key] if world.orca_residents.has(key) else world.agents[index]
@@ -216,7 +216,7 @@ func _process(delta: float) -> void:
 			if eligible(key):
 				available = true
 				break
-		if not available or not world.mock_demo_phase.is_empty():
+		if not available or not world.mock_demo.mock_demo_phase.is_empty():
 			cooldown = maxf(cooldown, 30.0)
 			return
 		if cooldown > 0.0:

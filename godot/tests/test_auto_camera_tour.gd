@@ -25,7 +25,7 @@ func _run() -> void:
 		await process_frame
 	world.set_process(false)
 	world.social_cooldown = 10000.0
-	world.scenario_remaining = -1.0
+	world.mock_demo.scenario_remaining = -1.0
 	for index in range(4):
 		workers.append({"dispatchId": "tour_%d" % index, "taskId": "task_%d" % index,
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",

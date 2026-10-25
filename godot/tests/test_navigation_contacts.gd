@@ -89,7 +89,7 @@ func _run() -> void:
 
 
 func _dump(world, frame: int) -> void:
-	print("TRACE frame=", frame, " map=", world.expanded_map, " residents=", world.orca_residents.keys(), " scenario_remaining=", world.scenario_remaining)
+	print("TRACE frame=", frame, " map=", world.expanded_map, " residents=", world.orca_residents.keys(), " scenario_remaining=", world.mock_demo.scenario_remaining)
 	for index in range(10):
 		var actor = world.agents[index]
 		var c = world.controllers[index]

@@ -86,12 +86,12 @@ func _run() -> void:
 	if world.monitor_panel.selected_key != selected_key:
 		_fail("History switch lost Live selection")
 		return
-	world.start_mock_village_demo()
-	if world.mock_demo_phase.is_empty() or world.monitor_panel.visible or world.controls_host.visible:
+	world.mock_demo.start_mock_village_demo()
+	if world.mock_demo.mock_demo_phase.is_empty() or world.monitor_panel.visible or world.controls_host.visible:
 		_fail("Mock demo did not hide an open monitor")
 		return
 	await _press_h()
-	world.stop_mock_village_demo()
+	world.mock_demo.stop_mock_village_demo()
 	if not world.village_view_mode or world.monitor_panel.visible or world.controls_host.visible:
 		_fail("Stopping Mock demo overrode manual village view")
 		return
@@ -99,13 +99,13 @@ func _run() -> void:
 	if not world.monitor_panel.visible or world.monitor_panel.selected_key != selected_key:
 		_fail("Mock stop and H did not restore Live selection")
 		return
-	world.start_mock_village_demo()
+	world.mock_demo.start_mock_village_demo()
 	await _press_h()
 	if world.monitor_panel.visible or world.controls_host.visible:
 		_fail("H exposed panels during Mock demo")
 		return
 	await _press_h()
-	world.stop_mock_village_demo()
+	world.mock_demo.stop_mock_village_demo()
 	if not world.monitor_panel.visible or world.controls_host.visible:
 		_fail("Mock stop did not restore pre-demo monitor")
 		return

@@ -158,7 +158,7 @@ func momonga_encounter_available(index: int = 0) -> bool:
 		return false
 	if not momonga_encounter.is_empty() and momonga_encounter.get("key") != key:
 		return false
-	if not world.social_scene.is_empty() or not world.resident_greeting.is_empty() or not world.mock_demo_phase.is_empty():
+	if not world.social_scene.is_empty() or not world.resident_greeting.is_empty() or not world.mock_demo.mock_demo_phase.is_empty():
 		return false
 	if controller.agent_activity not in ["idle", "unknown"] or not controller.pending_activity.is_empty() or controller.behavior_state != "Resting" or actor.task_state != "idle":
 		return false

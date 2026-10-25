@@ -16,6 +16,7 @@ const VILLAGE_ART := preload("res://scripts/village_art.gd")
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const VILLAGE_MINIMAP := preload("res://scripts/village_minimap.gd")
 const CAMERA_DIRECTOR := preload("res://scripts/camera_director.gd")
+const MOCK_DEMO := preload("res://scripts/mock_demo.gd")
 const GUEST_VISITORS := preload("res://scripts/guest_visitors.gd")
 const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
@@ -85,6 +86,7 @@ var day_night: Node
 var minimap: Control
 var camera_director: Node
 var guest_visitors: Node
+var mock_demo: Node
 var controls_host: ScrollContainer
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -121,12 +123,6 @@ var agent_badges: Array[Label] = []
 var agent_select: OptionButton
 var behavior_detail: Label
 var transition_log: Label
-var mock_scenario: Array[String] = ["coding", "researching", "planning", "testing", "debugging", "idle"]
-var scenario_index := 0
-var scenario_remaining := -1.0
-var mock_demo_phase := ""
-var mock_demo_elapsed := 0.0
-var mock_demo_completion_shown := false
 var village_view_mode := false
 var panels_before_hide := {}
 var resident_greeting := {}
@@ -210,6 +206,11 @@ func _ready() -> void:
 	add_child(guest_visitors)
 	guest_visitors.set_process(false)
 	guest_visitors.setup_rest_guest()
+	mock_demo = MOCK_DEMO.new()
+	mock_demo.world = self
+	mock_demo.name = "MockDemo"
+	add_child(mock_demo)
+	mock_demo.set_process(false)
 	_setup_controls()
 	_setup_monitor()
 	_setup_controls_help()
@@ -263,7 +264,7 @@ func _process(delta: float) -> void:
 	guest_visitors._process(delta)
 	_tick_social(delta)
 	_tick_resident_greeting(delta)
-	_tick_mock_village_demo(delta)
+	mock_demo._process(delta)
 	for key in orca_completion_elapsed.keys():
 		if not orca_slots.has(key):
 			orca_completion_elapsed.erase(key)
@@ -278,14 +279,7 @@ func _process(delta: float) -> void:
 	for index in range(agents.size()):
 		if not live_sessions.values().has(index) and not orca_slots.values().has(index):
 			registry.upsert_mock(index, controllers[index].agent_activity)
-	if scenario_remaining >= 0.0:
-		scenario_remaining -= delta
-		if scenario_remaining < 0.0:
-			for index in range(agents.size()):
-				if not live_sessions.values().has(index) and not orca_slots.values().has(index):
-					controllers[index].request_activity(mock_scenario[(scenario_index + index) % mock_scenario.size()])
-			scenario_index += 1
-			scenario_remaining = 9.0
+	mock_demo.tick_scenario(delta)
 	guest_visitors.update_momonga_speech_labels()
 	_refresh_behavior_detail()
 	monitor_refresh_remaining -= delta
@@ -337,9 +331,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		guest_visitors.stop_momonga_guest_demo()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not mock_demo_phase.is_empty():
-		stop_mock_village_demo()
-		get_viewport().set_input_as_handled()
+	if mock_demo.handle_unhandled_input(event):
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -718,18 +710,18 @@ func _setup_controls() -> void:
 	scenario_button.name = "MockScenario"
 	scenario_button.text = "자동 Mock 시나리오 시작/정지"
 	scenario_button.pressed.connect(func() -> void:
-		scenario_remaining = -1.0 if scenario_remaining >= 0.0 else 0.0
+		mock_demo.scenario_remaining = -1.0 if mock_demo.scenario_remaining >= 0.0 else 0.0
 	)
 	layout.add_child(scenario_button)
 	var social_button := Button.new()
 	social_button.name = "MockSocialDemo"
 	social_button.text = "Mock 세 친구 소셜 데모"
-	social_button.pressed.connect(start_mock_social_demo)
+	social_button.pressed.connect(mock_demo.start_mock_social_demo)
 	layout.add_child(social_button)
 	var village_demo_button := Button.new()
 	village_demo_button.name = "MockVillageDemo"
 	village_demo_button.text = "Mock 마을 작업 시연 시작/정지"
-	village_demo_button.pressed.connect(start_mock_village_demo)
+	village_demo_button.pressed.connect(mock_demo.start_mock_village_demo)
 	layout.add_child(village_demo_button)
 	if OS.is_debug_build():
 		var cameo_button := Button.new()
@@ -944,8 +936,8 @@ func _resize_ui() -> void:
 
 func _update_village_panels() -> void:
 	if minimap != null:
-		minimap.visible = not village_view_mode and mock_demo_phase.is_empty()
-	if village_view_mode or not mock_demo_phase.is_empty():
+		minimap.visible = not village_view_mode and mock_demo.mock_demo_phase.is_empty()
+	if village_view_mode or not mock_demo.mock_demo_phase.is_empty():
 		if panels_before_hide.is_empty():
 			panels_before_hide = {
 				"controls": controls_host.visible,
@@ -1182,7 +1174,7 @@ func _route_agent_state(agent_index: int, new_state: String, next_point: bool = 
 		route = PackedVector2Array([Vector2(bounds.end.x - 15.0, lane_y), Vector2(action_point.action_position.x, lane_y)])
 	route.append(action_point.action_position)
 	controllers[agent_index].begin_navigation(new_state, zone_name, action_point, route)
-	if mock_demo_phase.is_empty():
+	if mock_demo.mock_demo_phase.is_empty():
 		status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화\nAgent %d: %s → %s" % [agent_index + 1, new_state, ZONE_NAMES[zone_name]]
 
 
@@ -1231,131 +1223,6 @@ func _refresh_behavior_detail() -> void:
 		social = "%s (게임 연출)" % social_scene.get("phase", "")
 	behavior_detail.text = "행동: %s | 장소: %s\n작업: %s | 지점: %s | 재생: %s\n소셜 반응: %s" % [controller.behavior_state, controller.zone_name, action_name, point, controller.current_animation, social]
 	transition_log.text = "\n".join(controller.event_log)
-
-
-func start_mock_social_demo() -> void:
-	if agents.size() < 3 or not social_scene.is_empty() or social_cooldown > 0.0:
-		return
-	for index in range(3):
-		if live_sessions.values().has(index) or orca_slots.values().has(index):
-			return
-	scenario_remaining = -1.0
-	for index in range(3):
-		agents[index].controlled = false
-		controllers[index].clear_assignment()
-		controllers[index].agent_activity = "idle"
-		registry.upsert_mock(index, "idle")
-	_start_social([0, 1, 2], "mock-demo", true)
-	status_label.text = "Mock 소셜 데모: 인사 → 모임 → 확인된 Mock 성공 → 휴식"
-
-
-func start_mock_village_demo() -> void:
-	if not mock_demo_phase.is_empty():
-		stop_mock_village_demo()
-		return
-	if agents.size() < 3:
-		return
-	for index in range(3):
-		if live_sessions.values().has(index) or orca_slots.values().has(index):
-			return
-	scenario_remaining = -1.0
-	mock_demo_phase = "work"
-	_update_village_panels()
-	_end_social()
-	social_cooldown = 0.0
-	for index in range(3):
-		agents[index].controlled = false
-		controllers[index].clear_assignment()
-		controllers[index].agent_activity = "idle"
-		registry.upsert_mock(index, "idle")
-	mock_demo_elapsed = 0.0
-	for index in range(3):
-		assign_agent_state(index, ["coding", "planning", "debugging"][index])
-	status_label.text = "Mock 시연: 치이카와 잡초 뽑기 · 하치와레 공부 · 우사기 토벌 (Esc 중단)"
-
-
-func stop_mock_village_demo() -> void:
-	mock_demo_phase = ""
-	_end_social()
-	agents[0].controlled = true
-	_update_village_panels()
-	status_label.text = "Mock 마을 작업 시연 정지"
-
-
-func _tick_mock_village_demo(delta: float) -> void:
-	if mock_demo_phase.is_empty():
-		return
-	mock_demo_elapsed += delta
-	if mock_demo_phase == "work":
-		var all_working := true
-		for index in range(3):
-			all_working = all_working and controllers[index].behavior_state in ["Working", "Reacting"] and agents[index].route.is_empty()
-		if not all_working or mock_demo_elapsed < 2.0:
-			return
-		mock_demo_phase = "rest_for_greeting"
-		mock_demo_elapsed = 0.0
-		for index in range(3):
-			controllers[index].dwell_remaining = 0.0
-			assign_agent_state(index, "idle")
-		status_label.text = "Mock 시연: 세 친구가 인사하러 이동합니다."
-	elif mock_demo_phase == "rest_for_greeting":
-		for index in range(3):
-			if not _social_available(index):
-				return
-		social_cooldown = 0.0
-		_start_social([0, 1, 2], "mock-village-demo")
-		if not social_scene.is_empty():
-			mock_demo_phase = "greeting"
-			status_label.text = "Mock 시연: 세 친구가 인사하고 응원합니다."
-	elif mock_demo_phase == "greeting":
-		if not social_scene.is_empty():
-			return
-		mock_demo_phase = "clear_rest"
-		mock_demo_elapsed = 0.0
-		controllers[0].dwell_remaining = 0.0
-		assign_agent_state(0, "coding")
-		status_label.text = "Mock 시연: 치이카와가 다시 풀밭으로 향합니다."
-	elif mock_demo_phase == "clear_rest":
-		if agents[0].global_position.distance_to(agents[1].global_position) < 160.0:
-			return
-		mock_demo_phase = "exam"
-		mock_demo_elapsed = 0.0
-		controllers[1].dwell_remaining = 0.0
-		assign_agent_state(1, "testing")
-		status_label.text = "Mock 시연: 하치와레 검정시험 연출"
-	elif mock_demo_phase == "exam":
-		if controllers[1].behavior_state != "Working" or agents[1].task_state != "testing":
-			return
-		controllers[1].apply_verified_test_result("passed", controllers[1].last_test_result_sequence + 1)
-		mock_demo_phase = "exam_result"
-		mock_demo_elapsed = 0.0
-		status_label.text = "Mock 시연: 확인된 Mock 시험 통과"
-	elif mock_demo_phase == "exam_result" and mock_demo_elapsed >= 1.0:
-		mock_demo_phase = "completion"
-		mock_demo_elapsed = 0.0
-		mock_demo_completion_shown = false
-		controllers[1].dwell_remaining = 0.0
-		assign_agent_state(1, "completed")
-		status_label.text = "Mock 시연: 확인된 Mock 작업 완료"
-	elif mock_demo_phase == "completion" and agents[1].task_state == "completed" and controllers[1].behavior_state == "Working":
-		if not mock_demo_completion_shown:
-			mock_demo_completion_shown = true
-			mock_demo_elapsed = 0.0
-		elif mock_demo_elapsed >= 2.0:
-			mock_demo_phase = "idle"
-			mock_demo_elapsed = 0.0
-			for index in range(3):
-				controllers[index].dwell_remaining = 0.0
-				assign_agent_state(index, "idle")
-			status_label.text = "Mock 시연: 세 친구가 휴식 공간으로 돌아갑니다."
-	elif mock_demo_phase == "idle":
-		for index in range(3):
-			if agents[index].task_state != "idle" or not agents[index].route.is_empty() or controllers[index].behavior_state != "Resting":
-				return
-		mock_demo_phase = ""
-		agents[0].controlled = true
-		_update_village_panels()
-		status_label.text = "Mock 시연 완료: 세 친구가 휴식 중입니다."
 
 
 func _social_available(index: int) -> bool:
