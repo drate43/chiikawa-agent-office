@@ -60,8 +60,9 @@ func _run() -> void:
 		return
 	world.controllers[0].dwell_remaining = 0.0
 	world.controllers[0]._process(0.1)
-	if world.controllers[0].action_point != previous:
-		_fail("Approval did not reuse its rest point")
+	var board_point = world.controllers[0].action_point
+	if board_point == previous or board_point == null or not board_point.interaction_id.begins_with("central_") or previous.reserved_by != -1:
+		_fail("Approval did not move from its rest point to the request board")
 		return
 	world.agents[0]._arrive()
 	await create_timer(0.35).timeout

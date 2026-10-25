@@ -4,3 +4,4 @@ extends Resource
 @export var zone_info: Dictionary = {}
 @export var links: Array = []
 @export var props: Array = []
+@export var staff: Array = []

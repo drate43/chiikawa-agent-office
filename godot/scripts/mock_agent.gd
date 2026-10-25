@@ -356,8 +356,18 @@ func _draw() -> void:
 		color = Color("#b9cceb")
 	elif reaction_kind == "notice":
 		color = Color("#f6e8a7")
+	elif reaction_kind == "approval_wait":
+		color = Color("#9cc3e8")
+	elif reaction_kind == "startled":
+		color = Color("#e58f6a")
 	draw_circle(Vector2(35, -92), 9.0, color)
 	draw_circle(Vector2(24, -82), 3.0, color)
+	if reaction_kind == "approval_wait":
+		for dot in [-5, 0, 5]:
+			draw_circle(Vector2(35 + dot, -92), 1.4, Color("#3f5f86"))
+	elif reaction_kind == "startled":
+		draw_line(Vector2(35, -98), Vector2(35, -92), Color("#7a3a22"), 2.0)
+		draw_circle(Vector2(35, -88), 1.3, Color("#7a3a22"))
 
 
 func _play_placeholder_action(delta: float) -> void:

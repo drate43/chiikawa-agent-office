@@ -1,7 +1,7 @@
 extends SceneTree
 
 const ORIGINAL_ZONES := {"central": Vector2(620, 515), "meadow": Vector2(295, 650), "forest": Vector2(365, 235), "study": Vector2(765, 235), "exam": Vector2(1155, 285), "battle": Vector2(1265, 635), "rest": Vector2(875, 765), "hamlet": Vector2(1780, 565)}
-const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "study", "waiting_approval": "rest", "unknown": "rest", "idle": "rest", "completed": "central"}
+const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "study", "waiting_approval": "central", "unknown": "rest", "idle": "rest", "completed": "central"}
 var world
 
 

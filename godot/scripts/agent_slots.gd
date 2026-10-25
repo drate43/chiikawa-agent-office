@@ -150,13 +150,15 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 					if previous.get("lifecycle") != lifecycle:
 						orca_completion_elapsed[key] = 0.0
 						world.controllers[index].clear_assignment()
+						if lifecycle == "failed":
+							world.controllers[index].play_alert()
 				elif lifecycle == "waiting":
 					if world.controllers[index].zone_name != "rest":
 						world.controllers[index].clear_assignment()
 					world.assign_agent_state(index, "idle")
 				elif lifecycle == "running" and world.controllers[index].agent_activity != (activity if activity != "unknown" else "idle"):
 					world.assign_agent_state(index, activity if activity != "unknown" else "idle")
-				elif lifecycle == "running" and activity in ["unknown", "idle", "waiting_approval"] and world.controllers[index].zone_name != "rest":
+				elif lifecycle == "running" and activity in ["unknown", "idle", "waiting_approval"] and world.controllers[index].zone_name != world.STATE_ZONES["idle" if activity == "unknown" else activity]:
 					world.controllers[index].clear_assignment()
 					world.assign_agent_state(index, "idle" if activity == "unknown" else activity)
 				continue
@@ -280,6 +282,8 @@ func on_live_session(session: Dictionary) -> void:
 		refresh_live_list()
 		world._refresh_monitor()
 		return
+	# Only an observed running/waiting -> failed change counts; a first sight or a repeated snapshot never does.
+	var failed_now: bool = live_records.has(key) and live_records[key].get("lifecycle", "running") != "failed" and session.get("lifecycle") == "failed"
 	live_records[key] = session
 	refresh_live_list()
 	if world.live_mode == 1:
@@ -315,7 +319,9 @@ func on_live_session(session: Dictionary) -> void:
 		world._refresh_monitor()
 		return
 	world.agent_labels[index].text = "%s Live %s" % [world.agents[index].behavior_profile.display_name, state]
-	world.controllers[index].request_activity(state, world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
+	if failed_now:
+		world.controllers[index].play_alert()
+	world.controllers[index].request_activity(state, not failed_now and world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
 	if String(session.get("testResult", "")) in ["passed", "failed"]:
 		world.controllers[index].apply_verified_test_result(String(session.testResult), int(session.get("eventSequence", 0)))
 	world._refresh_monitor()

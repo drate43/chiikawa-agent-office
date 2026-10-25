@@ -3,10 +3,12 @@ extends Node
 signal transition_requested(activity: String)
 signal behavior_changed(state: String)
 signal next_action_requested(activity: String)
+signal activity_started(activity: String, zone: String)
 
 const EVENT_AGGREGATION_SECONDS := 1.5
 const MINIMUM_DWELL_SECONDS := 6.0
 const REACTION_SECONDS := 0.45
+const ALERT_SECONDS := 1.8
 const STYLE_SOURCE := "game_reinterpretation"
 const STYLES := ["cautious", "cheerful", "energetic"]
 const ACTIVITY_ACTIONS := {
@@ -107,6 +109,8 @@ func clear_assignment() -> void:
 	actor.task_state = "idle"
 	current_animation = "idle"
 	current_action_type = "resting"
+	if actor.reaction_kind == "approval_wait":
+		actor.clear_reaction()
 	_set_state("Resting")
 
 
@@ -169,6 +173,7 @@ func _start_work() -> void:
 		return
 	if actor.task_state == "idle" and idle_meal_started:
 		return
+	activity_started.emit(actor.task_state, zone_name)
 	current_action_type = String(ACTIVITY_ACTIONS.get(actor.task_state, "resting"))
 	current_animation = "object_" + action_point.kind
 	_set_state("Resting" if actor.task_state in ["idle", "waiting_approval", "unknown"] else "Working")
@@ -176,6 +181,8 @@ func _start_work() -> void:
 		actor.show_reaction("completed")
 	if actor.task_state in ["waiting_approval", "unknown"]:
 		current_animation = "approval_wait" if actor.task_state == "waiting_approval" else "idle_" + actor.facing
+		if actor.task_state == "waiting_approval":
+			actor.show_reaction("approval_wait")
 	else:
 		actor.bind_action_point(action_point, current_action_type)
 		if actor.task_state == "completed" and zone_name == "central":
@@ -260,6 +267,14 @@ func apply_verified_test_result(result: String, event_sequence: int) -> void:
 	current_animation = "exam_" + result
 	actor.show_reaction("test_" + result)
 	_log("확인된 실제 도구 테스트 결과: " + result)
+
+
+# Confirmed whole-task failure: a short startled reaction in place; the caller starts the next flow.
+func play_alert() -> void:
+	_set_state("Reacting")
+	reaction_remaining = ALERT_SECONDS
+	actor.show_reaction("startled")
+	_log("작업 실패 반응 (게임 연출)")
 
 
 func show_cheer() -> void:

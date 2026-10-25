@@ -13,9 +13,11 @@ var meadow_dots: Array[Vector2] = []
 var flowers: Array[Vector2] = []
 var pebble_dots: Array[Vector2] = []
 var wind := 0.0
+var request_board := {}
 
 
-func configure(zone_positions: Dictionary, road_paths: Array[PackedVector2Array], world_size: Vector2i) -> void:
+func configure(zone_positions: Dictionary, road_paths: Array[PackedVector2Array], world_size: Vector2i, board: Dictionary = {}) -> void:
+	request_board = board
 	zones = zone_positions
 	paths = road_paths
 	map_size = world_size
@@ -131,6 +133,12 @@ func _draw_landmarks() -> void:
 	draw_circle(reward + Vector2(1, -2), 9.0, Color("#e8c66d"))
 	draw_circle(reward + Vector2(1, -2), 5.0, Color("#fff0b8"))
 	_draw_sign(reward + Vector2(0, -34), "보수 수령")
+	if request_board.has("position"):
+		var board: Vector2 = request_board.position
+		_draw_sign(board, "의뢰 게시판")
+		for note in [Vector2(-30, 14), Vector2(-4, 18), Vector2(20, 12)]:
+			draw_rect(Rect2(board + note, Vector2(10, 13)), Color("#fbf1d9"))
+			draw_line(board + note + Vector2(5, 0), board + note + Vector2(5, -3), Color("#b5524a"), 2.0)
 	if zones.has("outer_living"):
 		var outer: Vector2 = zones.outer_living
 		var homes: Array = preload("res://world/village_district_candidate.tres").zone_info.outer_living.homeOffsets

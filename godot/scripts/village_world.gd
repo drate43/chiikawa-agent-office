@@ -21,6 +21,7 @@ const GUEST_VISITORS := preload("res://scripts/guest_visitors.gd")
 const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
 const RESIDENT_MANAGER := preload("res://scripts/resident_manager.gd")
 const AGENT_SLOTS := preload("res://scripts/agent_slots.gd")
+const STAFF_NPCS := preload("res://scripts/staff_npcs.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet", "east_trail", "riverside"]
@@ -52,7 +53,7 @@ const STATE_ZONES := {
 	"testing": "exam",
 	"debugging": "battle",
 	"reviewing": "study",
-	"waiting_approval": "rest",
+	"waiting_approval": "central",
 	"unknown": "rest",
 	"idle": "rest",
 	"completed": "central",
@@ -89,6 +90,7 @@ var mock_demo: Node
 var social_director: Node
 var resident_manager: Node
 var agent_slots: Node
+var staff_npcs: Node
 var controls_host: ScrollContainer
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -189,6 +191,11 @@ func _ready() -> void:
 	camera_director.name = "CameraDirector"
 	add_child(camera_director)
 	camera_director.set_process(false)
+	staff_npcs = STAFF_NPCS.new()
+	staff_npcs.world = self
+	staff_npcs.name = "StaffNpcs"
+	add_child(staff_npcs)
+	staff_npcs.set_process(false)
 	_setup_agents()
 	guest_visitors = GUEST_VISITORS.new()
 	guest_visitors.world = self
@@ -465,7 +472,7 @@ func _setup_art() -> void:
 	art.name = "VillageArt"
 	art.z_index = -5
 	add_child(art)
-	art.configure(ZONES, paths, world_size)
+	art.configure(ZONES, paths, world_size, ZONE_INFO.central.get("requestBoard", {}))
 
 func _setup_paths() -> void:
 	paths.clear()
@@ -643,6 +650,7 @@ func _spawn_agent(index: int) -> void:
 	agent.move_speed = float(character.speed)
 	controller.transition_requested.connect(func(activity: String) -> void: _route_agent_state(index, activity))
 	controller.next_action_requested.connect(func(activity: String) -> void: _route_agent_state(index, activity, true))
+	controller.activity_started.connect(func(activity: String, zone: String) -> void: staff_npcs.on_arrival(activity, zone))
 	controllers.append(controller)
 
 
@@ -1176,6 +1184,15 @@ func _route_agent_state(agent_index: int, new_state: String, next_point: bool = 
 
 func _find_action_point(zone_name: String, agent_index: int, activity: String, exclude_current: bool = false):
 	var slots: Array = interactions[zone_name]
+	if activity == "waiting_approval":
+		# Request-board spots first (layout data), then any other slot of the zone.
+		var board_slots: Array = []
+		for slot_index in ZONE_INFO[zone_name].get("requestBoard", {}).get("waitSlots", []):
+			board_slots.append(slots[slot_index])
+		for slot in slots:
+			if not board_slots.has(slot):
+				board_slots.append(slot)
+		slots = board_slots
 	if zone_name == "battle" and not exclude_current:
 		# Prefer the same monster's two real positions before static training props.
 		slots = [slots[0], slots[-1]] + slots.slice(1, slots.size() - 1)
@@ -1183,7 +1200,7 @@ func _find_action_point(zone_name: String, agent_index: int, activity: String, e
 	if not exclude_current and current != null and slots.has(current) and current.supported_actions.has(activity) and current.reserved_by == agent_index and (current.regrow_seconds <= 0.0 or current.reservation_state == "occupied"):
 		return current
 	for offset in range(slots.size()):
-		var slot = slots[offset if zone_name == "battle" and not exclude_current else (agent_index + offset) % slots.size()]
+		var slot = slots[offset if (zone_name == "battle" and not exclude_current) or activity == "waiting_approval" else (agent_index + offset) % slots.size()]
 		if slot == current:
 			continue
 		if slot.reserve(agent_index, activity):
@@ -1298,7 +1315,7 @@ func _apply_map_comparison(expanded: bool) -> void:
 	_setup_navigation()
 	if expanded:
 		resident_manager.relocate_resident_homes(true)
-	get_node("VillageArt").configure(ZONES, paths, world_size)
+	get_node("VillageArt").configure(ZONES, paths, world_size, ZONE_INFO.central.get("requestBoard", {}))
 	district_rest.visible = expanded
 	camera.limit_right = world_size.x
 	camera.limit_bottom = world_size.y

@@ -67,7 +67,7 @@ func _run() -> void:
 	_expect(world.camera_director.tour_target_key == "orca:tour_0", "Tour did not wrap")
 	for _index in range(100):
 		_snapshot()
-	_expect(world.camera_director.tour_remaining == 10.0 and get_processed_tweens().is_empty(), "Snapshots duplicated or reset tour scheduling")
+	_expect(world.camera_director.tour_remaining == 10.0 and get_processed_tweens().size() == world.staff_npcs.figures.size(), "Snapshots duplicated or reset tour scheduling")
 	# Tour owns the camera while actor social behavior remains independent.
 	world.social_director.social_scene = {"phase": "greet", "run_id": "tour_fixture", "indices": [0, 1], "mock_success": false}
 	world.camera_director.focus_social_moment("greet")
@@ -173,7 +173,7 @@ func _run() -> void:
 	for _repeat in range(20):
 		await _press(KEY_T)
 		await _press(KEY_T)
-	_expect(get_processed_tweens().is_empty() and world.camera_director.companion_indicators.is_empty() and not world.status_label.text.contains("대기 중"), "Repeated toggle left tween, indicator or status artifacts")
+	_expect(get_processed_tweens().size() == world.staff_npcs.figures.size() and world.camera_director.companion_indicators.is_empty() and not world.status_label.text.contains("대기 중"), "Repeated toggle left tween, indicator or status artifacts")
 	if not failures.is_empty():
 		for message in failures:
 			push_error("AUTO TOUR FAIL: " + message)
