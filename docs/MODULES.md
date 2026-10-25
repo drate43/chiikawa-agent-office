@@ -34,7 +34,7 @@
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
-| `village_minimap.gd` | 미니맵 그리기 | CanvasLayer 자식, 자체 `_process` |
+| `village_minimap.gd` | 미니맵 그리기와 지도 클릭·드래그 입력을 카메라 이동으로 전달. 관람 모드에서도 표시하고 Mock 시연·조작 안내 중에는 숨김 | CanvasLayer 자식, 자체 `_process`·`_input` |
 | `village_day_night.gd` | 게임 시간 낮·밤 색 | 자식 Node, `configure()` |
 | `village_movement_dust.gd`, `village_art.gd` | 이동 먼지, 지형 그림 | 자식 노드 |
 | `actor_visibility.gd` | 에이전트별 표시·숨기기(`hidden`, `toggle`, `is_hidden`, `is_actor_hidden`)와 `V` 입력. 숨긴 액터의 `visible`만 바꾸고 카메라(`T`·`G`·Quick Focus)·미니맵·먼지·Live 목록 눈 아이콘이 이 모듈에 묻습니다 | 자식 Node, 월드 `_unhandled_input`이 `handle_unhandled_input` 호출, 자체 `_process` |

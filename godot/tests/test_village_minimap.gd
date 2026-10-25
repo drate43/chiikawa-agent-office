@@ -12,6 +12,7 @@ func _run() -> void:
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_size(root.size)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.get_node("World").map_settings_path = "user://minimap_fixture_%d.cfg" % OS.get_process_id()
 	root.add_child(main)
 	var world = main.get_node("World")
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
@@ -55,6 +56,23 @@ func _run() -> void:
 		_check(map.camera_world_rect().is_equal_approx(expected), "camera canvas transform and clipping at zoom %s" % zoom)
 	var map_bounds: Rect2 = map.get_global_rect()
 	_check(map_bounds.position.x == 12 and map_bounds.end.y == 584 and not map_bounds.intersects(world.control_panel.controls_host.get_global_rect()), "900x600 lower left placement")
+	world.camera_director.follow_selected = true
+	var click := InputEventMouseButton.new()
+	click.position = map_bounds.position + map.world_to_map(Vector2(1600, 500))
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	root.push_input(click, true)
+	_check(world.camera.global_position.distance_to(Vector2(1600, 500)) < 1.0 and not world.camera_director.follow_selected, "map click moves camera and releases Follow")
+	var motion := InputEventMouseMotion.new()
+	motion.position = map_bounds.position + map.world_to_map(Vector2(2000, 600))
+	root.push_input(motion, true)
+	_check(world.camera.global_position.distance_to(Vector2(2000, 600)) < 1.0, "map drag moves camera")
+	click.pressed = false
+	root.push_input(click, true)
+	var after_release: Vector2 = world.camera.global_position
+	motion.position = map_bounds.position + map.world_to_map(Vector2(2200, 650))
+	root.push_input(motion, true)
+	_check(world.camera.global_position == after_release, "map drag stops on release")
 	var old_zoom: Vector2 = world.camera.zoom
 	var wheel := InputEventMouseButton.new()
 	wheel.position = map_bounds.get_center()
@@ -68,7 +86,7 @@ func _run() -> void:
 	_check(not map_bounds.intersects(world.monitor_panel.get_global_rect()), "no monitor overlap")
 	world.village_view_mode = true
 	world.control_panel.update_village_panels()
-	_check(not map.visible, "village view hides map immediately")
+	_check(map.visible, "village view keeps map visible")
 	world.village_view_mode = false
 	world.control_panel.update_village_panels()
 	_check(map.visible, "village view restores map")
@@ -87,7 +105,7 @@ func _run() -> void:
 		var path := "/private/tmp/chiikawa-minimap-900x600.png"
 		_check(root.get_texture().get_image().save_png(path) == OK, "GUI capture " + path)
 	if failures == 0:
-		print("MINIMAP PASS: coordinates, actual actors, movement/departure, canvas camera clipping, 900x600 placement, view/demo/help lifecycle")
+		print("MINIMAP PASS: coordinates, actors, camera click/drag, zoom, 900x600 placement, view/demo/help lifecycle")
 	quit(1 if failures else 0)
 
 

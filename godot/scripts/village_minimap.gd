@@ -1,6 +1,7 @@
 extends Control
 
 var world
+var dragging := false
 
 
 func _ready() -> void:
@@ -12,9 +13,34 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	visible = not world.village_view_mode and world.mock_demo.mock_demo_phase.is_empty() and not world.control_panel.controls_help.visible
+	visible = world.mock_demo.mock_demo_phase.is_empty() and not world.control_panel.controls_help.visible
 	if visible:
 		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or world == null or world.house_interior.room.visible:
+		dragging = false
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			dragging = map_rect().has_point(event.position - get_global_rect().position)
+			if dragging:
+				move_camera_to(event.position)
+		else:
+			if dragging:
+				get_viewport().set_input_as_handled()
+			dragging = false
+	elif event is InputEventMouseMotion and dragging:
+		move_camera_to(event.position)
+
+
+func move_camera_to(screen_position: Vector2) -> void:
+	var rect := map_rect()
+	var fraction := (screen_position - get_global_rect().position - rect.position) / rect.size
+	var target := fraction.clamp(Vector2.ZERO, Vector2.ONE) * Vector2(world.world_size)
+	world.camera_director.focus_map_point(target)
+	get_viewport().set_input_as_handled()
 
 
 func map_rect() -> Rect2:
@@ -52,7 +78,7 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	draw_style_box(_panel_style(), Rect2(Vector2.ZERO, size))
-	draw_string(font, Vector2(10, 17), "마을 지도", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#304e35"))
+	draw_string(font, Vector2(10, 17), "마을 지도 · 클릭/드래그 이동", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#304e35"))
 	draw_rect(map_rect(), Color("#d5e3bd"))
 	for zone in world.ZONE_INFO.values():
 		var bounds: Rect2 = zone.bounds.intersection(Rect2(Vector2.ZERO, Vector2(world.world_size)))

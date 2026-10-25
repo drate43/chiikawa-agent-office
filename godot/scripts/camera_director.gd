@@ -162,6 +162,21 @@ func release_to_manual() -> void:
 		focus_tween.kill()
 
 
+func focus_map_point(target: Vector2) -> void:
+	release_to_manual()
+	drag_camera = false
+	follow_selected = false
+	world.monitor_panel.follow_button.set_pressed_no_signal(false)
+	var half_view: Vector2 = world.get_viewport_rect().size / (world.camera.zoom * 2.0)
+	var world_size: Vector2 = Vector2(world.world_size)
+	world.camera.global_position = Vector2(
+		clampf(target.x, half_view.x, maxf(half_view.x, world_size.x - half_view.x)),
+		clampf(target.y, half_view.y, maxf(half_view.y, world_size.y - half_view.y))
+	)
+	world.camera.reset_smoothing()
+	world.camera.force_update_scroll()
+
+
 # Slot release: the selected Worker loses Follow and its offscreen label disappears.
 func forget_slot(key: String) -> void:
 	if world.monitor_panel.selected_key == key:
