@@ -11,6 +11,7 @@ const CHARACTER_CAST := [
 ]
 const LIVE_BRIDGE := preload("res://scripts/live_agent_bridge.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
+const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const INTERACTION_OBJECT := preload("res://scripts/interaction_object.gd")
 const AGENT_REGISTRY := preload("res://scripts/agent_registry.gd")
 const VILLAGE_ART := preload("res://scripts/village_art.gd")
@@ -928,7 +929,7 @@ func _on_interaction_cycle(interaction_id: String) -> void:
 	for controller in controllers:
 		controller.on_interaction_cycle(interaction_id)
 	for controller in controllers:
-		if controller.style == "cheerful" and controller.action_point != null:
+		if bool(BehaviorStyles.value(controller.style, "cheers_friends")) and controller.action_point != null:
 			for other in controllers:
 				if other != controller and other.action_point != null and other.action_point.interaction_id == interaction_id and controller.actor.global_position.distance_to(other.actor.global_position) < 150.0:
 					controller.show_cheer()

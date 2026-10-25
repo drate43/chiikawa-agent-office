@@ -7,6 +7,7 @@ signal ground_motion(actor: Node2D, before: Vector2, after: Vector2, delta: floa
 const DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const ActionClips := preload("res://scripts/action_clips.gd")
+const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
 const GRASS_PULL_PREVIEW := "grass_pull_N_preview"
@@ -337,14 +338,10 @@ func _play_grass_pull_preview() -> void:
 	if sprite.animation != grass_animation:
 		sprite.play(grass_animation, 0.0)
 	sprite.set_frame_and_progress(frame_index, 0.0)
-	var offset_y := 1.0 if frame_index == 1 else -4.0 if frame_index == 2 else -2.0 if frame_index == 3 else 0.0
-	if behavior_style == "cheerful":
-		offset_y += 2.0 if frame_index == 1 else -4.0 if frame_index == 3 else 0.0
-	elif behavior_style == "energetic":
-		offset_y += -11.0 if frame_index in [2, 3] else 0.0
+	var offset_y := (1.0 if frame_index == 1 else -4.0 if frame_index == 2 else -2.0 if frame_index == 3 else 0.0) + float(BehaviorStyles.value(behavior_style, "grass_pull_preview_offset_y")[frame_index])
 	sprite.position = _base_sprite_position() + Vector2(0, offset_y)
 	sprite.scale = _base_sprite_scale()
-	sprite.rotation = -0.06 if behavior_style == "energetic" and frame_index == 2 else 0.0
+	sprite.rotation = float(BehaviorStyles.value(behavior_style, "grass_pull_preview_rotation")) if frame_index == 2 else 0.0
 
 
 func _arrive() -> void:
@@ -382,9 +379,9 @@ func _draw() -> void:
 	if active_action_type == "hunting" and active_action_point != null and active_action_point.animation_state == "working":
 		var attacking: bool = active_action_point.motion_phase > 0.32 and active_action_point.motion_phase < 0.9
 		var end := Vector2(20 if attacking else 40, 66 if attacking else 27)
-		var weapon_color := Color("#e7aab6") if behavior_style == "cautious" else Color("#80b9dc") if behavior_style == "cheerful" else Color("#bcab73")
+		var weapon_color := BehaviorStyles.color(behavior_style, "weapon_color")
 		draw_line(Vector2(34, -38), end, weapon_color, 5.0)
-		if behavior_style != "energetic":
+		if bool(BehaviorStyles.value(behavior_style, "hunts_with_weapon_sweep")):
 			draw_arc(end + Vector2(0, -5), 9.0, 0.0, PI, 9, weapon_color, 4.0)
 	if reaction_kind.is_empty():
 		return
@@ -428,19 +425,16 @@ func _play_placeholder_action(delta: float) -> void:
 		"debugging":
 			sprite.position.x = sin(action_clock * 12.0) * 3.0
 		"completed":
-			var jump_height := 4.0 if behavior_style == "cautious" else 8.0 if behavior_style == "cheerful" else 14.0
-			sprite.position.y -= abs(sin(action_clock * (5.0 if behavior_style == "cautious" else 7.0))) * jump_height
+			var jump_height := float(BehaviorStyles.value(behavior_style, "jump_height"))
+			sprite.position.y -= abs(sin(action_clock * float(BehaviorStyles.value(behavior_style, "jump_speed")))) * jump_height
 		"idle":
-			var sway := 0.015 if behavior_style == "cautious" else 0.025 if behavior_style == "cheerful" else 0.05
+			var sway := float(BehaviorStyles.value(behavior_style, "sway"))
 			sprite.rotation = sin(action_clock * 2.0) * sway
-			sprite.position.y += sin(action_clock * 2.0) * (2.0 if behavior_style == "energetic" else 1.0)
+			sprite.position.y += sin(action_clock * 2.0) * float(BehaviorStyles.value(behavior_style, "idle_bob"))
 			sprite.position.y += social_lift
-	if behavior_style == "energetic" and task_state in ["coding", "researching", "debugging"]:
-		sprite.position.y -= abs(sin(action_clock * 5.0)) * 3.0
-	elif behavior_style == "cheerful" and task_state in ["researching", "planning"]:
-		sprite.position.y -= abs(sin(action_clock * 3.5)) * 1.5
-	elif behavior_style == "cautious":
-		sprite.position.x *= 0.6
+	if task_state in BehaviorStyles.value(behavior_style, "work_bounce_tasks"):
+		sprite.position.y -= abs(sin(action_clock * float(BehaviorStyles.value(behavior_style, "work_bounce_speed")))) * float(BehaviorStyles.value(behavior_style, "work_bounce_height"))
+	sprite.position.x *= float(BehaviorStyles.value(behavior_style, "placeholder_x_scale"))
 
 
 func _base_sprite_scale() -> Vector2:
@@ -465,29 +459,17 @@ func _build_action_motions() -> void:
 		animation.track_set_path(rotation_track, NodePath("Sprite:rotation"))
 		var scale_track := animation.add_track(Animation.TYPE_VALUE)
 		animation.track_set_path(scale_track, NodePath("Sprite:scale"))
-		var poses := [Vector2.ZERO, Vector2(-2, 2), Vector2(1, -2), Vector2.ZERO]
-		var tilts := [0.0, -0.04, 0.04, 0.0]
-		if action == "grass_pull":
-			poses = [Vector2.ZERO, Vector2(0, 2), Vector2(0, -3), Vector2.ZERO] if style == "cautious" else [Vector2.ZERO, Vector2(-2, 3), Vector2(1, -5), Vector2.ZERO] if style == "cheerful" else [Vector2.ZERO, Vector2(-4, 3), Vector2(4, -8), Vector2.ZERO]
-			tilts = [0.0, 0.025, -0.035, 0.0] if style == "cautious" else [0.0, -0.05, 0.07, 0.0] if style == "cheerful" else [0.0, -0.14, 0.17, 0.0]
-		elif action == "hunting":
-			poses = [Vector2.ZERO, Vector2(1, -4), Vector2(2, 8), Vector2.ZERO] if style == "cautious" else [Vector2.ZERO, Vector2(-2, -6), Vector2(2, 13), Vector2.ZERO] if style == "cheerful" else [Vector2.ZERO, Vector2(-5, -11), Vector2(4, 20), Vector2.ZERO]
-			tilts = [0.0, -0.09, 0.11, 0.0] if style == "cautious" else [0.0, -0.16, 0.2, 0.0] if style == "cheerful" else [0.0, -0.28, 0.35, 0.0]
-		elif action == "studying":
-			poses = [Vector2.ZERO, Vector2(0, 3), Vector2(0, 1), Vector2.ZERO] if style == "cautious" else [Vector2.ZERO, Vector2(1, -2), Vector2(-1, 2), Vector2.ZERO] if style == "cheerful" else [Vector2.ZERO, Vector2(-5, -8), Vector2(5, 1), Vector2.ZERO]
-			tilts = [0.0, 0.06, -0.02, 0.0] if style == "cautious" else [0.0, -0.07, 0.05, 0.0] if style == "cheerful" else [0.0, -0.16, 0.14, 0.0]
-		elif action == "exam":
-			poses = [Vector2.ZERO, Vector2(0, 2), Vector2(1, 2), Vector2.ZERO] if style == "cautious" else [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2.ZERO] if style == "cheerful" else [Vector2.ZERO, Vector2(-3, -2), Vector2(4, 2), Vector2.ZERO]
-			tilts = [0.0, 0.025, -0.02, 0.0] if style == "cautious" else [0.0, -0.045, 0.045, 0.0] if style == "cheerful" else [0.0, -0.11, 0.1, 0.0]
+		var poses: Array[Vector2] = BehaviorStyles.vectors(style, action + "_poses")
+		var tilts: Array = BehaviorStyles.value(style, action + "_tilts")
 		for index in range(4):
 			var at := animation.length * float(index) / 3.0
 			animation.track_insert_key(position_track, at, _base_sprite_position() + poses[index])
-			animation.track_insert_key(rotation_track, at, tilts[index])
+			animation.track_insert_key(rotation_track, at, float(tilts[index]))
 			animation.track_insert_key(scale_track, at, _base_sprite_scale())
 		library.add_animation(style + "_" + action, animation)
 		if ACTION_MARKERS.has(action):
 			for index in range(3):
-				_add_stage_motion(library, style + "_" + action + "_" + ACTION_MARKERS[action][index], poses[index], poses[index + 1], tilts[index], tilts[index + 1])
+				_add_stage_motion(library, style + "_" + action + "_" + ACTION_MARKERS[action][index], poses[index], poses[index + 1], float(tilts[index]), float(tilts[index + 1]))
 		if action == "exam":
 			_add_stage_motion(library, style + "_exam_pass", Vector2.ZERO, Vector2(0, -8), 0.0, -0.06)
 			_add_stage_motion(library, style + "_exam_fail", Vector2.ZERO, Vector2(0, 4), 0.0, 0.08)

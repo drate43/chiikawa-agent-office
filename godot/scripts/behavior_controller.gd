@@ -12,6 +12,7 @@ const REACTION_SECONDS := 0.45
 const ALERT_SECONDS := 1.8
 const STYLE_SOURCE := "game_reinterpretation"
 const STYLES := ["cautious", "cheerful", "energetic"]
+const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const ACTIVITY_ACTIONS := {
 	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
 	"reviewing": "studying", "testing": "exam", "debugging": "hunting",
@@ -88,7 +89,7 @@ func begin_navigation(activity: String, zone: String, target, route: PackedVecto
 	current_action_type = ""
 	_set_state("Navigating")
 	actor.show_reaction("notice")
-	notice_remaining = 0.5 if style == "cautious" else 0.35 if style == "cheerful" else 0.2
+	notice_remaining = float(BehaviorStyles.value(style, "notice_seconds"))
 	actor.assign_task(activity, PackedVector2Array() if actor.global_position.distance_to(target.action_position) < 15.0 else route)
 	_log("예약: " + target.interaction_id)
 
@@ -160,7 +161,7 @@ func _on_arrived(_state: String) -> void:
 	if action_point == null:
 		return
 	_set_state("Arriving")
-	arrival_remaining = 0.28 if style == "cautious" else 0.22 if style == "cheerful" else 0.12
+	arrival_remaining = float(BehaviorStyles.value(style, "arrival_seconds"))
 	actor.face_toward(action_point.global_position)
 	if action_point.kind == "Weed":
 		var front_action: String = actor.action_animation_for("grass_pull", "S")
@@ -253,7 +254,7 @@ func on_interaction_cycle(interaction_id: String) -> void:
 	if behavior_state == "Working" and actor.task_state in ["coding", "researching", "planning", "debugging"]:
 		_set_state("Reacting")
 		var weight: float = float(actor.behavior_profile.reaction_weights.get("work", 1.0)) if actor.behavior_profile != null else 1.0
-		reaction_remaining = REACTION_SECONDS * weight * (1.5 if style == "cautious" else 0.75 if style == "energetic" else 1.0)
+		reaction_remaining = REACTION_SECONDS * weight * float(BehaviorStyles.value(style, "reaction_factor"))
 		actor.show_reaction("thought" if actor.task_state == "planning" else "work")
 		_log("작업 반응: " + interaction_id)
 
@@ -283,7 +284,7 @@ func play_alert() -> void:
 
 
 func show_cheer() -> void:
-	if style != "cheerful" or behavior_state != "Working" or cheer_remaining > 0.0:
+	if not bool(BehaviorStyles.value(style, "cheers_friends")) or behavior_state != "Working" or cheer_remaining > 0.0:
 		return
 	_set_state("Reacting")
 	reaction_remaining = 0.6

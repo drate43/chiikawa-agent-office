@@ -3,6 +3,7 @@ extends Node
 # Owns the social scene: the greet/gather/encourage/celebrate/relax sequence for idle companions,
 # its cooldown and the Run-success celebration queue. Labels (`social_effects`) stay on the world
 # because guest visitors and resident greetings share them.
+const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const SOCIAL_PHASES := ["greet", "acknowledge", "gather", "encourage", "relax"]
 const SOCIAL_SECONDS := {"greet": 1.0, "acknowledge": 0.8, "gather": 2.2, "encourage": 1.0, "celebrate": 1.2, "relax": 1.0}
 var world: Node2D
@@ -88,7 +89,7 @@ func advance_social() -> void:
 		var index: int = indices[order]
 		var actor = world.agents[index]
 		var style: String = world.controllers[index].style
-		var cue := "…" if style == "cautious" else "♪" if style == "cheerful" else "!"
+		var cue := String(BehaviorStyles.value(style, "social_cue"))
 		var label: String = {"greet": "인사", "acknowledge": "화답", "gather": "모임", "encourage": "응원", "celebrate": "축하", "relax": "휴식"}[phase]
 		world.social_effects[index].text = "%s %s" % [cue, label]
 		world.debug_overlay.log_staged(world.actor_keys[index], "소셜 장면 %s (게임 연출)" % label)
@@ -103,9 +104,9 @@ func advance_social() -> void:
 				actor.social_destination = target
 		elif phase in ["greet", "acknowledge", "encourage", "celebrate"]:
 			actor.face_toward(center + Vector2(0, -30))
-			var lift := -3.0 if style == "cautious" else -7.0 if style == "cheerful" else -12.0
+			var lift := float(BehaviorStyles.value(style, "social_lift"))
 			var tween := world.create_tween()
-			tween.tween_property(actor, "social_lift", lift, 0.18 if style == "energetic" else 0.3)
+			tween.tween_property(actor, "social_lift", lift, float(BehaviorStyles.value(style, "social_lift_seconds")))
 			tween.tween_property(actor, "social_lift", 0.0, 0.25)
 			social_tweens[index] = tween
 		else:
