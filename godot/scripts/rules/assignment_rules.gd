@@ -27,6 +27,17 @@ static func pick_index(cast_ids: Array, available: Array, preferred: Array = [])
 	return available.find(true)
 
 
+# A main arriving to a full cast takes a sub's character. holders[i] is "main", "sub",
+# "sub_preferred" (a sub on its preferred character) or "". Non-preferred subs yield first,
+# from the back of the cast order; mains never yield. -1 when only mains hold the cast.
+static func yield_index(holders: Array) -> int:
+	for kind in ["sub", "sub_preferred"]:
+		var index := holders.rfind(kind)
+		if index >= 0:
+			return index
+	return -1
+
+
 # Name label: free villagers say so; assigned characters show project and task title when known.
 static func label(display_name: String, record: Dictionary) -> String:
 	if String(record.get("provider", "mock")) == "mock":

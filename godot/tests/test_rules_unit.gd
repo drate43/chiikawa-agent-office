@@ -216,6 +216,13 @@ func _assignment() -> void:
 		["no walk art or full", [false, false, false], ["usagi"], -1]]
 	for item in pick_cases:
 		_eq("pick " + item[0], AssignmentRules.pick_index(cast, item[1], item[2]), item[3])
+	var yield_cases := [
+		["only mains", ["main", "main", "main"], -1],
+		["last sub yields", ["sub", "main", "sub"], 2],
+		["plain sub before preferred", ["main", "sub", "sub_preferred"], 1],
+		["preferred sub when no other", ["sub_preferred", "main", "main"], 0]]
+	for item in yield_cases:
+		_eq("yield " + item[0], AssignmentRules.yield_index(item[1]), item[2])
 	var label_cases := [
 		["free villager", {}, "치이카와 · 자유 주민"],
 		["mock record", {"provider": "mock"}, "치이카와 · 자유 주민"],

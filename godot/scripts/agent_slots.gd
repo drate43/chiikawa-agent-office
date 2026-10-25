@@ -46,24 +46,36 @@ func cast_index_available(index: int) -> bool:
 
 
 func make_room_for_main() -> int:
-	for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size()) - 1, -1, -1):
-		for key in world.orca_slots.keys():
-			if world.orca_slots[key] == index and not String(world.registry.records.get(key, {}).get("parentAgentId", "")).is_empty():
-				var position: Vector2 = world.agents[index].position
-				release_orca_slot(key)
-				world.registry.records[key]["worldRole"] = "resident"
-				world.resident_manager.update_orca_resident(key, String(world.registry.records[key].get("lifecycle", "running")), String(world.registry.records[key].get("currentActivity", "unknown")))
-				preserve_resident_position(key, position)
-				return index
-		for key in world.live_sessions.keys():
-			if world.live_sessions[key] == index and not String(live_records.get(key, {}).get("parentAgentId", "")).is_empty():
-				var position: Vector2 = world.agents[index].position
-				release_live_session(key)
-				world.registry.records[key]["worldRole"] = "resident"
-				world.resident_manager.update_orca_resident(key, String(world.registry.records[key].get("lifecycle", "running")), String(world.registry.records[key].get("currentActivity", "unknown")))
-				preserve_resident_position(key, position)
-				return index
-	return -1
+	var holders := []
+	var holder_keys := []
+	for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size())):
+		holders.append("")
+		holder_keys.append("")
+	for slots in [world.orca_slots, world.live_sessions]:
+		for key in slots:
+			var index: int = slots[key]
+			if index >= holders.size():
+				continue
+			var record: Dictionary = world.registry.records.get(key, {})
+			holder_keys[index] = key
+			holders[index] = "main"
+			if not String(record.get("parentAgentId", "")).is_empty():
+				var role_type = record.get("agentType", "")
+				var preferred := AssignmentRules.preferred_characters(role_type if typeof(role_type) == TYPE_STRING else "", role_preferences)
+				holders[index] = "sub_preferred" if preferred.has(String(world.CHARACTER_CAST[index].profile.character_id)) else "sub"
+	var victim := AssignmentRules.yield_index(holders)
+	if victim < 0:
+		return -1
+	var key: String = holder_keys[victim]
+	var position: Vector2 = world.agents[victim].position
+	if world.orca_slots.has(key):
+		release_orca_slot(key)
+	else:
+		release_live_session(key)
+	world.registry.records[key]["worldRole"] = "resident"
+	world.resident_manager.update_orca_resident(key, String(world.registry.records[key].get("lifecycle", "running")), String(world.registry.records[key].get("currentActivity", "unknown")))
+	preserve_resident_position(key, position)
+	return victim
 
 
 func preserve_resident_position(key: String, position: Vector2) -> void:
@@ -184,6 +196,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			var confirmed_child: bool = not run_id.is_empty() and not parent_id.is_empty() and parent_id != dispatch_id and (run_worker_ids.has(parent_id) or (previous.get("runId") == run_id and previous.get("parentAgentId") == parent_id))
 			var session := {"key": key, "provider": "orca", "sessionId": dispatch_id,
 				"agentId": dispatch_id, "parentAgentId": parent_id if confirmed_child else "",
+				"agentType": String(worker.get("agentType", worker.get("role", ""))) if typeof(worker.get("agentType", worker.get("role", ""))) == TYPE_STRING else "",
 				"worldRole": "cast_child" if confirmed_child and world.orca_slots.has(key) else "resident" if confirmed_child else "worker",
 				"projectName": "Orca", "taskTitle": task_titles.get(task_id, ""),
 				"runId": String(run.get("id", "")), "orcaTaskId": task_id, "dispatchId": dispatch_id,
