@@ -5,6 +5,7 @@ const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const ResidentRules := preload("res://scripts/rules/resident_rules.gd")
 const MonitorRules := preload("res://scripts/rules/monitor_rules.gd")
 const CameraMath := preload("res://scripts/rules/camera_math.gd")
+const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 
 var failures := 0
 
@@ -20,6 +21,7 @@ func _initialize() -> void:
 	_resident()
 	_monitor()
 	_camera()
+	_assignment()
 	if failures > 0:
 		quit(1)
 		return
@@ -194,3 +196,31 @@ func _camera() -> void:
 	# Centered target: screen centre lands where the viewport centre is, so position == bounds centre when they coincide.
 	var centered := CameraMath.group_target(Rect2(0, 0, 400, 300), Rect2(0, 0, 800, 600), Vector2(800, 600), 3, false)
 	_eq("centered position", centered["position"], Vector2(200, 150))
+
+
+func _assignment() -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_role_preferences.json"))
+	var preference_cases := [
+		["Explore", ["furuhonya", "hachiware"]], ["Plan", ["shisa"]], ["code-reviewer", ["kurimanju"]],
+		["test-runner", ["rakko"]], ["debugger", ["rakko"]], ["general-purpose", ["usagi", "momonga"]],
+		["statusline-setup", []], ["", []]]
+	for item in preference_cases:
+		_eq("preference " + item[0], AssignmentRules.preferred_characters(item[0], table), item[1])
+	var cast := ["chiikawa", "hachiware", "usagi"]
+	var pick_cases := [
+		["main takes cast order", [true, true, true], [], 0],
+		["main skips held", [false, true, true], [], 1],
+		["Explore skips furuhonya (not cast) to hachiware", [true, true, true], ["furuhonya", "hachiware"], 1],
+		["held preference falls back to cast order", [true, false, true], ["furuhonya", "hachiware"], 0],
+		["general prefers usagi", [true, true, true], ["usagi", "momonga"], 2],
+		["no walk art or full", [false, false, false], ["usagi"], -1]]
+	for item in pick_cases:
+		_eq("pick " + item[0], AssignmentRules.pick_index(cast, item[1], item[2]), item[3])
+	var label_cases := [
+		["free villager", {}, "치이카와 · 자유 주민"],
+		["mock record", {"provider": "mock"}, "치이카와 · 자유 주민"],
+		["live project + task", {"provider": "claude", "projectName": "office", "taskProgress": {"taskTitle": "배정"}}, "치이카와 · office · 배정"],
+		["orca task", {"provider": "orca", "projectName": "Orca", "taskTitle": "리뷰"}, "치이카와 · Orca · 리뷰"],
+		["null title stays unknown", {"provider": "claude", "taskProgress": {"projectName": null, "taskTitle": null}}, "치이카와"]]
+	for item in label_cases:
+		_eq("label " + item[0], AssignmentRules.label("치이카와", item[1]), item[2])

@@ -235,7 +235,7 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 			return
 		world.district_rest.cancel_key(key)
 	world.registry.records[key]["characterName"] = "임시 주민"
-	if lifecycle in ["completed", "failed", "interrupted"] or (world.registry.records[key].get("provider") == "claude" and world.registry.records[key].get("lastEvent") == "session_end"):
+	if lifecycle in ["completed", "failed", "interrupted"] or (world.registry.records[key].get("provider") in ["claude", "codex"] and world.registry.records[key].get("lastEvent") == "session_end"):
 		if orca_residents.has(key):
 			var resident = orca_residents[key]
 			if lifecycle not in ["failed", "interrupted"]:

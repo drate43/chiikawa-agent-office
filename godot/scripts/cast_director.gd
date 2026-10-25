@@ -7,6 +7,7 @@ const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
+const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 var world
 
 
@@ -31,6 +32,9 @@ func spawn_agent(index: int) -> void:
 	name_label.text = String(agent.behavior_profile.display_name)
 	name_label.position = Vector2(-64, -158 if agent.behavior_profile.character_id == "usagi" else -125)
 	name_label.size.x = 128.0
+	# Project/task titles can be long; keep the label one centered line and trim the tail.
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 14)
 	name_label.add_theme_color_override("font_color", Color("#2e4935"))
@@ -71,6 +75,7 @@ func spawn_agent(index: int) -> void:
 	world.agents.append(agent)
 	world.actor_keys.append(world.registry.upsert_mock(index))
 	world.registry.records[world.actor_keys[-1]]["characterName"] = "%s Agent %d" % [name_label.text, index + 1]
+	name_label.text = AssignmentRules.label(name_label.text, {})
 	var controller = BEHAVIOR_CONTROLLER.new()
 	controller.name = "BehaviorController"
 	agent.add_child(controller)

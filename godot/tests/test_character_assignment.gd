@@ -62,7 +62,14 @@ func _run() -> void:
 	third.connected = false
 	third.connectionStatus = "disconnected"
 	world.agent_slots.on_live_session(third.duplicate(true))
+	# Closing behavior: a completed session collects its reward before the character is freed.
+	_expect(world.live_sessions.get(third.key) == 1 and world.controllers[1].agent_activity == "completed", "Completed end skipped the reward closing")
+	for _frame in range(60 * 30):
+		if not world.live_sessions.has(third.key):
+			break
+		await physics_frame
 	_expect(not world.live_sessions.has(third.key) and world.actor_keys[1] == "mock:1", "Confirmed end did not release a free resident: " + str(world.live_sessions) + " actor=" + str(world.actor_keys[1]))
+	_expect(world.agents[1].visible and world.agent_labels[1].text.ends_with("자유 주민"), "Ended character left the map or kept its session label: " + world.agent_labels[1].text)
 	var walk = world.agents[1].sprite.sprite_frames
 	world.agents[1].sprite.sprite_frames = null
 	var fourth := _session("fourth")

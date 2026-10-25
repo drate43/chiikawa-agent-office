@@ -7,34 +7,34 @@ extends Node
 # `live_sessions`/`orca_slots`/`orca_runs`/`orca_connection` stay on the world because camera,
 # social, resident, mock-demo and place modules read them.
 const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
+const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 const BRIDGE_DISCONNECTED_STATUS := "브리지 연결 끊김 · Mock 조작은 계속 가능합니다."
 const ROLE_PREFERENCES_PATH := "res://data/character_role_preferences.json"
 var world: Node2D
 var live_records := {}
 var orca_workers := {}
 var orca_completion_elapsed := {}
+# Ended Live sessions finishing their reward before the character becomes a free villager.
+var live_closing_elapsed := {}
+var role_preferences := {}
 var status_before_bridge_disconnect := ""
 
 
 func available_cast_index(agent_type: String = "") -> int:
-	var preferences: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROLE_PREFERENCES_PATH))
-	var role := agent_type.to_lower()
-	var preferred: Array = []
-	for category in preferences:
-		for keyword in preferences[category].get("keywords", []):
-			if role.contains(String(keyword)):
-				preferred = preferences[category].get("characters", [])
-				break
-		if not preferred.is_empty():
-			break
-	for character_id in preferred:
-		for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size())):
-			if String(world.CHARACTER_CAST[index].profile.character_id) == character_id and cast_index_available(index):
-				return index
+	if role_preferences.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(ROLE_PREFERENCES_PATH))
+		role_preferences = parsed if parsed is Dictionary else {}
+	var cast_ids := []
+	var available := []
 	for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size())):
-		if cast_index_available(index):
-			return index
-	return -1
+		cast_ids.append(String(world.CHARACTER_CAST[index].profile.character_id))
+		available.append(cast_index_available(index))
+	return AssignmentRules.pick_index(cast_ids, available, AssignmentRules.preferred_characters(agent_type, role_preferences))
+
+
+# Name label from the slot's current record: free villager, or project/task of the assigned session.
+func refresh_label(index: int, suffix: String = "") -> void:
+	world.agent_labels[index].text = AssignmentRules.label(String(world.agents[index].behavior_profile.display_name) + suffix, world.registry.records.get(world.actor_keys[index], {}))
 
 
 func cast_index_available(index: int) -> bool:
@@ -88,6 +88,15 @@ func tick_orca_completion(delta: float) -> void:
 			orca_completion_elapsed[key] += delta
 			if orca_completion_elapsed[key] >= 2.5:
 				release_orca_slot(key)
+	for key in live_closing_elapsed.keys():
+		if not world.live_sessions.has(key):
+			live_closing_elapsed.erase(key)
+			continue
+		var live_index: int = world.live_sessions[key]
+		if world.controllers[live_index].behavior_state == "Working" and world.agents[live_index].task_state == "completed":
+			live_closing_elapsed[key] += delta
+			if live_closing_elapsed[key] >= 2.5:
+				release_live_session(key)
 
 
 func on_orca_history(history: Dictionary) -> void:
@@ -109,7 +118,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 		for key in world.orca_slots:
 			var index: int = world.orca_slots[key]
 			world.controllers[index].clear_assignment()
-			world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+			refresh_label(index)
 		for key in world.resident_manager.orca_residents:
 			if not orca_workers.has(key):
 				continue
@@ -216,7 +225,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 					continue
 			if world.orca_slots.has(key):
 				var index: int = world.orca_slots[key]
-				world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+				refresh_label(index)
 				if lifecycle == "completed" and previous.get("lifecycle") != "completed":
 					world.social_director.social_success_pending[String(run.get("id", ""))] = true
 					if world.social_director.social_scene.get("run_id", "") == String(run.get("id", "")):
@@ -291,7 +300,7 @@ func assign_orca_slot(key: String, index: int, activity: String) -> void:
 	world.controllers[index].clear_assignment()
 	world.agents[index].controlled = false
 	world.registry.records[key]["characterName"] = String(world.agents[index].behavior_profile.display_name)
-	world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+	refresh_label(index)
 	world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
 
 
@@ -310,7 +319,7 @@ func release_orca_slot(key: String) -> void:
 	orca_completion_elapsed.erase(key)
 	world.controllers[index].clear_assignment()
 	world.actor_keys[index] = world.registry.upsert_mock(index)
-	world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+	refresh_label(index)
 	world.agents[index].controlled = index == 0
 	world.cast.assign_agent_state(index, "idle")
 
@@ -326,16 +335,21 @@ func on_live_session(session: Dictionary) -> void:
 		var previous_sequence := int(live_records[key].get("eventSequence", 0))
 		if sequence < previous_sequence or (sequence == previous_sequence and world.registry.status(key) != "disconnected"):
 			return
-	# Claude hooks provide the child identity; never join it to an Orca dispatch.
-	var is_child: bool = session.get("provider") == "claude" and not String(session.get("agentId", "")).strip_edges().is_empty() and not String(session.get("parentAgentId", "")).strip_edges().is_empty()
+	# Claude hooks (or a Codex thread with a confirmed parent) provide the child identity; never join it to an Orca dispatch.
+	var is_child: bool = session.get("provider") in ["claude", "codex"] and not String(session.get("agentId", "")).strip_edges().is_empty() and not String(session.get("parentAgentId", "")).strip_edges().is_empty()
 	if is_child:
 		session = session.duplicate(true)
 		session["worldRole"] = "cast_child" if world.live_sessions.has(key) else "resident"
 	world.registry.upsert_live(session)
 	var ended: bool = session.get("lastEvent") == "session_end"
 	if ended:
+		var completed: bool = live_records.get(key, {}).get("lifecycle") == "completed" or session.get("taskProgress", {}).get("lifecycle") == "completed"
 		live_records[key] = session
-		if world.live_sessions.has(key):
+		if world.live_sessions.has(key) and completed:
+			# Closing behavior: collect the reward first; tick_orca_completion then frees the character.
+			live_closing_elapsed[key] = 0.0
+			world.cast.assign_agent_state(world.live_sessions[key], "completed")
+		elif world.live_sessions.has(key):
 			release_live_session(key)
 		elif is_child and world.resident_manager.orca_residents.has(key):
 			world.resident_manager.update_orca_resident(key, String(session.get("lifecycle", "running")), String(session.get("currentActivity", "unknown")))
@@ -386,7 +400,7 @@ func on_live_session(session: Dictionary) -> void:
 		if world.live_sessions.has(key):
 			var ended_index: int = world.live_sessions[key]
 			world.controllers[ended_index].clear_assignment()
-			world.agent_labels[ended_index].text = "Agent %d [Live 연결 끊김]" % (ended_index + 1)
+			refresh_label(ended_index, " · Live 연결 끊김")
 		refresh_live_list()
 		world.overview.refresh_monitor()
 		return
@@ -422,11 +436,12 @@ func on_live_session(session: Dictionary) -> void:
 		world.controllers[index].clear_assignment()
 		world.agents[index].controlled = false
 		world.registry.records[key]["characterName"] = "%s Agent %d" % [world.agents[index].behavior_profile.display_name, index + 1]
+		refresh_label(index)
 	var state := String(session.get("state", "idle"))
 	if not world.STATE_ZONES.has(state) or state == "unknown":
 		world.overview.refresh_monitor()
 		return
-	world.agent_labels[index].text = "%s Live %s" % [world.agents[index].behavior_profile.display_name, state]
+	refresh_label(index, " · Live %s" % state)
 	if failed_now:
 		world.controllers[index].play_alert()
 	world.controllers[index].request_activity(state, not failed_now and world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
@@ -455,7 +470,7 @@ func on_bridge_connection(connected: bool) -> void:
 		for key in world.orca_slots:
 			var orca_index: int = world.orca_slots[key]
 			world.controllers[orca_index].clear_assignment()
-			world.agent_labels[orca_index].text = String(world.agents[orca_index].behavior_profile.display_name)
+			refresh_label(orca_index)
 		for key in world.resident_manager.orca_residents:
 			world.house_interior.exit(key)
 			world.resident_manager.orca_residents[key].passage_paused = true
@@ -466,11 +481,14 @@ func on_bridge_connection(connected: bool) -> void:
 		world.monitor_panel.set_orca_runs(world.orca_runs, world.orca_connection)
 		for key in live_records:
 			world.registry.mark_disconnected(key)
+		# The end was already confirmed; an outage only cuts the reward short.
+		for key in live_closing_elapsed.keys():
+			release_live_session(key)
 		for key in world.live_sessions:
 			var index: int = world.live_sessions[key]
 			world.registry.mark_disconnected(key)
 			world.controllers[index].clear_assignment()
-			world.agent_labels[index].text = "Agent %d [Live 연결 끊김]" % (index + 1)
+			refresh_label(index, " · Live 연결 끊김")
 		world.status_label.text = BRIDGE_DISCONNECTED_STATUS
 	refresh_live_list()
 	world.overview.refresh_monitor()
@@ -482,10 +500,10 @@ func on_live_snapshot(active_keys: Array) -> void:
 			world.registry.mark_disconnected(key)
 			world.resident_manager.disconnect_live_resident(key)
 	for key in world.live_sessions.keys():
-		if not active_keys.has(key):
+		if not active_keys.has(key) and not live_closing_elapsed.has(key):
 			var index: int = world.live_sessions[key]
 			world.controllers[index].clear_assignment()
-			world.agent_labels[index].text = "Agent %d [Live 연결 끊김]" % (index + 1)
+			refresh_label(index, " · Live 연결 끊김")
 	refresh_live_list()
 	world.overview.refresh_monitor()
 
@@ -516,6 +534,6 @@ func release_live_session(key: String) -> void:
 	if world.monitor_panel != null and world.monitor_panel.selected_key == key:
 		world.monitor_panel.selected_key = "mock:%d" % index
 	world.actor_keys[index] = world.registry.upsert_mock(index)
-	world.agent_labels[index].text = "Agent %d [Mock]" % (index + 1)
+	refresh_label(index)
 	world.agents[index].controlled = index == 0
 	world.cast.assign_agent_state(index, "idle")
