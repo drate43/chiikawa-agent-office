@@ -67,6 +67,8 @@ godot --path ./godot --scene res://assets/candidates/chiikawa/preview.tscn
 
 정면 `grass_pull_S`가 캐릭터 프로필·행동 매니페스트·SpriteFrames에 모두 등록된 경우에는 잡초 지점에서 정면으로 돌아서 해당 키포즈와 캐릭터별 Godot 당기기 모션을 재생합니다. 정면 잡초의 표시 위치는 `village_world.gd`에서 행동 지점 앞에 맞추고, `interaction_object.gd`에서 작업 종료 시 원래 위치로 복원합니다. 등록되지 않은 캐릭터는 기존 후면 `grass_pull_N` 경로를 사용합니다. 현재 정면 재생 후보는 하치와레 한 명이며, 치이카와와 우사기의 정면 PNG는 신체 구조·소품 문제로 런타임에 연결하지 않았습니다. 세 파일의 발견·검수 결과는 각 캐릭터의 `generation_report.md`에 있습니다.
 
+행동 클립 계약 연결: `action.schema.json`을 따르는 캐릭터별 클립은 인덱스 파일에 등록하는 것만으로 `mock_agent.gd`가 재생하며, 없으면 위의 기존 임시 연출을 씁니다. 형식·명령은 [D6B_ACTION_CLIPS.md](D6B_ACTION_CLIPS.md)가 원본입니다. 이미지 생성 결과의 배경 제거·정렬은 같은 문서의 `postprocess_generated.gd`가 맡습니다.
+
 ## Character Action Expansion v1.1
 
 월드의 캐릭터 등록 원본은 `godot/scripts/village_world.gd`의 `CHARACTER_CAST`입니다. 캐릭터별 매니페스트·프로필·걷기 리소스·속도를 함께 보관하며, `godot/tests/test_character_cast.gd`가 ID 중복, 리소스 대응, 런타임 8방향 프레임을 검사합니다. 추가 캐릭터는 승인된 외형과 검수 근거를 확보한 뒤 이 등록에 넣습니다.

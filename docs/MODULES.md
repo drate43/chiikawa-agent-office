@@ -30,6 +30,7 @@
 | `village_minimap.gd` | 미니맵 그리기 | CanvasLayer 자식, 자체 `_process` |
 | `village_day_night.gd` | 게임 시간 낮·밤 색 | 자식 Node, `configure()` |
 | `village_movement_dust.gd`, `village_art.gd` | 이동 먼지, 지형 그림 | 자식 노드 |
+| `action_clips.gd` | 계약 행동 클립 조회(캐릭터별 인덱스 → SpriteFrames, 행동·반응 → 클립 이름). 월드 모듈이 아니라 `mock_agent.gd`가 쓰는 RefCounted이며 사용법은 [D6B_ACTION_CLIPS.md](D6B_ACTION_CLIPS.md) | `mock_agent.gd._ready()`가 `ActionClips.new(character_id)` 생성 |
 | `agent_registry.gd`, `behavior_controller.gd`, `temporary_resident.gd`, `agent_monitor_panel.gd`, `live_agent_bridge.gd` | 기록 저장, 캐릭터 행동, 임시 주민 액터, 모니터 UI, Bridge 연결 | 기존 단위 |
 
 ## 다음 분리 후보
