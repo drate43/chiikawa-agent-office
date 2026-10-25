@@ -73,7 +73,7 @@ func _run() -> void:
 	world.assign_agent_state(0, "unknown")
 	world.agents[0]._arrive()
 	await create_timer(0.35).timeout
-	if previous.food_visible or previous.animation_state != "idle" or world.controllers[0].current_action_type != "resting":
+	if previous.food_visible or previous.animation_state != "idle" or world.controllers[0].current_action_type != "idle":
 		_fail("Unknown activity showed food or began a work action")
 		return
 	world.controllers[0].dwell_remaining = 0.0

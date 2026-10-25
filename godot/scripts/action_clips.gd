@@ -28,7 +28,7 @@ const BEHAVIOR_CANON := {
 # BehaviorController's action types that differ from the catalog behavior id.
 const ACTION_TYPE_BEHAVIOR := {"exam": "qualification_exam"}
 # Actor reaction kinds that stand for a catalog activity.
-const REACTION_ACTIVITY := {"startled": "failed", "test_passed": "test_passed", "test_failed": "test_failed"}
+const REACTION_ACTIVITY := {"approval_wait": "waiting_approval", "startled": "failed", "test_passed": "test_passed", "test_failed": "test_failed"}
 
 var frames := SpriteFrames.new()
 var by_behavior := {} # behavior -> {direction: animation}

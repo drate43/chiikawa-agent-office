@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "action_id": "waiting",
+  "behavior": "waiting",
+  "directions": ["S"],
+  "frames_per_direction": 2,
+  "fps": 8,
+  "frame_size": 128,
+  "foot_pivot": [64, 114],
+  "loop_policy": "loop",
+  "minimum_duration": 2.5,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "sheet_path": "sheet.png"
+}

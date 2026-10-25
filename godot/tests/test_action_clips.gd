@@ -5,6 +5,7 @@ extends SceneTree
 const ActionClips := preload("res://scripts/action_clips.gd")
 const BehaviorController := preload("res://scripts/behavior_controller.gd")
 const FIXTURE_ROOT := "res://tests/fixtures/action_clips/"
+const ACTIVITY_ROOT := "res://tests/fixtures/action_clips/activity_clips/"
 const FAKE_POINT := "extends Node2D\nsignal action_marker(interaction_id, marker)\nvar interaction_id := 'fake'\nvar animation_state := 'working'\nvar kind := 'Target'\nvar motion_phase := 0.0\n"
 
 
@@ -16,6 +17,8 @@ func _run() -> void:
 	var problem := _check_catalog_copy()
 	if problem.is_empty():
 		problem = await _check_clips()
+	if problem.is_empty():
+		problem = await _check_activity_clips()
 	ActionClips.set_roots(["res://assets/generated/", "res://assets/candidates/"])
 	if problem.is_empty():
 		print("ACTION CLIPS PASS")
@@ -123,4 +126,62 @@ func _check_clips() -> String:
 	await physics_frame
 	if String(present.sprite.animation).begins_with("clip_") or present.reaction_clip != "":
 		return "clear_reaction left the clip playing"
+	return ""
+
+
+# waiting (approval wait at the board), eating (idle with food) and idle (unknown) each get their own clip, else today's resting motion.
+func _check_activity_clips() -> String:
+	var present := _spawn([ACTIVITY_ROOT])
+	var absent := _spawn([])
+	if present.clips.by_behavior.keys().size() != 3:
+		return "Activity fixture did not load its three clips"
+	# The controller maps these activities to their own catalog behaviors.
+	for pair in [["waiting_approval", "waiting"], ["unknown", "idle"], ["idle", "resting"]]:
+		if BehaviorController.ACTIVITY_ACTIONS[pair[0]] != pair[1]:
+			return "ACTIVITY_ACTIONS[%s] is not %s" % pair
+	# waiting: the approval_wait reaction plays the clip and clears with the reaction.
+	absent.show_reaction("approval_wait")
+	if absent.reaction_clip != "":
+		return "approval_wait started a clip without one"
+	present.facing = "E" # the fixture only has S; other directions fall back to the front clip
+	present.show_reaction("approval_wait")
+	await physics_frame
+	await physics_frame
+	if present.reaction_clip != "clip_waiting_S" or present.sprite.animation != "clip_waiting_S":
+		return "approval_wait did not play the waiting clip: " + str(present.sprite.animation)
+	present.clear_reaction()
+	# eating: an idle rest spot with food binds the eating type; it plays its clip, and resting still stands in for it.
+	if present.action_animation_for("eating", "S") != "clip_eating_S" or absent.action_animation_for("eating", "S").begins_with("clip_"):
+		return "eating lookup wrong"
+	var controller := BehaviorController.new()
+	root.add_child(controller)
+	controller.setup(0, present)
+	var point := Node2D.new()
+	var script := GDScript.new()
+	script.source_code = FAKE_POINT + "var food_visible := true\n"
+	script.reload()
+	point.set_script(script)
+	present.add_child(point)
+	controller.action_point = point
+	present.task_state = "idle"
+	present.bind_action_point(point, "eating")
+	present.facing = "S"
+	await physics_frame
+	await physics_frame
+	if present.sprite.animation != "clip_eating_S":
+		return "Idle with food did not play the eating clip: " + str(present.sprite.animation)
+	present.bind_action_point(point, "resting")
+	if present.action_animation_for("resting", "S") != "clip_eating_S":
+		return "Same-activity fallback between resting and eating changed"
+	present.bind_action_point(null)
+	# idle (unknown): own clip when present, today's idle animation otherwise.
+	for agent in [present, absent]:
+		agent.task_state = "unknown"
+		agent.facing = "S"
+	await physics_frame
+	await physics_frame
+	if present.sprite.animation != "clip_idle_S":
+		return "unknown did not play the idle clip: " + str(present.sprite.animation)
+	if String(absent.sprite.animation).begins_with("clip_") or absent.sprite.animation != "idle_S":
+		return "unknown without a clip changed: " + str(absent.sprite.animation)
 	return ""

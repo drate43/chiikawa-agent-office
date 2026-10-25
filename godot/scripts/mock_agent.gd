@@ -295,6 +295,14 @@ func _physics_process(delta: float) -> void:
 			sprite.position = _base_sprite_position()
 			sprite.scale = _base_sprite_scale()
 			sprite.rotation = 0.0
+		elif task_state == "unknown" and not clips.animation_for("idle", facing).is_empty():
+			_stop_action_motion()
+			var neutral_clip: String = clips.animation_for("idle", facing)
+			if sprite.animation != neutral_clip or (not sprite.is_playing() and sprite.sprite_frames.get_animation_loop(neutral_clip)):
+				sprite.play(neutral_clip)
+			sprite.position = _base_sprite_position()
+			sprite.scale = _base_sprite_scale()
+			sprite.rotation = 0.0
 		elif task_state == "coding" and clips.animation_for("grass_pull", facing).is_empty() and active_action_point != null and active_action_point.kind == "Weed" and active_action_point.animation_state == "working" and facing == "N":
 			_stop_action_motion()
 			_play_grass_pull_preview()

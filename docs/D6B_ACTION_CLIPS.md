@@ -16,7 +16,7 @@
 
 ## 재생 규칙
 
-- 선택: 활동 → 행동은 `behavior_controller.gd`의 `ACTIVITY_ACTIONS`가 정하고(`exam`은 카탈로그의 `qualification_exam`), 같은 활동의 다른 behavior(idle의 `resting`·`eating`)는 서로 대신합니다. 활동·behavior 대응은 `scripts/action_clips.gd`의 `BEHAVIOR_ACTIVITY`(카탈로그 런타임 사본)입니다. `contracts/`는 `res://` 밖이라 실행 중 읽을 수 없어 `frame_geometry.gd`와 같은 방식으로 사본을 두며, `test_action_clips.gd`가 카탈로그와 같은지 검사합니다. 카탈로그의 활동·behavior를 바꾸면 이 사본도 함께 바꿉니다.
+- 선택: 활동 → 행동은 `behavior_controller.gd`의 `ACTIVITY_ACTIONS`가 정하고(`exam`은 카탈로그의 `qualification_exam`), `waiting_approval`은 `waiting`, `unknown`은 `idle`, 음식이 있는 휴식 지점의 idle은 `eating`, 그 밖의 idle은 `resting`을 찾습니다. 같은 활동의 다른 behavior(idle의 `resting`·`eating`)는 서로 대신하고, 클립이 없으면 기존 resting 플레이스홀더 모션을 그대로 씁니다. `waiting`은 `approval_wait` 반응(`REACTION_ACTIVITY`)으로, `idle`은 `unknown` 상태의 정지 자세로 재생하며 이 둘은 `minimum_duration` 대기를 적용하지 않습니다. 활동·behavior 대응은 `scripts/action_clips.gd`의 `BEHAVIOR_ACTIVITY`(카탈로그 런타임 사본)입니다. `contracts/`는 `res://` 밖이라 실행 중 읽을 수 없어 `frame_geometry.gd`와 같은 방식으로 사본을 두며, `test_action_clips.gd`가 카탈로그와 같은지 검사합니다. 카탈로그의 활동·behavior를 바꾸면 이 사본도 함께 바꿉니다.
 - 반응: 작업 실패 `startled` → `surprised`, 확인된 테스트 `test_passed` → `celebrating`, `test_failed` → `disappointed`. `show_reaction`/`clear_reaction`에 붙어 있어 반응 시간이 지나면 기존대로 해제됩니다.
 - 방향: 요청한 방향의 클립이 있으면 그것, 없으면 정면(S) 클립, 그 밖은 추측하지 않고 기존 연출입니다. `mirrored_from` 방향은 로드할 때 원본 방향 프레임을 좌우 반전해 별도 애니메이션(`clip_<behavior>_<DIR>`)으로 만듭니다.
 - `loop_policy`: `loop`는 반복, `once`·`hold_last`는 한 번 재생하고 마지막 프레임에 머뭅니다(다음 방문 때 처음부터). `once`가 끝난 뒤 자동으로 idle로 돌아가는 동작은 아직 없습니다.

@@ -16,7 +16,7 @@ const ACTIVITY_ACTIONS := {
 	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
 	"reviewing": "studying", "testing": "exam", "debugging": "hunting",
 	"completed": "receive_reward", "idle": "resting",
-	"waiting_approval": "resting", "unknown": "resting",
+	"waiting_approval": "waiting", "unknown": "idle", # their own catalog behaviors for clip lookup; motion stays the resting placeholder
 }
 
 var agent_activity := "idle"
@@ -192,6 +192,9 @@ func _start_work() -> void:
 			var action_speed: float = float(actor.behavior_profile.animation_speed) if actor.behavior_profile != null else 1.0
 			if actor.task_state == "idle":
 				start_idle_rest(action_point, agent_index)
+				if action_point.food_visible: # eating clip lookup; same-activity resting clip still stands in
+					current_action_type = "eating"
+					actor.active_action_type = "eating"
 				idle_meal_started = true
 			else:
 				action_point.start_work(agent_index, action_speed)
