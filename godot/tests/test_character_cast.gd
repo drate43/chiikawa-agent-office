@@ -39,7 +39,7 @@ func _run() -> void:
 		var visible_rect := idle_front.get_image().get_used_rect()
 		var sprite: AnimatedSprite2D = world.agents[index].sprite
 		visible_widths.append(float(visible_rect.size.x) * sprite.scale.x)
-		visible_heights[character_id] = float(visible_rect.size.y) * sprite.scale.y
+		visible_heights[character_id] = float(FrameGeometry.body_height(idle_front.get_image())) * sprite.scale.y
 		foot_positions.append(sprite.position.y + (float(visible_rect.end.y) - idle_front.get_height() / 2.0) * sprite.scale.y)
 		for direction in DIRECTIONS:
 			var animation: String = "idle_" + direction
@@ -63,9 +63,8 @@ func _run() -> void:
 	if not failure.is_empty():
 		_fail(failure)
 		return
-	# Sizes are matched by body height (agreed 2026-10-25), not width: Chiikawa is rounder by design.
-	# Usagi is excluded because its long ears dominate the visible height.
-	if absf(visible_heights.chiikawa - visible_heights.hachiware) / visible_heights.hachiware > 0.05:
+	# Sizes are matched by front body height with ears excluded (agreed 2026-10-25), not width: Chiikawa is rounder by design.
+	if visible_heights.values().max() - visible_heights.values().min() > 1.5:
 		_fail("Visible front body heights drifted: " + str(visible_heights))
 		return
 	for index in range(world.CHARACTER_CAST.size()):

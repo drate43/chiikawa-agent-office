@@ -47,4 +47,4 @@
 
 ## 크기 기준
 
-모든 캐릭터는 같은 몸 높이로 표시합니다(2026-10-25 결정). 정면 정지 자세의 실제 높이를 재서 `FrameGeometry.TARGET_BODY_HEIGHT`(85px)에 자동으로 맞추므로, 그림을 새로 넣어도 크기 숫자를 고칠 필요가 없습니다. 원본은 `godot/scripts/frame_geometry.gd`의 `fit_scale`이고, 귀처럼 몸이 아닌 부분이 높이를 크게 만드는 캐릭터만 `CHARACTER_CAST`의 `display_scale`로 직접 지정합니다(현재 우사기 1.1). 발 위치는 배율에 맞춰 자동 보정됩니다.
+모든 캐릭터는 귀를 뺀 같은 몸 높이로 표시합니다(2026-10-25 결정). 정면 정지 자세에서 불투명한 폭이 최대 폭의 절반을 처음 넘는 줄을 몸 꼭대기로 보고(귀처럼 가는 부분 제외), 그 몸 높이를 `FrameGeometry.TARGET_BODY_HEIGHT`(77px, 하치와레 기준)에 자동으로 맞춥니다. 그림을 새로 넣어도 숫자를 고칠 필요가 없습니다. 원본은 `godot/scripts/frame_geometry.gd`의 `body_height`·`fit_scale`이며, 필요하면 `CHARACTER_CAST`의 `display_scale`로 덮어쓸 수 있습니다. 발 위치는 배율에 맞춰 자동 보정됩니다.

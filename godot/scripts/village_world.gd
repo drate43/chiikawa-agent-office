@@ -4,10 +4,10 @@ const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const CHARACTER_CAST := [
 	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0},
-	# Size: each character is auto-fitted to FrameGeometry.TARGET_BODY_HEIGHT from its standing front; an explicit
-	# "display_scale" overrides it (Usagi: long ears would otherwise shrink the body). Feet stay on the pivot.
+	# Size: each character's standing front body (ears excluded) is auto-fitted to FrameGeometry.TARGET_BODY_HEIGHT;
+	# an optional "display_scale" overrides it. Feet stay on the pivot.
 	{"manifest": preload("res://assets/candidates/hachiware_actions_v2/action_manifest.tres"), "profile": preload("res://assets/candidates/hachiware_actions_v2/behavior_profile.tres"), "walk": preload("res://assets/candidates/hachiware_actions_v2/walk_placeholder.res"), "speed": 125.0},
-	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_walk_runtime/walk.res"), "speed": 155.0, "display_scale": 1.1},
+	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_walk_runtime/walk.res"), "speed": 155.0},
 ]
 const LIVE_BRIDGE := preload("res://scripts/live_agent_bridge.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
