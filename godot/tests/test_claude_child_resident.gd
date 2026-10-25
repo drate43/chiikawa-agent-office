@@ -29,12 +29,16 @@ func _run() -> void:
 	for _frame in range(12):
 		await physics_frame
 	var parent := _session("fixture_parent")
+	var filler_a := _session("fixture_filler_a")
+	var filler_b := _session("fixture_filler_b")
 	var child := _session("fixture_parent:fixture_child", "fixture_child", "fixture_parent")
 	var key: String = child.key
 	world.agent_slots.on_live_session(parent.duplicate(true))
 	var parent_slot: int = world.live_sessions[parent.key]
+	world.agent_slots.on_live_session(filler_a.duplicate(true))
+	world.agent_slots.on_live_session(filler_b.duplicate(true))
 	world.agent_slots.on_live_session(child.duplicate(true))
-	_expect(world.live_sessions.size() == 1 and not world.live_sessions.has(key), "Child consumed a canon slot")
+	_expect(world.live_sessions.size() == 3 and not world.live_sessions.has(key), "Full cast assigned a child")
 	_expect(world.agents.size() == 3 and world.controllers.size() == 3, "Child expanded canon actors")
 	_expect(world.resident_manager.orca_residents.has(key), "Child did not enter the temporary resident system")
 	if not world.resident_manager.orca_residents.has(key):
@@ -78,6 +82,12 @@ func _run() -> void:
 	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(not resident.strolling and resident.zone_name == "hamlet" and resident.status_label.text.contains("조치 필요"), "Approval did not stop work/stroll")
 	# Late relationship metadata releases a previously assigned child slot.
+	filler_b.eventSequence = 2
+	filler_b.lastEvent = "session_end"
+	filler_b.lifecycle = "disconnected"
+	filler_b.connected = false
+	filler_b.connectionStatus = "disconnected"
+	world.agent_slots.on_live_session(filler_b.duplicate(true))
 	var late := _session("fixture_late")
 	world.agent_slots.on_live_session(late.duplicate(true))
 	_expect(world.live_sessions.has(late.key), "Ordinary Claude session did not get a canon slot")
@@ -85,7 +95,10 @@ func _run() -> void:
 	late.agentId = "fixture_late_child"
 	late.parentAgentId = "fixture_parent"
 	world.agent_slots.on_live_session(late.duplicate(true))
-	_expect(not world.live_sessions.has(late.key) and world.resident_manager.orca_residents.has(late.key) and world.live_sessions[parent.key] == parent_slot, "Late metadata moved parent or retained child slot")
+	_expect(world.live_sessions.has(late.key) and world.registry.records[late.key].parentAgentId == "fixture_parent", "Late metadata moved an active child")
+	var later_main := _session("fixture_later_main")
+	world.agent_slots.on_live_session(later_main.duplicate(true))
+	_expect(not world.live_sessions.has(late.key) and world.resident_manager.orca_residents.has(late.key) and world.live_sessions[parent.key] == parent_slot, "New main did not preempt late child")
 	_expect(world.resident_manager.orca_residents[late.key].placement_index != resident.placement_index, "Two children overlap their placement")
 	# A same-provider Orca record stays independent and cannot suppress a Claude child.
 	var run := {"id": "fixture_orca_run", "workers": [
@@ -104,6 +117,8 @@ func _run() -> void:
 	mode.select(0)
 	mode.item_selected.emit(0)
 	world.agent_slots.on_live_session(parent.duplicate(true))
+	world.agent_slots.on_live_session(filler_a.duplicate(true))
+	world.agent_slots.on_live_session(later_main.duplicate(true))
 	world.agent_slots.on_live_session(child.duplicate(true))
 	world.agent_slots.on_live_session(sibling.duplicate(true))
 	_expect(world.resident_manager.orca_residents.has(key) and world.live_sessions.has(parent.key), "Live mode did not restore parent and child")

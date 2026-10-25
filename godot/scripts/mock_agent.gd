@@ -229,7 +229,8 @@ func _physics_process(delta: float) -> void:
 			break
 
 	var ground_before := global_position
-	move_and_slide()
+	if velocity != Vector2.ZERO:
+		move_and_slide()
 	ground_motion.emit(self, ground_before, global_position, delta)
 	if route_index < route.size() and manual_direction == Vector2.ZERO:
 		var waypoint: Vector2 = route[route_index]

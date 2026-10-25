@@ -195,7 +195,12 @@ func _run() -> void:
 	world.live_mode = 0
 	var parent := {"dispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var child := {"dispatchId": "ctx_npc_child", "parentDispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
-	world.agent_slots.on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
+	var cast_main := {"dispatchId": "ctx_npc_main", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
+	world.agent_slots.on_orca_snapshot([{"id": "run_npc", "workers": [parent, child, cast_main]}], "connected")
+	var idle_session := {"key": "codex:npc_idle", "provider": "codex", "sessionId": "npc_idle",
+		"state": "idle", "currentActivity": "idle", "lastEvent": "session_idle", "lifecycle": "waiting",
+		"connected": true, "connectionStatus": "connected", "eventSequence": 1}
+	world.agent_slots.on_live_session(idle_session)
 	world.resident_manager.end_resident_greeting()
 	var resident = world.resident_manager.orca_residents["orca:ctx_npc_child"]
 	var route_before: PackedVector2Array = resident.route.duplicate()
@@ -204,10 +209,6 @@ func _run() -> void:
 	world.guest_visitors.tick_momonga_encounter(0.0)
 	_check(world.guest_visitors.momonga_encounter.is_empty(), "Orca unknown does not establish Idle")
 	# A distinct, explicit provider Idle occupies the next real character slot.
-	var idle_session := {"key": "codex:npc_idle", "provider": "codex", "sessionId": "npc_idle",
-		"state": "idle", "currentActivity": "idle", "lastEvent": "session_idle", "lifecycle": "waiting",
-		"connected": true, "connectionStatus": "connected", "eventSequence": 1}
-	world.agent_slots.on_live_session(idle_session)
 	var idle_index: int = world.live_sessions[idle_session.key]
 	world.controllers[idle_index].clear_assignment()
 	world.controllers[idle_index].agent_activity = "idle"

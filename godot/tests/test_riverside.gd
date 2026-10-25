@@ -154,7 +154,8 @@ func _run() -> void:
 			sequence += 1
 			_check(world.riverside.visit.is_empty() and world.riverside.water_phase == 0.0, "matrix releases/clears prop " + phase + event)
 	var child := {"dispatchId": "river-child", "parentDispatchId": "river-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
-	var run := {"id": "river-run", "workers": [{"dispatchId": "river-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
+	var run := {"id": "river-run", "workers": [{"dispatchId": "river-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child,
+		{"dispatchId": "river-main-extra", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}]}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:river-child"
 	var resident = world.resident_manager.orca_residents[key]
@@ -185,6 +186,8 @@ func _run() -> void:
 	child.workerState = "completed"
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	_check(world.riverside.visit.is_empty(), "terminal releases before departure")
+	run.workers.pop_back()
+	world.agent_slots.release_orca_slot("orca:river-main-extra")
 	# Automatic selection and two eligible main actors share the same reservation.
 	world.agent_slots.on_live_session(_session(sequence))
 	var other := _session(1)

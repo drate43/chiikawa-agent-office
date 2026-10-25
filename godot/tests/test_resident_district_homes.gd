@@ -9,7 +9,8 @@ var run := {"id": "task73_fixture", "workers": [
 	{"dispatchId": "child73a", "parentDispatchId": "parent73", "workerState": "ready", "activity": "unknown"},
 	{"dispatchId": "child73b", "parentDispatchId": "parent73", "workerState": "ready", "activity": "unknown"},
 	{"dispatchId": "child73c", "parentDispatchId": "parent73", "workerState": "ready", "activity": "unknown"},
-	{"dispatchId": "unconfirmed73", "parentDispatchId": "absent", "sessionId": "parent73", "workerState": "ready"}]}
+	{"dispatchId": "unconfirmed73", "parentDispatchId": "absent", "sessionId": "parent73", "workerState": "ready"},
+	{"dispatchId": "main73", "workerState": "ready", "activity": "unknown"}]}
 const A := "orca:child73a"
 const B := "orca:child73b"
 const C := "orca:child73c"

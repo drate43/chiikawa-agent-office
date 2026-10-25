@@ -8,11 +8,73 @@ extends Node
 # social, resident, mock-demo and place modules read them.
 const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const BRIDGE_DISCONNECTED_STATUS := "브리지 연결 끊김 · Mock 조작은 계속 가능합니다."
+const ROLE_PREFERENCES_PATH := "res://data/character_role_preferences.json"
 var world: Node2D
 var live_records := {}
 var orca_workers := {}
 var orca_completion_elapsed := {}
 var status_before_bridge_disconnect := ""
+
+
+func available_cast_index(agent_type: String = "") -> int:
+	var preferences: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROLE_PREFERENCES_PATH))
+	var role := agent_type.to_lower()
+	var preferred: Array = []
+	for category in preferences:
+		for keyword in preferences[category].get("keywords", []):
+			if role.contains(String(keyword)):
+				preferred = preferences[category].get("characters", [])
+				break
+		if not preferred.is_empty():
+			break
+	for character_id in preferred:
+		for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size())):
+			if String(world.CHARACTER_CAST[index].profile.character_id) == character_id and cast_index_available(index):
+				return index
+	for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size())):
+		if cast_index_available(index):
+			return index
+	return -1
+
+
+func cast_index_available(index: int) -> bool:
+	if world.live_sessions.values().has(index) or world.orca_slots.values().has(index):
+		return false
+	var walk = world.CHARACTER_CAST[index].get("walk")
+	var actor_walk = world.agents[index].sprite.sprite_frames
+	return walk is SpriteFrames and actor_walk is SpriteFrames and walk.has_animation("walk_S") and walk.get_frame_count("walk_S") > 0 and walk.get_frame_texture("walk_S", 0) != null and actor_walk.has_animation("walk_S") and actor_walk.get_frame_count("walk_S") > 0
+
+
+func make_room_for_main() -> int:
+	for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size()) - 1, -1, -1):
+		for key in world.orca_slots.keys():
+			if world.orca_slots[key] == index and not String(world.registry.records.get(key, {}).get("parentAgentId", "")).is_empty():
+				var position: Vector2 = world.agents[index].position
+				release_orca_slot(key)
+				world.registry.records[key]["worldRole"] = "resident"
+				world.resident_manager.update_orca_resident(key, String(world.registry.records[key].get("lifecycle", "running")), String(world.registry.records[key].get("currentActivity", "unknown")))
+				preserve_resident_position(key, position)
+				return index
+		for key in world.live_sessions.keys():
+			if world.live_sessions[key] == index and not String(live_records.get(key, {}).get("parentAgentId", "")).is_empty():
+				var position: Vector2 = world.agents[index].position
+				release_live_session(key)
+				world.registry.records[key]["worldRole"] = "resident"
+				world.resident_manager.update_orca_resident(key, String(world.registry.records[key].get("lifecycle", "running")), String(world.registry.records[key].get("currentActivity", "unknown")))
+				preserve_resident_position(key, position)
+				return index
+	return -1
+
+
+func preserve_resident_position(key: String, position: Vector2) -> void:
+	if not world.resident_manager.orca_residents.has(key):
+		return
+	var resident = world.resident_manager.orca_residents[key]
+	resident.position = position
+	var route: PackedVector2Array = world.resident_manager.resident_passage(position, false)
+	if not route.is_empty():
+		resident.passage_route = route
+		resident.passage_phase = "arriving"
 
 
 func tick_orca_completion(delta: float) -> void:
@@ -75,7 +137,14 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 		for item in run_workers:
 			if typeof(item) == TYPE_DICTIONARY:
 				run_worker_ids[String(item.get("dispatchId", ""))] = true
-		for worker in run_workers:
+		var ordered_workers := []
+		for item in run_workers:
+			if typeof(item) == TYPE_DICTIONARY and (typeof(item.get("parentDispatchId")) != TYPE_STRING or not run_worker_ids.has(item.get("parentDispatchId"))):
+				ordered_workers.append(item)
+		for item in run_workers:
+			if typeof(item) == TYPE_DICTIONARY and typeof(item.get("parentDispatchId")) == TYPE_STRING and run_worker_ids.has(item.get("parentDispatchId")):
+				ordered_workers.append(item)
+		for worker in ordered_workers:
 			if typeof(worker) != TYPE_DICTIONARY:
 				continue
 			var dispatch_id := String(worker.get("dispatchId", ""))
@@ -103,10 +172,10 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			var task_id := String(worker.get("taskId", ""))
 			var parent_id := String(worker.get("parentDispatchId")) if typeof(worker.get("parentDispatchId")) == TYPE_STRING else ""
 			var run_id := String(run.get("id", ""))
-			var confirmed_child: bool = not run_id.is_empty() and not parent_id.is_empty() and parent_id != dispatch_id and (run_worker_ids.has(parent_id) or (previous.get("worldRole") == "resident" and previous.get("runId") == run_id and previous.get("parentAgentId") == parent_id))
+			var confirmed_child: bool = not run_id.is_empty() and not parent_id.is_empty() and parent_id != dispatch_id and (run_worker_ids.has(parent_id) or (previous.get("runId") == run_id and previous.get("parentAgentId") == parent_id))
 			var session := {"key": key, "provider": "orca", "sessionId": dispatch_id,
 				"agentId": dispatch_id, "parentAgentId": parent_id if confirmed_child else "",
-				"worldRole": "resident" if confirmed_child else "worker",
+				"worldRole": "cast_child" if confirmed_child and world.orca_slots.has(key) else "resident" if confirmed_child else "worker",
 				"projectName": "Orca", "taskTitle": task_titles.get(task_id, ""),
 				"runId": String(run.get("id", "")), "orcaTaskId": task_id, "dispatchId": dispatch_id,
 				"providerSessionId": String(worker.get("sessionId", "")), "orcaSignature": signature,
@@ -132,12 +201,19 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			if world.live_mode == 1:
 				continue
 			if confirmed_child:
-				if world.orca_slots.has(key):
-					if world.social_director.social_scene.get("indices", []).has(world.orca_slots[key]):
-						world.social_director.end_social()
-					release_orca_slot(key)
-				world.resident_manager.update_orca_resident(key, lifecycle, activity)
-				continue
+				if not world.orca_slots.has(key) and lifecycle == "running":
+					var role_type = worker.get("agentType", worker.get("role", ""))
+					var child_index := available_cast_index(role_type if typeof(role_type) == TYPE_STRING else "")
+					if child_index >= 0:
+						world.registry.records[key]["worldRole"] = "cast_child"
+						if world.resident_manager.orca_residents.has(key):
+							world.resident_manager.remove_resident(key)
+						assign_orca_slot(key, child_index, activity)
+						continue
+				if not world.orca_slots.has(key):
+					world.registry.records[key]["worldRole"] = "resident"
+					world.resident_manager.update_orca_resident(key, lifecycle, activity)
+					continue
 			if world.orca_slots.has(key):
 				var index: int = world.orca_slots[key]
 				world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
@@ -168,6 +244,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 				continue
 			if lifecycle != "running":
 				continue
+			# A matching provider name cannot prove a separate Orca/Bridge session.
 			var has_provider_actor := false
 			for live_key in world.live_sessions:
 				if live_records.get(live_key, {}).get("provider", "") == worker.get("agent", ""):
@@ -175,23 +252,12 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 					break
 			if has_provider_actor:
 				continue
-			var index := 0
-			while index < mini(world.CHARACTER_CAST.size(), world.agents.size()) and (world.live_sessions.values().has(index) or world.orca_slots.values().has(index)):
-				index += 1
-			if index >= mini(world.CHARACTER_CAST.size(), world.agents.size()):
+			var index := available_cast_index()
+			if index < 0:
+				index = make_room_for_main()
+			if index < 0:
 				continue
-			if world.monitor_panel.selected_key == world.actor_keys[index]:
-				world.monitor_panel.selected_key = key
-			world.riverside.cancel_key(world.actor_keys[index])
-			world.district_rest.cancel_key(world.actor_keys[index])
-			world.registry.records.erase(world.actor_keys[index])
-			world.orca_slots[key] = index
-			world.actor_keys[index] = key
-			world.controllers[index].clear_assignment()
-			world.agents[index].controlled = false
-			world.registry.records[key]["characterName"] = String(world.agents[index].behavior_profile.display_name)
-			world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
-			world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
+			assign_orca_slot(key, index, activity)
 	# Run membership proves only the social group, never a Provider session or activity.
 	if world.social_director.social_scene.is_empty() and world.social_director.social_cooldown <= 0.0:
 		for run in runs:
@@ -212,6 +278,21 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 	refresh_live_list()
 	world.overview.refresh_monitor()
 	world.camera_director.update_companion_indicators()
+
+
+func assign_orca_slot(key: String, index: int, activity: String) -> void:
+	if world.monitor_panel.selected_key == world.actor_keys[index]:
+		world.monitor_panel.selected_key = key
+	world.riverside.cancel_key(world.actor_keys[index])
+	world.district_rest.cancel_key(world.actor_keys[index])
+	world.registry.records.erase(world.actor_keys[index])
+	world.orca_slots[key] = index
+	world.actor_keys[index] = key
+	world.controllers[index].clear_assignment()
+	world.agents[index].controlled = false
+	world.registry.records[key]["characterName"] = String(world.agents[index].behavior_profile.display_name)
+	world.agent_labels[index].text = String(world.agents[index].behavior_profile.display_name)
+	world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
 
 
 func release_orca_slot(key: String) -> void:
@@ -239,6 +320,8 @@ func on_live_session(session: Dictionary) -> void:
 	if key.is_empty():
 		return
 	if live_records.has(key):
+		if live_records[key].get("lastEvent") == "session_end":
+			return
 		var sequence := int(session.get("eventSequence", 0))
 		var previous_sequence := int(live_records[key].get("eventSequence", 0))
 		if sequence < previous_sequence or (sequence == previous_sequence and world.registry.status(key) != "disconnected"):
@@ -247,8 +330,18 @@ func on_live_session(session: Dictionary) -> void:
 	var is_child: bool = session.get("provider") == "claude" and not String(session.get("agentId", "")).strip_edges().is_empty() and not String(session.get("parentAgentId", "")).strip_edges().is_empty()
 	if is_child:
 		session = session.duplicate(true)
-		session["worldRole"] = "resident"
+		session["worldRole"] = "cast_child" if world.live_sessions.has(key) else "resident"
 	world.registry.upsert_live(session)
+	var ended: bool = session.get("lastEvent") == "session_end"
+	if ended:
+		live_records[key] = session
+		if world.live_sessions.has(key):
+			release_live_session(key)
+		elif is_child and world.resident_manager.orca_residents.has(key):
+			world.resident_manager.update_orca_resident(key, String(session.get("lifecycle", "running")), String(session.get("currentActivity", "unknown")))
+		refresh_live_list()
+		world.overview.refresh_monitor()
+		return
 	if world.riverside.owns(key):
 		if world.riverside.eligible(key):
 			live_records[key] = session
@@ -261,22 +354,33 @@ func on_live_session(session: Dictionary) -> void:
 		world.district_rest.cancel_key(key)
 	if world.guest_visitors.momonga_encounter.get("key", "") == key and not world._confirmed_live_npc_idle(int(world.guest_visitors.momonga_encounter.index)):
 		world.guest_visitors.end_momonga_encounter()
+	var pending_child_index := -1
 	if is_child:
-		live_records[key] = session
-		if world.live_sessions.has(key):
-			release_live_session(key)
-		if world.live_mode != 1:
-			var lifecycle := String(session.get("lifecycle", "running"))
-			var activity := String(session.get("currentActivity", session.get("state", "unknown")))
-			if not world.STATE_ZONES.has(activity) or activity == "completed":
-				activity = "unknown"
-			if session.get("lastEvent") == "session_end" or lifecycle in ["completed", "failed", "interrupted"] or bool(session.get("connected", false)):
-				world.resident_manager.update_orca_resident(key, lifecycle, activity)
+		if world.live_mode != 1 and not world.live_sessions.has(key):
+			var role_type = session.get("agentType", "")
+			pending_child_index = available_cast_index(role_type if typeof(role_type) == TYPE_STRING else "") if bool(session.get("connected", false)) else -1
+			if pending_child_index >= 0:
+				if world.resident_manager.orca_residents.has(key):
+					world.resident_manager.remove_resident(key)
+				session["worldRole"] = "cast_child"
+				world.registry.records[key]["worldRole"] = "cast_child"
 			else:
-				world.resident_manager.disconnect_live_resident(key)
-		refresh_live_list()
-		world.overview.refresh_monitor()
-		return
+				live_records[key] = session
+				world.registry.records[key]["worldRole"] = "resident"
+				var lifecycle := String(session.get("lifecycle", "running"))
+				var activity := String(session.get("currentActivity", session.get("state", "unknown")))
+				if not world.STATE_ZONES.has(activity) or activity == "completed":
+					activity = "unknown"
+				if bool(session.get("connected", false)):
+					world.resident_manager.update_orca_resident(key, lifecycle, activity)
+				else:
+					world.resident_manager.disconnect_live_resident(key)
+				refresh_live_list()
+				world.overview.refresh_monitor()
+				return
+		if world.live_mode == 1:
+			live_records[key] = session
+			return
 	if not bool(session.get("connected", false)):
 		live_records[key] = session
 		if world.live_sessions.has(key):
@@ -295,17 +399,17 @@ func on_live_session(session: Dictionary) -> void:
 	if not world.live_sessions.has(key):
 		for orca_key in world.orca_slots:
 			if orca_workers.get(orca_key, {}).get("agent", "") == session.get("provider", ""):
-				# Orca does not expose a proven provider session ID here; keep both records, one character.
+				# Keep both records without assigning a second character to an unverified match.
 				world.overview.refresh_monitor()
 				return
 	var index: int
 	if world.live_sessions.has(key):
 		index = world.live_sessions[key]
 	else:
-		index = 0
-		while world.live_sessions.values().has(index) or world.orca_slots.values().has(index):
-			index += 1
-		if index >= world.CHARACTER_CAST.size():
+		index = pending_child_index if is_child else available_cast_index()
+		if index < 0 and not is_child:
+			index = make_room_for_main()
+		if index < 0:
 			world.overview.refresh_monitor()
 			return
 		if world.monitor_panel != null and world.monitor_panel.selected_key == world.actor_keys[index]:
@@ -414,3 +518,4 @@ func release_live_session(key: String) -> void:
 	world.actor_keys[index] = world.registry.upsert_mock(index)
 	world.agent_labels[index].text = "Agent %d [Mock]" % (index + 1)
 	world.agents[index].controlled = index == 0
+	world.cast.assign_agent_state(index, "idle")

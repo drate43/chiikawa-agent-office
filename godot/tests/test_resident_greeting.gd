@@ -31,7 +31,9 @@ func _fixture() -> void:
 		world.map_switcher.set_map_comparison(true)
 	parent = {"dispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	child = {"dispatchId": "ctx_greeting_child", "parentDispatchId": "ctx_greeting_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
-	run = {"id": "run_greeting", "workers": [parent, child]}
+	run = {"id": "run_greeting", "workers": [parent, child,
+		{"dispatchId": "ctx_greeting_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+		{"dispatchId": "ctx_greeting_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	for controller in world.controllers:
 		controller.set_process(false)

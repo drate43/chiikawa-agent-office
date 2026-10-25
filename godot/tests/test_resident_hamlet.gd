@@ -38,6 +38,12 @@ func _run() -> void:
 	workers[1]["parentDispatchId"] = "ctx_parent"
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var child_key := "orca:ctx_child"
+	if world.orca_slots.get(child_key) != 1 or world.registry.records[child_key].get("parentAgentId") != "ctx_parent":
+		_fail("Confirmed child did not keep its free cast slot and verified parent")
+		return
+	# A later main takes the child's cast slot; the child enters the resident passage.
+	workers.append({"dispatchId": "ctx_main_extra", "taskId": "task_parent", "agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"})
+	world.agent_slots.on_orca_snapshot([run], "connected")
 	if world.registry.records[child_key].get("worldRole") != "resident" or world.registry.records[child_key].get("parentAgentId") != "ctx_parent":
 		_fail("Confirmed child did not receive resident role and real parent ID")
 		return
@@ -56,8 +62,6 @@ func _run() -> void:
 	if not resident.status_label.text.contains("상태 미확인") or world.registry.records[child_key].currentActivity != "unknown":
 		_fail("Unknown child activity acquired an inferred activity")
 		return
-	workers.append({"dispatchId": "ctx_main_extra", "taskId": "task_parent", "agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"})
-	world.agent_slots.on_orca_snapshot([run], "connected")
 	if world.orca_slots.size() != 3 or world.orca_slots.get("orca:ctx_main_extra") != 1 or world.orca_slots.get("orca:ctx_parent") != 0 or world.orca_slots.get("orca:ctx_unverified") != 2:
 		_fail("Resident blocked a main slot or changed existing main Worker mapping: " + str(world.orca_slots))
 		return

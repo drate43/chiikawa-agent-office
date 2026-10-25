@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node test_bridge.ts && node test_orca_adapter.ts && node test_orca_history.ts",
+    "test": "node test_bridge.ts && node test_orca_adapter.ts && node test_orca_history.ts && node test_claude_delivery.ts",
     "start": "node server.ts"
   },
   "dependencies": {

@@ -14,7 +14,9 @@ func _run() -> void:
 		await physics_frame
 	var child := {"dispatchId": "ctx_stroll_child", "parentDispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "run_stroll", "workers": [
-		{"dispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}, child]}
+		{"dispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}, child,
+		{"dispatchId": "ctx_stroll_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+		{"dispatchId": "ctx_stroll_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_stroll_child"
 	var resident = world.resident_manager.orca_residents[key]

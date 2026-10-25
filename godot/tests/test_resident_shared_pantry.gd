@@ -70,6 +70,7 @@ func _run() -> void:
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.status_label.hide()
+	world.social_director.social_cooldown = 99999.0
 	if gui:
 		var layer := CanvasLayer.new()
 		layer.layer = 100
@@ -80,7 +81,7 @@ func _run() -> void:
 		label.add_theme_color_override("font_color", Color.BLACK)
 		layer.add_child(label)
 	# Parent is deliberately working, so it cannot greet or visit during this fixture.
-	run.workers = [run.workers[0], run.workers[1], run.workers[4]]
+	run.workers = [run.workers[0], run.workers[1], run.workers[4], run.workers[5]]
 	run.workers[0].activity = "planning"
 	run.workers[1].activity = "idle"
 	_snapshot()

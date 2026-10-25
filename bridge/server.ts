@@ -11,7 +11,7 @@ import { OrcaAdapter } from "./orca_adapter.ts";
 import { OrcaHistory } from "./orca_history.ts";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const tokenPath = resolve(root, "godot/.agent_bridge_token");
+const tokenPath = resolve(process.env.CHIIKAWA_BRIDGE_TOKEN_PATH ?? resolve(root, "godot/.agent_bridge_token"));
 const token = existsSync(tokenPath) ? readFileSync(tokenPath, "utf8").trim() : randomBytes(32).toString("hex");
 if (!existsSync(tokenPath)) writeFileSync(tokenPath, token + "\n", { mode: 0o600 });
 const port = Number(process.env.CHIIKAWA_BRIDGE_PORT ?? 8765);

@@ -92,7 +92,9 @@ func _run() -> void:
 	_check(house.room.visible and house.occupant_key.is_empty() and world.resident_manager.orca_residents.is_empty(), "empty house opens without creating resident")
 	house.close()
 	# Working parent avoids the unrelated greeting; no invented live child input.
-	run.workers = [run.workers[0], run.workers[1], run.workers[2]]
+	run.workers = [run.workers[0], run.workers[1], run.workers[2],
+		{"dispatchId": "house_main_a", "workerState": "ready", "activity": "unknown"},
+		{"dispatchId": "house_main_b", "workerState": "ready", "activity": "unknown"}]
 	run.workers[0].activity = "planning"
 	run.workers[1].activity = "idle"
 	_snapshot()

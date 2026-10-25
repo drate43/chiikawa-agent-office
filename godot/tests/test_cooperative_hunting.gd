@@ -105,6 +105,7 @@ func _run() -> void:
 	# Main plus confirmed temporary resident, continuously walking from road entry.
 	workers[0].activity = "unknown"
 	workers[1].activity = "unknown"
+	world.agent_slots.on_live_session({"key": "claude:coop_cast_main", "provider": "claude", "sessionId": "coop_cast_main", "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_started", "eventSequence": 1})
 	workers.append({"dispatchId": "coop_child", "parentDispatchId": "coop_a", "workerState": "ready", "activity": "debugging", "activityEvidence": {"source": "official_worker_transcript"}})
 	snapshot()
 	# Hold the neutral fixture actor here while the resident enters; no teleport.

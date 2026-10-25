@@ -83,6 +83,9 @@ func _run() -> void:
 	child.currentActivity = "researching"
 	child.state = "researching"
 	world.agent_slots.on_live_session(parent)
+	world.agent_slots.on_orca_snapshot([{"id": "monitor_cast_fill", "workers": [
+		{"dispatchId": "monitor_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+		{"dispatchId": "monitor_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}], "connected")
 	world.agent_slots.on_live_session(child)
 	if not world.live_sessions.has(parent.key) or world.live_sessions.has(child.key) or not world.resident_manager.orca_residents.has(child.key):
 		_fail("Parent/child sessions missing")
