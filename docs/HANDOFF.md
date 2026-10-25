@@ -32,6 +32,8 @@ headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live
 
 ## 환경 사실
 
+- code-review-graph MCP(있는 경우)로 GDScript·TypeScript 호출 관계를 조회할 수 있습니다. 모듈 간 동적 호출(`world.<module>.x()`)까지 함수 단위로 잡히므로, 수정 전에 `callers_of`·`tests_for`·영향 범위를 먼저 보고 필요한 파일만 읽습니다. 커밋 뒤에는 `build_or_update_graph_tool`로 증분 갱신합니다. 데이터는 `.code-review-graph/`에 있고 자체 `.gitignore`로 커밋되지 않습니다. 도구가 없는 AI는 grep으로 대신합니다.
+
 - Bridge는 `bridge/`에서 `node server.ts`로 분리 실행 중입니다. 인증 토큰(`godot/.agent_bridge_token`)은 재시작해도 유지되며 Godot은 재연결 때 다시 읽습니다.
 - 이미지 생성은 `agy -p "<프롬프트>" --add-dir <폴더> --mode accept-edits`의 `image-generator`를 씁니다. print 모드는 생성이 끝나기 전에 종료되고, 결과는 요청 경로가 아니라 `~/.gemini/antigravity-cli/brain/<대화ID>/`에 1024px JPG(흰 배경)로 저장됩니다. `agy`는 `/private/tmp` 경로를 읽지 못하므로 참고 이미지는 `references/local/`에 둡니다. 할당량(HTTP 429)이 있습니다.
 - 공식 참고 이미지를 생성 요청에 보내는 것은 사용자가 승인했습니다. 참고 원본은 `references/local/`(git 제외)에 있고 수정하지 않습니다.
