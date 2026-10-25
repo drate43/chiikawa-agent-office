@@ -72,7 +72,7 @@ func _run() -> void:
 	world.district_rest.cooldown = 99999.0
 	house = world.house_interior
 	house.set_process(false)
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.status_label.hide()
 	world.day_night.set_phase(0.5)
@@ -184,7 +184,7 @@ func _run() -> void:
 		_check(not house.owns(A) and resident.visible and house.rest_tween == null and resident.position == house.door_position(), "bridge disconnect exits and freezes at door")
 		_snapshot()
 		await _home()
-		var mode = world.controls_panel.find_child("AgentMode", true, false)
+		var mode = world.control_panel.controls_panel.find_child("AgentMode", true, false)
 		mode.item_selected.emit(1)
 		_check(house.occupant_key.is_empty() and house.rest_tween == null and world.resident_manager.orca_residents.is_empty(), "Mock switch clears interior and all residents")
 		await process_frame

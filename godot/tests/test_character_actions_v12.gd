@@ -33,7 +33,7 @@ func _run() -> void:
 		root.size = Vector2i(1280, 720)
 		world.camera.global_position = (world.agents[0].global_position + world.agents[1].global_position + world.agents[2].global_position) / 3.0
 		world.camera.zoom = Vector2.ONE * 1.3
-		world.controls_panel.hide()
+		world.control_panel.controls_panel.hide()
 		world.monitor_panel.hide()
 		await create_timer(0.2).timeout
 		await process_frame
@@ -123,7 +123,7 @@ func _run() -> void:
 				center += actor.global_position
 			world.camera.global_position = center / 3.0
 			world.camera.zoom = Vector2.ONE * 1.3
-			world.controls_panel.hide()
+			world.control_panel.controls_panel.hide()
 			world.monitor_panel.hide()
 			await create_timer(0.2).timeout
 			await process_frame

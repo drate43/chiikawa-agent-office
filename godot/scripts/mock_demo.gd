@@ -60,7 +60,7 @@ func start_mock_village_demo() -> void:
 			return
 	scenario_remaining = -1.0
 	mock_demo_phase = "work"
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.social_director.end_social()
 	world.social_director.social_cooldown = 0.0
 	for index in range(3):
@@ -78,7 +78,7 @@ func stop_mock_village_demo() -> void:
 	mock_demo_phase = ""
 	world.social_director.end_social()
 	world.agents[0].controlled = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.status_label.text = "Mock 마을 작업 시연 정지"
 
 
@@ -155,5 +155,5 @@ func _process(delta: float) -> void:
 				return
 		mock_demo_phase = ""
 		world.agents[0].controlled = true
-		world._update_village_panels()
+		world.control_panel.update_village_panels()
 		world.status_label.text = "Mock 시연 완료: 세 친구가 휴식 중입니다."

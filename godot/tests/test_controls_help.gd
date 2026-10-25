@@ -17,8 +17,8 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for _frame in range(8):
 		await process_frame
-	world._resize_ui()
-	if not _expect(not world.controls_help.visible and "F1" in world.status_label.text, "Help must start closed with an F1 hint"):
+	world.control_panel.resize_ui()
+	if not _expect(not world.control_panel.controls_help.visible and "F1" in world.status_label.text, "Help must start closed with an F1 hint"):
 		return
 	world._select_agent(1)
 	var panel = world.monitor_panel
@@ -26,15 +26,15 @@ func _run() -> void:
 	var selected: String = panel.selected_key
 	var zoom: Vector2 = world.camera.zoom
 	await _press(KEY_F1)
-	if not _expect(world.controls_help.visible and root.gui_get_focus_owner() == null, "F1 did not open from a focused UI control"):
+	if not _expect(world.control_panel.controls_help.visible and root.gui_get_focus_owner() == null, "F1 did not open from a focused UI control"):
 		return
 	await _press(KEY_F1, true)
-	if not _expect(world.controls_help.visible, "Held F1 toggled repeatedly"):
+	if not _expect(world.control_panel.controls_help.visible, "Held F1 toggled repeatedly"):
 		return
 	for _frame in range(3):
 		await process_frame
-	var help_rect: Rect2 = world.controls_help.get_global_rect()
-	var guide: Label = world.controls_help.find_child("Guide", true, false)
+	var help_rect: Rect2 = world.control_panel.controls_help.get_global_rect()
+	var guide: Label = world.control_panel.controls_help.find_child("Guide", true, false)
 	print("CONTROLS HELP geometry: panel=%s guide=%s minimum=%s" % [help_rect, guide.size, guide.get_minimum_size()])
 	if not _expect(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(help_rect) and not help_rect.intersects(panel.get_global_rect()), "Help is clipped or covers the monitor at 900x600"):
 		return
@@ -50,21 +50,21 @@ func _run() -> void:
 			return
 		print("CONTROLS HELP screenshot: " + screenshot)
 	await _press(KEY_F1)
-	if not _expect(not world.controls_help.visible and root.gui_get_focus_owner() == panel.view_mode, "Close did not restore previous UI focus"):
+	if not _expect(not world.control_panel.controls_help.visible and root.gui_get_focus_owner() == panel.view_mode, "Close did not restore previous UI focus"):
 		return
 	if not _expect(panel.selected_key == selected and world.camera.zoom == zoom and panel.visible, "Help changed selection, zoom, or monitor visibility"):
 		return
 	panel.view_mode.release_focus()
 	await _press(KEY_H)
 	await _press(KEY_F1)
-	if not _expect(world.village_view_mode and world.controls_help.visible and not panel.visible, "F1 did not work in H viewing mode"):
+	if not _expect(world.village_view_mode and world.control_panel.controls_help.visible and not panel.visible, "F1 did not work in H viewing mode"):
 		return
 	world.camera.zoom = Vector2.ONE * 1.3
 	await _press(KEY_0)
-	if not _expect(world.camera.zoom == Vector2.ONE and world.controls_help.visible, "0 reset regressed with help open"):
+	if not _expect(world.camera.zoom == Vector2.ONE and world.control_panel.controls_help.visible, "0 reset regressed with help open"):
 		return
 	await _press(KEY_H)
-	if not _expect(not world.village_view_mode and panel.visible and world.controls_help.visible, "H restore regressed with help open"):
+	if not _expect(not world.village_view_mode and panel.visible and world.control_panel.controls_help.visible, "H restore regressed with help open"):
 		return
 	await _press(KEY_F1)
 	# H can hide the saved focus owner while help is open; closing must not focus hidden UI.
@@ -78,7 +78,7 @@ func _run() -> void:
 	world.mock_demo.start_mock_village_demo()
 	await _press(KEY_F1)
 	await _press(KEY_ESCAPE)
-	if not _expect(world.mock_demo.mock_demo_phase.is_empty() and world.controls_help.visible, "Help stole ESC from the Mock demo"):
+	if not _expect(world.mock_demo.mock_demo_phase.is_empty() and world.control_panel.controls_help.visible, "Help stole ESC from the Mock demo"):
 		return
 	await _press(KEY_F1)
 	# A saved control can be removed by a UI refresh while help is open.
@@ -89,7 +89,7 @@ func _run() -> void:
 	temporary.queue_free()
 	await process_frame
 	await _press(KEY_F1)
-	if not _expect(not world.controls_help.visible and root.gui_get_focus_owner() == null, "Closing after a freed focus owner failed"):
+	if not _expect(not world.control_panel.controls_help.visible and root.gui_get_focus_owner() == null, "Closing after a freed focus owner failed"):
 		return
 	print("CONTROLS HELP PASS: F1 toggle/echo/UI focus/restore, H, 0, ESC, mouse isolation, 900x600 layout")
 	quit(0)

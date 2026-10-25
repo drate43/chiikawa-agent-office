@@ -15,7 +15,7 @@ func _run() -> void:
 	for frame in range(10):
 		await process_frame
 	var world = main.get_node("World")
-	if world.controls_host.position.x + world.controls_host.size.x > 900.0:
+	if world.control_panel.controls_host.position.x + world.control_panel.controls_host.size.x > 900.0:
 		push_error("Controls clipped in 900x600 window")
 		quit(1)
 		return

@@ -27,7 +27,7 @@ func _run() -> void:
 	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.registry.records.clear()
 	world.agent_slots.orca_workers.clear()
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	var workers := []
 	for index in range(8):
 		workers.append({"dispatchId": "ctx_filter_%d" % index, "taskId": "task_filter_%d" % index,
@@ -133,7 +133,7 @@ func _run() -> void:
 	panel.agent_list.grab_focus()
 	_press(KEY_F1)
 	await process_frame
-	if not _expect(world.controls_help.visible and panel.quick_filter == 1, "F1 help regressed with filter"):
+	if not _expect(world.control_panel.controls_help.visible and panel.quick_filter == 1, "F1 help regressed with filter"):
 		return
 	_press(KEY_F1)
 	await process_frame

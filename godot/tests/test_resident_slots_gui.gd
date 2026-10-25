@@ -12,7 +12,7 @@ func _run() -> void:
 	var world = main.get_node("World")
 	world.live_bridge.set_process(false)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	for _frame in range(5):
 		await physics_frame
 	var workers := [

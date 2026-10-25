@@ -17,7 +17,7 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for frame in range(8):
 		await process_frame
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	mode.select(0)
 	mode.item_selected.emit(0)
 	var workers := []

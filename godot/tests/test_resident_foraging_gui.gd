@@ -10,7 +10,7 @@ func _run() -> void:
 	var world = main.get_node("World")
 	world.live_bridge.set_process(false)
 	world.village_view_mode = false
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	for _frame in range(5):
 		await physics_frame
 	var child := {"dispatchId": "forage_gui_child", "parentDispatchId": "forage_gui_parent", "workerState": "ready", "activity": "researching"}

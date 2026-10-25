@@ -54,7 +54,7 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V):
 		return false
 	var focus_owner := get_viewport().gui_get_focus_owner()
-	if world.controls_help.visible or (focus_owner != null and focus_owner != world.monitor_panel.agent_list):
+	if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != world.monitor_panel.agent_list):
 		return true
 	var key: String = world.monitor_panel.selected_key
 	if world.registry.records.has(key):

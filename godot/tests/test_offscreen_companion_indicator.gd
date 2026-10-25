@@ -165,7 +165,7 @@ func _check_bounds() -> void:
 			continue
 		var rect: Rect2 = indicator.get_rect()
 		_expect(screen.encloses(rect) and Rect2(Vector2.ZERO, Vector2(900, 600)).encloses(rect), "Indicator escaped unobscured 900x600 viewport")
-		for panel in [world.monitor_panel, world.controls_host, world.overview_panel, world.attention_panel, world.status_label]:
+		for panel in [world.monitor_panel, world.control_panel.controls_host, world.overview_panel, world.attention_panel, world.status_label]:
 			if panel.is_visible_in_tree():
 				_expect(not panel.get_global_rect().intersects(rect), "Indicator overlaps existing panel/status")
 		for bubble in world.agent_badges + world.agent_labels + world.social_effects:

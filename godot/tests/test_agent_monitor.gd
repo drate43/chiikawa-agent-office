@@ -36,7 +36,7 @@ func _run() -> void:
 		_fail("Compact dashboard or character badge missing")
 		return
 	world.monitor_panel.hide()
-	world.controls_panel.show()
+	world.control_panel.controls_panel.show()
 	world.selected_agent = 0
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -244,7 +244,7 @@ func _run() -> void:
 	world.monitor_panel.provider_filter.select(3)
 	world.monitor_panel.refresh()
 	if DisplayServer.get_name() != "headless":
-		world._resize_ui()
+		world.control_panel.resize_ui()
 		var fixture_label := Label.new()
 		fixture_label.text = "FIXTURE Monitor · actual Live NOT_TESTED"
 		fixture_label.position = Vector2(12, 560)

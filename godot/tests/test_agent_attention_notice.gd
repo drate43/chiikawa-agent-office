@@ -25,7 +25,7 @@ func _run() -> void:
 	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.registry.records.clear()
 	world.agent_slots.orca_workers.clear()
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	var workers := []
 	for index in range(4):
 		workers.append({"dispatchId": "ctx_attention_%d" % index, "taskId": "task_attention_%d" % index,

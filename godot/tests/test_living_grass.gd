@@ -26,7 +26,7 @@ func _run() -> void:
 		root.size = Vector2i(1280, 720)
 		world.camera.global_position = weed.global_position
 		world.camera.zoom = Vector2.ONE * 2.0
-		world.controls_panel.hide()
+		world.control_panel.controls_panel.hide()
 		world.monitor_panel.hide()
 		if not await _capture(world, weed, "/private/tmp/chiikawa-grass-full.png"):
 			return

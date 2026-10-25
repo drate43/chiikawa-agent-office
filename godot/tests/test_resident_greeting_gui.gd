@@ -86,7 +86,7 @@ func _run() -> void:
 	world.riverside.set_process(false)
 	world.district_rest.set_process(false)
 	world.day_night.set_phase(0.5)
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	var layer := CanvasLayer.new()
 	root.add_child(layer)

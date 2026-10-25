@@ -60,7 +60,7 @@ func _run() -> void:
 	await _press(KEY_H)
 	_expect(world.camera_director.auto_camera_tour and world.monitor_panel.visible, "H failed while background-capped")
 	await _press(KEY_F1)
-	_expect(world.controls_help.visible and world.camera_director.auto_camera_tour, "F1 failed while background-capped")
+	_expect(world.control_panel.controls_help.visible and world.camera_director.auto_camera_tour, "F1 failed while background-capped")
 	await _press(KEY_F1)
 	await _press(KEY_T)
 	world.monitor_panel.show_agent("orca:eco_0")

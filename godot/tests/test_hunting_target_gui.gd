@@ -15,7 +15,7 @@ func _run() -> void:
 	mode.select(1)
 	mode.item_selected.emit(1)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	for _frame in range(5):
 		await physics_frame
 	var target = world.interactions["battle"][0]

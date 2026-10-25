@@ -33,7 +33,7 @@ func _fixture() -> void:
 		world.agents[index].controlled = false
 		world.agents[index].position = world.ZONES.rest + Vector2(-210 + index * 145, 90 if index == 0 else -65)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.camera.position = world.ZONES.rest + Vector2(0, -65)
 	world.camera.zoom = Vector2.ONE
 	world.camera.force_update_scroll()

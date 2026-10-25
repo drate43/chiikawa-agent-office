@@ -78,7 +78,7 @@ func _run() -> void:
 	await _press(KEY_H)
 	_expect(world.camera_director.auto_camera_tour and world.village_view_mode, "H cancelled tour")
 	await _press(KEY_F1)
-	_expect(world.controls_help.visible and world.camera_director.auto_camera_tour, "F1 cancelled tour")
+	_expect(world.control_panel.controls_help.visible and world.camera_director.auto_camera_tour, "F1 cancelled tour")
 	await _press(KEY_F1)
 	await _press(KEY_T)
 	_expect(not world.camera_director.auto_camera_tour and world.camera_director.follow_selected and world.monitor_panel.follow_button.button_pressed, "T did not restore Follow")

@@ -45,7 +45,7 @@ func _run() -> void:
 		world.agents[index].navigation_failed.connect(func(): navigation_failures.append(index))
 	world.camera.position = Vector2(330, 660)
 	world.camera.zoom = Vector2.ONE * 1.0
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	var minimum_distance := INF
 	var radius: float = world.agents[0].get_node("CollisionShape2D").shape.radius

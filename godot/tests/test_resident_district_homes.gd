@@ -91,7 +91,7 @@ func _run() -> void:
 	world.riverside.cooldown = 99999.0
 	world.district_rest.cooldown = 99999.0
 	world.day_night.set_phase(0.5)
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	if gui:
 		var layer := CanvasLayer.new()

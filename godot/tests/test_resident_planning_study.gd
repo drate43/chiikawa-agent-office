@@ -73,7 +73,7 @@ func _run() -> void:
 	world.set_process(false)
 	world.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
 	check(world.world_size.x == (3200 if "--expanded" in OS.get_cmdline_user_args() else 2560), "requested map size preserved")
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.status_label.hide()
 	world.camera.zoom = Vector2.ONE * 1.4

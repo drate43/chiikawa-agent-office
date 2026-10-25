@@ -30,7 +30,7 @@ func _run() -> void:
 		center += actor.global_position
 	world.camera.global_position = center / 3.0
 	world.camera.zoom = Vector2.ONE * 1.8
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	await create_timer(4.0).timeout
 	print("THREE GRASS PULL PREVIEW PASS")

@@ -51,7 +51,7 @@ func _run() -> void:
 	world.live_bridge.orca_snapshot_received.connect(_snapshot)
 	world.set_map_comparison(true)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	var layer := CanvasLayer.new()
 	root.add_child(layer)
 	var label := Label.new()

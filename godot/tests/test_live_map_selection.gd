@@ -21,13 +21,13 @@ func _capture(label: String, actor) -> void:
 func _selector_capture(label: String) -> void:
 	if not gui: return
 	world.village_view_mode = false
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.monitor_panel.hide()
-	world.controls_host.show()
+	world.control_panel.controls_host.show()
 	for frame in range(3): await process_frame
-	world.controls_host.ensure_control_visible(world.map_comparison)
+	world.control_panel.controls_host.ensure_control_visible(world.map_comparison)
 	for frame in range(3): await process_frame
-	_check(world.map_comparison.is_visible_in_tree() and world.controls_host.get_global_rect().intersects(world.map_comparison.get_global_rect()), "selector visible")
+	_check(world.map_comparison.is_visible_in_tree() and world.control_panel.controls_host.get_global_rect().intersects(world.map_comparison.get_global_rect()), "selector visible")
 	if label == "expanded-choice":
 		world.map_comparison.get_popup().popup()
 		await process_frame
@@ -121,7 +121,7 @@ func _run() -> void:
 	_check(not path.is_empty() and path[-1].distance_to(world.ZONES.outer_living) < 2, "actual navigation reaches expanded candidate")
 	await _selector_capture("expanded-choice")
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.camera.zoom = Vector2.ONE
 	world.agent_slots.on_live_session(_session(1))
 	var actor = world.agents[0]

@@ -12,7 +12,7 @@ func _run() -> void:
 		for panels_hidden in [true, false]:
 			await _fixture()
 			world.village_view_mode = panels_hidden
-			world._update_village_panels()
+			world.control_panel.update_village_panels()
 			world.camera.zoom = Vector2.ONE * zoom
 			if zoom == 1.55:
 				world.camera.position.y -= 20.0
@@ -35,7 +35,7 @@ func _run() -> void:
 			_check(root.get_visible_rect().encloses(_rect(kuri)) and root.get_visible_rect().encloses(_rect(momo)), "guest labels not clipped")
 			if not panels_hidden:
 				for label in [kuri, momo]:
-					_check(not _rect(label).intersects(world.minimap.get_global_rect()) and not _rect(label).intersects(world.controls_host.get_global_rect()), "guest labels clear of panels/minimap")
+					_check(not _rect(label).intersects(world.minimap.get_global_rect()) and not _rect(label).intersects(world.control_panel.controls_host.get_global_rect()), "guest labels clear of panels/minimap")
 			var greeted := false
 			var replied := false
 			recording = true

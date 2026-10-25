@@ -79,7 +79,7 @@ func _run() -> void:
 	world.riverside.cooldown = 9999.0
 	world.day_night.set_phase(0.5)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.camera.zoom = Vector2.ONE
 	if gui:
 		var layer := CanvasLayer.new()

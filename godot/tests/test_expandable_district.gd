@@ -102,7 +102,7 @@ func _run() -> void:
 	world.riverside.cooldown = 9999.0
 	world.day_night.set_phase(0.5)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.camera.zoom = Vector2.ONE
 	if gui:
 		var layer := CanvasLayer.new()
@@ -323,13 +323,13 @@ func _run() -> void:
 	_check(world.district_rest.visit.is_empty() and world.district_rest.rest_point.reserved_by == -1, "Mock work releases")
 	if gui:
 		world.village_view_mode = false
-		world._update_village_panels()
+		world.control_panel.update_village_panels()
 		world.monitor_panel.hide()
-		world.controls_host.show()
+		world.control_panel.controls_host.show()
 		for frame in range(3): await process_frame
-		world.controls_host.ensure_control_visible(world.map_comparison)
+		world.control_panel.controls_host.ensure_control_visible(world.map_comparison)
 		for frame in range(3): await process_frame
-		_check(world.map_comparison.is_visible_in_tree() and world.controls_host.get_global_rect().intersects(world.map_comparison.get_global_rect()), "actual GUI selector visible")
+		_check(world.map_comparison.is_visible_in_tree() and world.control_panel.controls_host.get_global_rect().intersects(world.map_comparison.get_global_rect()), "actual GUI selector visible")
 		await _capture("selector", actor)
 	print("DISTRICT PASS: ", checks, " checks; real Chii/resident round trips, shared RestSpot, rest animation, bounds/camera/minimap/loop/switch, no progress, snapshot/interruption/reconnect; GUI=", gui, "; Fixture only, Live NOT_TESTED")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))

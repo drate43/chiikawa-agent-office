@@ -57,7 +57,7 @@ func _run() -> void:
 	pantry.cooldown = 99999.0
 	world.set_map_comparison(true)
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.status_label.hide()
 	world.camera.zoom = Vector2.ONE
 	world.day_night.set_phase(0.5)

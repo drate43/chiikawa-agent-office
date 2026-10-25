@@ -63,9 +63,9 @@ func _run() -> void:
 	await _press(KEY_F1)
 	for _frame in range(4):
 		await process_frame
-	_expect(world.controls_help.visible and world.camera_director.group_camera_run_id == "observed_run", "F1 lost group")
-	_expect(world.controls_help.position.y >= 0 and world.controls_help.get_rect().end.y <= 600 and world.controls_help.get_rect().end.x <= 900, "F1 guide overflows 900x600")
-	_expect(String(world.controls_help.find_child("Guide", true, false).text).contains("G  "), "Guide omits G")
+	_expect(world.control_panel.controls_help.visible and world.camera_director.group_camera_run_id == "observed_run", "F1 lost group")
+	_expect(world.control_panel.controls_help.position.y >= 0 and world.control_panel.controls_help.get_rect().end.y <= 600 and world.control_panel.controls_help.get_rect().end.x <= 900, "F1 guide overflows 900x600")
+	_expect(String(world.control_panel.controls_help.find_child("Guide", true, false).text).contains("G  "), "Guide omits G")
 	await _press(KEY_G)
 	_expect(world.camera_director.group_camera_run_id == "observed_run", "G changed mode while help was open")
 	await _press(KEY_F1)

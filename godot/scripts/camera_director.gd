@@ -42,7 +42,7 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 	var monitor_panel = world.monitor_panel
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
 		var focus_owner := get_viewport().gui_get_focus_owner()
-		if world.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
+		if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
 			return true
 		if auto_camera_tour:
 			stop_auto_camera_tour(true)
@@ -57,14 +57,14 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 			if not world.village_view_mode:
 				world.village_view_mode = true
 				tour_forced_village_view = true
-				world._update_village_panels()
+				world.control_panel.update_village_panels()
 			auto_camera_tour = true
 			update_auto_camera_tour(0.0)
 		get_viewport().set_input_as_handled()
 		return true
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G:
 		var focus_owner := get_viewport().gui_get_focus_owner()
-		if world.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
+		if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
 			return true
 		stop_auto_camera_tour(false)
 		if not group_camera_run_id.is_empty():
@@ -205,7 +205,7 @@ func stop_auto_camera_tour(restore: bool) -> void:
 	tour_remaining = 0.0
 	if tour_forced_village_view:
 		world.village_view_mode = false
-		world._update_village_panels()
+		world.control_panel.update_village_panels()
 	tour_forced_village_view = false
 	if restore and not camera_before_tour.is_empty():
 		world.camera.global_position = camera_before_tour.position
@@ -323,8 +323,8 @@ func group_world_screen_rect() -> Rect2:
 	var screen := Rect2(Vector2(16, 88), world.get_viewport_rect().size - Vector2(32, 104))
 	if monitor_panel.visible:
 		screen.size.x = maxf(1.0, monitor_panel.position.x - 16.0 - screen.position.x)
-	elif world.controls_host.visible:
-		screen.size.x = maxf(1.0, world.controls_host.position.x - 16.0 - screen.position.x)
+	elif world.control_panel.controls_host.visible:
+		screen.size.x = maxf(1.0, world.control_panel.controls_host.position.x - 16.0 - screen.position.x)
 	if overview_panel.visible or attention_panel.visible:
 		var left_edge: float = maxf(overview_panel.position.x + overview_panel.size.x if overview_panel.visible else 0.0, attention_panel.position.x + attention_panel.size.x if attention_panel.visible else 0.0) + 16.0
 		screen.size.x = maxf(1.0, screen.end.x - left_edge)
@@ -357,7 +357,7 @@ func update_companion_indicators() -> void:
 				companion_indicators[key].hide()
 		return
 	var obstacles: Array[Rect2] = []
-	for panel in [world.controls_help, world.status_label]:
+	for panel in [world.control_panel.controls_help, world.status_label]:
 		if panel.is_visible_in_tree():
 			obstacles.append(panel.get_global_rect().grow(4.0))
 	for bubble in world.agent_badges + world.agent_labels + world.social_effects:

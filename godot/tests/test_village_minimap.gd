@@ -20,7 +20,7 @@ func _run() -> void:
 	for _frame in range(10):
 		await process_frame
 	world.live_bridge.set_process(false)
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	var map = world.minimap
 	_check(map.mouse_filter == Control.MOUSE_FILTER_IGNORE and map.focus_mode == Control.FOCUS_NONE, "map ignores mouse and focus")
 	_check(map.world_to_map(Vector2.ZERO).is_equal_approx(map.map_rect().position), "world origin")
@@ -54,7 +54,7 @@ func _run() -> void:
 		var expected := Rect2(inverse * Vector2.ZERO, Vector2(900, 600) / zoom).intersection(Rect2(Vector2.ZERO, Vector2(world.WORLD_SIZE)))
 		_check(map.camera_world_rect().is_equal_approx(expected), "camera canvas transform and clipping at zoom %s" % zoom)
 	var map_bounds: Rect2 = map.get_global_rect()
-	_check(map_bounds.position.x == 12 and map_bounds.end.y == 584 and not map_bounds.intersects(world.controls_host.get_global_rect()), "900x600 lower left placement")
+	_check(map_bounds.position.x == 12 and map_bounds.end.y == 584 and not map_bounds.intersects(world.control_panel.controls_host.get_global_rect()), "900x600 lower left placement")
 	var old_zoom: Vector2 = world.camera.zoom
 	var wheel := InputEventMouseButton.new()
 	wheel.position = map_bounds.get_center()
@@ -64,22 +64,22 @@ func _run() -> void:
 	await process_frame
 	_check(world.camera.zoom.x < old_zoom.x, "wheel passes through map to world camera")
 	world._select_agent(1)
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	_check(not map_bounds.intersects(world.monitor_panel.get_global_rect()), "no monitor overlap")
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	_check(not map.visible, "village view hides map immediately")
 	world.village_view_mode = false
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	_check(map.visible, "village view restores map")
 	world.mock_demo.start_mock_village_demo()
 	_check(not map.visible, "mock demo hides map")
 	world.mock_demo.stop_mock_village_demo()
 	_check(map.visible, "mock stop restores map")
-	world.controls_help.show()
+	world.control_panel.controls_help.show()
 	await process_frame
 	_check(not map.visible, "help does not overlap map")
-	world.controls_help.hide()
+	world.control_panel.controls_help.hide()
 	await process_frame
 	_check(map.visible, "help close restores map")
 	if DisplayServer.get_name() != "headless":

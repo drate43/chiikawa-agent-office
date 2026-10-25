@@ -46,7 +46,7 @@ func _run() -> void:
 	world.camera.global_position = Vector2(1020, 380)
 	world.camera.zoom = Vector2.ONE * 0.85
 	world.monitor_panel.hide()
-	world.controls_panel.hide()
+	world.control_panel.controls_panel.hide()
 	await process_frame
 	await process_frame
 	RenderingServer.force_draw()

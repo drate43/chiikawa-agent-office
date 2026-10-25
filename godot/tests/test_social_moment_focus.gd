@@ -81,7 +81,7 @@ func _run() -> void:
 	_expect(world.village_view_mode and not world.camera_director.group_camera_run_id.is_empty() and world.camera_director.social_focus_remaining > 0.0, "H lost focus/group")
 	await _press(KEY_H)
 	await _press(KEY_F1)
-	_expect(world.controls_help.visible and world.camera_director.social_focus_remaining > 0.0, "F1 lost focus")
+	_expect(world.control_panel.controls_help.visible and world.camera_director.social_focus_remaining > 0.0, "F1 lost focus")
 	await _press(KEY_F1)
 	await _press(KEY_G)
 	_expect(world.camera_director.social_focus_remaining == 0.0 and world.camera.global_position == original_position and world.camera.zoom == Vector2.ONE * 1.2, "G did not cancel focus and restore camera")

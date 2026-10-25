@@ -162,8 +162,8 @@ func _headless_run() -> void:
 
 func _gui_run() -> void:
 	world.village_view_mode = false
-	world._update_village_panels()
-	world.controls_panel.hide()
+	world.control_panel.update_village_panels()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.camera.position = Vector2(1780, 555)
 	world.camera.zoom = Vector2.ONE * 1.4

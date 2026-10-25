@@ -19,7 +19,7 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for _frame in range(8):
 		await process_frame
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	world._select_agent(1)
 	var worker := {"dispatchId": "ctx_view", "taskId": "task_view", "agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "run_view", "derivedStatus": "running", "tasks": [{"id": "task_view", "title": "Village view", "status": "in_progress"}], "workers": [worker]}
@@ -57,7 +57,7 @@ func _run() -> void:
 		_fail("Agent Monitoring list click did not retain selection and focus")
 		return
 	await _press_h()
-	if not world.village_view_mode or world.controls_host.visible or world.monitor_panel.visible or world.overview_panel.visible:
+	if not world.village_view_mode or world.control_panel.controls_host.visible or world.monitor_panel.visible or world.overview_panel.visible:
 		_fail("H did not hide all side panels after ItemList selection")
 		return
 	if world.selected_agent != 1 or world.monitor_panel.selected_key != selected_key or not world.camera_director.follow_selected or world.camera.global_position.distance_to(camera_position) > 0.1 or world.camera.zoom != camera_zoom or world.controllers[1].current_animation != animation:
@@ -66,7 +66,7 @@ func _run() -> void:
 	if not _capture("hidden"):
 		return
 	await _press_h()
-	if world.village_view_mode or not world.monitor_panel.visible or world.controls_host.visible or world.monitor_panel.selected_key != selected_key or not world.camera_director.follow_selected:
+	if world.village_view_mode or not world.monitor_panel.visible or world.control_panel.controls_host.visible or world.monitor_panel.selected_key != selected_key or not world.camera_director.follow_selected:
 		_fail("H did not restore the selected Live panel and Follow")
 		return
 	if not _capture("restored"):
@@ -87,12 +87,12 @@ func _run() -> void:
 		_fail("History switch lost Live selection")
 		return
 	world.mock_demo.start_mock_village_demo()
-	if world.mock_demo.mock_demo_phase.is_empty() or world.monitor_panel.visible or world.controls_host.visible:
+	if world.mock_demo.mock_demo_phase.is_empty() or world.monitor_panel.visible or world.control_panel.controls_host.visible:
 		_fail("Mock demo did not hide an open monitor")
 		return
 	await _press_h()
 	world.mock_demo.stop_mock_village_demo()
-	if not world.village_view_mode or world.monitor_panel.visible or world.controls_host.visible:
+	if not world.village_view_mode or world.monitor_panel.visible or world.control_panel.controls_host.visible:
 		_fail("Stopping Mock demo overrode manual village view")
 		return
 	await _press_h()
@@ -101,12 +101,12 @@ func _run() -> void:
 		return
 	world.mock_demo.start_mock_village_demo()
 	await _press_h()
-	if world.monitor_panel.visible or world.controls_host.visible:
+	if world.monitor_panel.visible or world.control_panel.controls_host.visible:
 		_fail("H exposed panels during Mock demo")
 		return
 	await _press_h()
 	world.mock_demo.stop_mock_village_demo()
-	if not world.monitor_panel.visible or world.controls_host.visible:
+	if not world.monitor_panel.visible or world.control_panel.controls_host.visible:
 		_fail("Mock stop did not restore pre-demo monitor")
 		return
 	world.monitor_panel.view_mode.grab_focus()

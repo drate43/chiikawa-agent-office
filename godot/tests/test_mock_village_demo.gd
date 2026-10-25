@@ -22,7 +22,7 @@ func _run() -> void:
 		_fail("Mock demo button missing")
 		return
 	world.mock_demo.start_mock_village_demo()
-	if world.controls_host.visible or world.overview_panel.visible:
+	if world.control_panel.controls_host.visible or world.overview_panel.visible:
 		_fail("Mock presentation panels still obscure the village")
 		return
 	var seen := {}
@@ -77,7 +77,7 @@ func _run() -> void:
 	if not world.agents[0].controlled or not world.status_label.text.begins_with("Mock 시연 완료"):
 		_fail("Mock sequence did not restore manual control or completion label")
 		return
-	if not world.controls_host.visible or not world.overview_panel.visible:
+	if not world.control_panel.controls_host.visible or not world.overview_panel.visible:
 		_fail("Mock presentation did not restore village controls")
 		return
 	world.mock_demo.start_mock_village_demo()
@@ -85,7 +85,7 @@ func _run() -> void:
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
 	world._unhandled_input(escape)
-	if not world.mock_demo.mock_demo_phase.is_empty() or not world.controls_host.visible or not world.overview_panel.visible:
+	if not world.mock_demo.mock_demo_phase.is_empty() or not world.control_panel.controls_host.visible or not world.overview_panel.visible:
 		_fail("Escape did not stop Mock presentation and restore controls")
 		return
 	print("MOCK VILLAGE DEMO PASS: work, greeting, explicit Mock exam result, completion, idle; phases=" + str(seen))

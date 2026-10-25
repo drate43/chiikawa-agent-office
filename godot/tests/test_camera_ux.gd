@@ -17,7 +17,7 @@ func _run() -> void:
 		await process_frame
 	var failures: Array[String] = []
 	var world_point := Vector2(690, 390)
-	var controls_point: Vector2 = world.controls_host.global_position + Vector2(140, 280)
+	var controls_point: Vector2 = world.control_panel.controls_host.global_position + Vector2(140, 280)
 	var initial_zoom: float = world.camera.zoom.x
 	await _wheel(world_point, MOUSE_BUTTON_WHEEL_UP)
 	var world_zoom: float = world.camera.zoom.x

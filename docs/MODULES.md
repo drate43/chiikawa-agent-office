@@ -24,6 +24,7 @@
 | `resident_manager.gd` | 임시 주민 생성·갱신·제거(`update_orca_resident`·`remove_resident`), 입퇴장 경로(`resident_passage`), 주거지 배치(`configure_resident_home`·`relocate_resident_homes`), 부모 인사(`tick_resident_greeting` 등), 연결 끊김 정지(`disconnect_live_resident`)와 `orca_residents`·`resident_greeting`·`resident_greeting_seen`. 누가 주민인지는 `agent_slots.gd`가 정함 | 자식 Node, 월드가 `_process`에서 `tick_resident_greeting`·`relocate_resident_homes` 호출 |
 | `agent_slots.gd` | 실제 에이전트와 캐릭터 슬롯 배정: Live 세션(`on_live_session`·`on_live_snapshot`·`release_live_session`), Orca 스냅샷·History(`on_orca_snapshot`·`on_orca_history`·`release_orca_slot`, Worker lifecycle 판정, 완료 후 해제 `tick_orca_completion`), Bridge 연결 변화(`on_bridge_connection`), 주민 판별(parentDispatchId·parentAgentId → `resident_manager`), 스냅샷의 소셜 시작·성공 신호(→ `social_director`), Live 목록(`refresh_live_list`)과 `live_records`·`orca_workers`·`orca_completion_elapsed`. `live_sessions`·`orca_slots`·`orca_runs`·`orca_connection`·`live_mode`는 카메라·소셜·주민·Mock 시연·장소 모듈이 읽어 월드에 둠 | 자식 Node, 월드가 Bridge 시그널을 모듈 메서드에 연결하고 `_process`에서 `tick_orca_completion` 호출 |
 | `staff_npcs.gd` | 에이전트가 아닌 장소 담당 NPC(노동 갑옷 등). 레이아웃 `staff` 데이터 항목마다 도형 Figure를 만들고 Tween 대기 동작을 돌리며, 캐릭터가 `reacts_to` 활동으로 해당 zone에 도착하면(`behavior_controller.activity_started`) 손짓. 레지스트리·슬롯·모니터는 건드리지 않음 | 자식 Node2D, 월드가 컨트롤러 시그널을 `on_arrival`로 연결 |
+| `control_panel.gd` | 컨트롤·모니터·현황·조치 알림 패널 생성(`setup_controls`·`setup_monitor`)과 `F1` 조작 안내(`setup_controls_help`·`toggle_controls_help`), 화면 크기별 배치(`resize_ui`), `H` 관람·Mock 시연 중 패널 숨김·복원(`update_village_panels`)과 `controls_host`·`controls_panel`·`controls_help`·`focus_before_help`·`panels_before_hide`. `monitor_panel`·`overview_panel`·`attention_panel`·`agent_select` 등 다른 모듈이 함께 쓰는 위젯 참조는 월드에 둠 | 자식 Node, 월드 `_ready`가 `setup_*` 호출, `size_changed`를 `resize_ui`에 연결, `_input`의 F1을 `toggle_controls_help`로 전달 |
 | `riverside_life.gd` | 물가·공동 쉼터 방문(인스턴스 2개) | 자식 Node2D, 월드가 `_process` 호출 |
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` | 공동 쉼터 복원 진척 저장 | RefCounted, `configure()` |
@@ -37,11 +38,10 @@
 
 ## 다음 분리 후보
 
-처음 계획한 분리는 끝났습니다. `village_world.gd`는 1314줄이며, 프로젝트가 커지면 아래 묶음부터 같은 규칙으로 나눕니다. 줄 수는 함수 뒤 빈 줄을 포함한 근사치입니다.
+처음 계획한 분리는 끝났습니다. `village_world.gd`는 1043줄이며, 프로젝트가 커지면 아래 묶음부터 같은 규칙으로 나눕니다. 줄 수는 함수 뒤 빈 줄을 포함한 근사치입니다.
 
 | 후보 모듈 | 옮길 대상(현재 `village_world.gd`) | 줄 수 | 주의 |
 | --- | --- | --- | --- |
-| 컨트롤·패널 UI | `_setup_controls`, `_setup_monitor`, `_setup_controls_help`, `_toggle_controls_help`, `_resize_ui`, `_update_village_panels` | 약 305 | `_setup_controls` 안의 Live/Mock 전환 람다가 `agent_slots`·`resident_manager`를 부름. `monitor_panel`·`controls_host` 등 위젯 참조는 다른 모듈이 읽음 |
 | 현황판·조치 알림 | `_refresh_overview`, `_refresh_attention_notice`, `_open_attention`, `_activity_icon`, `_worker_state_label`, `_refresh_monitor`, `_refresh_behavior_detail` | 약 190 | `_refresh_monitor`는 슬롯·소셜 모듈이 부름 |
 | 캐릭터 생성·행동 배정 | `_setup_agents`, `_spawn_agent`, `assign_agent_state`, `_route_agent_state`, `_find_action_point`, `_on_interaction_cycle`, `_on_resource_available` | 약 170 | `assign_agent_state`는 거의 모든 모듈이 부름. `agents`·`controllers`·`actor_keys` 소유 위치를 먼저 정해야 함 |
 | 월드 구성(지형·경로·내비) | `_setup_ground`, `_setup_paths`, `_setup_props`, `_setup_navigation`, `_setup_art`, `_setup_zone_labels`, `_setup_interactions`, `_setup_day_night` | 약 155 | 지도 비교 전환이 다시 호출함 |

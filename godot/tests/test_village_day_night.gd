@@ -64,7 +64,7 @@ func _run() -> void:
 			_check(item.self_modulate.is_equal_approx(tint), "environment follows " + sample[0])
 		for agent in world.agents:
 			_check(agent.modulate == Color.WHITE and agent.self_modulate == Color.WHITE, "character preserved " + sample[0])
-		for ui in [world.minimap, world.monitor_panel, world.controls_host, world.status_label, world.agent_badges[0], world.social_effects[0]]:
+		for ui in [world.minimap, world.monitor_panel, world.control_panel.controls_host, world.status_label, world.agent_badges[0], world.social_effects[0]]:
 			_check(ui.modulate == Color.WHITE and ui.self_modulate == Color.WHITE, "UI preserved " + sample[0])
 		if sample[0] == "day":
 			_check(tint == Color.WHITE, "day restores original artwork")
@@ -83,7 +83,7 @@ func _run() -> void:
 			else:
 				# Existing panel is 94% opaque: allow only the underlying world's
 				# 6% blend, while fully covered white text must stay identical.
-				var ui_rect: Rect2i = Rect2i(world.controls_panel.get_global_rect()).grow(-12).intersection(Rect2i(0, 0, 900, 600))
+				var ui_rect: Rect2i = Rect2i(world.control_panel.controls_panel.get_global_rect()).grow(-12).intersection(Rect2i(0, 0, 900, 600))
 				var max_ui_difference := 0.0
 				var solid_text_pixels := 0
 				var solid_text_unchanged := true

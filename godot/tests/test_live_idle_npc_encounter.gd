@@ -49,7 +49,7 @@ func _fixture(target: int = 0, visitor: String = "shisa") -> void:
 	else:
 		world.guest_visitors.start_momonga_guest_demo()
 	world.village_view_mode = true
-	world._update_village_panels()
+	world.control_panel.update_village_panels()
 	world.day_night.set_phase(0.5)
 
 

@@ -26,7 +26,7 @@ func _run() -> void:
 	world.live_bridge.orca_history_received.disconnect(world.agent_slots.on_orca_history)
 	world.registry.records.clear()
 	world.agent_slots.orca_workers.clear()
-	world._resize_ui()
+	world.control_panel.resize_ui()
 	# Synthetic snapshots only; never publish fixtures to Bridge.
 	var workers := []
 	for index in range(4):
@@ -130,10 +130,10 @@ func _run() -> void:
 	if not _expect(panel.live_search.text.contains("[]h0"), "Keyboard fixture did not type actual searchable characters"):
 		return
 	await _press(KEY_F1)
-	if not _expect(world.controls_help.visible, "F1 failed from search focus"):
+	if not _expect(world.control_panel.controls_help.visible, "F1 failed from search focus"):
 		return
 	await _press(KEY_F1)
-	if not _expect(not world.controls_help.visible and root.gui_get_focus_owner() == panel.live_search, "F1 failed to restore search focus"):
+	if not _expect(not world.control_panel.controls_help.visible and root.gui_get_focus_owner() == panel.live_search, "F1 failed to restore search focus"):
 		return
 	_search(panel, "task_Search_1")
 	await process_frame

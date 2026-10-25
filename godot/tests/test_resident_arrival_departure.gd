@@ -151,8 +151,8 @@ func _run() -> void:
 
 func _gui() -> void:
 	world.village_view_mode = false
-	world._update_village_panels()
-	world.controls_panel.hide()
+	world.control_panel.update_village_panels()
+	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	var overlay := CanvasLayer.new()
 	overlay.layer = 100
