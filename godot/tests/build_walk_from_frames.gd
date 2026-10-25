@@ -39,12 +39,16 @@ func _initialize() -> void:
 			images[direction] = frames
 			continue
 		var animation: String = "walk_" + direction
-		if fallback == null or not fallback.has_animation(animation) or fallback.get_frame_count(animation) < frame_count:
+		if fallback == null or not fallback.has_animation(animation) or fallback.get_frame_count(animation) == 0:
 			_fail("%s is missing %d valid frames in %s and has no fallback" % [direction, frame_count, spec.source_dir])
 			return
+		var fallback_count := fallback.get_frame_count(animation)
 		frames = []
+		# Shorter placeholder cycles (e.g. 2-frame walks) repeat in order to fill the contract's frame count.
 		for index in range(frame_count):
-			frames.append(fallback.get_frame_texture(animation, index).get_image())
+			var image := fallback.get_frame_texture(animation, index % fallback_count).get_image()
+			image.convert(Image.FORMAT_RGBA8)
+			frames.append(image)
 		images[direction] = frames
 		fallbacks[direction] = spec.fallback_frames
 		print("WALK BUILD FALLBACK: %s not drawn in %s, using %s" % [direction, spec.source_dir, spec.fallback_frames])
@@ -78,6 +82,16 @@ func _initialize() -> void:
 			atlas.atlas = texture
 			atlas.region = Rect2(column * size, row * size, size, size)
 			sprite_frames.add_frame(animation, atlas)
+		# Opt-in: a standing pose per direction from the same art (the passing frame), so idle never falls back to another character's sheet.
+		if not spec.has("idle_frame"):
+			continue
+		var idle_column: int = clampi(int(spec.idle_frame), 0, frame_count - 1)
+		var idle_animation := StringName("idle_" + DIRECTIONS[row])
+		sprite_frames.add_animation(idle_animation)
+		var idle_atlas := AtlasTexture.new()
+		idle_atlas.atlas = texture
+		idle_atlas.region = Rect2(idle_column * size, row * size, size, size)
+		sprite_frames.add_frame(idle_animation, idle_atlas)
 	if ResourceSaver.save(sprite_frames, output.path_join("walk.res")) != OK:
 		_fail("SpriteFrames could not save")
 		return

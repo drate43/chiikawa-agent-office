@@ -4,7 +4,7 @@ const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const CHARACTER_CAST := [
 	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0},
 	{"manifest": preload("res://assets/candidates/hachiware_actions_v2/action_manifest.tres"), "profile": preload("res://assets/candidates/hachiware_actions_v2/behavior_profile.tres"), "walk": preload("res://assets/candidates/hachiware_actions_v2/walk_placeholder.res"), "speed": 125.0},
-	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_actions_v3/walk_placeholder.res"), "speed": 155.0},
+	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_walk_runtime/walk.res"), "speed": 155.0},
 ]
 const LIVE_BRIDGE := preload("res://scripts/live_agent_bridge.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")

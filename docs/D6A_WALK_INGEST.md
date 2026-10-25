@@ -13,11 +13,11 @@ godot --headless --path godot --import
 
 - 그리는 방향(N·NE·E·SE·S)과 반전 대응(W←E, NW←NE, SW←SE)은 `contracts/action_catalog.json`의 `walk`에서 읽습니다.
 - 출력은 `chiikawa_walk_v2_runtime/`의 `walk.png`(512×1024), `walk.res`, `animation.json`(`animation.schema.json` 검증 통과, `mirrored_from` 포함)입니다.
-- 다른 캐릭터는 `build_spec.json`(`character_id`, `source_dir`, `fallback_frames`, `fps`)을 새로 만들어 같은 명령에 넘깁니다.
+- 다른 캐릭터는 `build_spec.json`(`character_id`, `source_dir`, `fallback_frames`, `fps`, 선택 `idle_frame`)을 새로 만들어 같은 명령에 넘깁니다. `idle_frame`을 주면 방향마다 그 걷기 프레임(보통 1번 통과 자세)으로 `idle_*`를 만듭니다. 걷기 리소스에 `idle_*`가 없으면 런타임이 치이카와 정지 그림(`mock_agent.gd`의 `IDLE_ASSET_DIR`)으로 채우므로, 치이카와가 아닌 캐릭터는 반드시 지정합니다. 우사기는 `usagi_walk_runtime`에서 지정했습니다.
 
 ## 없는 방향의 대체
 
-방향 프레임 4장이 모두 없거나 크기가 틀리면 `fallback_frames`(현재 `chiikawa_agy_motion_poc/chiikawa_walk_8dir.res`)의 같은 방향으로 대체하고, 실행 로그에 `WALK BUILD FALLBACK`을 출력하며 `animation.json`의 `fallback_directions`에 기록합니다. 대체 프레임도 없으면 실패(종료 코드 1)합니다. 반전 방향은 대체된 프레임을 그대로 뒤집습니다.
+방향 프레임 4장이 모두 없거나 크기가 틀리면 `fallback_frames`(현재 `chiikawa_agy_motion_poc/chiikawa_walk_8dir.res`)의 같은 방향으로 대체하고, 실행 로그에 `WALK BUILD FALLBACK`을 출력하며 `animation.json`의 `fallback_directions`에 기록합니다. 대체 프레임도 없으면 실패(종료 코드 1)합니다. 대체 애니메이션의 프레임이 4장보다 적으면(예: 2프레임 플레이스홀더) 순서대로 반복해 채웁니다. 반전 방향은 대체된 프레임을 그대로 뒤집습니다.
 
 현재 NE가 없어 이전 후보의 NE로 대체되고 NW는 그 반전입니다. `walk_NE_0..3.png`가 들어온 뒤 명령을 다시 실행하면 `fallback_directions`가 비어 그림이 반영됩니다.
 

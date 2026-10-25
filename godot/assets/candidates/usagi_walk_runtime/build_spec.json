@@ -1,0 +1,7 @@
+{
+  "character_id": "usagi",
+  "source_dir": "res://assets/candidates/usagi_walk_4dir_poc",
+  "fallback_frames": "res://assets/candidates/usagi_actions_v3/walk_placeholder.res",
+  "fps": 8,
+  "idle_frame": 1
+}

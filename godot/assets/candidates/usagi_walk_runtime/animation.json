@@ -1,0 +1,38 @@
+{
+  "animation_id": "walk",
+  "character_id": "usagi",
+  "directions": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "distribution_allowed": false,
+  "fallback_directions": {
+    "NE": "res://assets/candidates/usagi_actions_v3/walk_placeholder.res",
+    "SE": "res://assets/candidates/usagi_actions_v3/walk_placeholder.res"
+  },
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 8.0,
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "layout": "direction_rows_frame_columns",
+  "manual_approved": false,
+  "mirrored_from": {
+    "NW": "NE",
+    "SW": "SE",
+    "W": "E"
+  },
+  "official_reference_exists": false,
+  "sheet_path": "res://assets/candidates/usagi_walk_runtime/walk.png",
+  "sheet_sha256": "6281d2ac525bc62fd7e42c5a689ac4cb493ece021e4ecec71e40a550336c0c98",
+  "source_dir": "res://assets/candidates/usagi_walk_4dir_poc",
+  "version": 1
+}
