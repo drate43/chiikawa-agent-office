@@ -76,6 +76,7 @@ func start(key: String) -> bool:
 	visit = {"key": key, "actor": actor, "index": index, "origin": actor.stroll_anchor if resident_meal else actor.position, "phase": "approach", "remaining": 90.0, "resident_meal": resident_meal}
 	if index >= 0:
 		actor.navigation_failed.connect(_navigation_failed, CONNECT_ONE_SHOT)
+	world.debug_overlay.log_staged(key, "공동 쉼터 방문 (게임 연출)" if is_rest_place else "물가 방문 (게임 연출)")
 	_move(world.ZONES[zone_name])
 	queue_redraw()
 	return true

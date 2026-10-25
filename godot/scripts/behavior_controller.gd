@@ -4,6 +4,7 @@ signal transition_requested(activity: String)
 signal behavior_changed(state: String)
 signal next_action_requested(activity: String)
 signal activity_started(activity: String, zone: String)
+signal staged_event(text: String) # game-made reaction, routed to debug_overlay.log_staged
 
 const EVENT_AGGREGATION_SECONDS := 1.5
 const MINIMUM_DWELL_SECONDS := 6.0
@@ -275,6 +276,7 @@ func play_alert() -> void:
 	actor.show_reaction("startled")
 	reaction_remaining = maxf(ALERT_SECONDS, actor.reaction_clip_minimum)
 	_log("작업 실패 반응 (게임 연출)")
+	staged_event.emit("작업 실패 반응 (게임 연출)")
 
 
 func show_cheer() -> void:
@@ -285,6 +287,7 @@ func show_cheer() -> void:
 	cheer_remaining = float(actor.behavior_profile.cooldowns.get("cheer", 1.0)) if actor.behavior_profile != null else 1.0
 	actor.show_reaction("cheer")
 	_log("주변 응원 (게임 연출)")
+	staged_event.emit("주변 응원 (게임 연출)")
 
 
 func _set_state(next: String) -> void:

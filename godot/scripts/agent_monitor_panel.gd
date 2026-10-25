@@ -3,6 +3,7 @@ extends PanelContainer
 signal agent_selected(key: String)
 signal follow_changed(enabled: bool)
 signal closed
+signal visibility_toggled(key: String)
 
 const PROVIDERS := ["all", "claude", "codex", "orca", "mock"]
 const STATUSES := ["all", "working", "waiting_approval", "completed", "failed", "interrupted", "disconnected", "unknown"]
@@ -11,6 +12,9 @@ const COPY_FEEDBACK_MS := 1500
 const HIGHLIGHT_MS := 3000
 const HIGHLIGHT_COLOR := Color(0.55, 0.73, 0.43, 0.22)
 const HIGHLIGHT_MARKER := "★ "
+const EYE_HIT_WIDTH := 28.0 # clicks left of this x on a Live row toggle its eye
+
+static var eye_icons: Array[Texture2D] = []
 
 var provider_filter: OptionButton
 var orca_run_filter: OptionButton
@@ -38,6 +42,7 @@ var list_keys: Array[String] = []
 var selected_key := ""
 var social_reaction := ""
 var registry
+var actor_visibility # set by the world: hidden agents get a closed-eye row icon
 var list_signature := ""
 var observed_states := {}
 var highlight_until := {}
@@ -164,6 +169,10 @@ func _ready() -> void:
 	agent_list.name = "MonitorAgentList"
 	agent_list.custom_minimum_size = Vector2(360, 120)
 	agent_list.item_selected.connect(_on_item_selected)
+	agent_list.item_clicked.connect(func(index: int, at_position: Vector2, button: int) -> void:
+		if button == MOUSE_BUTTON_LEFT and at_position.x <= EYE_HIT_WIDTH and index >= 0 and index < list_keys.size():
+			visibility_toggled.emit(list_keys[index])
+	)
 	live_view.add_child(agent_list)
 	follow_button = CheckButton.new()
 	follow_button.name = "FollowAgent"
@@ -401,13 +410,14 @@ func refresh(behavior: String = "정보 없음", zone: String = "정보 없음")
 	empty_state.visible = next_keys.is_empty()
 	empty_state.text = "조건에 맞는 에이전트가 없습니다." if query.is_empty() else "검색 조건에 맞는 에이전트가 없습니다."
 	search_count.text = "%d건" % next_keys.size()
-	var signature := selected_run + "|" + "|".join(next_keys) + "|" + "|".join(labels) + "|" + selected_key
+	var hidden_keys := next_keys.filter(func(key: String) -> bool: return actor_visibility != null and actor_visibility.is_hidden(key))
+	var signature := selected_run + "|" + "|".join(next_keys) + "|" + "|".join(labels) + "|" + selected_key + "|" + ",".join(hidden_keys)
 	if signature != list_signature:
 		list_signature = signature
 		list_keys = next_keys
 		agent_list.clear()
-		for label in labels:
-			agent_list.add_item(label)
+		for index in range(labels.size()):
+			agent_list.add_item(labels[index], _eye_icon(hidden_keys.has(next_keys[index])))
 		for index in range(list_keys.size()):
 			if highlight_until.has(list_keys[index]):
 				_set_row_highlight(index, true)
@@ -493,6 +503,25 @@ func _observe_states() -> void:
 				if row >= 0:
 					_set_row_highlight(row, true)
 		observed_states[key] = current
+
+
+# 16px eye drawn in code: open = visible, struck through = hidden.
+static func _eye_icon(closed: bool) -> Texture2D:
+	if eye_icons.is_empty():
+		for is_closed in [false, true]:
+			var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+			var color := Color("#8a8f86") if is_closed else Color("#304e35")
+			for x in range(16):
+				var half := 4.5 * sqrt(maxf(0.0, 1.0 - pow((x - 7.5) / 7.5, 2.0)))
+				image.set_pixel(x, clampi(roundi(7.5 - half), 0, 15), color)
+				image.set_pixel(x, clampi(roundi(7.5 + half), 0, 15), color)
+				if is_closed:
+					image.set_pixel(x, clampi(15 - x, 0, 15), color)
+			if not is_closed:
+				for pupil in [Vector2i(7, 7), Vector2i(8, 7), Vector2i(7, 8), Vector2i(8, 8), Vector2i(6, 7), Vector2i(9, 8)]:
+					image.set_pixelv(pupil, color)
+			eye_icons.append(ImageTexture.create_from_image(image))
+	return eye_icons[1 if closed else 0]
 
 
 func _set_row_highlight(row: int, active: bool) -> void:

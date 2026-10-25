@@ -37,12 +37,12 @@ func camera_world_rect() -> Rect2:
 	return bounds.intersection(Rect2(Vector2.ZERO, Vector2(world.world_size)))
 
 
-func actor_points(residents: bool = false) -> PackedVector2Array:
+func actor_points(residents: bool = false, hidden: bool = false) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	var actors: Array = world.resident_manager.orca_residents.values() if residents else world.agents
 	var bounds := Rect2(Vector2.ZERO, Vector2(world.world_size))
 	for actor in actors:
-		if is_instance_valid(actor) and not actor.is_queued_for_deletion() and actor.is_inside_tree() and actor.is_visible_in_tree() and bounds.has_point(actor.global_position):
+		if is_instance_valid(actor) and not actor.is_queued_for_deletion() and actor.is_inside_tree() and world.actor_visibility.is_actor_hidden(actor) == hidden and (hidden or actor.is_visible_in_tree()) and bounds.has_point(actor.global_position):
 			points.append(world_to_map(actor.global_position))
 	return points
 
@@ -66,6 +66,11 @@ func _draw() -> void:
 		draw_circle(point, 2.5, Color("#336ba8"))
 	for point in actor_points(true):
 		draw_circle(point, 2.0, Color("#ae5878"))
+	# Hidden agents stay on the map, dimmed.
+	for point in actor_points(false, true):
+		draw_circle(point, 2.5, Color("#336ba8", 0.3))
+	for point in actor_points(true, true):
+		draw_circle(point, 2.0, Color("#ae5878", 0.3))
 	var bounds := camera_world_rect()
 	if bounds.has_area():
 		draw_rect(Rect2(world_to_map(bounds.position), bounds.size / Vector2(world.world_size) * map_rect().size), Color("#fffdf1"), false, 1.5)

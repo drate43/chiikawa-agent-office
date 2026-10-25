@@ -67,6 +67,8 @@ func tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
 			world.agents[index].face_toward(resident.global_position)
 			world.agents[index].show_reaction("social_acknowledge")
 			world.social_effects[index].text = "화답 (게임 연출)"
+			world.debug_overlay.log_staged(child_key, "부모 에이전트에게 인사 (게임 연출)")
+			world.debug_overlay.log_staged(parent_key, "임시 주민 인사에 화답 (게임 연출)")
 		return
 	if not allow_start or world.social_director.social_cooldown > 0.0:
 		return

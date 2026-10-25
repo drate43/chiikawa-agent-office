@@ -123,6 +123,13 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 func quick_focus(key: String) -> void:
 	stop_auto_camera_tour(false)
 	exit_group_camera(false)
+	# A hidden agent only opens its details; the camera stays where it is.
+	if world.actor_visibility.is_hidden(key):
+		if focus_tween != null:
+			focus_tween.kill()
+		follow_selected = false
+		world.monitor_panel.follow_button.set_pressed_no_signal(false)
+		return
 	var index: int = world.actor_keys.find(key)
 	if focus_tween != null:
 		focus_tween.kill()
@@ -179,7 +186,7 @@ func tour_worker_keys() -> Array[String]:
 			if typeof(worker) != TYPE_DICTIONARY:
 				continue
 			var key := "orca:" + String(worker.get("dispatchId", ""))
-			if not world.orca_slots.has(key) or keys.has(key):
+			if not world.orca_slots.has(key) or keys.has(key) or world.actor_visibility.is_hidden(key):
 				continue
 			var index: int = world.orca_slots[key]
 			var record: Dictionary = world.registry.records.get(key, {})
@@ -243,7 +250,7 @@ func group_camera_indices() -> Array[int]:
 	var indices: Array[int] = []
 	for key in world.orca_slots:
 		var index: int = world.orca_slots[key]
-		if world.registry.records.get(key, {}).get("runId", "") == group_camera_run_id and index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and not indices.has(index):
+		if world.registry.records.get(key, {}).get("runId", "") == group_camera_run_id and index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and not indices.has(index) and not world.actor_visibility.is_hidden(key):
 			indices.append(index)
 	return indices
 

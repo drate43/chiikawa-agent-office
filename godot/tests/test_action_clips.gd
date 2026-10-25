@@ -29,11 +29,15 @@ func _check_catalog_copy() -> String:
 	var catalog = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../contracts/action_catalog.json")))
 	var activities := {}
 	var behaviors := {}
+	var canon := {}
 	for entry in catalog.behaviors:
 		behaviors[entry.behavior] = entry.activity
+		canon[entry.behavior] = entry.canon_status
 		activities[entry.activity] = true
 	if behaviors != ActionClips.BEHAVIOR_ACTIVITY:
 		return "BEHAVIOR_ACTIVITY differs from contracts/action_catalog.json"
+	if canon != ActionClips.BEHAVIOR_CANON:
+		return "BEHAVIOR_CANON differs from contracts/action_catalog.json"
 	for kind in ActionClips.REACTION_ACTIVITY:
 		if not activities.has(ActionClips.REACTION_ACTIVITY[kind]):
 			return "REACTION_ACTIVITY names an activity missing from the catalog: " + kind

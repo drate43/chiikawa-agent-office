@@ -19,6 +19,12 @@ const BEHAVIOR_ACTIVITY := {
 	"receive_reward": "completed", "eating": "idle", "resting": "idle", "surprised": "failed",
 	"celebrating": "test_passed", "disappointed": "test_failed",
 }
+# Runtime copy of the catalog's canon_status per behavior (debug overlay). test_action_clips.gd compares it too.
+const BEHAVIOR_CANON := {
+	"idle": "inspired", "grass_pull": "verified", "gathering": "inspired", "studying": "verified",
+	"qualification_exam": "inspired", "hunting": "verified", "waiting": "inspired", "receive_reward": "verified",
+	"eating": "verified", "resting": "inspired", "surprised": "inspired", "celebrating": "inspired", "disappointed": "inspired",
+}
 # BehaviorController's action types that differ from the catalog behavior id.
 const ACTION_TYPE_BEHAVIOR := {"exam": "qualification_exam"}
 # Actor reaction kinds that stand for a catalog activity.

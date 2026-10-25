@@ -59,11 +59,13 @@ func _ready() -> void:
 
 
 # Called when a character settles at its activity spot (behavior_controller.activity_started).
-func on_arrival(activity: String, zone: String) -> void:
+func on_arrival(activity: String, zone: String, key: String = "") -> void:
 	for id in figures:
 		var entry: Dictionary = figures[id].entry
 		if entry.zone == zone and entry.reacts_to.has(activity):
 			gesture(id)
+			if not key.is_empty():
+				world.debug_overlay.log_staged(key, "담당 NPC 손짓 (게임 연출): " + id)
 
 
 func gesture(id: String) -> void:

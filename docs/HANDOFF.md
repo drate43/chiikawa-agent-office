@@ -28,7 +28,7 @@ npm test --prefix bridge && npm run check --prefix bridge
 godot --headless --path godot --import   # 새 스크립트의 .uid 생성
 ```
 
-headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live`·`live_gui`·`real_multi`·`canon_gui`·`preview`가 들어간 것과 `test_real_agent_flow`·`test_real_completion`·`test_large_snapshot_reconnect`를 뺀 나머지(2026-10-25 기준 69개)이며, 전부 통과해야 합니다. 빠진 테스트 중 바꾼 코드를 쓰는 것은 따로 실행하고, GUI 전용은 `--check-only`로 문법만 확인합니다. 화면을 캡처하는 GUI 테스트(`test_social_gui` 등)는 headless에서 `save_png` null 오류로 멈추므로 headless로 돌리지 않습니다. GUI 창을 사용자 화면에 띄우는 테스트는 실행하지 않습니다.
+headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live`·`live_gui`·`real_multi`·`canon_gui`·`preview`가 들어간 것과 `test_real_agent_flow`·`test_real_completion`·`test_large_snapshot_reconnect`를 뺀 나머지(2026-10-25 기준 72개)이며, 전부 통과해야 합니다. 빠진 테스트 중 바꾼 코드를 쓰는 것은 따로 실행하고, GUI 전용은 `--check-only`로 문법만 확인합니다. 화면을 캡처하는 GUI 테스트(`test_social_gui` 등)는 headless에서 `save_png` null 오류로 멈추므로 headless로 돌리지 않습니다. GUI 창을 사용자 화면에 띄우는 테스트는 실행하지 않습니다.
 
 ## 환경 사실
 

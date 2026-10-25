@@ -127,6 +127,15 @@ func action_animation_for(action_type: String, direction: String) -> String:
 	return animation_name
 
 
+# Playing clip for the debug overlay: contract clips are named clip_<behavior>_<DIR> (action_clips.gd).
+func clip_status() -> Dictionary:
+	var id := String(sprite.animation)
+	var contract := id.begins_with("clip_")
+	if not contract and action_motion.is_playing():
+		id += " + " + String(action_motion.current_animation)
+	return {"id": id, "contract": contract}
+
+
 func clip_minimum_duration(animation: String) -> float:
 	return clips.minimum_duration(animation)
 

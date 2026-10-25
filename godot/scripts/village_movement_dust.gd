@@ -63,8 +63,18 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _draw() -> void:
+# Puffs of hidden actors (actor_visibility.gd) are kept but not drawn.
+func drawn_puffs() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for puff in puffs:
+		var puff_actor = puff.actor.get_ref()
+		if puff_actor == null or puff_actor.visible:
+			result.append(puff)
+	return result
+
+
+func _draw() -> void:
+	for puff in drawn_puffs():
 		var progress: float = puff.age / LIFETIME
 		var color := Color(0.77, 0.73, 0.63, 0.30 * (1.0 - progress))
 		var radius := 2.3 + progress * 2.0

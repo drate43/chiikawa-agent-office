@@ -91,6 +91,7 @@ func advance_social() -> void:
 		var cue := "…" if style == "cautious" else "♪" if style == "cheerful" else "!"
 		var label: String = {"greet": "인사", "acknowledge": "화답", "gather": "모임", "encourage": "응원", "celebrate": "축하", "relax": "휴식"}[phase]
 		world.social_effects[index].text = "%s %s" % [cue, label]
+		world.debug_overlay.log_staged(world.actor_keys[index], "소셜 장면 %s (게임 연출)" % label)
 		actor.show_reaction("social_" + phase)
 		if social_tweens.has(index):
 			social_tweens[index].kill()

@@ -22,6 +22,8 @@ const VILLAGE_PROP := preload("res://scripts/village_prop.gd")
 const RESIDENT_MANAGER := preload("res://scripts/resident_manager.gd")
 const AGENT_SLOTS := preload("res://scripts/agent_slots.gd")
 const STAFF_NPCS := preload("res://scripts/staff_npcs.gd")
+const ACTOR_VISIBILITY := preload("res://scripts/actor_visibility.gd")
+const DEBUG_OVERLAY := preload("res://scripts/debug_overlay.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet", "east_trail", "riverside"]
@@ -91,6 +93,8 @@ var social_director: Node
 var resident_manager: Node
 var agent_slots: Node
 var staff_npcs: Node
+var actor_visibility: Node
+var debug_overlay: Node
 var controls_host: ScrollContainer
 var path_graph := AStar2D.new()
 var zone_ids := {}
@@ -223,6 +227,14 @@ func _ready() -> void:
 	agent_slots.name = "AgentSlots"
 	add_child(agent_slots)
 	agent_slots.set_process(false)
+	actor_visibility = ACTOR_VISIBILITY.new()
+	actor_visibility.world = self
+	actor_visibility.name = "ActorVisibility"
+	add_child(actor_visibility)
+	debug_overlay = DEBUG_OVERLAY.new()
+	debug_overlay.world = self
+	debug_overlay.name = "DebugOverlay"
+	add_child(debug_overlay)
 	_setup_controls()
 	_setup_monitor()
 	_setup_controls_help()
@@ -308,7 +320,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if house_interior.room.visible:
 		return
-	if camera_director.handle_unhandled_input(event):
+	if camera_director.handle_unhandled_input(event) or actor_visibility.handle_unhandled_input(event) or debug_overlay.handle_unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 		if monitor_panel == null or not monitor_panel.visible or monitor_panel.view_mode.selected != 0:
@@ -350,6 +362,8 @@ func _select_actor_at(world_position: Vector2) -> bool:
 	var closest := -1
 	var distance := 58.0
 	for index in range(agents.size()):
+		if actor_visibility.is_hidden(actor_keys[index]):
+			continue
 		var candidate := agents[index].global_position + Vector2(0, -48)
 		var measured := candidate.distance_to(world_position)
 		if measured < distance:
@@ -357,6 +371,8 @@ func _select_actor_at(world_position: Vector2) -> bool:
 			closest = index
 	var resident_key := ""
 	for key in resident_manager.orca_residents:
+		if actor_visibility.is_hidden(key):
+			continue
 		var measured: float = (resident_manager.orca_residents[key].global_position + Vector2(0, -24)).distance_to(world_position)
 		if measured < distance:
 			distance = measured
@@ -650,7 +666,8 @@ func _spawn_agent(index: int) -> void:
 	agent.move_speed = float(character.speed)
 	controller.transition_requested.connect(func(activity: String) -> void: _route_agent_state(index, activity))
 	controller.next_action_requested.connect(func(activity: String) -> void: _route_agent_state(index, activity, true))
-	controller.activity_started.connect(func(activity: String, zone: String) -> void: staff_npcs.on_arrival(activity, zone))
+	controller.activity_started.connect(func(activity: String, zone: String) -> void: staff_npcs.on_arrival(activity, zone, actor_keys[index]))
+	controller.staged_event.connect(func(text: String) -> void: debug_overlay.log_staged(actor_keys[index], text))
 	controllers.append(controller)
 
 
@@ -849,6 +866,8 @@ func _setup_monitor() -> void:
 	attention_panel.hide()
 	monitor_panel = AGENT_MONITOR.new()
 	monitor_panel.registry = registry
+	monitor_panel.actor_visibility = actor_visibility
+	monitor_panel.visibility_toggled.connect(actor_visibility.toggle)
 	$"../CanvasLayer".add_child(monitor_panel)
 	monitor_panel.hide()
 	monitor_panel.closed.connect(func() -> void:
@@ -890,7 +909,7 @@ func _setup_controls_help() -> void:
 	guide.name = "Guide"
 	guide.add_theme_font_size_override("font_size", 14)
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide.text = "T  배정 Live Worker 자동 투어 / 이전 카메라 복원 (10초)\nH  마을 관람 / 패널 복원\n0  배율 초기화 (그룹 해제, 위치·Follow 유지)\nG  같은 Run 배정 캐릭터 그룹 보기 / 이전 카메라 복원\n[ / ]  Live 목록의 이전 / 다음 에이전트\n휠  확대·축소 (UI 위에서는 스크롤)\n가운데 / 오른쪽 드래그  카메라 이동\n캐릭터 클릭  상세 정보 열기\n목록 클릭  상세 + Quick Focus (배정 캐릭터로 이동)\n미배정 Worker는 상세만 표시\n선택한 캐릭터 따라가기  이동 후에도 추적\nWASD / 방향키  수동 조작 가능한 Mock Agent 1만 이동\nH·T·G·[ / ]는 다른 UI 조작 중에는 제한됩니다.\n[ / ]는 모니터의 Live 목록이 보일 때만 동작합니다."
+	guide.text = "T  배정 Live Worker 자동 투어 / 이전 카메라 복원 (10초)\nH  마을 관람 / 패널 복원\n0  배율 초기화 (그룹 해제, 위치·Follow 유지)\nG  같은 Run 배정 캐릭터 그룹 보기 / 이전 카메라 복원\n[ / ]  Live 목록의 이전 / 다음 에이전트\n휠  확대·축소 (UI 위에서는 스크롤)\n가운데 / 오른쪽 드래그  카메라 이동\n캐릭터 클릭  상세 정보 열기\n목록 클릭  상세 + Quick Focus (배정 캐릭터로 이동)\n미배정 Worker는 상세만 표시\n선택한 캐릭터 따라가기  이동 후에도 추적\nWASD / 방향키  수동 조작 가능한 Mock Agent 1만 이동\nV  선택한 에이전트 숨김 / 표시 (Live 목록 행의 눈 아이콘 클릭도 같음)\nF2  선택한 에이전트의 이벤트·애니메이션 디버그 패널\nH·T·G·V·F2·[ / ]는 다른 UI 조작 중에는 제한됩니다.\n[ / ]는 모니터의 Live 목록이 보일 때만 동작합니다."
 	layout.add_child(guide)
 	# Wrapping updates the minimum height after the container has its final width.
 	controls_help.minimum_size_changed.connect(_resize_ui.call_deferred)

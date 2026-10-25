@@ -205,10 +205,12 @@ func tick_momonga_encounter(delta: float) -> void:
 			actor.face_toward(encounter_guest().position)
 			actor.show_reaction("social_greet")
 			world.social_effects[index].text = "인사 (게임 연출)"
+			world.debug_overlay.log_staged(world.actor_keys[index], "게스트 인사 (게임 연출)")
 	elif momonga_encounter.phase == "greet" and momonga_encounter.remaining <= 0.0:
 		momonga_encounter.phase = "reply"
 		momonga_encounter.remaining = 0.8
 		world.social_effects[index].text = "시사 화답 (게임 연출)" if encounter_guest() == shisa_guest else "모몽가 화답 (게임 연출)"
+		world.debug_overlay.log_staged(world.actor_keys[index], world.social_effects[index].text)
 	elif momonga_encounter.phase == "reply":
 		# Tiny whole-still reply, without editing pixels or implying a walk sheet.
 		encounter_guest().get_node("Sprite").position.y -= sin(clampf((0.8 - momonga_encounter.remaining) / 0.8, 0.0, 1.0) * PI) * 1.5
