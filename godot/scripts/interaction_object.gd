@@ -24,6 +24,8 @@ const TRAINING_TARGET_TEXTURE := preload("res://assets/candidates/village_traini
 const WORK_WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_20261030/work_weed.png")
 const GATHERING_BUSH_TEXTURE := preload("res://assets/candidates/village_berry_bush_20261030/bush.png")
 const GATHERING_EMPTY_BUSH_TEXTURE := preload("res://assets/candidates/village_berry_bush_20261030/empty.png")
+# Ground-level berry bush (no trunk); its berry cluster covers the worker's reach at (-9, -18).
+const GATHERING_BUSH_RECT := Rect2(-32, -38, 64, 38)
 const REST_CUSHION_TEXTURE := preload("res://assets/candidates/village_rest_cushion_v1/cushion.png")
 
 var interaction_id := ""
@@ -35,6 +37,8 @@ var animation_state := "idle"
 var reserved_by := -1
 var furniture_actor: Node2D
 var show_when_available := false
+# Reward-counter stands receive at the painted counter; a cushion there sat on the table.
+var show_cushion := true
 var action_position := Vector2.ZERO
 var visual_offset := Vector2.ZERO
 var motion_phase := 0.0:
@@ -280,20 +284,8 @@ func _draw() -> void:
 			var picked := active and motion_phase > 0.6
 			var empty := reservation_state in ["depleted", "regrowing"] or picked
 			var texture: Texture2D = GATHERING_EMPTY_BUSH_TEXTURE if empty else GATHERING_BUSH_TEXTURE
-			# The low branch meets the worker's hand at tree-local (-9, -18).
-			# Draw the trunk first so the canopy covers its upper edge.
-			var trunk := PackedVector2Array([
-				Vector2(-4, -33), Vector2(3, -33), Vector2(4, -18), Vector2(6, -12),
-				Vector2(5, -4), Vector2(7, 0), Vector2(-7, 0), Vector2(-5, -5),
-				Vector2(-6, -14),
-			])
-			draw_colored_polygon(trunk, Color("#b8976c"))
-			draw_polyline(trunk + PackedVector2Array([trunk[0]]), Color("#74613e"), 1.5)
-			draw_line(Vector2(-5, -22), Vector2(-20, -36), Color("#74613e"), 1.5)
-			draw_line(Vector2(4, -23), Vector2(15, -36), Color("#74613e"), 1.5)
-			draw_texture_rect(texture, Rect2(sway * 0.35 - 47.0, -78.0, 94.0, 56.0), false)
+			draw_texture_rect(texture, Rect2(GATHERING_BUSH_RECT.position + Vector2(sway * 0.35, 0), GATHERING_BUSH_RECT.size), false)
 			if not empty:
-				draw_line(Vector2(-12, -28), Vector2(-9, -21), Color("#74613e"), 1.5)
 				draw_circle(Vector2(-9, -18), 3.0, Color("#75413a"))
 				draw_circle(Vector2(-9, -18), 2.2, Color("#d85e58"))
 				draw_circle(Vector2(-9.7, -18.8), 0.7, Color("#ffe8cc"))
@@ -319,7 +311,8 @@ func _draw() -> void:
 			var recoil := 7.0 if hunting_hit_remaining > 0.0 or (active and motion_phase > 0.75) else 0.0
 			draw_texture_rect(TRAINING_TARGET_TEXTURE, Rect2(sway + recoil - 20, -35, 40, 48), false)
 		"RestSpot":
-			draw_texture(REST_CUSHION_TEXTURE, Vector2(-24, -15))
+			if show_cushion:
+				draw_texture(REST_CUSHION_TEXTURE, Vector2(-24, -15))
 			if active and food_visible and animation_state == "working":
 				var bite := sin(motion_phase * TAU) * 3.0
 				var food_position := Vector2(62, 10 - bite)

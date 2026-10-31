@@ -180,6 +180,7 @@ func setup_interactions() -> void:
 				prop_offset = Vector2(0, 34)
 			object.position = stand_at + prop_offset
 			object.configure(world.ZONE_OBJECTS[zone_name], "%s_%02d" % [zone_name, slot], stand_at)
+			object.show_cushion = not world.ZONE_INFO[zone_name].get("rewardCounter", {}).get("receiveSlots", []).has(slot)
 			if zone_name == "forest" and slot == 0:
 				object.regrow_seconds = object.FORAGING_REGROW_SECONDS
 			elif zone_name == "battle" and slot == 0:
