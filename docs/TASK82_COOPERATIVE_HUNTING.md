@@ -38,12 +38,12 @@ CHIIKAWA_BRIDGE_PORT=19882 godot --path godot --disable-vsync --resolution 900x6
 
 | 장면 | 치이카와·하치와레 | 메인·임시 주민 |
 | --- | --- | --- |
-| 이동 | [도보 이동](task82-fixture-cast-walking.png) | [도로 입장](task82-fixture-resident-road-entry.png) |
-| 공동 공격 | [두 메인 배우](task82-fixture-cast-joint-attack.png) | [메인과 주민](task82-fixture-resident-joint-attack.png) |
-| 몬스터 피격 | [공격 반응](task82-fixture-cast-monster-hit.png) | [공격 반응](task82-fixture-resident-monster-hit.png) |
-| 대상 퇴장 | [퇴장](task82-fixture-cast-departure.png) | [퇴장](task82-fixture-resident-departure.png) |
-| 재등장 | [재등장](task82-fixture-cast-respawn.png) | [재등장](task82-fixture-resident-respawn.png) |
+| 이동 | [도보 이동](images/captures/activities/hunting/task82-fixture-cast-walking.png) | [도로 입장](images/captures/activities/hunting/task82-fixture-resident-road-entry.png) |
+| 공동 공격 | [두 메인 배우](images/captures/activities/hunting/task82-fixture-cast-joint-attack.png) | [메인과 주민](images/captures/activities/hunting/task82-fixture-resident-joint-attack.png) |
+| 몬스터 피격 | [공격 반응](images/captures/activities/hunting/task82-fixture-cast-monster-hit.png) | [공격 반응](images/captures/activities/hunting/task82-fixture-resident-monster-hit.png) |
+| 대상 퇴장 | [퇴장](images/captures/activities/hunting/task82-fixture-cast-departure.png) | [퇴장](images/captures/activities/hunting/task82-fixture-resident-departure.png) |
+| 재등장 | [재등장](images/captures/activities/hunting/task82-fixture-cast-respawn.png) | [재등장](images/captures/activities/hunting/task82-fixture-resident-respawn.png) |
 
-주민의 기존 작업 복귀도 [별도 캡처](task82-fixture-work-return.png)로 남겼습니다. 경로·크기·SHA256은 [캡처 목록](task82-captures.json), 전체 변경 파일과 산출물은 [파일 목록](task82-files.json)에서 확인할 수 있습니다.
+주민의 기존 작업 복귀도 [별도 캡처](images/captures/activities/hunting/task82-fixture-work-return.png)로 남겼습니다. 경로·크기·SHA256은 [캡처 목록](task82-captures.json), 전체 변경 파일과 산출물은 [파일 목록](task82-files.json)에서 확인할 수 있습니다.
 
 **모든 캡처는 합성 관측 입력을 사용하는 Fixture이며 Live는 NOT_TESTED입니다.** 실제로 debugging이 확인된 Worker 두 명을 함께 관측하지 못했으므로 Live 성공으로 보고하지 않습니다. 일반 Run 상태를 debugging 근거로 사용하지 않았어요. 기존 solo 테스트 로그에는 격리 포트의 Bridge 연결 재시도 경고가 남아 있지만, 테스트 자체는 종료 코드 0으로 통과했습니다. 런타임 변경은 [패치](task82-runtime.patch)에 남겼습니다. 전체 프로젝트가 기존부터 untracked 상태여서 reset·merge·commit 없이 관련 파일만 수정했습니다.

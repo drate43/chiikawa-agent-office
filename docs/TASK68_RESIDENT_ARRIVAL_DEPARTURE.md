@@ -39,13 +39,13 @@ godot --path godot --fixed-fps 60 --script res://tests/test_resident_arrival_dep
 
 | 연속 단계 | 실제 GUI 캡처 |
 | --- | --- |
-| 입구 등장 | [enter](task68-resident-enter.png) |
-| 입장 이동 | [enter-walk](task68-resident-enter-walk.png) |
-| 주거지 도착·산책 재개 | [arrive](task68-resident-arrive.png) |
-| 기존 잡초 작업 | [work](task68-resident-work.png) |
-| 성공 수신·작업 정리 | [tidy](task68-resident-tidy.png) |
-| 입구로 퇴장 이동 | [exit-walk](task68-resident-exit-walk.png) |
-| 도착 후 제거 | [removed](task68-resident-removed.png) |
+| 입구 등장 | [enter](images/captures/characters/residents/task68-resident-enter.png) |
+| 입장 이동 | [enter-walk](images/captures/characters/residents/task68-resident-enter-walk.png) |
+| 주거지 도착·산책 재개 | [arrive](images/captures/characters/residents/task68-resident-arrive.png) |
+| 기존 잡초 작업 | [work](images/captures/characters/residents/task68-resident-work.png) |
+| 성공 수신·작업 정리 | [tidy](images/captures/characters/residents/task68-resident-tidy.png) |
+| 입구로 퇴장 이동 | [exit-walk](images/captures/characters/residents/task68-resident-exit-walk.png) |
+| 도착 후 제거 | [removed](images/captures/characters/residents/task68-resident-removed.png) |
 
 ## 후속 회귀 갱신과 재실행
 

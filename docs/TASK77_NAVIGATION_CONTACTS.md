@@ -49,7 +49,7 @@ CHIIKAWA_BRIDGE_PORT=19777 NAVIGATION_TRACE=1 TASK77_CAPTURE_LABEL=after godot -
 CHIIKAWA_BRIDGE_PORT=19779 NAVIGATION_TRACE=1 godot --headless --fixed-fps 60 --path godot --script res://tests/test_navigation_contacts.gd -- --expanded
 ```
 
-GUI는 실제 창과 viewport가 900×600인지 검사했고 같은 실행에서 이동·도착 뒤 작업·다음 예약 이동을 캡처했습니다. [캡처 목록과 해시](task77-captures.json), [수정 전 이동](task77-before-0090.png), [수정 후 도착 구간](task77-after-0449.png), [수정 후 두 번째 예약 이동](task77-after-1799.png)을 확인할 수 있어요. PNG에는 기존 Mock 캐릭터를 사용했으며 새 이미지 에셋을 만들거나 바꾸지 않았습니다. Orca Live 동작은 검증 범위가 아닙니다.
+GUI는 실제 창과 viewport가 900×600인지 검사했고 같은 실행에서 이동·도착 뒤 작업·다음 예약 이동을 캡처했습니다. [캡처 목록과 해시](task77-captures.json), [수정 전 이동](images/captures/ui/navigation/task77-before-0090.png), [수정 후 도착 구간](images/captures/ui/navigation/task77-after-0449.png), [수정 후 두 번째 예약 이동](images/captures/ui/navigation/task77-after-1799.png)을 확인할 수 있어요. PNG에는 기존 Mock 캐릭터를 사용했으며 새 이미지 에셋을 만들거나 바꾸지 않았습니다. Orca Live 동작은 검증 범위가 아닙니다.
 
 [회귀 명령·종료 코드](task77-regressions.json)와 [추가 확장 맵 회귀](task77-extra-regressions.json)에 정확한 명령을 기록했습니다. 각 출력은 같은 접두사의 `task77-after-*.log`에 있습니다.
 

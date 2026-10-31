@@ -54,14 +54,14 @@ godot --path godot --fixed-fps 60 --max-fps 60 --resolution 900x600 --script res
 
 | 장면 | 실제 GUI 캡처 |
 | --- | --- |
-| 기존 도로 입구 | [road-entry](task73-road-entry.png) |
-| 두 집의 독립 배정 | [assigned-homes](task73-assigned-homes.png) |
-| 기존 공동 쉼터 휴식 | [rest](task73-rest.png) |
-| 기존 잡초 작업 | [work](task73-work.png) |
-| 작업 후 예약한 집 복귀 | [home-return](task73-home-return.png) |
-| 지도 축소 전 기본 주거지 복귀 | [base-return](task73-base-return.png) |
-| 확정 완료 후 퇴장 시작 | [exit](task73-exit.png) |
-| 빈집 재배정·Claude 종료 후 | [released](task73-released.png) |
+| 기존 도로 입구 | [road-entry](images/captures/world/homes/task73-road-entry.png) |
+| 두 집의 독립 배정 | [assigned-homes](images/captures/world/homes/task73-assigned-homes.png) |
+| 기존 공동 쉼터 휴식 | [rest](images/captures/world/homes/task73-rest.png) |
+| 기존 잡초 작업 | [work](images/captures/world/homes/task73-work.png) |
+| 작업 후 예약한 집 복귀 | [home-return](images/captures/world/homes/task73-home-return.png) |
+| 지도 축소 전 기본 주거지 복귀 | [base-return](images/captures/world/homes/task73-base-return.png) |
+| 확정 완료 후 퇴장 시작 | [exit](images/captures/world/homes/task73-exit.png) |
+| 빈집 재배정·Claude 종료 후 | [released](images/captures/world/homes/task73-released.png) |
 
 작업 시작 시 프로젝트 전체가 untracked 상태였으며, 기존 파일을 삭제·reset·merge하지 않았습니다. 변경 전 사본과의 [런타임·테스트 패치](task73-runtime.patch)를 함께 남겼어요. 실제 중첩 Orca Live 검증은 계속 **NOT_TESTED**입니다.
 

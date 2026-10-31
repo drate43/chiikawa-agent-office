@@ -1,20 +1,20 @@
-# Task72 Live 개발 지도 선택과 재시작 복원
+# 지도 선택과 재시작 복원
 
-Task71 선택기는 재실행하면 기본 지도로 돌아갔습니다. 이제 개발 GUI에서 직접 선택한 지도만 로컬 설정에 저장하고, 다음 실행에서 Live 모드에도 복원해요. 설정이 없는 경우에는 기존 기본 지도로 시작합니다. 후보 크기를 최종 지도 크기로 확정한 변경은 아닙니다.
+조작 패널에서 직접 선택한 지도를 로컬 설정에 저장하고, 다음 실행의 Live·Mock 모드에도 복원합니다. 설정이 없으면 기본 마을로 시작합니다. 확장 마을 복원은 기본 배율 0.85를 기준으로 화면 높이에 맞게 제한하며 전체 지도에 자동 축소하지 않습니다. `F` 키로 전체 지도를 화면에 맞출 수 있습니다. 지도 크기는 [`village_world.gd`](../godot/scripts/village_world.gd)의 `WORLD_SIZE`·`EXPANDED_SIZE`를 따릅니다.
 
 ## 사용법과 저장 범위
 
-Godot 개발 빌드의 조작 패널에서 `Live 자동 연결 / Mock 전용` 아래에 있는 `개발 지도` 선택기를 사용합니다. 모니터가 열려 있으면 닫고, H로 패널을 숨겼다면 다시 H를 눌러 주세요.
+Godot 조작 패널에서 `Live 자동 연결 / Mock 전용` 아래의 `지도 선택`을 사용합니다. 모니터가 열려 있으면 닫고, H로 패널을 숨겼다면 다시 H를 눌러 주세요. 디버그 빌드와 일반 실행에서 같은 설정이 표시됩니다.
 
 | 선택 | 동작 |
 | --- | --- |
-| 기본 | Task71 기본 지도 선택 |
-| 확장 후보 | Task71 외곽 주거지·공동 쉼터가 있는 실제 지도 선택 |
+| 기본 마을 | 기본 지도 선택 |
+| 확장 마을 | 외곽 주거지·공동 쉼터가 있는 지도 선택 |
 | 재실행 | 마지막 명시적 선택 복원, 설정이 없거나 읽을 수 없으면 기본 지도 |
 
-경계와 추가 배치의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `WORLD_SIZE`·`EXPANDED_SIZE`와 [`village_district_candidate.tres`](../godot/world/village_district_candidate.tres)입니다. 선택한 `world_size`가 타일, AStar, NavigationPolygon, 카메라 제한, 미니맵, 주민 입퇴장 경로 검증에 사용됩니다. 이미지를 늘리는 방식이 아니에요. 기존 여덟 작업·생활 구역과 장애물 좌표는 유지해요.
+경계와 추가 배치의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `WORLD_SIZE`·`EXPANDED_SIZE`와 [`village_district_candidate.tres`](../godot/world/village_district_candidate.tres)입니다. 선택한 `world_size`가 타일, AStar, NavigationPolygon, 카메라 제한, 미니맵, 주민 입퇴장 경로 검증에 사용됩니다. 지도 선택 시 기본 구역과 장애물 좌표를 유지합니다.
 
-설정 경로의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `map_settings_path`입니다. Godot `user://` 아래에 프로젝트 절대 경로의 SHA-256을 포함한 별도 ConfigFile을 두므로, 이름이 같은 다른 프로젝트나 체크아웃에도 선택이 전파되지 않아요. headless 실행(테스트)에서는 경로 끝에 프로세스 ID가 붙어 사용자가 저장한 선택과 공동 쉼터 복원 기록을 읽거나 쓰지 않습니다. 파일에는 `[village]`의 `map` 값만 저장하며 토큰·세션·Worker 상태는 기록하지 않습니다. 선택기 이벤트만 저장하고, 시작 시 복원이나 기본 인자를 사용하는 코드상 비교 호출은 저장하지 않습니다. 설정 파일을 삭제하면 다음 실행에서 기본 지도로 돌아갑니다.
+설정 경로의 원본은 [`village_world.gd`](../godot/scripts/village_world.gd)의 `map_settings_path`입니다. 기존 `user://dev_map_<프로젝트 해시>.cfg` 파일명을 유지하므로 이전 지도 선택도 복원됩니다. 프로젝트 절대 경로의 SHA-256을 포함해 다른 프로젝트나 체크아웃과 구분합니다. headless 실행(테스트)에서는 경로 끝에 프로세스 ID가 붙어 사용자가 저장한 선택과 공동 쉼터 복원 기록을 읽거나 쓰지 않습니다. 파일에는 `[village]`의 `map` 값만 저장하며 토큰·세션·Worker 상태는 기록하지 않습니다. 선택기 이벤트만 저장하고, 시작 시 복원이나 기본 인자를 사용하는 코드상 비교 호출은 저장하지 않습니다. 설정 파일을 삭제하면 다음 실행에서 기본 마을로 돌아갑니다.
 
 Godot 공식 [ConfigFile 문서](https://docs.godotengine.org/en/stable/classes/class_configfile.html)와 [로컬 데이터 경로 문서](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)를 기준으로 구현했습니다. 조회일은 2026-10-25이며 실행 엔진은 `4.7.2.stable.official.ed1daf0bf`입니다.
 
@@ -42,14 +42,14 @@ CHIIKAWA_BRIDGE_PORT=19765 godot --headless --path godot --fixed-fps 60 --script
 
 집중 headless는 쓰기 9,477회·확장 복원 5회·기본 복원 3회, 실제 GUI는 쓰기 9,499회·확장 복원 8회·기본 복원 6회 검사를 통과했습니다. 여섯 프로세스 모두 종료 코드 0이며 최종 집중 검사 출력에 엔진 오류가 없어요. GUI 프로세스별 제한은 240초로 두었습니다.
 
-[기본 선택](task72-base-choice.png), [두 선택지를 펼친 GUI](task72-expanded-choice.png), [재시작 후 확장 복원](task72-restored-expanded.png), [다음 재시작의 기본 복원](task72-restored-base.png)을 확인할 수 있습니다.
+[기본 선택](images/captures/world/map/task72-base-choice.png), [두 선택지를 펼친 GUI](images/captures/world/map/task72-expanded-choice.png), [재시작 후 확장 복원](images/captures/world/map/task72-restored-expanded.png), [다음 재시작의 기본 복원](images/captures/world/map/task72-restored-base.png)을 확인할 수 있습니다.
 
 | 연속 단계 | 메인 | 자유 주민 |
 | --- | --- | --- |
-| 출발 | [기존 마을](task72-main-village.png) | [기존 주거지](task72-resident-village.png) |
-| 휴식 | [공동 쉼터](task72-main-rest.png) | [공동 쉼터](task72-resident-rest.png) |
-| 복귀 | [돌아오는 길](task72-main-return.png) | [돌아오는 길](task72-resident-return.png) |
-| 도착 | [출발점 복귀](task72-main-home.png) | [출발점 복귀](task72-resident-home.png) |
+| 출발 | [기존 마을](images/captures/world/map/task72-main-village.png) | [기존 주거지](images/captures/world/map/task72-resident-village.png) |
+| 휴식 | [공동 쉼터](images/captures/world/map/task72-main-rest.png) | [공동 쉼터](images/captures/world/map/task72-resident-rest.png) |
+| 복귀 | [돌아오는 길](images/captures/world/map/task72-main-return.png) | [돌아오는 길](images/captures/world/map/task72-resident-return.png) |
+| 도착 | [출발점 복귀](images/captures/world/map/task72-main-home.png) | [출발점 복귀](images/captures/world/map/task72-resident-home.png) |
 
 검사 결과와 종료 코드는 [`task72-validation.log`](task72-validation.log), 관련 회귀 출력은 [`task72-regression.log`](task72-regression.log)에 기록합니다.
 
@@ -67,6 +67,6 @@ Bridge·Adapter·에셋·Task71 지도 리소스·Task67 입력·중첩 깊이�
 
 코디네이터가 같은 Run `run_977cffe03698`에서 읽기 전용 Codex Worker `ctx_5393a9a40ec1`(Task `task_b1596a3df192`)를 실행했습니다. 사용자 Bridge와 별도인 `127.0.0.1:18765`에 기존 `bridge/server.ts`를 띄우고, 별도 900×600 Godot GUI의 [`test_task72_orca_live_gui.gd`](../godot/tests/test_task72_orca_live_gui.gd)를 실제 Orca 입력으로 실행했습니다. 테스트 전용 지도 설정 파일만 사용했습니다.
 
-- Worker 실행 중 `orca_slots`에 치이카와 슬롯 하나가 배정됐고, 선택 상세에 실제 Worker·Task·Run ID가 표시됐습니다. 세부 활동은 확인되지 않아 `unknown`으로 유지됐습니다. [실제 Live 화면](task72-orca-live-worker.png).
+- Worker 실행 중 `orca_slots`에 치이카와 슬롯 하나가 배정됐고, 선택 상세에 실제 Worker·Task·Run ID가 표시됐습니다. 세부 활동은 확인되지 않아 `unknown`으로 유지됐습니다. [실제 Live 화면](images/captures/agents/live/task72-orca-live-worker.png).
 - 같은 Live 실행에서 개발 지도 선택기를 확장 후보로 바꾸자 실제 월드 경계가 `3200×960`, 카메라 오른쪽 한계가 `3200`으로 바뀌었습니다. Worker 완료를 Orca가 `succeeded`로 확인한 뒤 Godot의 완료 상태가 반영됐고, GUI 테스트는 종료 코드 0이었습니다. 출력은 `TASK72 ORCA LIVE START PASS`와 `TASK72 ORCA LIVE COMPLETE PASS`입니다.
 - 검증 Worker 터미널과 격리 Bridge만 종료했습니다. 실제 Live Worker가 확장 공동 쉼터까지 왕복한 장면과 릴리스 내보내기는 **NOT_TESTED**입니다. 원래 Fixture 캡처를 Live 결과로 사용하지 않았습니다.

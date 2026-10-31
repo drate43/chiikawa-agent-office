@@ -40,14 +40,14 @@ PASS한 회귀는 `behavior_interactions`, `resident_coding_weeding`, `resident_
 
 | 장면 | 캡처 |
 | --- | --- |
-| 기존 도로 입장 | [road-entry](task74-fixture-road-entry.png) |
-| 시험장 도보 이동 | [walking](task74-fixture-walking.png) |
-| 세 메인 캐릭터와 주민의 독립 좌석 필기 | [writing](task74-fixture-writing.png) |
-| 같은 좌석의 반복 필기 | [repeat](task74-fixture-repeat.png) |
-| 작업 후 집 귀가 | [home-return](task74-fixture-home-return.png) |
-| Orca 단절 후 정지 | [frozen-disconnect](task74-fixture-frozen-disconnect.png) |
-| Bridge 단절 후 정지 | [frozen-bridge](task74-fixture-frozen-bridge.png) |
-| 완료 확정 후 도보 퇴장 | [exit](task74-fixture-exit.png) |
+| 기존 도로 입장 | [road-entry](images/captures/activities/exam/task74-fixture-road-entry.png) |
+| 시험장 도보 이동 | [walking](images/captures/activities/exam/task74-fixture-walking.png) |
+| 세 메인 캐릭터와 주민의 독립 좌석 필기 | [writing](images/captures/activities/exam/task74-fixture-writing.png) |
+| 같은 좌석의 반복 필기 | [repeat](images/captures/activities/exam/task74-fixture-repeat.png) |
+| 작업 후 집 귀가 | [home-return](images/captures/activities/exam/task74-fixture-home-return.png) |
+| Orca 단절 후 정지 | [frozen-disconnect](images/captures/activities/exam/task74-fixture-frozen-disconnect.png) |
+| Bridge 단절 후 정지 | [frozen-bridge](images/captures/activities/exam/task74-fixture-frozen-bridge.png) |
+| 완료 확정 후 도보 퇴장 | [exit](images/captures/activities/exam/task74-fixture-exit.png) |
 
 현재 위임 환경에서 실제 중첩 Orca 자식 Worker의 공식 활동 근거를 함께 관측하지 못했으므로 **nested Orca Live NOT_TESTED**입니다. Fixture 성공을 Live 성공으로 보고하지 않습니다.
 

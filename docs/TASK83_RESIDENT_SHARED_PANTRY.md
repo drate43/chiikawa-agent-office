@@ -25,6 +25,6 @@ CHIIKAWA_BRIDGE_PORT=19883 godot --path godot --disable-vsync --resolution 900x6
 
 기존 회귀 10종도 모두 종료 코드 0으로 통과했습니다. `shared_pantry`, `resident_district_homes`, `community_restoration`, `resident_foraging`, `resident_coding_weeding`, `resident_testing_exam`, `resident_debugging_hunt`, `resident_planning_study`, `orca_world`, `live_map_selection`입니다. `orca_world`에 기존 TCP no-delay 경고가 있었으며 테스트는 통과했어요.
 
-별도 실제 900×600 GUI는 994개 검사와 261개 연속 프레임을 통과했습니다. 한 인스턴스에서 [집 출발](task83-departure.png) → [쉼터 도착](task83-arrival.png) → [식사](task83-eating.png) → [집 복귀](task83-home.png)를 순서대로 캡처했습니다. 이 구간에는 순간이동 없이 실제 프레임마다 걸었고, [연속 프레임 좌표](task83-continuous-frames.csv)를 남겼어요. 화면에 Fixture와 Live NOT_TESTED를 표시합니다. 최초 GUI는 전체 지도 배율이어서 식사 소품이 작았으며, 최종 기록은 확대 배율로 다시 실행했습니다.
+별도 실제 900×600 GUI는 994개 검사와 261개 연속 프레임을 통과했습니다. 한 인스턴스에서 [집 출발](images/captures/activities/pantry/task83-departure.png) → [쉼터 도착](images/captures/activities/pantry/task83-arrival.png) → [식사](images/captures/activities/pantry/task83-eating.png) → [집 복귀](images/captures/activities/pantry/task83-home.png)를 순서대로 캡처했습니다. 이 구간에는 순간이동 없이 실제 프레임마다 걸었고, [연속 프레임 좌표](task83-continuous-frames.csv)를 남겼어요. 화면에 Fixture와 Live NOT_TESTED를 표시합니다. 최초 GUI는 전체 지도 배율이어서 식사 소품이 작았으며, 최종 기록은 확대 배율로 다시 실행했습니다.
 
 명령과 최종 결과는 [검증 로그](task83-validation.log)에 있습니다. 실제 중첩 Orca 자식의 명시적 Idle 입력으로 수행한 Live E2E는 **NOT_TESTED**입니다. Fixture의 부모 관계와 음식은 합성 입력이며 실제 Worker 행동의 증거가 아니에요.

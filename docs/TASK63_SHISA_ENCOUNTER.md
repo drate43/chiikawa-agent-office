@@ -30,6 +30,6 @@ godot --path godot --resolution 900x600 --fixed-fps 60 --script res://tests/test
 
 기존 소셜 테스트는 `Same Run did not start a three-actor greeting`, Orca 테스트는 `Unknown Orca activity was inferred or assigned to the wrong actor`에서 실패합니다. 기존 실패의 수정은 이번 범위에 포함하지 않았어요. 실제 Live 만남을 관측한 결과로 합성 스냅샷을 표기하지 않습니다.
 
-[방문 전](task63-shisa-before.png) · [인사](task63-shisa-greet.png) · [화답](task63-shisa-reply.png) · [복귀 시작](task63-shisa-return.png) · [휴식 복귀](task63-shisa-resumed.png) · [종료](task63-shisa-after.png) · [연속 캡처 영상](task63-shisa-continuous.mp4)
+[방문 전](images/captures/characters/shisa/task63-shisa-before.png) · [인사](images/captures/characters/shisa/task63-shisa-greet.png) · [화답](images/captures/characters/shisa/task63-shisa-reply.png) · [복귀 시작](images/captures/characters/shisa/task63-shisa-return.png) · [휴식 복귀](images/captures/characters/shisa/task63-shisa-resumed.png) · [종료](images/captures/characters/shisa/task63-shisa-after.png) · [연속 캡처 영상](task63-shisa-continuous.mp4)
 
 영상은 900×600 연속 캡처 1,817장을 60fps로 인코딩한 30.28초 기록입니다. 테스트가 월드 시계를 단계별로 제어하므로 실제 Live 세션의 시간 기록은 아니에요. 실행 출력과 변경 전 실패 비교는 [검증 로그](task63-validation.log)에 보관했습니다.

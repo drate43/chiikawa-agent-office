@@ -11,9 +11,21 @@ godot --headless --path godot --script res://tests/build_walk_from_frames.gd -- 
 godot --headless --path godot --import
 ```
 
+치이카와 S방향 팔·발 걷기 v1 시험 후보는 움직임 검수에서 반려됐지만 기록으로 보관합니다. 위 명령으로 이전 8방향 후보를 준비한 뒤 아래 명령으로 재생성할 수 있습니다.
+
+```sh
+godot --headless --path godot --script res://tests/build_walk_from_frames.gd -- res://assets/candidates/chiikawa_walk_s_source_v1/build_spec.json
+```
+
+현재 마을 PoC에 등록된 짧고 둥근 발·팔의 S방향 후보는 아래 명령으로 빌드합니다. 나머지 방향은 이전 8방향 리소스를 재사용합니다.
+
+```sh
+godot --headless --path godot --script res://tests/build_walk_from_frames.gd -- res://assets/candidates/chiikawa_walk_s_round_v3/build_spec.json
+```
+
 - 그리는 방향(N·NE·E·SE·S)과 반전 대응(W←E, NW←NE, SW←SE)은 `contracts/action_catalog.json`의 `walk`에서 읽습니다.
 - 출력은 `chiikawa_walk_v2_runtime/`의 `walk.png`(512×1024), `walk.res`, `animation.json`(`animation.schema.json` 검증 통과, `mirrored_from` 포함)입니다.
-- 다른 캐릭터는 `build_spec.json`(`character_id`, `source_dir`, `fallback_frames`, `fps`, 선택 `idle_frame`)을 새로 만들어 같은 명령에 넘깁니다. `idle_frame`을 주면 방향마다 그 걷기 프레임(보통 1번 통과 자세)으로 `idle_*`를 만듭니다. 걷기 리소스에 `idle_*`가 없으면 런타임이 치이카와 정지 그림(`mock_agent.gd`의 `IDLE_ASSET_DIR`)으로 채우므로, 치이카와가 아닌 캐릭터는 반드시 지정합니다. 치이카와(`chiikawa_walk_v2_runtime`)와 우사기(`usagi_walk_runtime`) 모두 지정했습니다.
+- 다른 캐릭터는 `build_spec.json`(`character_id`, `source_dir`, `fallback_frames`, `fps`, 선택 `idle_frame`·`idle_frames`)을 새로 만들어 같은 명령에 넘깁니다. `idle_frame`을 주면 방향마다 그 걷기 프레임(보통 1번 통과 자세)으로 `idle_*`를 만듭니다. `idle_frames`에는 특정 방향의 정지 프레임 번호를 지정할 수 있습니다(현재 치이카와 S=0). 걷기 리소스에 `idle_*`가 없으면 런타임이 치이카와 정지 그림(`mock_agent.gd`의 `IDLE_ASSET_DIR`)으로 채우므로, 치이카와가 아닌 캐릭터는 반드시 지정합니다. 치이카와와 우사기 후보 모두 지정했습니다.
 
 ## 없는 방향의 대체
 

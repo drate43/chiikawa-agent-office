@@ -1,6 +1,6 @@
 [
   {
-    "path": "docs/task75-fixture-after-exit.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-after-exit.png",
     "size": [
       900,
       600
@@ -9,7 +9,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-after-frozen-bridge.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-after-frozen-bridge.png",
     "size": [
       900,
       600
@@ -18,7 +18,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-after-frozen-disconnect.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-after-frozen-disconnect.png",
     "size": [
       900,
       600
@@ -27,7 +27,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-after-home-return.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-after-home-return.png",
     "size": [
       900,
       600
@@ -36,7 +36,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-after-respawn.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-after-respawn.png",
     "size": [
       900,
       600
@@ -45,7 +45,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-after-target-exit.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-after-target-exit.png",
     "size": [
       900,
       600
@@ -54,7 +54,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-before-road-entry.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-before-road-entry.png",
     "size": [
       900,
       600
@@ -63,7 +63,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-mid-attack.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-mid-attack.png",
     "size": [
       900,
       600
@@ -72,7 +72,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-mid-hit.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-mid-hit.png",
     "size": [
       900,
       600
@@ -81,7 +81,7 @@
     "source": "actual separate GUI continuous Fixture; nested Orca Live NOT_TESTED"
   },
   {
-    "path": "docs/task75-fixture-mid-walking.png",
+    "path": "docs/images/captures/activities/hunting/task75-fixture-mid-walking.png",
     "size": [
       900,
       600

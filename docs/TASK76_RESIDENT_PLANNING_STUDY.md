@@ -25,13 +25,13 @@ node bridge/test_orca_adapter.ts
 
 | 연속 Fixture 장면 | 캡처 |
 | --- | --- |
-| 입장 전 | [before](task76-fixture-before.png) |
-| 서재 도보 이동 | [walking](task76-fixture-walking.png) |
-| 세 메인 캐릭터와 독립 좌석 독서 | [reading](task76-fixture-reading.png) |
-| 같은 책의 페이지 반복 | [page](task76-fixture-page.png) |
-| 집 귀가 후 산책 | [home-return](task76-fixture-home-return.png) |
-| 단절 후 정지 | [Orca](task76-fixture-frozen-disconnect.png), [Bridge](task76-fixture-frozen-bridge.png) |
-| 완료 확정 후 퇴장 | [exit](task76-fixture-exit.png) |
+| 입장 전 | [before](images/captures/activities/study/task76-fixture-before.png) |
+| 서재 도보 이동 | [walking](images/captures/activities/study/task76-fixture-walking.png) |
+| 세 메인 캐릭터와 독립 좌석 독서 | [reading](images/captures/activities/study/task76-fixture-reading.png) |
+| 같은 책의 페이지 반복 | [page](images/captures/activities/study/task76-fixture-page.png) |
+| 집 귀가 후 산책 | [home-return](images/captures/activities/study/task76-fixture-home-return.png) |
+| 단절 후 정지 | [Orca](images/captures/activities/study/task76-fixture-frozen-disconnect.png), [Bridge](images/captures/activities/study/task76-fixture-frozen-bridge.png) |
+| 완료 확정 후 퇴장 | [exit](images/captures/activities/study/task76-fixture-exit.png) |
 
 캡처 크기와 SHA256은 [목록](task76-captures.json)에서 확인할 수 있어요. 실제 중첩 자식의 도구 활동을 관측하는 환경은 제공되지 않아 **nested Orca Live NOT_TESTED**입니다. 새 에셋·외부 업로드·사용자 GUI·8765 서비스·깊이 설정은 변경하지 않았으며, 기존 untracked 파일을 보존했습니다.
 

@@ -43,9 +43,9 @@
 
 ## GUI 연속 프레임
 
-[시작](task69-dust-start.jpg) → [이동 20](task69-dust-walk-020.jpg) → [이동 40](task69-dust-walk-040.jpg) → [이동 60](task69-dust-walk-060.jpg) → [정지](task69-dust-stop.jpg) 순서입니다. 이어서 [저녁/1.0배](task69-dust-evening.jpg), [밤/1.8배](task69-dust-night.jpg), [정지 후 소멸](task69-dust-faded.jpg), [퇴장 중](task69-dust-departure.jpg), [퇴장 완료](task69-dust-departed.jpg)를 확인할 수 있어요.
+[시작](images/captures/world/effects/task69-dust-start.jpg) → [이동 20](images/captures/world/effects/task69-dust-walk-020.jpg) → [이동 40](images/captures/world/effects/task69-dust-walk-040.jpg) → [이동 60](images/captures/world/effects/task69-dust-walk-060.jpg) → [정지](images/captures/world/effects/task69-dust-stop.jpg) 순서입니다. 이어서 [저녁/1.0배](images/captures/world/effects/task69-dust-evening.jpg), [밤/1.8배](images/captures/world/effects/task69-dust-night.jpg), [정지 후 소멸](images/captures/world/effects/task69-dust-faded.jpg), [퇴장 중](images/captures/world/effects/task69-dust-departure.jpg), [퇴장 완료](images/captures/world/effects/task69-dust-departed.jpg)를 확인할 수 있어요.
 
-![세 캐스트와 주민의 연속 이동 중 지면 먼지](task69-dust-walk-040.jpg)
+![세 캐스트와 주민의 연속 이동 중 지면 먼지](images/captures/world/effects/task69-dust-walk-040.jpg)
 
 ## 재실행
 

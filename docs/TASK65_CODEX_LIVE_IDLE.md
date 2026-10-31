@@ -43,7 +43,7 @@
 
 [관측 스크립트](task65-live-gui.gd)는 실제 `live_sessions` 배정만 읽습니다. 정상 이동은 기존 월드의 `_tick_momonga_encounter`와 물리 길찾기가 수행하며, 성공한 만남이 출발점으로 복귀한 뒤 다음 만남 중 실제 새 턴을 보냅니다. 새 턴 검사에는 직전 프레임의 만남 단계가 비어 있지 않은지 확인하는 assertion도 포함했어요. 단계별 시각과 actor 위치는 [GUI 로그](task65-live-gui.log), 별도 디스플레이 없는 실제 Provider 경로는 [Live Headless 로그](task65-live-headless.log)에 있습니다.
 
-[접근](task65-live-approach.png) · [인사](task65-live-greet.png) · [화답](task65-live-reply.png) · [복귀 이동](task65-live-return.png) · [출발점 복귀](task65-live-returned.png) · [다음 방문](task65-live-before-cancel.png) · [실제 새 턴 중단](task65-live-cancelled.png)
+[접근](images/captures/activities/social/task65-live-approach.png) · [인사](images/captures/activities/social/task65-live-greet.png) · [화답](images/captures/activities/social/task65-live-reply.png) · [복귀 이동](images/captures/activities/social/task65-live-return.png) · [출발점 복귀](images/captures/activities/social/task65-live-returned.png) · [다음 방문](images/captures/activities/social/task65-live-before-cancel.png) · [실제 새 턴 중단](images/captures/activities/social/task65-live-cancelled.png)
 
 캡처는 실제 viewport 이미지와 실제 창 크기가 모두 900×600인지 검사한 뒤 저장했습니다. 화면의 `Provider Live Codex`와 실제 thread ID, `Orca identity: unmapped` 문구로 출처를 구분합니다. Orca의 근거 없는 활동은 계속 `unknown`이며, 기존 공식 transcript 근거가 있는 활동은 기존 Adapter 결과를 그대로 표시해요. Provider Idle을 Orca Worker Idle로 복사하지 않았습니다. **Orca Worker Live Idle 방문은 NOT_TESTED**입니다.
 

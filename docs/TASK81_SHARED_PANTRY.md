@@ -32,11 +32,11 @@ CHIIKAWA_BRIDGE_PORT=19782 godot --path godot --disable-vsync --resolution 900x6
 
 | 연속 장면 | 캡처 |
 | --- | --- |
-| 빈 바구니 | [empty](task81-empty.png) |
-| 치이카와 입고 | [deposit](task81-deposit.png) |
-| 하치와레 출고, 식사 전 소지 상태 | [pickup](task81-pickup.png) |
-| 기존 식사 | [meal](task81-meal.png) |
-| 식사 종료, 빈 바구니 | [empty-again](task81-empty-again.png) |
+| 빈 바구니 | [empty](images/captures/activities/pantry/task81-empty.png) |
+| 치이카와 입고 | [deposit](images/captures/activities/pantry/task81-deposit.png) |
+| 하치와레 출고, 식사 전 소지 상태 | [pickup](images/captures/activities/pantry/task81-pickup.png) |
+| 기존 식사 | [meal](images/captures/activities/pantry/task81-meal.png) |
+| 식사 종료, 빈 바구니 | [empty-again](images/captures/activities/pantry/task81-empty-again.png) |
 
 초기 Fixture 배치 이후 이 다섯 장면 사이에는 캐릭터를 순간이동시키지 않습니다. 실제 채집 완료로 물건을 얻고, 치이카와가 입고 후 기존 복귀 동선을 걸어 나간 다음 하치와레가 접근해요. 첫 GUI 시도는 입고 직후 강제 취소로 치이카와가 방문 지점에 남아 후속 동선이 막혀 중단했으며, 최종 시퀀스는 기존 복귀를 사용합니다.
 

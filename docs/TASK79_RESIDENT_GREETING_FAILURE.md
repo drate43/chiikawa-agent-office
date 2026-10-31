@@ -37,7 +37,7 @@ CHIIKAWA_BRIDGE_PORT=19781 godot --fixed-fps 60 --max-fps 60 --resolution 900x60
 | 실행 | 결과·근거 |
 | --- | --- |
 | 원본 headless | exit 1, [기존 실패](task79-before-resident_greeting.log)·[계측](task79-before-observed.log) |
-| 원본 검사 순서의 별도 900×600 GUI | exit 1, [로그](task79-before-gui.log)·[Fixture 캡처](task79-before-fixture.png) |
+| 원본 검사 순서의 별도 900×600 GUI | exit 1, [로그](task79-before-gui.log)·[Fixture 캡처](images/captures/activities/social/task79-before-fixture.png) |
 | 수정 후 기본·확장 headless | exit 0, [기본](task79-after-resident_greeting.log)·[확장](task79-after-expanded.log) |
 | 수정 후 실제 GUI | exit 0, 10,183개 검사, [전체 연속 로그](task79-after-gui.log) |
 | 이동을 막은 음성 대조 | exit 1, [이동 검출](task79-negative-no-movement.log) |
@@ -47,13 +47,13 @@ CHIIKAWA_BRIDGE_PORT=19781 godot --fixed-fps 60 --max-fps 60 --resolution 900x60
 
 | 연속 단계 | 기본 지도 | 확장 지도 |
 | --- | --- | --- |
-| 입구 | [입장](task79-entry.png) | [입장](task79-entry_district.png) |
-| 부모 접근 | [접근](task79-approach.png) | [접근](task79-approach-district.png) |
-| 인사·화답 | [화답](task79-reply.png) | [화답](task79-reply-district.png) |
-| 집 복귀 | [귀가](task79-home.png) | [귀가](task79-home-district.png) |
-| 퇴장 시작 | [퇴장](task79-departure.png) | [퇴장](task79-departure-district.png) |
+| 입구 | [입장](images/captures/activities/social/task79-entry.png) | [입장](images/captures/activities/social/task79-entry_district.png) |
+| 부모 접근 | [접근](images/captures/activities/social/task79-approach.png) | [접근](images/captures/activities/social/task79-approach-district.png) |
+| 인사·화답 | [화답](images/captures/activities/social/task79-reply.png) | [화답](images/captures/activities/social/task79-reply-district.png) |
+| 집 복귀 | [귀가](images/captures/activities/social/task79-home.png) | [귀가](images/captures/activities/social/task79-home-district.png) |
+| 퇴장 시작 | [퇴장](images/captures/activities/social/task79-departure.png) | [퇴장](images/captures/activities/social/task79-departure-district.png) |
 
-확장 주거지의 새 자식마다 입장·접근을 실제 프레임으로 진행하고, [확인된 작업](task79-work-cancelled.png)·[Bridge 단절](task79-disconnect-cancelled.png)·[성공 후 퇴장](task79-departure-cancelled.png)으로 인사를 취소했습니다. 작업 예약 소유권과 취소 후 해제, 단절 중 120프레임 정지, 퇴장 완료 후 주민·집 예약 제거를 검사해요. GUI에서는 접근 단계의 세 사례를, headless에서는 두 인사 단계의 38개 조합을 확인합니다.
+확장 주거지의 새 자식마다 입장·접근을 실제 프레임으로 진행하고, [확인된 작업](images/captures/activities/social/task79-work-cancelled.png)·[Bridge 단절](images/captures/activities/social/task79-disconnect-cancelled.png)·[성공 후 퇴장](images/captures/activities/social/task79-departure-cancelled.png)으로 인사를 취소했습니다. 작업 예약 소유권과 취소 후 해제, 단절 중 120프레임 정지, 퇴장 완료 후 주민·집 예약 제거를 검사해요. GUI에서는 접근 단계의 세 사례를, headless에서는 두 인사 단계의 38개 조합을 확인합니다.
 
 음성 대조는 최종 테스트의 임시 사본에서만 접근 이동을 중지하거나 부모 화답을 지웠습니다. 이동과 화답이 깨진 경우 기존 assertion이 실패하므로, 기대값을 낮춰 PASS로 만든 변경은 아닙니다.
 

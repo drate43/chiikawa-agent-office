@@ -12,7 +12,7 @@
 
 - 신규 [`test_resident_coding_weeding.gd`](../godot/tests/test_resident_coding_weeding.gd)는 unknown 유지, 부모 관계, Provider ID 비매칭, 이동 경로, 예약 중복 방지, 몸/잡초 반응, 소모·재생, 세 메인 캐스트 및 두 주민의 공존, 전부 점유 중 대기, 중복 스냅샷, 중단·종료·자원 삭제, researching 전환, 레지스트리 불변을 확인합니다.
 - 기존 `resident_stroll`의 경로 끝 기대 좌표만 예약 잡초의 `action_position`으로 동기화했습니다. 코디네이터가 허용한 한 줄 변경이며 이동 거리·산책 검사는 유지해요.
-- 실제 900×600 Godot GUI에서 합성 Orca 스냅샷으로 [이동](task66-resident-move.png) → [몸과 잡초 반응](task66-resident-work.png) → [다음 자리 연속 작업](task66-resident-next.png)을 캡처했습니다. viewport와 실제 창 크기를 모두 검사했어요.
+- 실제 900×600 Godot GUI에서 합성 Orca 스냅샷으로 [이동](images/captures/activities/grass_pull/task66-resident-move.png) → [몸과 잡초 반응](images/captures/activities/grass_pull/task66-resident-work.png) → [다음 자리 연속 작업](images/captures/activities/grass_pull/task66-resident-next.png)을 캡처했습니다. viewport와 실제 창 크기를 모두 검사했어요.
 
 Headless 명령은 `godot --headless --path godot --script res://tests/test_resident_coding_weeding.gd`입니다. GUI 명령은 `godot --path godot --fixed-fps 60 --script res://tests/test_resident_coding_weeding.gd -- --gui`이며 실행 결과는 [검증 로그](task66-validation.log)에 남깁니다.
 

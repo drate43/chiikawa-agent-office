@@ -8,16 +8,16 @@
 
 2026-10-25, Godot 4.7.2 stable / macOS Apple M4 Pro / OpenGL Compatibility의 실제 900×600 창에서 실행했습니다. 수정 전에도 기존 만남 테스트를 GUI로 실행해 같은 겹침을 재현했어요. 아래 화면은 원본 에셋을 편집한 이미지가 아니라 실제 렌더 결과입니다.
 
-[수정 전 인사](task60-before-greet.png) · [수정 전 화답](task60-before-reply.png)
+[수정 전 인사](images/captures/ui/labels/task60-before-greet.png) · [수정 전 화답](images/captures/ui/labels/task60-before-reply.png)
 
 | 배율 | 보기 | 인사 | 화답 | 종료 후 이름표 |
 | --- | --- | --- | --- | --- |
-| 0.8 | H | [인사](task60-z0_8-H-greet.png) | [화답](task60-z0_8-H-reply.png) | [복원](task60-z0_8-H-restored.png) |
-| 0.8 | 패널 | [인사](task60-z0_8-panels-greet.png) | [화답](task60-z0_8-panels-reply.png) | [복원](task60-z0_8-panels-restored.png) |
-| 1.0 | H | [인사](task60-z1_0-H-greet.png) | [화답](task60-z1_0-H-reply.png) | [복원](task60-z1_0-H-restored.png) |
-| 1.0 | 패널 | [인사](task60-z1_0-panels-greet.png) | [화답](task60-z1_0-panels-reply.png) | [복원](task60-z1_0-panels-restored.png) |
-| 1.55 | H | [인사](task60-z1_55-H-greet.png) | [화답](task60-z1_55-H-reply.png) | [복원](task60-z1_55-H-restored.png) |
-| 1.55 | 패널 | [인사](task60-z1_55-panels-greet.png) | [화답](task60-z1_55-panels-reply.png) | [복원](task60-z1_55-panels-restored.png) |
+| 0.8 | H | [인사](images/captures/ui/labels/task60-z0_8-H-greet.png) | [화답](images/captures/ui/labels/task60-z0_8-H-reply.png) | [복원](images/captures/ui/labels/task60-z0_8-H-restored.png) |
+| 0.8 | 패널 | [인사](images/captures/ui/labels/task60-z0_8-panels-greet.png) | [화답](images/captures/ui/labels/task60-z0_8-panels-reply.png) | [복원](images/captures/ui/labels/task60-z0_8-panels-restored.png) |
+| 1.0 | H | [인사](images/captures/ui/labels/task60-z1_0-H-greet.png) | [화답](images/captures/ui/labels/task60-z1_0-H-reply.png) | [복원](images/captures/ui/labels/task60-z1_0-H-restored.png) |
+| 1.0 | 패널 | [인사](images/captures/ui/labels/task60-z1_0-panels-greet.png) | [화답](images/captures/ui/labels/task60-z1_0-panels-reply.png) | [복원](images/captures/ui/labels/task60-z1_0-panels-restored.png) |
+| 1.55 | H | [인사](images/captures/ui/labels/task60-z1_55-H-greet.png) | [화답](images/captures/ui/labels/task60-z1_55-H-reply.png) | [복원](images/captures/ui/labels/task60-z1_55-H-restored.png) |
+| 1.55 | 패널 | [인사](images/captures/ui/labels/task60-z1_55-panels-greet.png) | [화답](images/captures/ui/labels/task60-z1_55-panels-reply.png) | [복원](images/captures/ui/labels/task60-z1_55-panels-restored.png) |
 
 [연속 렌더 영상](task60-labels-continuous.mp4)은 각 구도의 접근·인사·화답·종료 프레임을 순서대로 연결한 30fps 재생 자료입니다. 실제 실행 시간과 같은 속도는 아니에요. H 보기와 패널 보기는 기존 표시 상태를 테스트에서 설정하며, 패널이 열린 구도는 방문객이 패널 뒤에 가리지 않도록 테스트 카메라만 옮겨 방문객에 초점을 맞춥니다. H 보기에서는 세 친구와 두 방문객을 함께 확인해요. 최대 배율에서는 우사기 상태표의 상단도 잘리지 않도록 테스트 카메라 높이를 조정해요. 런타임 카메라 정책은 변경하지 않았습니다.
 

@@ -27,10 +27,10 @@ CHIIKAWA_BRIDGE_PORT=19885 godot --path godot --disable-vsync --resolution 900x6
 
 | 증거 | 파일 |
 | --- | --- |
-| 문으로 걸어가는 외부 주민 | [outside-approach](task84-outside-approach.png) |
-| 집 클릭 후 실내 휴식 | [interior-rest](task84-interior-rest.png) |
-| 돌아가기 클릭 후 기존 화면 | [click-back](task84-click-back.png) |
-| 문에서 작업으로 출발 | [exit-to-work](task84-exit-to-work.png) |
+| 문으로 걸어가는 외부 주민 | [outside-approach](images/captures/world/homes/task84-outside-approach.png) |
+| 집 클릭 후 실내 휴식 | [interior-rest](images/captures/world/homes/task84-interior-rest.png) |
+| 돌아가기 클릭 후 기존 화면 | [click-back](images/captures/world/homes/task84-click-back.png) |
+| 문에서 작업으로 출발 | [exit-to-work](images/captures/world/homes/task84-exit-to-work.png) |
 | GUI의 전체 물리 프레임 좌표 | [continuous-frames](task84-continuous-frames.csv) |
 | 명령과 최종 실행 출력 | [validation](task84-validation.log) |
 | 기존 런타임 파일의 변경 비교 | [runtime patch](task84-runtime.patch) |
@@ -38,3 +38,7 @@ CHIIKAWA_BRIDGE_PORT=19885 godot --path godot --disable-vsync --resolution 900x6
 ## 범위와 한계
 
 실내는 Godot 기본 도형으로 그린 방 하나이며, 문 좌표를 유지하는 화면 전환 방식입니다. 실내 충돌 이동·추가 방·집 관리 구조나 새 이미지 에셋은 추가하지 않았어요. 테스트는 별도 Godot 프로세스로 실행했고 Bridge·대시보드·8765 포트·기존 사용자 GUI 프로세스와 이미지 원본을 변경하지 않았습니다. 기존 프로젝트 전체가 untracked이므로 파일을 삭제하거나 Git reset·merge·commit을 수행하지 않았어요.
+
+## 후속: 치이카와 집 관람 화면
+
+이 문서의 단일 **주민 거주** 계약은 그대로 유지합니다. 후속 작업에서 주거지의 치이카와 집을 클릭하면 [별도 빈 내부 배경 후보](../godot/assets/candidates/village_chiikawa_interior_v1/REPORT.md)를 같은 관람 UI로 열도록 추가했습니다. 캐릭터나 주민의 실제 입장·상태는 만들지 않습니다. 기본·확장 지도 모두에서 클릭할 수 있으며, 닫을 때 카메라 위치와 배율이 복원됩니다. Headless 및 [실제 1280×720 GUI](images/captures/world/homes/chiikawa-home-interior-1280x720.png)에서 확인했습니다.

@@ -1,6 +1,6 @@
 # Task70 동쪽 강변 공동 물터
 
-기존 동쪽 산책길에 작은 공동 물터를 연결하고, 메인 캐릭터와 자유 주민이 걸어가 물을 긷고 돌아오는 생활 행동을 추가했습니다. 기존 Godot 도형으로 물·둑·나무 발판·물통·물결을 그렸어요. 새 이미지나 원작의 확정 장소를 추가하지 않았으며, 현재 배치는 확장 실험용입니다.
+기존 동쪽 산책길에 작은 공동 물터를 연결하고, 메인 캐릭터와 자유 주민이 걸어가 물을 긷고 돌아오는 생활 행동을 추가했습니다. 최초 구현은 Godot 도형으로 물·둑·나무 발판·물통·물결을 그렸습니다. 이후 물 표면은 [이미지 후보](../godot/assets/candidates/village_riverside_water_v1/REPORT.md)로 교체하고 발판은 기존 벤치 그림의 목재 부분을 재사용했습니다. 물 긷기 동작과 동적 물통·물결은 유지했습니다. 현재 배치는 원작의 확정 장소가 아닌 확장 실험용입니다.
 
 ## 구현과 관측 상태의 경계
 
@@ -29,10 +29,10 @@ godot --path godot --max-fps 60 --resolution 900x600 --script res://tests/test_r
 
 | 연속 단계 | 메인 캐릭터 | 자유 주민 |
 | --- | --- | --- |
-| 출발 | [마을](task70-main-village.png) | [주거지](task70-resident-village.png) |
-| 물 긷기 | [물통·물결](task70-main-water.png) | [물통·물결](task70-resident-water.png) |
-| 돌아오는 길 | [복귀 시작](task70-main-return.png) | [복귀 시작](task70-resident-return.png) |
-| 출발 지점 도착 | [마을 복귀](task70-main-home.png) | [주거지 복귀](task70-resident-home.png) |
+| 출발 | [마을](images/captures/world/riverside/task70-main-village.png) | [주거지](images/captures/world/riverside/task70-resident-village.png) |
+| 물 긷기 | [물통·물결](images/captures/world/riverside/task70-main-water.png) | [물통·물결](images/captures/world/riverside/task70-resident-water.png) |
+| 돌아오는 길 | [복귀 시작](images/captures/world/riverside/task70-main-return.png) | [복귀 시작](images/captures/world/riverside/task70-resident-return.png) |
+| 출발 지점 도착 | [마을 복귀](images/captures/world/riverside/task70-main-home.png) | [주거지 복귀](images/captures/world/riverside/task70-resident-home.png) |
 
 ## 기존 회귀
 

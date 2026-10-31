@@ -3,49 +3,49 @@
   "nestedOrcaLive": "NOT_TESTED",
   "captures": [
     {
-      "path": "docs/task76-fixture-before.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-before.png",
       "width": 900,
       "height": 600,
       "sha256": "13f6a25c3bb234070a9cd8146dd04ba3615e95201772e30d5d499ae5aac19a17"
     },
     {
-      "path": "docs/task76-fixture-exit.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-exit.png",
       "width": 900,
       "height": 600,
       "sha256": "37f8d39bf75dbf3703f9948b2b942e6463b4a94867dbf1f334c5899f36981710"
     },
     {
-      "path": "docs/task76-fixture-frozen-bridge.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-frozen-bridge.png",
       "width": 900,
       "height": 600,
       "sha256": "c4f99d7a4b212fbe11e5bf24b2145ab07b91bd0a83f9b402db9c5fc26b7e36d3"
     },
     {
-      "path": "docs/task76-fixture-frozen-disconnect.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-frozen-disconnect.png",
       "width": 900,
       "height": 600,
       "sha256": "228da1a9b97be66c12b69d70e47641c6381c4e94deee7554facf1a486f5c7033"
     },
     {
-      "path": "docs/task76-fixture-home-return.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-home-return.png",
       "width": 900,
       "height": 600,
       "sha256": "0c778b56a97b0e4d55943f67ae06b72f85659b8f9242c136c86ab498c3f66b25"
     },
     {
-      "path": "docs/task76-fixture-page.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-page.png",
       "width": 900,
       "height": 600,
       "sha256": "f73fb62882ebfcc2b019309249db6dcdd4f978a7fcb80aa7881defa279bb828a"
     },
     {
-      "path": "docs/task76-fixture-reading.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-reading.png",
       "width": 900,
       "height": 600,
       "sha256": "dd6d29058a4e304f9167ca24a97e736df05919641c594b0b1620b625e831fe47"
     },
     {
-      "path": "docs/task76-fixture-walking.png",
+      "path": "docs/images/captures/activities/study/task76-fixture-walking.png",
       "width": 900,
       "height": 600,
       "sha256": "588cdb88cf66a260ab19807979d68c21eb4f4487dc5ae6fe294fb087e37bf33c"

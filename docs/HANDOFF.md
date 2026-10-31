@@ -1,14 +1,17 @@
 # 이어받기 안내
 
-다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-10-25.
+다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-10-26.
 
 ## 먼저 읽을 문서
 
 | 문서 | 내용 |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | 작업 순서와 상태의 원본입니다. "진행 중" 행부터 이어갑니다. |
+| [WORKING_KNOWHOW_LOG.md](WORKING_KNOWHOW_LOG.md) | 대화에서 확인한 제작·검수·적용 노하우를 날짜별로 남깁니다. 나중에 주제별로 정리할 입력입니다. |
+| [SESSION_HANDOFF_2026-10-26.md](SESSION_HANDOFF_2026-10-26.md) | 이번 Codex 세션의 변경·검증·미완료 사항과 재시작 지점입니다. |
 | [BRIEF_GAP_REVIEW.md](BRIEF_GAP_REVIEW.md) | 기획 이후 확정된 결정표, 추가개발요건, 결정 대기 항목입니다. |
 | [MODULES.md](MODULES.md) | `village_world.gd` 모듈 분리 방식과 남은 분리 계획입니다. 분리 작업은 이 패턴을 그대로 따릅니다. |
+| [게임 스튜디오 역할](../skills/chiikawa-game-studio/SKILL.md) | 시니어 총괄 디렉터와 전문 페르소나의 위임·종합 검토 방식입니다. 세계관·맵·아트·애니메이션 작업에 적용합니다. |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | 최종 목표 기획서 원문입니다. 수정하지 않습니다. |
 | [../contracts/](../contracts/) | 에셋 계약(스키마, 1.0 행동 카탈로그)입니다. |
 
@@ -34,7 +37,7 @@ headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live
 
 - code-review-graph MCP(있는 경우)로 GDScript·TypeScript 호출 관계를 조회할 수 있습니다. 모듈 간 동적 호출(`world.<module>.x()`)까지 함수 단위로 잡히므로, 수정 전에 `callers_of`·`tests_for`·영향 범위를 먼저 보고 필요한 파일만 읽습니다. 커밋 뒤에는 `build_or_update_graph_tool`로 증분 갱신합니다. 데이터는 `.code-review-graph/`에 있고 자체 `.gitignore`로 커밋되지 않습니다. 도구가 없는 AI는 grep으로 대신합니다.
 
-- Bridge는 `bridge/`에서 `node server.ts`로 분리 실행 중입니다. 인증 토큰(`godot/.agent_bridge_token`)은 재시작해도 유지되며 Godot은 재연결 때 다시 읽습니다.
+- Bridge는 `bridge/`에서 `node server.ts`로 분리 실행 중입니다. 기본 인증 토큰(`godot/.agent_bridge_token`)은 재시작해도 유지되며 Godot은 재연결 때 다시 읽습니다. 독립 실행 앱에서는 Bridge와 Godot에 같은 `CHIIKAWA_BRIDGE_TOKEN_PATH` 절대 경로를 전달합니다(`godot/scripts/live_agent_bridge.gd`).
 - 이미지 생성은 `agy -p "<프롬프트>" --add-dir <폴더> --mode accept-edits`의 `image-generator`를 씁니다. print 모드는 생성이 끝나기 전에 종료되고, 결과는 요청 경로가 아니라 `~/.gemini/antigravity-cli/brain/<대화ID>/`에 1024px JPG(흰 배경)로 저장됩니다. `agy`는 `/private/tmp` 경로를 읽지 못하므로 참고 이미지는 `references/local/`에 둡니다. 할당량(HTTP 429)이 있습니다. 이미지는 대화 모델(`--model`)과 상관없이 `gemini-3.1-flash-image` 하나로 생성되므로, 할당량이 막히면 모델을 바꿔도 소용없습니다. 2026-10-25에 소진되어 2026-10-30 13:32 KST 복구 예정입니다. 코딩(대화 모델)도 같은 개인 할당량을 써서 2026-10-25 저녁에 함께 소진됐습니다. 또 `agy -p`는 작업을 하위 에이전트로 넘기면 편집 전에 종료될 수 있으니, 지시에 "하위 에이전트에 넘기지 말고 이번 응답 안에서 직접 편집"을 넣고 결과 diff를 꼭 확인합니다. 준비된 프롬프트는 `godot/assets/candidates/chiikawa_actions_v1/PROMPTS.md`와 `art/characters/labor_armor/A4_GENERATION_SPEC.md`입니다.
 - 공식 참고 이미지를 생성 요청에 보내는 것은 사용자가 승인했습니다. 참고 원본은 `references/local/`(git 제외)에 있고 수정하지 않습니다.
 - 사용자에게 보여 줄 마을 화면은 작업 트리가 아니라 검증된 커밋을 워크트리로 꺼내 `tools/launch_local.command`로 실행합니다. 작업 중인 파일을 실행하면 깨질 수 있습니다.

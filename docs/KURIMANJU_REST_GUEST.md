@@ -29,15 +29,15 @@ godot --path ./godot --script res://tests/test_rest_guest.gd
 
 | 단계 | 게임 위상 | GUI 캡처 |
 | --- | --- | --- |
-| 등장 전 | 0.50 | [before](kurimanju-lifecycle-before.png) |
-| 휴식 중 | 0.60 | [visible](kurimanju-lifecycle-visible.png) |
-| 퇴장 후 | 0.90 | [after](kurimanju-lifecycle-after.png) |
+| 등장 전 | 0.50 | [before](images/captures/characters/kurimanju/kurimanju-lifecycle-before.png) |
+| 휴식 중 | 0.60 | [visible](images/captures/characters/kurimanju/kurimanju-lifecycle-visible.png) |
+| 퇴장 후 | 0.90 | [after](images/captures/characters/kurimanju/kurimanju-lifecycle-after.png) |
 
 아래 기존 화면과 이후 실행 기록은 시간대 방문을 추가하기 전의 고정 게스트 검증 기록입니다. 이번 GUI는 위 세 캡처이며, 기존 `kurimanju-rest-guest.png`는 그대로 유지했어요.
 
 ## 실제 Godot 렌더 화면
 
-![1280×720, 배율 1.0의 쿠리만쥬 휴식 공간 게스트](kurimanju-rest-guest.png)
+![1280×720, 배율 1.0의 쿠리만쥬 휴식 공간 게스트](images/captures/characters/kurimanju/kurimanju-rest-guest.png)
 
 위 화면은 OpenGL 4.1 Metal Compatibility 렌더러에서 캡처했습니다. 상단의 `GUI 테스트 fixture · Mock 세 친구 / Live 세션 없음`과 게스트 표지로 테스트 화면의 성격을 구분합니다. GUI 테스트만 휴식 공간으로 카메라를 옮기며, 앱의 기본 카메라 동작은 변경하지 않았어요.
 

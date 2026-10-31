@@ -45,16 +45,16 @@ PASS한 기존 회귀는 `hunting_target_cycle`, `resident_testing_exam`, `resid
 
 | 장면 | 캡처 |
 | --- | --- |
-| Before: 기존 도로 입장 | [before-road-entry](task75-fixture-before-road-entry.png) |
-| Mid: 토벌 구역 도보 이동 | [mid-walking](task75-fixture-mid-walking.png) |
-| Mid: 주민 몸체의 공격 | [mid-attack](task75-fixture-mid-attack.png) |
-| Mid: 기존 대상 피격 반응 | [mid-hit](task75-fixture-mid-hit.png) |
-| After: 대상 퇴장 | [after-target-exit](task75-fixture-after-target-exit.png) |
-| After: 기존 대상 재등장 | [after-respawn](task75-fixture-after-respawn.png) |
-| After: Orca 단절 후 정지 | [after-frozen-disconnect](task75-fixture-after-frozen-disconnect.png) |
-| After: Bridge 단절 후 정지 | [after-frozen-bridge](task75-fixture-after-frozen-bridge.png) |
-| After: 자기 집으로 도보 귀가 | [after-home-return](task75-fixture-after-home-return.png) |
-| After: 완료 후 도보 퇴장 | [after-exit](task75-fixture-after-exit.png) |
+| Before: 기존 도로 입장 | [before-road-entry](images/captures/activities/hunting/task75-fixture-before-road-entry.png) |
+| Mid: 토벌 구역 도보 이동 | [mid-walking](images/captures/activities/hunting/task75-fixture-mid-walking.png) |
+| Mid: 주민 몸체의 공격 | [mid-attack](images/captures/activities/hunting/task75-fixture-mid-attack.png) |
+| Mid: 기존 대상 피격 반응 | [mid-hit](images/captures/activities/hunting/task75-fixture-mid-hit.png) |
+| After: 대상 퇴장 | [after-target-exit](images/captures/activities/hunting/task75-fixture-after-target-exit.png) |
+| After: 기존 대상 재등장 | [after-respawn](images/captures/activities/hunting/task75-fixture-after-respawn.png) |
+| After: Orca 단절 후 정지 | [after-frozen-disconnect](images/captures/activities/hunting/task75-fixture-after-frozen-disconnect.png) |
+| After: Bridge 단절 후 정지 | [after-frozen-bridge](images/captures/activities/hunting/task75-fixture-after-frozen-bridge.png) |
+| After: 자기 집으로 도보 귀가 | [after-home-return](images/captures/activities/hunting/task75-fixture-after-home-return.png) |
+| After: 완료 후 도보 퇴장 | [after-exit](images/captures/activities/hunting/task75-fixture-after-exit.png) |
 
 실제 중첩 Orca 자식 Worker의 공식 활동 근거와 게임 반응을 함께 관측하지 못했으므로 **nested Orca Live NOT_TESTED**입니다. Fixture 결과를 Live 성공으로 보고하지 않습니다.
 

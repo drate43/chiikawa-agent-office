@@ -46,6 +46,6 @@ godot --path godot --resolution 900x600 --fixed-fps 60 --script res://tests/test
 
 실제 Bridge `/status` 조회에서는 Provider 세션이 없었고, Orca 연결은 `connected`였지만 모든 Worker의 활동이 `unknown`이었습니다. 명시적 Live Idle은 관측하지 못했으므로 GUI와 Headless 결과는 모두 합성 세션 fixture 검증입니다. 원본 이미지·2560×960 지도·캐스트·대시보드·Bridge 계약은 변경하지 않았어요. 이미지 생성, 승인 승격, 릴리스 검증, 커밋은 수행하지 않았습니다.
 
-[접근](task64-idle-approach.png) · [인사](task64-idle-greet.png) · [화답](task64-idle-reply.png) · [복귀 이동](task64-idle-return.png) · [출발점 복귀](task64-idle-returned.png) · [실행 로그](task64-validation.log)
+[접근](images/captures/activities/social/task64-idle-approach.png) · [인사](images/captures/activities/social/task64-idle-greet.png) · [화답](images/captures/activities/social/task64-idle-reply.png) · [복귀 이동](images/captures/activities/social/task64-idle-return.png) · [출발점 복귀](images/captures/activities/social/task64-idle-returned.png) · [실행 로그](task64-validation.log)
 
 캡처는 900×600 실제 Godot GUI에서 슬롯 2 우사기의 시사 방문을 기록했으며, 화면에 `Codex session_idle fixture`와 `실제 Orca Live Idle: NOT_TESTED`를 표시했습니다. 인사·화답·복귀 캡처를 직접 열어 대사와 미승인 게스트 표기를 확인했어요.

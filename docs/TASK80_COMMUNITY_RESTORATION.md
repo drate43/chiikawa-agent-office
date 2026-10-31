@@ -29,8 +29,8 @@
 엔진은 Godot `4.7.2.stable.official.ed1daf0bf`입니다. Fixture 집중 검사는 [`test_community_restoration.gd`](../godot/tests/test_community_restoration.gd)이며 기존 Task71의 실제 왕복 검사를 재사용해요. 모든 Fixture 캡처에 `FIXTURE · Live NOT_TESTED`를 표시합니다.
 
 ```sh
-CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd
-CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd -- --stage=restore
+TASK80_FIXTURE_ID=restoration-check CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd
+TASK80_FIXTURE_ID=restoration-check CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd -- --stage=restore
 CHIIKAWA_BRIDGE_PORT=19780 godot --path godot --disable-vsync --resolution 900x600 --fixed-fps 60 --script res://tests/test_community_restoration.gd
 CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script res://tests/test_community_restoration.gd -- --stage=restore
 ```
@@ -39,9 +39,9 @@ CHIIKAWA_BRIDGE_PORT=19780 godot --headless --path godot --fixed-fps 60 --script
 
 | 연속 GUI 단계 | 캡처 |
 | --- | --- |
-| 수리 중·첫 기여·개방 | [0/2](task80-under-repair.png), [1/2](task80-progress.png), [개방](task80-open.png) |
-| 치이카와 왕복 | [출발](task80-main-village.png), [휴식](task80-main-rest.png), [복귀](task80-main-return.png), [도착](task80-main-home.png) |
-| 임시 주민 왕복 | [출발](task80-resident-village.png), [휴식](task80-resident-rest.png), [복귀](task80-resident-return.png), [도착](task80-resident-home.png) |
+| 수리 중·첫 기여·개방 | [0/2](images/captures/world/community/task80-under-repair.png), [1/2](images/captures/world/community/task80-progress.png), [개방](images/captures/world/community/task80-open.png) |
+| 치이카와 왕복 | [출발](images/captures/world/community/task80-main-village.png), [휴식](images/captures/world/community/task80-main-rest.png), [복귀](images/captures/world/community/task80-main-return.png), [도착](images/captures/world/community/task80-main-home.png) |
+| 임시 주민 왕복 | [출발](images/captures/world/community/task80-resident-village.png), [휴식](images/captures/world/community/task80-resident-rest.png), [복귀](images/captures/world/community/task80-resident-return.png), [도착](images/captures/world/community/task80-resident-home.png) |
 
 별도 900×600 GUI에서 창과 렌더 크기를 함께 검사하고, 초기 Fixture 배치 이후 왕복 이동에는 순간이동을 사용하지 않습니다. 단계 사이에 같은 게임 인스턴스가 계속 실행되며 실제 예약·휴식 동작·반환을 확인해요. 검사 명령·출력·종료 코드는 [검증 로그](task80-validation.log)를 확인해 주세요.
 
@@ -89,6 +89,6 @@ orca orchestration worker-start --spec '읽기 전용 검증입니다. 프로젝
 | 첫 성공 | `task_16125c6e976a` / `ctx_69c9a5f67446` | `in_progress → succeeded`, 복구 `1/2` |
 | 두 번째 성공 | `task_fbf2a91202a9` / `ctx_3a3f54be6dbc` | `in_progress → succeeded`, 복구 `2/2` 및 쉼터 개방 |
 
-GUI 출력은 `RESTORATION LIVE CREDIT: ["ctx_69c9a5f67446"]`, 이어서 두 ID를 포함한 `RESTORATION LIVE CREDIT`, 마지막으로 `RESTORATION LIVE PASS: two actual distinct succeeded dispatches`였으며 종료 코드는 0입니다. 장면은 [수리 중](task80-live-under-repair.png), [첫 기여](task80-live-progress.png), [개방](task80-live-open.png)에 남겼습니다. 세 파일 모두 실제 GUI에서 저장된 900×600 RGBA PNG입니다. 두 Worker의 터미널은 정상 완료 후 Orca로 해제했고 테스트 Bridge의 포트가 닫힌 것을 확인했습니다.
+GUI 출력은 `RESTORATION LIVE CREDIT: ["ctx_69c9a5f67446"]`, 이어서 두 ID를 포함한 `RESTORATION LIVE CREDIT`, 마지막으로 `RESTORATION LIVE PASS: two actual distinct succeeded dispatches`였으며 종료 코드는 0입니다. 장면은 [수리 중](images/captures/world/community/task80-live-under-repair.png), [첫 기여](images/captures/world/community/task80-live-progress.png), [개방](images/captures/world/community/task80-live-open.png)에 남겼습니다. 세 파일 모두 실제 GUI에서 저장된 900×600 RGBA PNG입니다. 두 Worker의 터미널은 정상 완료 후 Orca로 해제했고 테스트 Bridge의 포트가 닫힌 것을 확인했습니다.
 
 이 Live 검증은 **실제 성공 이벤트 → 가상 복구 개방**까지입니다. 개방 뒤 캐릭터와 주민의 휴식 왕복은 위 Fixture GUI에서 확인했으며 Live Worker가 휴식 동작을 한 것으로 보고하지 않습니다. 검증 전용 저장 경로를 사용했으므로 사용자 마을의 복구 진행도는 변경하지 않았습니다.

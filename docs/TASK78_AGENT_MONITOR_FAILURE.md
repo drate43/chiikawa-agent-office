@@ -20,7 +20,7 @@ Godot `4.7.2.stable.official.ed1daf0bf`, `CHIIKAWA_BRIDGE_PORT=19779`, `--fixed-
 |---|---|---|
 | 원본 Headless | [FAIL](task78-monitor-before.log), Mock activity/history | [PASS](task78-monitor-after.log), 기존 +1 이력·다른 Mock 격리 유지 |
 | 동일 900×600 루트 Headless | [FAIL](task78-monitor-before-900.log), 동일 위치 | 위 수정 후 테스트도 루트 900×600 |
-| 별도 실제 GUI, 900×600, max-fps 60 | [FAIL](task78-monitor-before-gui.log), 동일 Mock 위치 | [PASS](task78-monitor-gui.log), OS 창·렌더 크기 900×600 검사와 [캡처](task78-monitor-900x600.png) |
+| 별도 실제 GUI, 900×600, max-fps 60 | [FAIL](task78-monitor-before-gui.log), 동일 Mock 위치 | [PASS](task78-monitor-gui.log), OS 창·렌더 크기 900×600 검사와 [캡처](images/captures/ui/monitor/task78-monitor-900x600.png) |
 | 관련 Headless 8종 | 8/8 PASS | 8/8 PASS |
 
 회귀 8종은 Quick Focus, Orca History, quick filter, Live search, filter reset, keyboard focus, Claude child resident Fixture, resident arrival/departure입니다. [명령·종료 코드](task78-monitor-regressions.json)와 각 `task78-before-*.log` / `task78-after-*.log`를 남겼습니다. 이 회귀 비교의 before/after는 변경 전후 런타임 동작 비교이며, 두 배치 모두 동일한 변경 없는 런타임을 사용했습니다. 회귀 스크립트도 원본 그대로예요.

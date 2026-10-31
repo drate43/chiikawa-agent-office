@@ -14,6 +14,6 @@
 - 기존 `resident_greeting`, `resident_stroll`, `resident_hamlet`, `claude_child_resident`, `living_foraging`, `behavior_interactions`, `orca_world`, `foraging_inventory`, `character_cast`가 headless에서 통과했습니다.
 - `test_resident_foraging_gui.gd`: 실제 900×600 Godot GUI에서 합성 스냅샷으로 세 캐스트와 주민의 자연 이동 → 몸/수풀 반응 → 취소 → 주거지 산책 복귀를 연속 실행했어요. 최종 화면은 미니맵을 켠 상태로 확인했습니다.
 
-명령은 `godot --headless --path godot --script res://tests/test_resident_foraging.gd`이며, GUI는 `godot --path godot --fixed-fps 60 --script res://tests/test_resident_foraging_gui.gd`입니다. 출력은 [검증 로그](task61-validation.log)에 보관했습니다. GUI 캡처는 [이동](task61-resident-move.png), [채집](task61-resident-work.png), [복귀](task61-resident-return.png)로 보관했습니다.
+명령은 `godot --headless --path godot --script res://tests/test_resident_foraging.gd`이며, GUI는 `godot --path godot --fixed-fps 60 --script res://tests/test_resident_foraging_gui.gd`입니다. 출력은 [검증 로그](task61-validation.log)에 보관했습니다. GUI 캡처는 [이동](images/captures/activities/foraging/task61-resident-move.png), [채집](images/captures/activities/foraging/task61-resident-work.png), [복귀](images/captures/activities/foraging/task61-resident-return.png)로 보관했습니다.
 
 이번 결과는 **Fixture** 검증입니다. 실제 중첩 Orca Worker의 **Live 채집은 NOT_TESTED**이며, 깊이 제한 변경이나 Claude Live 실행은 하지 않았습니다. 알려진 `navigation_contacts` 기존 실패는 이번 범위에서 수정하지 않았어요. PNG 원본·맵·Bridge/Orca 어댑터·캐스트·승인 상태는 변경하지 않았습니다.

@@ -24,7 +24,7 @@ func _capture(phase: String) -> void:
 		var image := root.get_texture().get_image()
 		assert(image.get_size() == Vector2i(900, 600))
 		assert(DisplayServer.window_get_size() == Vector2i(900, 600))
-		image.save_png("res://../docs/task65-live-" + phase + ".png")
+		image.save_png("res://../docs/images/captures/activities/social/task65-live-" + phase + ".png")
 	print(JSON.stringify({"observedAt": Time.get_unix_time_from_system(), "phase": phase, "key": key, "slot": target, "record": world.registry.records.get(key, {}), "position": str(world.agents[target].position), "encounter": str(world.guest_visitors.momonga_encounter)}))
 	capture_busy = false
 
