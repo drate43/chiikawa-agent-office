@@ -66,16 +66,25 @@ function recordEvents(record: ClaudeRecord, file: WatchedFile): SafeEvent[] {
   return [];
 }
 
+// Orca runs each Claude session under its own profile home, so ~/.claude alone misses those sessions.
+export function claudeLogRoots(): string[] {
+  const roots = [join(homedir(), ".claude", "projects")];
+  if (process.env.CLAUDE_CONFIG_DIR) roots.push(join(process.env.CLAUDE_CONFIG_DIR, "projects"));
+  const profiles = join(homedir(), "Library", "Application Support", "orca", "claude-profiles");
+  try { for (const name of readdirSync(profiles)) roots.push(join(profiles, name, "home", "projects")); } catch { /* Orca not installed */ }
+  return [...new Set(roots)];
+}
+
 export class ClaudeLogMonitor {
-  private root: string;
+  private roots: string[];
   private apply: (event: SafeEvent) => void;
   private files = new Map<string, WatchedFile>();
   private timer: NodeJS.Timeout | undefined;
   private discoveryAt = 0;
 
-  constructor(apply: (event: SafeEvent) => void, root = join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "projects")) {
+  constructor(apply: (event: SafeEvent) => void, roots: string[] = claudeLogRoots()) {
     this.apply = apply;
-    this.root = root;
+    this.roots = roots;
   }
 
   start(): void { this.poll(); this.timer = setInterval(() => this.poll(), 1000); }
@@ -97,7 +106,7 @@ export class ClaudeLogMonitor {
         this.openFile(path, stat.size, stat.mtimeMs);
       }
     };
-    if (existsSync(this.root)) visit(this.root, 0);
+    for (const root of this.roots) if (existsSync(root)) visit(root, 0);
   }
 
   private openFile(path: string, size: number, mtime: number): void {
