@@ -60,6 +60,18 @@ func _run() -> void:
 			var figure = world.staff_npcs.figures[booth.staff].node
 			if not booth.rect.has_point(figure.position):
 				return _fail("Manager is detached from their booth")
+			# The three armor managers read at one height (labor's native 128 px), larger than the 75-110 px cast.
+			var drawn: Vector2 = figure.display_size if figure.display_size != Vector2.ZERO else figure.texture.get_size()
+			if absf(drawn.y - 128.0) > 4.0:
+				return _fail("Armor manager drawn at a different scale: %s %s" % [booth.staff, drawn])
+			var painted := _painted_rect(booth.texture, booth.rect)
+			var home: String = world.staff_npcs.figures[booth.staff].entry.zone
+			for zone in world.ZONE_INFO:
+				var info: Dictionary = world.ZONE_INFO[zone]
+				if zone != home and info.bounds.intersects(painted):
+					return _fail("Manager booth spills into another district: %s -> %s" % [booth.staff, zone])
+				if info.has("mapSignPosition") and world.get_node("VillageArt/DistrictSigns").board_rect(info).intersects(painted):
+					return _fail("Manager booth covers a district sign: %s / %s" % [booth.staff, zone])
 		for bounds in scenery.solid_rects:
 			for zone in world.interactions:
 				for point in world.interactions[zone]:
@@ -69,6 +81,18 @@ func _run() -> void:
 			return _fail("Map switching leaked old scenery collision bodies")
 	print("DISTRICT SCENERY PASS: landscape bounds, three manager places, full district capacity and clear action positions, base/expanded/restored")
 	quit(0)
+
+# Opaque part of a booth picture in world space (the PNGs carry wide transparent margins).
+func _painted_rect(texture: Texture2D, rect: Rect2) -> Rect2:
+	var image := texture.get_image()
+	var found := Rect2i()
+	for y in range(0, image.get_height(), 4):
+		for x in range(0, image.get_width(), 4):
+			if image.get_pixel(x, y).a >= 0.5:
+				found = Rect2i(x, y, 1, 1) if found.size == Vector2i.ZERO else found.expand(Vector2i(x, y))
+	var scale := rect.size / Vector2(image.get_size())
+	return Rect2(rect.position + Vector2(found.position) * scale, Vector2(found.size) * scale)
+
 
 func _fail(message: String) -> void:
 	push_error("DISTRICT SCENERY FAIL: " + message)

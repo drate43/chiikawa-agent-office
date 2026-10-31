@@ -186,8 +186,8 @@
       "staff": "labor_armor",
       "texture": "res://assets/candidates/labor_booth_canon_20261029/scene.png",
       "size": [
-        220,
-        150
+        286,
+        195
       ],
       "anchor": [
         0.9,
@@ -195,10 +195,10 @@
       ],
       "solids": [
         [
-          -146,
-          -105,
-          100,
-          68
+          -190,
+          -137,
+          130,
+          88
         ]
       ]
     },
@@ -206,12 +206,12 @@
       "staff": "pochette_armor",
       "texture": "res://assets/candidates/pochette_booth_canon_20261029/scene.png",
       "size": [
-        220,
-        150
+        286,
+        195
       ],
       "anchor": [
         0.3,
-        0.9
+        0.8
       ],
       "solids": []
     },
@@ -219,8 +219,8 @@
       "staff": "ramen_armor",
       "texture": "res://assets/candidates/ramen_booth_canon_20261029/scene.png",
       "size": [
-        220,
-        150
+        286,
+        195
       ],
       "anchor": [
         0.36,
@@ -228,10 +228,10 @@
       ],
       "solids": [
         [
-          40,
-          -72,
-          85,
-          35
+          52,
+          -94,
+          111,
+          46
         ]
       ]
     }
