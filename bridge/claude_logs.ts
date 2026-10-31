@@ -129,7 +129,9 @@ export class ClaudeLogMonitor {
       if (!ID.test(parentId)) return;
       const agentId = typeof identity.agentId === "string" && ID.test(identity.agentId) ? identity.agentId : undefined;
       const sessionId = agentId ? `${parentId}:${agentId}` : parentId;
-      const cwd = typeof identity.cwd === "string" ? basename(identity.cwd) : "";
+      // The first record is often metadata without cwd, so take the first one that carries it.
+      const cwdLine = lines.slice(0, 200).map(line => { try { return JSON.parse(line) as ClaudeRecord; } catch { return undefined; } }).find(record => typeof record?.cwd === "string");
+      const cwd = typeof cwdLine?.cwd === "string" ? basename(cwdLine.cwd) : "";
       const file: WatchedFile = { path, sessionId, agentId, parentAgentId: agentId ? parentId : undefined,
         projectName: safeName(cwd) ? cwd : undefined, offset: offset + count, partial, decoder: new StringDecoder("utf8"), mtime, active: false };
       this.files.set(path, file);
