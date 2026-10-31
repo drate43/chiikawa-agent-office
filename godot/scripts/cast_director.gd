@@ -11,6 +11,7 @@ const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
 const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
 const MOMONGA_GROUND_WALK_PACK := "res://assets/candidates/momonga_ground_walk_context_v1"
+const WALK_DIRECTION_SCALE_PATH := "res://data/walk_direction_scale.json"
 const MANAGER_VISIT_ACTIVITIES := ["coding", "researching", "planning", "reviewing", "testing", "debugging"]
 const FIXED_PROTAGONIST_COUNT := 3
 const WALK_ANIMATIONS := ["walk_N", "walk_NE", "walk_E", "walk_SE", "walk_S", "walk_SW", "walk_W", "walk_NW"]
@@ -443,6 +444,11 @@ func spawn_agent(index: int) -> void:
 	agent.position = world.ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
 	agent.controlled = index == 0
 	world.add_child(agent)
+	# After _ready on purpose: placeholder action motion tracks bake the plain display_scale; the direction factor is walk/idle only.
+	var direction_scales = JSON.parse_string(FileAccess.get_file_as_string(WALK_DIRECTION_SCALE_PATH))
+	agent.direction_scale = direction_scales.get(character_id, {}) if direction_scales is Dictionary else {}
+	agent.sprite.scale = agent._base_sprite_scale() # hidden actors skip physics, so refresh the _ready value now
+	agent.sprite.position = agent._base_sprite_position()
 	_pad_all_sprite_frames(agent.sprite.sprite_frames)
 	agent.ground_motion.connect(world.movement_dust.record_motion)
 	var name_label := Label.new()

@@ -82,7 +82,8 @@ func _run() -> void:
 		var agent = world.agents[index]
 		var id := String(agent.behavior_profile.character_id)
 		var expected_scale: float = FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if id == "usagi" else float(world.cast.WALK_SCALE_PROFILES[id][1])
-		if not is_equal_approx(agent.display_scale, expected_scale) or not agent.sprite.scale.is_equal_approx(Vector2.ONE * agent.display_scale):
+		var direction_factor := float(agent.direction_scale.get(String(agent.sprite.animation).get_slice("_", 1), 1.0)) # walk/idle only, data/walk_direction_scale.json
+		if not is_equal_approx(agent.display_scale, expected_scale) or not agent.sprite.scale.is_equal_approx(Vector2.ONE * agent.display_scale * direction_factor):
 			_fail("Wrong fixed display scale: " + id)
 			return
 	for agent_index in range(world.agents.size()):

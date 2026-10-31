@@ -39,6 +39,7 @@ const UNIQUE_SECONDS := 0.7
 @export var behavior_profile: Resource
 
 var display_scale := 1.0 # set from CHARACTER_CAST before _ready
+var direction_scale := {} # walk/idle only: direction suffix -> factor from data/walk_direction_scale.json
 var controlled := false
 var manual_input_suspended := false
 var task_state := "idle"
@@ -833,6 +834,9 @@ func _base_sprite_scale() -> Vector2:
 		return Vector2.ONE * float(clips.display_scales[String(sprite.animation)])
 	if clips != null and clips.body_heights.has(String(sprite.animation)):
 		return Vector2.ONE * FrameGeometry.TARGET_BODY_HEIGHT / float(clips.body_heights[String(sprite.animation)])
+	var animation := String(sprite.animation)
+	if animation.begins_with("walk_") or animation.begins_with("idle_"):
+		return Vector2.ONE * display_scale * float(direction_scale.get(animation.get_slice("_", 1), 1.0))
 	return Vector2.ONE * display_scale
 
 

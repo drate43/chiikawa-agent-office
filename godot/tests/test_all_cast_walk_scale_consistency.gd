@@ -24,10 +24,24 @@ func _run() -> void:
    if not is_equal_approx(actor.display_scale, starting_scale):
     push_error("Display scale changed on Live: " + id); quit(1); return
    for kind in ["idle", "walk"]:
+    # Visible silhouette height (sprite.scale incl. direction factor) must not jump when turning.
+    var visible_heights := {}
+    for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
+     var heights: Array[float] = []
+     actor.sprite.animation = kind + "_" + direction
+     for frame in range(actor.sprite.sprite_frames.get_frame_count(actor.sprite.animation)):
+      heights.append(actor.sprite.sprite_frames.get_frame_texture(actor.sprite.animation, frame).get_image().get_used_rect().size.y * actor._base_sprite_scale().y)
+     heights.sort()
+     visible_heights[direction] = heights[heights.size() / 2]
+    var mean_height: float = visible_heights.values().reduce(func(a, b): return a + b) / 8.0
+    for direction in visible_heights:
+     if absf(visible_heights[direction] / mean_height - 1.0) > 0.05:
+      push_error("Visible height jumps %s %s_%s live=%s height=%.1f mean=%.1f" % [id, kind, direction, live, visible_heights[direction], mean_height]); quit(1); return
     for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
      var animation: String = kind + "_" + direction
      if not actor.sprite.sprite_frames.has_animation(animation):
       push_error("Missing animation: %s %s" % [id, animation]); quit(1); return
+     # Art normalization check at display_scale only; the walk/idle direction factor is applied on top at runtime.
      var widths: Array[float] = []
      for frame in range(actor.sprite.sprite_frames.get_frame_count(animation)):
       var image: Image = actor.sprite.sprite_frames.get_frame_texture(animation, frame).get_image()
