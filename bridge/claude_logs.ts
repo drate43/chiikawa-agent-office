@@ -7,7 +7,7 @@ import { commandKind, safeName } from "./activity.ts";
 
 type ClaudeRecord = { type?: string; timestamp?: string; sessionId?: string; session_id?: string; agentId?: string; cwd?: string;
   message?: { role?: string; stop_reason?: string | null; content?: unknown } };
-const ACTIVE_MS = 5 * 60 * 1000;
+const ACTIVE_MS = 60 * 60 * 1000;
 const MAX_READ = 1024 * 1024;
 const ID = /^[\w.:-]{1,160}$/;
 
