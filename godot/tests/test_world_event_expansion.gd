@@ -36,6 +36,7 @@ class World extends Node:
 	var pending_existing_map := false
 	var world_size := Vector2i(2048, 1152)
 	var ZONE_INFO := {}
+	var LAYOUT := {"staff": [{"id": "pochette_armor", "position": Vector2(200, 340)}, {"id": "ramen_armor", "position": Vector2(200, 340)}]}
 	var paths: Array = []
 	func _confirmed_live_npc_idle(_index: int) -> bool:
 		return false
@@ -399,6 +400,17 @@ func _specific_conditions() -> void:
 	world.controllers[events._index("kani")].agent_activity = "testing"
 	events._process(0.01)
 	_check(events.active.is_empty(), "V18 worker change cancels")
+	# V19/V20 stay in front of their shop (layout staff, read only); V20 glances at it without moving.
+	for id in ["V19", "V20"]:
+		_setup(_event(id))
+		world.agents[0].position = Vector2(600, 200)
+		_check(not events.try_start(id), id + " refused away from its shop")
+		_setup(_event(id))
+		world.agents[0].position = Vector2(200, 300)
+		_check(not events.try_start(id), id + " refused right on the staff spot")
+	_setup(_event("V20"))
+	_check(events.try_start("V20") and events.active.look_point == Vector2(200, 340), "V20 faces the ramen staff")
+	events.cancel_all("fixture")
 	_setup(_event("V10"))
 	world.controllers[events._index("rakko")].action_point = {"food_visible": true}
 	_check(not events.try_start("V10"), "V10 refuses where food is visible")

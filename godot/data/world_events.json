@@ -856,11 +856,16 @@
         }
       },
       "phase": "day",
+      "staff_anchor": "pochette_armor",
+      "staff_distance": [
+        96,
+        280
+      ],
       "asset_status": "existing_candidate",
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "가게 진열은 재게시 자료 대조입니다. 부스 주변 좌표 제한은 넣지 않고 hamlet 구역 전체를 씁니다.",
+      "note": "가게 진열은 재게시 자료 대조입니다. 포셰트 갑옷 직원 위치에서 96~280px 안에서만 시작합니다(96px은 생활 공터의 직원 회피 거리, 280px은 가장 가까운 hamlet 생활 공터 267px을 포함하는 값).",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1
     },
@@ -883,11 +888,17 @@
       "phase": "evening",
       "mob_observer": "optional",
       "visual_optional": true,
+      "staff_anchor": "ramen_armor",
+      "staff_distance": [
+        96,
+        240
+      ],
+      "look_at": "staff",
       "asset_status": "existing_candidate",
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "정지 자세만 씁니다. 입구 쪽 바라보기는 넣지 않았습니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "note": "정지한 채 라멘 갑옷 직원 쪽을 바라봅니다. 직원 위치에서 96~240px 안에서만 시작합니다. 모브 구경꾼은 근처에 있으면 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1
     },

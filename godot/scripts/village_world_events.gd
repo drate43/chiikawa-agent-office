@@ -166,10 +166,25 @@ func _primary(event: Dictionary) -> int:
 			continue
 		if (not octants.is_empty() and not _motion_allowed(actor, octants)) or (event.get("require_stationary", false) and not actor.route.is_empty()):
 			continue
+		if event.has("staff_anchor") and not _near_staff(actor.global_position, event):
+			continue
 		if (event.get("require_unassigned", false) and _state(index).assigned) or (event.get("forbid_food_visible", false) and point != null and point.food_visible):
 			continue
 		return index
 	return -1
+
+
+# Shop fronts are the layout's staff positions (read only), the same source leisure points avoid.
+func _staff_position(id: String) -> Vector2:
+	for staff in world.LAYOUT.staff:
+		if staff.id == id:
+			return staff.position
+	return Vector2.INF
+
+
+func _near_staff(position: Vector2, event: Dictionary) -> bool:
+	var staff := _staff_position(event.staff_anchor)
+	return staff != Vector2.INF and position.distance_to(staff) >= float(event.staff_distance[0]) and position.distance_to(staff) <= float(event.staff_distance[1])
 
 
 func _claim_mob(origin: Vector2, event: Dictionary) -> Node2D:
@@ -307,6 +322,7 @@ func try_start(event_id: String) -> bool:
 	if indices.is_empty():
 		characters = ["mob", "mob"]
 	active = {"id": event_id, "event": event, "elapsed": 0.0, "phase": "anticipation", "participants": [], "observers": observers, "look_target": look_target,
+		"look_point": _staff_position(event.staff_anchor) if event.get("look_at", "") == "staff" else Vector2.INF,
 		"worker": worker, "worker_activity": world.controllers[worker].agent_activity if worker >= 0 else "", "expanded_map": world.expanded_map, "world_size": world.world_size,
 		"characters": characters, "shared_village_log": indices.is_empty() or world.actor_keys[indices[0]].is_empty()}
 	if worker >= 0:
@@ -447,6 +463,8 @@ func _process(delta: float) -> void:
 		# A glance only: the actor turns toward its subject without walking or emoting.
 		if target != null:
 			active.participants[0].actor.face_toward(target.global_position)
+		elif active.look_point != Vector2.INF:
+			active.participants[0].actor.face_toward(active.look_point)
 	elif active.phase == "action" and active.elapsed >= duration * 0.65:
 		active.phase = "response"
 		# Front-only supplied art stays front-only; the witness uses its existing facing poses.

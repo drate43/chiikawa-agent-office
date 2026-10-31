@@ -213,7 +213,7 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 
 ### 바뀐 구조
 
-- **조건 필드:** ③의 표대로 ID 분기를 `world_events.json` 필드로 옮겼습니다. A `witness_any`·`mob_observer: "fallback"`, B `requires_sleep`·`visual_optional`, D `witness_passing: "required"`, E `"allowed"`, F `actor_motion_octants: [1,2,3]`, G `phase: "morning"`·`once_per_day`, H `forbid_food_visible`입니다. 새 사건용으로 `require_stationary`·`require_unassigned`·`look_at`(`mob_interacting`·`worker`)·`mob_observer: "required"|"optional"`·`lead`·`weight`·`enabled`를 더했고, `actor`는 후보 목록(V18·V20)이나 `"mob"`(V17)도 받습니다. `follow_up`은 2단계 선택 사항이라 넣지 않았습니다.
+- **조건 필드:** ③의 표대로 ID 분기를 `world_events.json` 필드로 옮겼습니다. A `witness_any`·`mob_observer: "fallback"`, B `requires_sleep`·`visual_optional`, D `witness_passing: "required"`, E `"allowed"`, F `actor_motion_octants: [1,2,3]`, G `phase: "morning"`·`once_per_day`, H `forbid_food_visible`입니다. 새 사건용으로 `require_stationary`·`require_unassigned`·`staff_anchor`·`staff_distance`·`look_at`(`mob_interacting`·`worker`·`staff`)·`mob_observer: "required"|"optional"`·`lead`·`weight`·`enabled`를 더했고, `actor`는 후보 목록(V18·V20)이나 `"mob"`(V17)도 받습니다. `follow_up`은 2단계 선택 사항이라 넣지 않았습니다.
 - **선택 방식:** `rules/world_event_rules.gd`의 `attempt_order`입니다. 가장 오래 쉰 주인공 묶음부터, 묶음 안에서는 가중치 무작위 순서로 시도합니다.
 - **3인 상한:** 주인공 2명 + 모브 1명입니다. 모브 2명이 주인공인 V17만 `ambient_villagers.claim_observer`의 `limit`을 2로 씁니다.
 - **기존 8종:** 정리 전에 D·E 통과 경로, H 음식, A 구경꾼 우선순위를 고정하는 검사 15개를 추가하고 정리 전후 모두 통과시켰습니다(`test_world_events.gd` 357개).
@@ -225,8 +225,8 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 | 최근 5건·최근 2주인공 | 제외 | **후순위**로 시도(새 사건을 모두 시도한 뒤) | 완전 제외로 1200초 실측 시 412초 이후 사건 0건. V03·C·V01이 준비됐는데 기본 화면에서 쓸 수 있는 주인공이 적어 모두 막힘. 같은 사건 연속은 `last_event`와 쿨다운이 그대로 막음 |
 | V16 길이·거리 | 6s, 거리 미정 | 4s, 120~240px | 모브 꽃 반응이 6초라(`ambient_villager_actor.gd:162`) 반응이 끝나기 전에 마치도록. 모브는 112px 안의 주민을 피해 비킴 |
 | 모브 구경꾼 | "(2)" | V15만 필수, V03·V09·V11·V14·V20은 근처에 있으면 붙음 | 표의 괄호는 최대 인원. V15만 모브가 역할의 주체 |
-| V19 포셰트 부스 주변 | 부스 주변 | hamlet 구역 전체 | 부스 좌표로 제한하지 않음(좌표 파일은 이번 범위 밖) |
-| V20 입구 쪽 바라보기 | 바라보기 | 정지만 | 라멘 입구 좌표를 사건이 참조하지 않음 |
+| V19 포셰트 부스 주변 | 부스 주변 | 포셰트 갑옷 직원 위치(`village_layout.tres`의 `staff`, 읽기만 함)에서 96~280px | 96px은 생활 공터의 직원 회피 거리(`cast_director.gd:143-144`). 240px로 두면 가장 가까운 hamlet 생활 공터(267px)가 빠져 거의 발동하지 않음 |
+| V20 입구 쪽 바라보기 | 바라보기 | 라멘 갑옷 직원 위치에서 96~240px, 정지한 채 그쪽을 바라봄 | east_trail 생활 공터 두 곳이 153·192px |
 | V18 화면 안 | 화면 안 160~400px | 캐릭터 표시 여부 + 160~400px | 카메라 판정 없음 |
 | V10 | — | H와 같은 시트라 `forbid_food_visible` 적용 | H와 같은 조건 |
 
@@ -241,10 +241,11 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 | --- | --- | --- | --- | --- |
 | 360초 | 2건(45s C, 146s V03), 모두 정상 종료 | C 1 · V03 1 | 반복 없음 | 20건 |
 | 1800초 | 8건, 모두 정상 종료 | C 2 · V03 2 · V02 · V20 · G · V21 각 1 (6종) | V03 900.0s(쿨다운과 같음), C 970.2s | 16건 |
+| 1800초(V19·V20 직원 위치 반영 후) | 9건, 모두 정상 종료 | C 2 · V03 2 · G · V20 · V21 · V01 · V02 각 1 (7종) | C 964.5s, V03 965.1s | 18건 |
 | 참고: 정리 전 기획 기준 | 360초에 C 1건 | 1종 | 약 720s(C 쿨다운) | — |
 
 - ③이 계산한 상한(시간당 약 34건)의 절반 정도입니다. 사건 사이 간격은 99~325초였고, 75~120초 시도 간격 뒤에도 장소·상대 조건이 맞을 때까지 1초마다 재시도하는 시간이 더해졌습니다.
-- 기본 화면에서 실제로 발동한 신규 사건은 V02·V03·V20·V21입니다. 보조 캐스트 9종(V06~V14)은 기본 화면에서 캐스트가 숨겨져 있어 발동하지 않는 것이 정상입니다. V01·V04·V05·V15·V16·V17·V18·V19는 이 관찰 시간에는 발동하지 않았습니다(V18은 작업 중인 캐릭터가 없어 기본 화면에서는 조건이 생기지 않음).
+- 기본 화면에서 실제로 발동한 신규 사건은 V02·V03·V20·V21입니다. 보조 캐스트 9종(V06~V14)은 기본 화면에서 캐스트가 숨겨져 있어 발동하지 않는 것이 정상입니다. 두 번째 1800초 관찰에서 V01이 처음 발동했습니다. V04·V05·V15·V16·V17·V18·V19는 두 관찰 모두 발동하지 않았습니다(V19는 장소 조건을 1801표본 중 65표본 통과, V20은 268표본)(V18은 작업 중인 캐릭터가 없어 기본 화면에서는 조건이 생기지 않음).
 - 초기 구현(완전 제외)의 1200초 실측: 3건(V03·V02·V20) 뒤 412~1200초 0건. 후순위로 바꾼 근거입니다.
 - 관찰의 사건별 준비 표본(`STARTUP EVENT DIAGNOSTICS`)은 모브·작업자 조건을 보지 않으므로 V15·V16·V18의 표본 수는 과대합니다.
 
