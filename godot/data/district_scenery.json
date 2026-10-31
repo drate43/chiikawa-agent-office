@@ -237,7 +237,7 @@
     }
   ],
   "ground": {
-    "texture": "res://assets/candidates/village_ground_bright_20261029/scene.png",
+    "texture": "res://assets/candidates/village_ground_bright_20261029/scene_rockfix_20261031.png",
     "rect": [
       0,
       0,

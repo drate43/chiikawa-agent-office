@@ -35,7 +35,29 @@ func _run() -> void:
 		for point in world.interactions[zone]:
 			if not point.show_cushion:
 				return _fail("rest spot lost its cushion: " + point.interaction_id)
-	print("MAP OBJECT AUDIT PASS: berry bush on ground at hand reach, reward stands without cushions")
+	# Battle spot 6 target (40px + 12px each side) must stand on bare ground, not on rocks painted in the shared ground.
+	var stand6: Vector2 = world.ZONE_INFO.battle.interactionPositions[6]
+	var target6 = null
+	for point in world.interactions.battle:
+		if point.action_position == stand6:
+			target6 = point
+	if target6 == null:
+		return _fail("battle spot 6 target missing")
+	var scenery = world.get_node("DistrictScenery")
+	var ground: Image = scenery.ground_texture.get_image()
+	var bounds: Rect2 = scenery.ground_bounds
+	var area := Rect2(target6.position + Vector2(-32, -35), Vector2(64, 48))
+	var to_image := Vector2(ground.get_width(), ground.get_height()) / bounds.size
+	var rock_pixels := 0
+	for y in range(int((area.position.y - bounds.position.y) * to_image.y), int(ceil((area.end.y - bounds.position.y) * to_image.y))):
+		for x in range(int((area.position.x - bounds.position.x) * to_image.x), int(ceil((area.end.x - bounds.position.x) * to_image.x))):
+			var color := ground.get_pixel(x, y)
+			# Painted rocks are blue-grey (blue >= red); sand and grass are warm (red > blue).
+			if color.b >= color.r:
+				rock_pixels += 1
+	if rock_pixels > 0:
+		return _fail("battle spot 6 target overlaps %d rock pixels in the ground image" % rock_pixels)
+	print("MAP OBJECT AUDIT PASS: berry bush on ground at hand reach, reward stands without cushions, battle 6 target on bare ground")
 	quit(0)
 
 
