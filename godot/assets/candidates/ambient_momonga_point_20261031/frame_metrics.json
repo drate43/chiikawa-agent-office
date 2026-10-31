@@ -1,0 +1,128 @@
+{
+  "character_id": "momonga",
+  "action_id": "ambient_momonga_point",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/v26_momonga_gemini_try2.png",
+  "source_sha256": "3ed532c0ad81300881b58a2bc0b7af962dd89a0913f4ea56a458d11b4bacc8a5",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/ambient_momonga_point_20261031/sheet.png",
+  "sheet_sha256": "5863101b195ddffd07219f60cf74a1e067844e315fa31f1b3ddb091174640c98",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 2.5,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.1867865296803653,
+  "reference": {
+    "path": "../../../../art/runtime_references/20261029/momonga-idle-S.png",
+    "sha256": "db6764ce08f383ee1498950fddd2345bee66d7a5293d29cc551d534063f7f96d",
+    "head_width_px": 81.8125,
+    "ref_display_scale": 0.9625,
+    "metric": "max alpha>128 run in top 45% of figure, frame 0"
+  },
+  "head_width_spread_pct": 4.5,
+  "alpha_cleanup": "Flood-fill near-white (min RGB>=212) from cell border to alpha 0; keep largest alpha>16 component (drops watermark); no painted pixels",
+  "frame_scale_policy": "One uniform scalar per clip (frame 0 head width = reference); foot baseline y=130, head center x=80",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "fa63b4047732aa0969f468d7841dc9bbbbb919b81837c8045f9450843513d1f9",
+      "source_cell_index": 0,
+      "source_alpha_crop": [
+        73,
+        63,
+        512,
+        475
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 438,
+      "normalized_bbox": [
+        39,
+        53,
+        121,
+        130
+      ],
+      "normalized_head_width_px": 81.8,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "03249ddfda49bb745170ace1da5a397ddc4bdefd0f925a12f5e234f6da253f96",
+      "source_cell_index": 1,
+      "source_alpha_crop": [
+        43,
+        71,
+        463,
+        483
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 420,
+      "normalized_bbox": [
+        41,
+        53,
+        119,
+        130
+      ],
+      "normalized_head_width_px": 78.5,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "7add87952cd5e6f26234d5d3b058433977e0f3da2d50adbe4bb864f85fdf518f",
+      "source_cell_index": 2,
+      "source_alpha_crop": [
+        56,
+        18,
+        512,
+        438
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 440,
+      "normalized_bbox": [
+        36,
+        52,
+        121,
+        130
+      ],
+      "normalized_head_width_px": 82.2,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "77c7d0cba5d1385257080020331aa0d23f29e385b92a443211dea1cc359a3e7e",
+      "source_cell_index": 3,
+      "source_alpha_crop": [
+        27,
+        22,
+        457,
+        436
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 422,
+      "normalized_bbox": [
+        40,
+        53,
+        120,
+        130
+      ],
+      "normalized_head_width_px": 78.8,
+      "touches_cell_edge": false
+    }
+  ]
+}

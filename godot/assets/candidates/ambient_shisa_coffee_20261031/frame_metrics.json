@@ -1,0 +1,128 @@
+{
+  "character_id": "shisa",
+  "action_id": "ambient_shisa_coffee",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/v25_shisa_gemini_try2.png",
+  "source_sha256": "9d6597ab741f418a2f48aa542a557cf6a095bf36a6ad7e4b0a92fb03c344de2f",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/ambient_shisa_coffee_20261031/sheet.png",
+  "sheet_sha256": "9cc6eeac78b4ed7497d1106aeb859e1dd6a4e51b23862bd673b350eae84778e3",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 2.5,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.1994528904812626,
+  "reference": {
+    "path": "../../../../art/runtime_references/20261029/shisa-idle-S.png",
+    "sha256": "5bd72195b25fab4350864d6487d67b01966c61e6659a416099223c10f4e6e33f",
+    "head_width_px": 89.55434782608691,
+    "ref_display_scale": 0.83695652173913,
+    "metric": "max alpha>128 run in top 45% of figure, frame 0"
+  },
+  "head_width_spread_pct": 4.2,
+  "alpha_cleanup": "Flood-fill near-white (min RGB>=212) from cell border to alpha 0; keep largest alpha>16 component (drops watermark); no painted pixels",
+  "frame_scale_policy": "One uniform scalar per clip (frame 0 head width = reference); foot baseline y=130, head center x=80",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "a1ec25d2ba015d694d97ad1e5361da9d43c84396f25abfc1a38f99a2a7a6cf69",
+      "source_cell_index": 0,
+      "source_alpha_crop": [
+        40,
+        61,
+        489,
+        467
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 449,
+      "normalized_bbox": [
+        35,
+        49,
+        125,
+        130
+      ],
+      "normalized_head_width_px": 89.6,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "998eb288e3a80f30b0298dfee040ac4ce71a01ad8ad04e67165b8f423f085fe5",
+      "source_cell_index": 1,
+      "source_alpha_crop": [
+        43,
+        73,
+        473,
+        466
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 430,
+      "normalized_bbox": [
+        37,
+        52,
+        123,
+        130
+      ],
+      "normalized_head_width_px": 85.8,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "f9997c87c6f82144b09b1d486f2a4bcef40c99f652b45ec0a7fb23ad89a5c707",
+      "source_cell_index": 2,
+      "source_alpha_crop": [
+        50,
+        41,
+        490,
+        442
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 436,
+      "normalized_bbox": [
+        36,
+        50,
+        124,
+        130
+      ],
+      "normalized_head_width_px": 87.0,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "4984135b9ec9084bb4357253725ceeabc79609f1604b1b29ef8261b225982439",
+      "source_cell_index": 3,
+      "source_alpha_crop": [
+        28,
+        42,
+        471,
+        442
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 438,
+      "normalized_bbox": [
+        36,
+        50,
+        124,
+        130
+      ],
+      "normalized_head_width_px": 87.4,
+      "touches_cell_edge": false
+    }
+  ]
+}

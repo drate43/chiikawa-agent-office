@@ -1,0 +1,13 @@
+Please generate an image. Create a game sprite sheet of ONLY the same cream-yellow rabbit character shown in the reference images, performing ONE small action: excitedly enjoying warm sunshine with both arms spread wide, then returning to neutral. This is a cheerful sunny-day delight, not a victory cheer and not a jump.
+
+Reference image 1 is the existing game sprite sheet: copy its exact line style, cream-yellow fill, two long upright ears with pink insides, head/body ratio, face size, cheek blush marks, short arms and short round feet, and its 2x2 layout. Do NOT draw the cloth bundle; the hands are empty in every frame. Reference image 2 is the official front pose: use it only as an identity check. Do not copy reference 2's arm pose.
+
+Reading order (left-to-right, top-to-bottom):
+1. Neutral standing, empty hands, arms beside the body, small closed mouth.
+2. Eyes closing as happy curves, mouth open in a small happy shout, arms starting to open outward to the sides.
+3. Both short arms spread wide straight out to the left and right at shoulder height, hands open, eyes closed as happy curves, open happy mouth. Feet stay planted (no jump). Both long ears stay upright.
+4. Return to neutral: content closed smile, arms back beside the body.
+
+Layout: exactly FOUR full-body frames in a perfectly regular 2-column by 2-row grid on one square canvas. Every cell has one whole character, front-facing, centered, the same size, and both feet on the same baseline.
+
+Strict rules: keep exactly two long ears in the same shape and position as reference image 1 (never three, never extra bumps). Exactly two arms and two feet. One continuous, fully closed dark outline around the whole silhouette with no gaps, no breaks, no sketchy double lines. Flat fill colors exactly as reference image 1, with no grey smudges, no stains, no shading, no texture. Keep the same head size and body proportions as reference image 1 in all four frames; do not make the body longer, rounder or chubbier. Background: one flat pure white color (#FFFFFF) everywhere, no grid lines, no borders, no shadow, no floor, no text, no sparkles, no motion lines, no musical notes, no other characters. Leave wide empty margins so no ear, hand or foot touches a cell edge. Square image, 2x2 sheet.

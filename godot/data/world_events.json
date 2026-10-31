@@ -933,6 +933,310 @@
       "note": "C 근거(156화)에서 장소만 바꾼 재구성입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1
+    },
+    {
+      "id": "V22",
+      "title": "멀리서 손 흔들기",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central",
+        "east_trail",
+        "outer_living",
+        "riverside"
+      ],
+      "duration_seconds": 4,
+      "cooldown_seconds": 900,
+      "max_distance": 300,
+      "min_distance": 160,
+      "visuals": {
+        "chiikawa": {
+          "sheet": {
+            "path": "res://assets/candidates/codex_minipet_pack/chiikawa/waving.png",
+            "columns": 4,
+            "cell_size": 128,
+            "fps": 4,
+            "scale": 0.911392,
+            "foot_pivot": [
+              64,
+              114
+            ]
+          }
+        },
+        "hachiware": {
+          "sheet": {
+            "path": "res://assets/candidates/codex_minipet_pack/hachiware/waving.png",
+            "columns": 4,
+            "cell_size": 128,
+            "fps": 4,
+            "scale": 0.963855,
+            "foot_pivot": [
+              64,
+              114
+            ]
+          }
+        }
+      },
+      "require_stationary": true,
+      "asset_status": "local_candidate_connected",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "서로 160~300px 떨어진 채 제자리에서 손을 흔들고 다가가지 않습니다(social_director 인사와 구분). Codex 미니펫 waving 4프레임을 처음 연결했고 배율은 기존 사건 시트의 머리 폭에 맞췄습니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V23",
+      "title": "치이카와 하품·기지개",
+      "actor": "chiikawa",
+      "witnesses": [],
+      "zones": [
+        "rest",
+        "hamlet"
+      ],
+      "duration_seconds": 4,
+      "cooldown_seconds": 1800,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_chiikawa_yawn_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "phase": "morning",
+      "require_stationary": true,
+      "asset_status": "local_candidate_connected",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "아침에만 혼자 하품하고 팔을 들어 기지개를 켭니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V24",
+      "title": "햇볕에 들뜬 둘",
+      "actor": "chiikawa",
+      "witnesses": [
+        "usagi"
+      ],
+      "zones": [
+        "central",
+        "hamlet"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 1800,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_chiikawa_sunbask_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 3,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        },
+        "usagi": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_usagi_sunbask_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 3,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "phase": "day",
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/340230",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "374화 햇볕에 그을린 것에 들뜸. 팔 벌리기 시트이며 celebrating(시험 통과)을 쓰지 않습니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V25",
+      "title": "쿠리만쥬에게 커피를 가져다주는 시사",
+      "actor": "shisa",
+      "witnesses": [
+        "kurimanju"
+      ],
+      "zones": [
+        "east_trail",
+        "rest"
+      ],
+      "duration_seconds": 10,
+      "cooldown_seconds": 1800,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "shisa": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_shisa_coffee_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        },
+        "kurimanju": {
+          "behavior": "eating",
+          "variant": "kurimanju_v1_sip"
+        }
+      },
+      "phase": "evening",
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/182287",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "264화 시사가 쿠리만쥬에게 커피를 가져다줌. 숙취 장면은 뺐고, shisa_v1_serve(보수 그림)는 쓰지 않습니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V26",
+      "title": "모몽가의 심부름 명령",
+      "actor": "momonga",
+      "witnesses": [
+        "chiikawa"
+      ],
+      "zones": [
+        "central",
+        "hamlet"
+      ],
+      "duration_seconds": 7,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "momonga": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_momonga_point_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/332065",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "367화 모몽가가 고서점으로 옮기라고 명령. 가리키는 쪽 원작 장면은 확인하지 못했습니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V28",
+      "title": "하치와레의 혼잣노래(ひとりごつ)",
+      "actor": "hachiware",
+      "witnesses": [
+        "chiikawa",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "rest"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1500,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "hachiware": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_hachiware_sing_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 3,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/5979",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "169화 「ひとりごつ」. 노래 내용은 확인하지 못했고 입 모양·몸짓은 재구성입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V29",
+      "title": "밤에 공부하다 고개를 드는 치이카와",
+      "actor": "chiikawa",
+      "witnesses": [],
+      "zones": [
+        "hamlet"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 2400,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_chiikawa_lookup_20261031/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "phase": "night",
+      "require_unassigned": true,
+      "require_stationary": true,
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/311752",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "349화 밤늦게 공부하다 노래를 들음(소개문 기준). 공부 구역 밖 hamlet에서만, 무세션일 때만 시작합니다. 악몽 줄거리는 뺐습니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
     }
   ],
   "retry_seconds": 1

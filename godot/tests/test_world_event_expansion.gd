@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Phase-1 events (V01-V21): start, finish, yield to real state, cooldown, selection policy and data.
+# Phase-1 (V01-V21) and phase-2 (V22-V29 minus V27) events: start, finish, yield to real state, cooldown, selection policy and data.
 const Base := preload("res://tests/test_world_events.gd")
 const Events := preload("res://scripts/village_world_events.gd")
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
@@ -10,6 +10,8 @@ const MobActor := preload("res://scripts/ambient_villager_actor.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT := preload("res://world/village_district_candidate.tres")
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
+# Phase-2 events whose art passed review and is connected (V27 is on canon hold; rejected art stays out).
+const PHASE_TWO := ["V22", "V23", "V24", "V25", "V26", "V28", "V29"]
 var checks := 0
 var failures := 0
 var mobs: Array = []
@@ -121,7 +123,7 @@ func _setup(event: Dictionary) -> void:
 	var indices := [primary]
 	if not event.witnesses.is_empty():
 		var witness := events._index(event.witnesses[0])
-		world.agents[witness].position = Vector2(300, 200)
+		world.agents[witness].position = Vector2(200 + maxf(100.0, float(event.min_distance) + 10.0), 200)
 		indices.append(witness)
 	if event.get("requires_sleep", false):
 		for index in indices:
@@ -178,9 +180,13 @@ func _run() -> void:
 	world.add_child(events)
 	var original: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_events.json"))
 	var added: Array = events.catalog.events.filter(func(item): return String(item.id).begins_with("V"))
-	_check(events.catalog.events.size() == 29 and added.size() == 21, "catalog holds the original eight plus 21 phase-1 events")
-	_check(added.map(func(item): return item.id) == range(1, 22).map(func(n): return "V%02d" % n), "phase-1 ids V01-V21 in order")
-	_check(not added.any(func(item): return item.id == "V27"), "V27 (phase 2) is not added")
+	var phase_two: Array = added.filter(func(item): return int(String(item.id).substr(1)) >= 22)
+	_check(events.catalog.events.size() == 29 + PHASE_TWO.size() and added.size() == 21 + PHASE_TWO.size(), "catalog holds the original eight, 21 phase-1 and the connected phase-2 events")
+	_check(added.slice(0, 21).map(func(item): return item.id) == range(1, 22).map(func(n): return "V%02d" % n), "phase-1 ids V01-V21 in order")
+	_check(phase_two.map(func(item): return item.id) == PHASE_TWO, "connected phase-2 ids: " + str(phase_two.map(func(item): return item.id)))
+	_check(not added.any(func(item): return item.id == "V27"), "V27 (canon on hold) is not added")
+	for event in phase_two:
+		_phase_two_sheets(event)
 	_validate_data(added, original)
 	for event in added:
 		_lifecycle(event)
@@ -207,7 +213,8 @@ func _validate_data(added: Array, original: Dictionary) -> void:
 		_check(not String(event.canon_scope).is_empty() and event.has("source"), event.id + " declares canon scope and source")
 		if event.canon_scope == "official_synopsis_only":
 			_check(String(event.source).begins_with("https://"), event.id + " official scope cites a source")
-		_check(String(event.asset_review).begins_with("미승인 로컬 후보 재사용"), event.id + " keeps the unapproved local candidate wording")
+		var wording := "미승인 로컬 후보(Gemini 웹 생성)" if PHASE_TWO.has(event.id) else "미승인 로컬 후보 재사용"
+		_check(String(event.asset_review).begins_with(wording), event.id + " keeps the unapproved local candidate wording")
 		_check(event.get("visual_optional", false) or event.visuals.has(String(event.actor[0] if event.actor is Array else event.actor)), event.id + " has its lead visual or declares none")
 		for character in event.visuals:
 			var visual: Dictionary = event.visuals[character]
@@ -225,6 +232,41 @@ func _validate_data(added: Array, original: Dictionary) -> void:
 	for legacy in original.events.slice(0, 8):
 		var current := _event(legacy.id)
 		_check(current.cooldown_seconds == legacy.cooldown_seconds and current.source == legacy.source and current.title == legacy.title, legacy.id + " keeps id, cooldown and source")
+
+
+# Sheet art: loads, four frames per row, foot pivot inside the cell, overlay restored after the event.
+func _phase_two_sheets(event: Dictionary) -> void:
+	for character in event.visuals:
+		var visual: Dictionary = event.visuals[character]
+		if not visual.has("sheet"):
+			continue
+		var sheet: Dictionary = visual.sheet
+		var image := Image.load_from_file(sheet.path)
+		_check(image != null and not image.is_empty(), event.id + " sheet loads: " + character)
+		if image == null or image.is_empty():
+			continue
+		var cell: int = int(sheet.cell_size)
+		_check(int(sheet.columns) == 4 and image.get_width() == cell * 4 and image.get_height() == cell, event.id + " sheet is one row of four %dpx frames: %s" % [cell, character])
+		_check(float(sheet.foot_pivot[0]) < cell and float(sheet.foot_pivot[1]) < cell and float(sheet.scale) > 0.5 and float(sheet.scale) < 1.5, event.id + " pivot and scale stay sane: " + character)
+		for frame in range(4):
+			var used := image.get_region(Rect2i(frame * cell, 0, cell, cell)).get_used_rect()
+			_check(used.size.x > 0 and used.position.x > 0 and used.position.y > 0 and used.end.x < cell and used.end.y <= int(sheet.foot_pivot[1]) + 1, event.id + " frame %d is whole and stands on the pivot: %s" % [frame, character])
+	_setup(event)
+	_check(events.try_start(event.id), event.id + " sheet setup")
+	if events.active.is_empty():
+		return
+	events._process(0.8)
+	for participant in events.active.participants:
+		var character: String = participant.actor.behavior_profile.character_id
+		if event.visuals.has(character) and event.visuals[character].has("sheet"):
+			var overlay: AnimatedSprite2D = participant.overlay
+			_check(is_instance_valid(overlay) and overlay.sprite_frames.get_frame_count("default") == 4 and overlay.is_playing(), event.id + " plays four sheet frames: " + character)
+			_check(not participant.actor.sprite.visible, event.id + " hides the regular sprite during the sheet: " + character)
+	events._process(float(event.duration_seconds))
+	_check(events.active.is_empty(), event.id + " sheet event completes")
+	for participant_index in range(world.agents.size()):
+		_check(world.agents[participant_index].sprite.visible and world.agents[participant_index].get_children().filter(func(child): return child is AnimatedSprite2D and child != world.agents[participant_index].sprite and not child.is_queued_for_deletion()).is_empty(), event.id + " restores sprite and drops overlays %d" % participant_index)
+	events.cancel_all("fixture")
 
 
 func _lifecycle(event: Dictionary) -> void:
@@ -327,7 +369,7 @@ func _specific_conditions() -> void:
 				continue
 			world.day_night.phase = PHASE_SAMPLE[phase]
 			_check(not events.try_start(event.id), event.id + " refused outside " + event.phase + ": " + phase)
-	for id in ["V01", "V02", "V04", "V06", "V07", "V10", "V12", "V19", "V21"]:
+	for id in ["V01", "V02", "V04", "V06", "V07", "V10", "V12", "V19", "V21", "V22", "V24", "V25", "V26", "V28"]:
 		var event := _event(id)
 		_setup(event)
 		world.agents[events._index(event.witnesses[0])].position = Vector2(1800, 900)
@@ -411,6 +453,20 @@ func _specific_conditions() -> void:
 	_setup(_event("V20"))
 	_check(events.try_start("V20") and events.active.look_point == Vector2(200, 340), "V20 faces the ramen staff")
 	events.cancel_all("fixture")
+	# V22 waves from afar: a close companion is refused and nobody walks toward the other.
+	_setup(_event("V22"))
+	world.agents[events._index("hachiware")].position = Vector2(320, 200)
+	_check(not events.try_start("V22"), "V22 refuses a companion closer than 160px")
+	_setup(_event("V22"))
+	var wave_positions: Array = world.agents.map(func(agent): return agent.position)
+	_check(events.try_start("V22"), "V22 starts 160-300px apart")
+	events._process(2.0)
+	_check(world.agents.map(func(agent): return agent.position) == wave_positions and world.agents.all(func(agent): return agent.route.is_empty()), "V22 never approaches")
+	events.cancel_all("fixture")
+	# V29 only for a lead without a session.
+	_setup(_event("V29"))
+	_record(0)
+	_check(not events.try_start("V29"), "V29 lead with a session is skipped")
 	_setup(_event("V10"))
 	world.controllers[events._index("rakko")].action_point = {"food_visible": true}
 	_check(not events.try_start("V10"), "V10 refuses where food is visible")

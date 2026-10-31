@@ -1,0 +1,128 @@
+{
+  "character_id": "usagi",
+  "action_id": "ambient_usagi_sunbask",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/v24_usagi_gemini_try2.png",
+  "source_sha256": "dfcca1755c4234fd0c719544a98f899f9aff072ca4406a0985f357c85e378ffc",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/ambient_usagi_sunbask_20261031/sheet.png",
+  "sheet_sha256": "fddf9fcd39bf0f9a019ee308f9e5abcd3a774bd22c60e088b4268cf0e9c035c2",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 3.0,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.2570281124497992,
+  "reference": {
+    "path": "../ambient_usagi_bundle_20261029/sheet.png",
+    "sha256": "4183c58262831d17862953001962d0938cf60460bc5a77061f5f2d298b8cf5b4",
+    "head_width_px": 64.0,
+    "ref_display_scale": 1.0,
+    "metric": "max alpha>128 run in top 45% of figure, frame 0"
+  },
+  "head_width_spread_pct": 0.8,
+  "alpha_cleanup": "Flood-fill near-white (min RGB>=212) from cell border to alpha 0; keep largest alpha>16 component (drops watermark); no painted pixels",
+  "frame_scale_policy": "One uniform scalar per clip (frame 0 head width = reference); foot baseline y=130, head center x=80",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "eda4e54fd06648a507f0a67f21b465fd733fddb23a0ccc210b2a15a103774975",
+      "source_cell_index": 0,
+      "source_alpha_crop": [
+        156,
+        69,
+        416,
+        460
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 249,
+      "normalized_bbox": [
+        47,
+        30,
+        114,
+        130
+      ],
+      "normalized_head_width_px": 64.0,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "30c5218d1aca4324ef3d90c73a2329a070be2383d46f98e6e8296e5a448421c8",
+      "source_cell_index": 1,
+      "source_alpha_crop": [
+        89,
+        70,
+        357,
+        463
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 251,
+      "normalized_bbox": [
+        46,
+        29,
+        115,
+        130
+      ],
+      "normalized_head_width_px": 64.5,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "48288b0b137ea5fe415060068401ea0426f23eedf9541909aa9db5c578c782f7",
+      "source_cell_index": 2,
+      "source_alpha_crop": [
+        151,
+        47,
+        421,
+        440
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 249,
+      "normalized_bbox": [
+        45,
+        29,
+        114,
+        130
+      ],
+      "normalized_head_width_px": 64.0,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "a5d321df4d071935141cfb258891d08aab46a52b9a0b2fd9909160d1c2d8c97d",
+      "source_cell_index": 3,
+      "source_alpha_crop": [
+        92,
+        47,
+        352,
+        434
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 249,
+      "normalized_bbox": [
+        47,
+        31,
+        114,
+        130
+      ],
+      "normalized_head_width_px": 64.0,
+      "touches_cell_edge": false
+    }
+  ]
+}

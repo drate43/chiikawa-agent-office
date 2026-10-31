@@ -1,0 +1,128 @@
+{
+  "character_id": "chiikawa",
+  "action_id": "chiikawa_waking_up",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/waking_up_chiikawa_gemini_try1.png",
+  "source_sha256": "e56fb771cff91aef22309bcced9ded1123eae0896ec84583c06145a100bcb6cc",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/chiikawa_waking_up_20261031/sheet.png",
+  "sheet_sha256": "d77fd8032f2fa47ef30d3c93a49b34d6ca4df6aab390ae1d148f1f12a3c6bae8",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 2.5,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.2188449848024316,
+  "reference": {
+    "path": "../ambient_chiikawa_sing_20261029/sheet.png",
+    "sha256": "0f4b857be2a4978a403dde90b1d8798f72b87fe44a54b9bd95cf80cb5a10e3f3",
+    "head_width_px": 72.0,
+    "ref_display_scale": 1.0,
+    "metric": "max alpha>128 run in top 45% of figure, frame 0"
+  },
+  "head_width_spread_pct": 0.3,
+  "alpha_cleanup": "Flood-fill near-white (min RGB>=212) from cell border to alpha 0; keep largest alpha>16 component (drops watermark); no painted pixels",
+  "frame_scale_policy": "One uniform scalar per clip (frame 0 head width = reference); foot baseline y=130, head center x=80",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "6c6395dc5d1da70fa3012a1b782c68e3d3658dcdc5edc152988beb038d0f4c1e",
+      "source_cell_index": 0,
+      "source_alpha_crop": [
+        111,
+        83,
+        441,
+        467
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 329,
+      "normalized_bbox": [
+        44,
+        46,
+        116,
+        130
+      ],
+      "normalized_head_width_px": 72.0,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "6e7e0495f149208ec25cab948f46617e688b0707878e42fe735afdbc2cf6bcfb",
+      "source_cell_index": 1,
+      "source_alpha_crop": [
+        67,
+        83,
+        397,
+        467
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 329,
+      "normalized_bbox": [
+        44,
+        46,
+        116,
+        130
+      ],
+      "normalized_head_width_px": 72.0,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "066c495bb4a9b27c8adb67a9265a0d5a9006a24aeb23c383e2dfb1eef06a0244",
+      "source_cell_index": 2,
+      "source_alpha_crop": [
+        111,
+        43,
+        441,
+        427
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 329,
+      "normalized_bbox": [
+        44,
+        46,
+        116,
+        130
+      ],
+      "normalized_head_width_px": 72.0,
+      "touches_cell_edge": false
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "847f51e5ef3cc6ec260a461bdd005a345ea89cf5d07feaa50d91e2ca9ddd835c",
+      "source_cell_index": 3,
+      "source_alpha_crop": [
+        68,
+        43,
+        398,
+        425
+      ],
+      "dropped_detached_px": 0,
+      "source_head_width_px": 330,
+      "normalized_bbox": [
+        44,
+        46,
+        116,
+        130
+      ],
+      "normalized_head_width_px": 72.2,
+      "touches_cell_edge": false
+    }
+  ]
+}

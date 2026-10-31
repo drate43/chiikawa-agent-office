@@ -1,0 +1,14 @@
+Please generate an image. Create a game sprite sheet of ONLY the same small white flying-squirrel character (Momonga) shown in the reference images, performing ONE small action: bossily pointing to give an order ("carry that over there!"), then returning to neutral.
+
+Reference image 1 is the existing game sprite: copy its exact line style, white fluffy body, two upright ears with light blue insides, small light-blue nose, big shiny eyes, cheek blush marks, short arms, short feet, and the big light-blue striped tail behind the body. Reference image 2 is the official front pose: use it as the identity check. Do not copy reference 2's arm pose.
+
+Reading order (left-to-right, top-to-bottom):
+1. Standing front-facing, confident smug face, small closed mouth, arms beside the body.
+2. Puffing up a little, the arm on the VIEWER'S LEFT side starting to rise outward.
+3. The arm on the VIEWER'S LEFT pointed straight out toward the viewer's left at shoulder height with a tiny pointing hand, the other arm on the hip, mouth open as if giving a command, eyebrows slightly bossy. Feet stay planted.
+4. Return to neutral: satisfied smug face, arms beside the body.
+IMPORTANT continuity: the big blue tail is ALWAYS behind the body on the VIEWER'S RIGHT side in all four frames, exactly like frame 1, never switching sides, never covering the face. The fluffy fur marks on the cheeks stay attached to the outline.
+
+Layout: exactly FOUR full-body frames in a perfectly regular 2-column by 2-row grid on one square canvas. Every cell has one whole character, front-facing, centered, the same size, and both feet on the same baseline.
+
+Strict rules: keep the character's exact ears (same number, shape and position as the references, never extra ears or bumps). Exactly two arms and two feet. One continuous, fully closed dark outline around the whole silhouette with no gaps, no breaks, no sketchy double lines. Flat fill colors exactly as reference image 1, with no grey smudges, no stains, no shading, no texture. Keep the same head size and body proportions as reference image 1 in all four frames; do not make the body longer, rounder or chubbier. Background: one flat pure white color (#FFFFFF) everywhere, no grid lines, no borders, no shadow, no floor, no text, no sparkles, no motion lines, no musical notes, no other characters. Leave wide empty margins so no ear, hand or foot touches a cell edge. Square image, 2x2 sheet.
