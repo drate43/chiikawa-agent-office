@@ -34,12 +34,12 @@ func _run() -> void:
 	if not _expect(panel.selected_key.is_empty(), "Empty list changed selection"):
 		return
 	var workers := []
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		workers.append({"dispatchId": "ctx_keyboard_%d" % index, "taskId": "task_keyboard_%d" % index,
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "run_keyboard", "derivedStatus": "running", "tasks": [], "workers": workers}
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		run.tasks.append({"id": "task_keyboard_%d" % index, "title": "Keyboard task %d" % index, "status": "in_progress"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.registry.upsert_mock(9)
@@ -48,7 +48,7 @@ func _run() -> void:
 		actor.move_speed = 0.0
 	var key_0 := "orca:ctx_keyboard_0"
 	var key_1 := "orca:ctx_keyboard_1"
-	var key_3 := "orca:ctx_keyboard_3"
+	var key_3 := "orca:ctx_keyboard_8"
 	panel.agent_list.grab_focus()
 	_press(KEY_BRACKETRIGHT)
 	await process_frame
@@ -76,7 +76,7 @@ func _run() -> void:
 	await process_frame
 	_press(KEY_BRACKETLEFT)
 	await process_frame
-	if not _expect(_selected(panel, key_3) and panel.detail_view.detail.text.find("Worker: ctx_keyboard_3\nTask: task_keyboard_3\nRun: run_keyboard") != -1, "Previous key did not wrap to the last Worker"):
+	if not _expect(_selected(panel, key_3) and panel.detail_view.detail.text.find("Worker: ctx_keyboard_8\nTask: task_keyboard_8\nRun: run_keyboard") != -1, "Previous key did not wrap to the last Worker"):
 		return
 	var before_unassigned: Vector2 = world.camera.global_position
 	await create_timer(0.5).timeout

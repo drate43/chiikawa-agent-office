@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _cast_fixture_filled := false
+
 var world
 var failures := 0
 var child := {"dispatchId": "task68_child", "parentDispatchId": "task68_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
@@ -18,6 +20,13 @@ func _expect(condition: bool, message: String) -> void:
 		push_error("TASK68 FAIL: " + message)
 
 func _snapshot() -> void:
+	if not _cast_fixture_filled:
+		# Occupy the current cast before testing overflow residents.
+		var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+		var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+		for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+			run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+		_cast_fixture_filled = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _walk(resident, phase: String) -> void:
@@ -48,7 +57,7 @@ func _run() -> void:
 	resident.set_process(false)
 	_expect(world.ZONE_INFO.hamlet.entryPoints.has(resident.position), "Resident did not spawn at existing entrance")
 	_expect(resident.passage_phase == "arriving" and not resident.strolling and not resident.foraging_enabled, "Arrival did not take visual priority")
-	_expect(world.agents.size() == 3 and world.orca_slots.size() == 3 and world.WORLD_SIZE == Vector2i(2560, 960), "Main slots/layout changed")
+	_expect(world.agents.size() == world.CHARACTER_CAST.size() and world.orca_slots.size() == world.CHARACTER_CAST.size() and world.WORLD_SIZE == Vector2i(2048, 1152), "Main slots/layout changed")
 	var observed: Dictionary = world.registry.records[KEY].duplicate(true)
 	var passage: PackedVector2Array = resident.passage_route.duplicate()
 	_snapshot()
@@ -216,4 +225,4 @@ func _capture(phase: String) -> void:
 	await process_frame
 	var frame = root.get_texture().get_image()
 	_expect(frame.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "GUI dimensions differ")
-	_expect(frame.save_png("res://../docs/task68-resident-" + phase + ".png") == OK, "Capture failed")
+	_expect(frame.save_png("res://../docs/images/captures/characters/residents/task68-resident-" + phase + ".png") == OK, "Capture failed")

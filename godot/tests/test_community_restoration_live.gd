@@ -28,7 +28,7 @@ func _capture(phase: String) -> void:
 	var capture: Image = root.get_texture().get_image()
 	assert(capture.get_size() == Vector2i(900, 600))
 	assert(DisplayServer.window_get_size() == Vector2i(900, 600))
-	assert(capture.save_png(ProjectSettings.globalize_path("res://../docs/task80-live-" + phase + ".png")) == OK)
+	assert(capture.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/world/community/task80-live-" + phase + ".png")) == OK)
 
 
 func _run() -> void:

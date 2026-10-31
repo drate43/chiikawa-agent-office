@@ -15,7 +15,7 @@ func _capture(label: String, actor) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual separate 900x600 GUI")
-	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/task72-" + label + ".png")) == OK, "capture " + label)
+	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/world/map/task72-" + label + ".png")) == OK, "capture " + label)
 
 
 func _selector_capture(label: String) -> void:
@@ -81,9 +81,11 @@ func _run() -> void:
 		label.add_theme_constant_override("shadow_offset_y", 1)
 		layer.add_child(label)
 	_check(world.live_mode == 0, "actual development UI starts in Live mode")
+	_check(world.map_comparison.name == "MapSelection" and world.map_comparison.get_item_text(0).begins_with("기본 마을") and world.map_comparison.get_item_text(1).begins_with("확장 마을"), "map selection is a regular GUI setting")
+	_check(world.control_panel.controls_host.find_child("MapSelectionLabel", true, false).text == "지도 선택", "map selection has a visible setting label")
 	if stage == "restore":
-		_check(world.expanded_map and world.map_comparison.selected == 1 and world.world_size == Vector2i(3200, 960), "fresh process restores explicit candidate selection")
-		_check(world.camera.limit_right == 3200 and world.paths.size() == 18, "restored actual map, camera and navigation graph")
+		_check(world.expanded_map and world.map_comparison.selected == 1 and world.world_size == Vector2i(2304, 1280), "fresh process restores explicit candidate selection")
+		_check(world.camera.limit_right == 2304 and world.paths.size() == world.LAYOUT.links.size() + world.DISTRICT_CANDIDATE.links.size(), "restored actual map, camera and navigation graph")
 		await _selector_capture("restored-expanded")
 		_choose(false)
 		_check(not world.expanded_map, "explicit base selection")
@@ -113,7 +115,7 @@ func _run() -> void:
 	for zone in ["central", "meadow", "forest", "study", "exam", "battle", "rest", "hamlet"]:
 		_check(world.ZONES[zone] == zones[zone], "existing eight zones unchanged: " + zone)
 	_check(world.blocking_props == obstacles, "obstacles unchanged")
-	_check(world.camera.limit_right == 3200 and world.ground.get_used_cells().size() == 3000, "actual tile/camera bounds")
+	_check(world.camera.limit_right == 2304 and world.ground.get_used_cells().size() == 2880, "actual tile/camera bounds")
 	_check(world.minimap.map_rect().has_point(world.minimap.world_to_map(world.ZONES.outer_living)), "selected bounds drive minimap")
 	for frame in range(8): await physics_frame
 	var nav_map: RID = world.navigation_region.get_navigation_map()
@@ -154,8 +156,8 @@ func _run() -> void:
 	_check(world.district_rest.start("codex:district"), "in-flight switch trip")
 	for frame in range(3600):
 		await physics_frame
-		if actor.position.x > 2650: break
-	_check(actor.position.x > 2650, "visitor naturally crosses base boundary")
+		if actor.position.x > world.WORLD_SIZE.x: break
+	_check(actor.position.x > world.WORLD_SIZE.x, "visitor naturally crosses base boundary")
 	_choose(false)
 	_check(world.pending_existing_map and world.expanded_map and world.district_rest.visit.phase == "return", "base switch waits for visitor")
 	_check(not world.district_rest.eligible("orca:task72-child"), "pending shrink blocks new visits")
@@ -166,10 +168,10 @@ func _run() -> void:
 		world._process(0.0)
 		_check(actor.position.distance_to(before) < 4, "switch return is continuous")
 		if not world.expanded_map: break
-	_check(not world.expanded_map and not world.pending_existing_map and actor.position.x < 2560, "shrink completes after continuous return")
+	_check(not world.expanded_map and not world.pending_existing_map and actor.position.x < 2048, "shrink completes after continuous return")
 	_check(world.district_rest.rest_point.reserved_by == -1, "switch releases reservation")
 	_check(world.registry.records["codex:district"].taskProgress == progress, "map selection creates no worker progress")
-	_check(world.paths.size() == 16 and world.camera.limit_right == 2560, "base graph/camera restored")
+	_check(world.paths.size() == world.LAYOUT.links.size() and world.camera.limit_right == 2048, "base graph/camera restored")
 	world.resident_manager.end_resident_greeting() # End unrelated greeting fixture before the next isolated case.
 	# A visit whose origin is already outside must still find a safe home.
 	world.map_switcher.set_map_comparison(true)

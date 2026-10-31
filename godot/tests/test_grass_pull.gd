@@ -35,7 +35,7 @@ func _run() -> void:
 		return
 	for frame_index in range(4):
 		var image: Image = sprite.sprite_frames.get_frame_texture("grass_pull_N", frame_index).get_image()
-		if image.get_size() != Vector2i(128, 128) or image.get_pixel(0, 0).a > 0.0:
+		if image.get_size() != Vector2i(160, 160) or image.get_pixel(0, 0).a > 0.0:
 			_fail("Candidate frame has wrong size or alpha")
 			return
 	if sprite.sprite_frames.get_frame_texture("grass_pull_N", 0).get_image().get_data() == sprite.sprite_frames.get_frame_texture("grass_pull_N", 1).get_image().get_data():

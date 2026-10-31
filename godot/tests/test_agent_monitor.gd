@@ -23,7 +23,7 @@ func _run() -> void:
 	for _frame in range(6):
 		await physics_frame
 	await process_frame
-	if world.agents.size() != 3 or world.registry.records.size() != 3:
+	if world.agents.size() != world.CHARACTER_CAST.size() or world.registry.records.size() != world.CHARACTER_CAST.size():
 		_fail("Three Mock actors/records missing")
 		return
 	if not world.input_router.select_actor_at(world.agents[1].global_position + Vector2(0, -48)):
@@ -34,7 +34,7 @@ func _run() -> void:
 		return
 	# Overview replacement uses queue_free; inspect after deferred deletion.
 	await process_frame
-	if world.overview_rows.get_child_count() != 3 or world.agent_badges[1].text.is_empty():
+	if world.overview_rows.get_child_count() != world.CHARACTER_CAST.size() or world.agent_badges[1].text.is_empty():
 		_fail("Compact dashboard or character badge missing")
 		return
 	world.monitor_panel.hide()
@@ -44,6 +44,12 @@ func _run() -> void:
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	click.position = world.agents[1].get_global_transform_with_canvas().origin + Vector2(0, -48)
+	root.push_input(click, true)
+	await process_frame
+	if world.selected_agent != 0:
+		_fail("Viewport left press selected actor before release")
+		return
+	click.pressed = false
 	root.push_input(click, true)
 	await process_frame
 	if world.selected_agent != 1 or not world.monitor_panel.visible:
@@ -83,9 +89,10 @@ func _run() -> void:
 	child.currentActivity = "researching"
 	child.state = "researching"
 	world.agent_slots.on_live_session(parent)
-	world.agent_slots.on_orca_snapshot([{"id": "monitor_cast_fill", "workers": [
-		{"dispatchId": "monitor_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
-		{"dispatchId": "monitor_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}], "connected")
+	var fillers := []
+	for index in range(world.CHARACTER_CAST.size() - 1):
+		fillers.append({"dispatchId": "monitor_main_%d" % index, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+	world.agent_slots.on_orca_snapshot([{ "id": "monitor_cast_fill", "workers": fillers}], "connected")
 	world.agent_slots.on_live_session(child)
 	if not world.live_sessions.has(parent.key) or world.live_sessions.has(child.key) or not world.resident_manager.orca_residents.has(child.key):
 		_fail("Parent/child sessions missing")
@@ -265,7 +272,7 @@ func _run() -> void:
 		if image.get_size() != Vector2i(900, 600) or DisplayServer.window_get_size() != Vector2i(900, 600):
 			_fail("Monitor GUI is not actual 900x600")
 			return
-		if image.save_png("res://../docs/task78-monitor-900x600.png") != OK:
+		if image.save_png("res://../docs/images/captures/ui/monitor/task78-monitor-900x600.png") != OK:
 			_fail("Monitor GUI capture failed")
 			return
 		print("MONITOR GUI PASS: actual 900x600; FIXTURE; actual Live NOT_TESTED")

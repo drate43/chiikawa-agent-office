@@ -9,10 +9,11 @@ func _run() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var world = main.get_node("World")
+	world.live_bridge.set_process(false)
 	for _frame in range(5):
 		await physics_frame
 	var workers := []
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		workers.append({"dispatchId": "ctx_orca_test_%d" % index, "taskId": "task_orca_test", "agent": "codex",
 			"workerState": "ready", "dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"})
 	workers[0]["requiresAction"] = true
@@ -21,14 +22,16 @@ func _run() -> void:
 		"tasks": [{"id": "task_orca_test", "title": "읽기 전용 작업", "status": "dispatched", "parentId": null}],
 		"workers": workers}
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if world.orca_slots.size() != 3 or world.agents.size() != 3 or not world.registry.records.has("orca:ctx_orca_test_3"):
+	if world.orca_slots.size() != world.CHARACTER_CAST.size() or world.agents.size() != world.CHARACTER_CAST.size() or not world.registry.records.has("orca:ctx_orca_test_8"):
 		_fail("Orca workers exceeded the three-character pool or disappeared from the monitor")
 		return
-	for index in range(3):
-		if world.controllers[index].agent_activity != "idle" or world.actor_keys[index] != "orca:ctx_orca_test_%d" % index:
+	for index in range(world.CHARACTER_CAST.size()):
+		var key := "orca:ctx_orca_test_%d" % index
+		var slot: int = world.orca_slots[key]
+		if world.registry.records[key].currentActivity != "unknown" or world.controllers[slot].action_point != null or world.actor_keys[slot] != key:
 			_fail("Unknown Orca activity was inferred or assigned to the wrong actor")
 			return
-	if world.agent_badges[0].text.find("작업 중") == -1 or world.registry.records["orca:ctx_orca_test_0"].lastEventAt != 0.0 or world.registry.records["orca:ctx_orca_test_0"].has("activitySource"):
+	if world.agent_badges[0].text.find("마을 산책 중") == -1 or world.registry.records["orca:ctx_orca_test_0"].lastEventAt != 0.0 or world.registry.records["orca:ctx_orca_test_0"].has("activitySource"):
 		_fail("Unknown activity or unobserved event time was shown as confirmed data")
 		return
 	if world.registry.records["orca:ctx_orca_test_0"].lifecycle != "running":
@@ -77,7 +80,7 @@ func _run() -> void:
 		return
 	world.monitor_panel.filters.orca_run_filter.select(1)
 	world.monitor_panel.refresh()
-	if world.monitor_panel.detail_view.orca_run_detail.text.find("run_orca_test") == -1 or world.monitor_panel.agent_list.item_count != 4:
+	if world.monitor_panel.detail_view.orca_run_detail.text.find("run_orca_test") == -1 or world.monitor_panel.agent_list.item_count != world.CHARACTER_CAST.size() + 1:
 		_fail("Orca Run group or overflow Worker list is missing")
 		return
 	var key := "orca:ctx_orca_test_1"
@@ -129,8 +132,17 @@ func _run() -> void:
 	actor.global_position = point.action_position
 	actor._arrive()
 	await create_timer(0.35).timeout
-	world._process(3.0)
-	if world.orca_slots.has("orca:ctx_orca_test_0") or world.registry.status("orca:ctx_orca_test_0") != "completed" or world.actor_keys[0] != "mock:0":
+	for _frame in range(180):
+		await physics_frame
+		if world.agent_slots.reward_return_targets.has("orca:ctx_orca_test_0"):
+			break
+	if not world.agent_slots.reward_return_targets.has("orca:ctx_orca_test_0") or actor.carry_kind != "reward":
+		_fail("Completed Worker did not carry a collected reward home")
+		return
+	actor.global_position = world.agent_slots.reward_return_targets["orca:ctx_orca_test_0"]
+	actor._arrive()
+	world._process(0.1)
+	if world.orca_slots.has("orca:ctx_orca_test_0") or world.registry.status("orca:ctx_orca_test_0") != "completed" or world.actor_keys[0] != "":
 		_fail("Completed Worker did not return its actor to Idle while preserving history")
 		return
 	print("ORCA WORLD PASS: three actors, overflow list, unknown activity/time, click detail, no duplicate actor, Run group, dedup, disconnect/reconnect, attention, failed vs success, terminal order, completion-to-idle")

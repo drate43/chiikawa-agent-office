@@ -21,10 +21,20 @@ func _run() -> void:
 	world.set_process(false)
 	world.social_director.social_cooldown = 10000.0
 	world.mock_demo.scenario_remaining = -1.0
+	var overlay = world.debug_overlay
+	var registry_before: Dictionary = world.registry.records.duplicate(true)
+	overlay.log_village_event("C", "산책", ["chiikawa", "hachiware"], "시작")
+	overlay.log_village_event("C", "산책", ["chiikawa", "hachiware"], "중단", "activity_changed")
+	overlay.log_village_event("D", "노래", ["usagi"], "종료")
+	overlay.toggle()
+	var shared_text: String = overlay.body.get_parsed_text()
+	_expect(overlay.panel.visible and shared_text.contains("선택한 에이전트가 없습니다") and shared_text.contains("가상 마을 연출"), "Shared events must be visible without a selection")
+	_expect(shared_text.contains("chiikawa, hachiware") and shared_text.contains("usagi") and shared_text.contains("중단 · activity_changed") and shared_text.contains("종료"), "Shared event details missing")
+	_expect(world.registry.records == registry_before, "Shared event logging changed the registry")
+	overlay.toggle()
 	var workers := [{"dispatchId": "dbg_0", "taskId": "task_0", "agent": "codex", "workerState": "ready",
 		"dispatchStatus": "dispatched", "outcome": "in_progress", "activity": "unknown"}]
 	world.agent_slots.on_orca_snapshot([{"id": "dbg_fixture", "tasks": [], "workers": workers}], "connected")
-	var overlay = world.debug_overlay
 	var panel = world.monitor_panel
 	var key := "orca:dbg_0"
 	var slot: int = world.orca_slots[key]
@@ -43,7 +53,8 @@ func _run() -> void:
 	_expect(text.find("confidence heuristic") != -1, "Confidence missing")
 	_expect(text.find("행동") != -1 and text.find("구역") != -1 and text.find("지점") != -1, "Behavior state/zone/point missing")
 	_expect(text.find("플레이스홀더 모션") != -1 and text.find("계약 클립") == -1, "Placeholder clip source missing")
-	_expect(text.find("canon_status") != -1, "canon_status missing")
+	_expect(text.find("행동 원작 근거") != -1 and text.find("현재 클립 고증 미확인 · 승인 상태 미확인") != -1, "Behavior and playing clip provenance were not separated")
+	_expect(text.contains("가상 마을 연출") and text.contains("chiikawa, hachiware"), "Shared events missing with a Live selection")
 	_expect(text.find("SECRET") == -1 and text.find("/Users") == -1, "Prompt, command or path leaked")
 
 	# A contract clip is named clip_<behavior>_<DIR>.
@@ -54,7 +65,7 @@ func _run() -> void:
 	world.controllers[slot].current_action_type = "hunting"
 	overlay.refresh()
 	text = overlay.body.get_parsed_text()
-	_expect(text.find("clip_hunting_S") != -1 and text.find("계약 클립") != -1 and text.find("canon_status verified (hunting)") != -1, "Contract clip source or canon_status missing")
+	_expect(text.find("clip_hunting_S") != -1 and text.find("플레이스홀더 모션") != -1 and text.find("행동 원작 근거 verified (hunting)") != -1 and text.find("현재 클립 고증 미확인") != -1, "A synthetic clip was treated as a registered or verified clip")
 	sprite.play("idle_S")
 
 	# Timeline: Bridge records are real, module logs are staged; different colours.
@@ -74,6 +85,10 @@ func _run() -> void:
 	for _index in range(30):
 		overlay.log_staged(key, "연출 %d" % _index)
 	_expect(overlay.timeline(key).size() == 20, "Timeline is not capped at 20")
+
+	for _index in range(30):
+		overlay.log_village_event("E", "공부", ["shisa"], "시작")
+	_expect(overlay.village_events.size() == overlay.MAX_ENTRIES and overlay.village_events[0].event_id == "E", "Shared events are not capped")
 
 	await _press(KEY_F2)
 	_expect(not overlay.panel.visible, "F2 did not close the overlay")

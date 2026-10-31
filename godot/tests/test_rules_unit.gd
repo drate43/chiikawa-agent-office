@@ -83,8 +83,8 @@ func _resident() -> void:
 	for item in [["coding", "meadow", "주민 · 잡초 뽑기 (게임)"], ["testing", "exam", "주민 · 시험 필기 (게임)"], ["debugging", "battle", "주민 · 토벌 (게임)"], ["planning", "study", "주민 · 독서 (게임)"], ["researching", "forest", "주민 · 채집 (게임)"]]:
 		_eq("zone " + item[0], ResidentRules.resource_zone(item[0]), item[1])
 		_eq("label " + item[0], ResidentRules.resource_label(item[0]), item[2])
-	var zones := {"coding": "meadow", "reading": "library"}
-	for item in [["waiting", "coding", "hamlet"], ["running", "unknown", "hamlet"], ["running", "idle", "hamlet"], ["running", "waiting_approval", "hamlet"], ["running", "coding", "meadow"], ["running", "reading", "library"]]:
+	var zones := {"coding": "meadow", "reading": "library", "waiting_approval": "central"}
+	for item in [["waiting", "coding", "hamlet"], ["running", "unknown", "hamlet"], ["running", "idle", "hamlet"], ["running", "waiting_approval", "central"], ["waiting", "waiting_approval", "central"], ["running", "coding", "meadow"], ["running", "reading", "library"]]:
 		_eq("target %s/%s" % [item[0], item[1]], ResidentRules.target_zone(item[0], item[1], zones), item[2])
 	_eq("status waiting", ResidentRules.status_text("waiting", "coding", "코딩"), "임시 주민 · 조치 필요")
 	_eq("status unknown", ResidentRules.status_text("running", "unknown", ""), "임시 주민 · 상태 미확인")
@@ -201,7 +201,7 @@ func _camera() -> void:
 func _assignment() -> void:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_role_preferences.json"))
 	var preference_cases := [
-		["Explore", ["furuhonya", "hachiware"]], ["Plan", ["shisa"]], ["code-reviewer", ["kurimanju"]],
+		["Explore", ["kani", "hachiware"]], ["Plan", ["shisa"]], ["code-reviewer", ["kurimanju"]],
 		["test-runner", ["rakko"]], ["debugger", ["rakko"]], ["general-purpose", ["usagi", "momonga"]],
 		["statusline-setup", []], ["", []]]
 	for item in preference_cases:

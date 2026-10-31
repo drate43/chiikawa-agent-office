@@ -37,9 +37,11 @@ func _run() -> void:
 	var parent_slot: int = world.live_sessions[parent.key]
 	world.agent_slots.on_live_session(filler_a.duplicate(true))
 	world.agent_slots.on_live_session(filler_b.duplicate(true))
+	for index in range(3, world.CHARACTER_CAST.size()):
+		world.agent_slots.on_live_session(_session("fixture_filler_%d" % index))
 	world.agent_slots.on_live_session(child.duplicate(true))
-	_expect(world.live_sessions.size() == 3 and not world.live_sessions.has(key), "Full cast assigned a child")
-	_expect(world.agents.size() == 3 and world.controllers.size() == 3, "Child expanded canon actors")
+	_expect(world.live_sessions.size() == world.CHARACTER_CAST.size() and not world.live_sessions.has(key), "Full cast assigned a child")
+	_expect(world.agents.size() == world.CHARACTER_CAST.size() and world.controllers.size() == world.CHARACTER_CAST.size(), "Child expanded canon actors")
 	_expect(world.resident_manager.orca_residents.has(key), "Child did not enter the temporary resident system")
 	if not world.resident_manager.orca_residents.has(key):
 		quit(1)
@@ -119,6 +121,8 @@ func _run() -> void:
 	world.agent_slots.on_live_session(parent.duplicate(true))
 	world.agent_slots.on_live_session(filler_a.duplicate(true))
 	world.agent_slots.on_live_session(later_main.duplicate(true))
+	for index in range(3, world.CHARACTER_CAST.size()):
+		world.agent_slots.on_live_session(_session("fixture_restored_filler_%d" % index))
 	world.agent_slots.on_live_session(child.duplicate(true))
 	world.agent_slots.on_live_session(sibling.duplicate(true))
 	_expect(world.resident_manager.orca_residents.has(key) and world.live_sessions.has(parent.key), "Live mode did not restore parent and child")

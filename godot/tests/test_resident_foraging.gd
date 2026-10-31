@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _cast_fixture_filled := false
+
 var world
 var resident
 var child := {"dispatchId": "forage_child", "parentDispatchId": "forage_parent", "workerState": "ready", "outcome": "in_progress", "activity": "researching"}
@@ -14,6 +16,13 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _snapshot() -> void:
+	if not _cast_fixture_filled:
+		# Occupy the current cast before testing overflow residents.
+		var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+		var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+		for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+			run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+		_cast_fixture_filled = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _run() -> void:
@@ -34,7 +43,7 @@ func _run() -> void:
 	resident._process(0.01)
 	var bush = resident.foraging_point
 	assert(bush == world.interactions.forest[0] and bush.reserved_by == resident.get_instance_id())
-	assert(world.orca_slots.size() == 3 and not world.orca_slots.has(KEY))
+	assert(world.orca_slots.size() == world.CHARACTER_CAST.size() and not world.orca_slots.has(KEY))
 	assert(not bush.reserve(0, "researching"))
 	var saved_route = resident.route.duplicate()
 	_snapshot()

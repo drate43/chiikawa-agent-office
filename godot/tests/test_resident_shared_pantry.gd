@@ -15,7 +15,7 @@ func _capture(label: String, actor = null) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual 900x600 GUI")
-	_check(image.save_png("res://../docs/task83-" + label + ".png") == OK, "capture " + label)
+	_check(image.save_png("res://../docs/images/captures/activities/pantry/task83-" + label + ".png") == OK, "capture " + label)
 
 func _step() -> void:
 	var before: Vector2 = resident.position

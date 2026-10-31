@@ -42,6 +42,14 @@ func _run() -> void:
 	world.agent_slots.on_live_session(child.duplicate(true))
 	_expect(world.live_sessions.get(child.key) == 1, "Reconnect changed the character")
 	var child_position: Vector2 = world.agents[1].position
+	var appearance_order: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_role_preferences.json")).appearance_order
+	var cast_ids := []
+	for character in world.CHARACTER_CAST:
+		cast_ids.append(String(character.profile.character_id))
+	for offset in range(3, world.CHARACTER_CAST.size()):
+		var filler := _session("cast_filler_%d" % offset)
+		world.agent_slots.on_live_session(filler)
+		_expect(world.live_sessions.get(filler.key) == cast_ids.find(appearance_order[offset]), "Additional cast slot did not follow popularity order")
 	var third := _session("third")
 	world.agent_slots.on_live_session(third.duplicate(true))
 	_expect(world.live_sessions.get(third.key) == 1 and not world.live_sessions.has(child.key) and world.resident_manager.orca_residents.has(child.key), "Main did not take precedence over a child")
@@ -68,7 +76,7 @@ func _run() -> void:
 		if not world.live_sessions.has(third.key):
 			break
 		await physics_frame
-	_expect(not world.live_sessions.has(third.key) and world.actor_keys[1] == "mock:1", "Confirmed end did not release a free resident: " + str(world.live_sessions) + " actor=" + str(world.actor_keys[1]))
+	_expect(not world.live_sessions.has(third.key) and world.actor_keys[1].is_empty(), "Confirmed end did not release a free resident: " + str(world.live_sessions) + " actor=" + str(world.actor_keys[1]))
 	_expect(world.agents[1].visible and world.agent_labels[1].text.ends_with("자유 주민"), "Ended character left the map or kept its session label: " + world.agent_labels[1].text)
 	var walk = world.agents[1].sprite.sprite_frames
 	world.agents[1].sprite.sprite_frames = null

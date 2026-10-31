@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _cast_fixture_filled := false
+
 var world
 var gui := false
 var checks := 0
@@ -25,6 +27,13 @@ func _check(value: bool, message: String) -> void:
 		push_error("TASK73 FAIL: " + message)
 
 func _snapshot() -> void:
+	if not _cast_fixture_filled:
+		# Occupy the current cast before testing overflow residents.
+		var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+		var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+		for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+			run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+		_cast_fixture_filled = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _capture(phase: String, actor = null) -> void:
@@ -39,7 +48,7 @@ func _capture(phase: String, actor = null) -> void:
 	await process_frame
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "real 900x600 GUI")
-	_check(image.save_png("res://../docs/task73-" + phase + ".png") == OK, "capture " + phase)
+	_check(image.save_png("res://../docs/images/captures/world/homes/task73-" + phase + ".png") == OK, "capture " + phase)
 
 func _walk(actor, phase: String) -> void:
 	for tick in range(12000 if gui else 2000):
@@ -172,7 +181,7 @@ func _run() -> void:
 	await _walk(a, "relocating")
 	await _walk(b, "relocating")
 	world._process(0.0)
-	_check(not world.expanded_map and not world.pending_existing_map and a.position.x < 2560, "walked back before shrinking")
+	_check(not world.expanded_map and not world.pending_existing_map and a.position.x < 2048, "walked back before shrinking")
 	_check(a.stroll_anchor == (world.ZONES.hamlet + a.placement_offset).clamp(a.stroll_bounds.position, a.stroll_bounds.end), "base home/offset preserved")
 	await _capture("base-return", a)
 	world.map_switcher.set_map_comparison(true)

@@ -12,7 +12,7 @@ func _capture(label: String, _actor = null) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual separate 900x600 GUI")
-	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/task81-" + label + ".png")) == OK, "capture " + label)
+	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/activities/pantry/task81-" + label + ".png")) == OK, "capture " + label)
 
 func _count() -> int:
 	var count := int(pantry.pantry_item)
@@ -70,6 +70,12 @@ func _run() -> void:
 	label.add_theme_color_override("font_color", Color.BLACK)
 	layer.add_child(label)
 	for index in range(3): _idle(index)
+	# Extra cast is outside this three-character scenario; keep it stationary off the route.
+	for index in range(3, world.agents.size()):
+		world.controllers[index].set_process(false)
+		world.controllers[index].set_physics_process(false)
+		world.agents[index].set_physics_process(false)
+		world.agents[index].position = Vector2(100, 100)
 	_check(not pantry.start(world.actor_keys[0]) and pantry.rest_point.reserved_by == -1, "closed spot denies sharing")
 	_open_restoration_fixture()
 	_check(_count() == 0, "empty game state")

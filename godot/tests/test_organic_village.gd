@@ -14,7 +14,7 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for frame in range(12):
 		await physics_frame
-	if world.agents.size() != 3 or world.ZONES.size() != 10:
+	if world.agents.size() != world.CHARACTER_CAST.size() or world.ZONES.size() != world.LAYOUT.zones.size():
 		_fail("Initial agents or stable zones missing")
 		return
 	for zone_id in world.ZONES:
@@ -31,7 +31,7 @@ func _run() -> void:
 			# Task82: the cooperative partner stands beside the existing first monster, not on the zone grid.
 			if slot.interaction_id == "battle_partner":
 				var monster = world.interactions["battle"][0]
-				if slot.hunting_target != monster or slot.action_position != monster.action_position + Vector2(-100, 0):
+				if slot.hunting_target != monster or not details.bounds.has_point(slot.action_position) or slot.action_position.distance_to(monster.action_position) < 100.0:
 					_fail("Cooperative hunting partner is not attached to the first monster")
 					return
 				continue

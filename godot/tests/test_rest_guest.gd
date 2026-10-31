@@ -13,6 +13,10 @@ func _run() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var world = main.get_node("World")
+	world.guest_visitors.allow_legacy_guest_demo = true
+	world.guest_visitors.setup_rest_guest()
+	world.guest_visitors.allow_legacy_guest_demo = true
+	world.guest_visitors.setup_rest_guest()
 	# Disable external input before waiting; this test never supplies Live records.
 	world.live_bridge.set_process(false)
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
@@ -37,8 +41,8 @@ func _run() -> void:
 	if not label.text.contains("로컬 PoC 게스트 · 미승인") or label.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 		_fail("Guest label must distinguish the local unapproved PoC and pass clicks through")
 		return
-	if world.agents.size() != 3 or world.controllers.size() != 3 or world.CHARACTER_CAST.size() != 3 or world.actor_keys.size() != 3:
-		_fail("Guest changed the three canon agent slots")
+	if world.agents.size() != 8 or world.controllers.size() != 8 or world.CHARACTER_CAST.size() != 8 or world.actor_keys.size() != 8:
+		_fail("Guest changed the eight cast agent slots")
 		return
 	if world.input_router.select_actor_at(guest.global_position + sprite.position):
 		_fail("Guest must not open an agent or Worker monitor")
@@ -55,24 +59,24 @@ func _run() -> void:
 	if guest.position != initial_position or world.interactions["rest"].size() != int(world.ZONE_INFO["rest"].interactionSlots):
 		_fail("Guest moved or consumed an existing rest spot")
 		return
-	if world.registry.records.size() != 3 or world.registry.histories.size() != 3 or not world.agent_slots.live_records.is_empty() or not world.live_sessions.is_empty() or not world.agent_slots.orca_workers.is_empty() or not world.orca_slots.is_empty() or not world.resident_manager.orca_residents.is_empty():
+	if world.registry.records.size() != 8 or world.registry.histories.size() != 8 or not world.agent_slots.live_records.is_empty() or not world.live_sessions.is_empty() or not world.agent_slots.orca_workers.is_empty() or not world.orca_slots.is_empty() or not world.resident_manager.orca_residents.is_empty():
 		_fail("Guest created monitoring or Worker records")
 		return
 	for key in world.registry.records:
 		if not key.begins_with("mock:") or world.registry.status(key) == "completed":
 			_fail("Guest invented a Live session or task completion")
 			return
-	print("REST GUEST PASS: unchanged cup pixels, fixed rest-zone guest, local PoC label, exactly three agent slots, intact rest reservations, no invented monitoring records or completion")
+	print("REST GUEST PASS: unchanged cup pixels, fixed rest-zone guest, local PoC label, eight agent slots, intact rest reservations, no invented monitoring records or completion")
 	if DisplayServer.get_name() != "headless":
 		# GUI-only framing; production camera, routes and dashboard are untouched.
 		world.camera.position = world.ZONES["rest"] + Vector2(0, -65)
 		world.camera.zoom = Vector2.ONE
 		world.camera.force_update_scroll()
-		world.status_label.text = "GUI 테스트 fixture · Mock 세 친구 / Live 세션 없음\n쿠리만쥬는 로컬 PoC 게스트이며 Worker가 아닙니다."
+		world.status_label.text = "GUI 테스트 fixture · Mock 캐스트 8명 / Live 세션 없음\n쿠리만쥬는 로컬 PoC 게스트이며 Worker가 아닙니다."
 		for sample in [["before", 0.50], ["visible", 0.60], ["after", 0.90]]:
 			world.day_night.set_phase(sample[1])
 			world.guest_visitors.update_rest_guest()
-			world.status_label.text = "GUI 테스트 fixture · Mock 세 친구 / Live 세션 없음\n쿠리만쥬 로컬 PoC · %s · 게임 위상 %.2f" % [sample[0], sample[1]]
+			world.status_label.text = "GUI 테스트 fixture · Mock 캐스트 8명 / Live 세션 없음\n쿠리만쥬 로컬 PoC · %s · 게임 위상 %.2f" % [sample[0], sample[1]]
 			for _frame in range(3):
 				await process_frame
 			await RenderingServer.frame_post_draw
@@ -85,6 +89,8 @@ func _run() -> void:
 	var restarted: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(restarted)
 	var restarted_world = restarted.get_node("World")
+	restarted_world.guest_visitors.allow_legacy_guest_demo = true
+	restarted_world.guest_visitors.setup_rest_guest()
 	restarted_world.live_bridge.set_process(false)
 	_check(restarted_world.find_children("KurimanjuGuest", "Node2D", false, false).size() == 1 and not restarted_world.guest_visitors.rest_guest.visible, "scene restart has one initially hidden guest")
 	restarted.free()
@@ -147,6 +153,7 @@ func _verify_lifecycle(world: Node, guest: Node2D) -> void:
 	isolated.day_night = load("res://scripts/village_day_night.gd").new()
 	isolated.guest_visitors = load("res://scripts/guest_visitors.gd").new()
 	isolated.guest_visitors.world = isolated
+	isolated.guest_visitors.allow_legacy_guest_demo = true
 	isolated.guest_visitors.setup_rest_guest("res://assets/candidates/missing-guest.png")
 	isolated.guest_visitors.update_rest_guest()
 	_check(isolated.guest_visitors.rest_guest == null and isolated.get_child_count() == 0, "missing candidate gracefully absent")

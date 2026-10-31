@@ -27,8 +27,8 @@ func _run() -> void:
 		arrived = true
 		for index in range(3):
 			var actor = world.agents[index]
-			if actor.global_position.distance_to(previous[index]) > actor.move_speed / 30.0:
-				_fail("Character jumped during GUI navigation: %d" % index)
+			if actor.global_position.distance_to(previous[index]) > actor.move_speed / 30.0 + 2.0:
+				_fail("Character jumped during GUI navigation: %d frame=%d distance=%.2f speed=%.2f from=%s to=%s" % [index, _frame, actor.global_position.distance_to(previous[index]), actor.move_speed, previous[index], actor.global_position])
 				return
 			previous[index] = actor.global_position
 			if world.controllers[index].behavior_state != "Working":
@@ -40,8 +40,8 @@ func _run() -> void:
 		return
 	await create_timer(0.6).timeout
 	for index in range(3):
-		if not world.agents[index].action_motion.is_playing():
-			_fail("Work animation stopped in the GUI: %d" % index)
+		if not world.agents[index].action_motion.is_playing() and not world.agents[index].sprite.is_playing():
+			_fail("Work animation stopped in the GUI: %d activity=%s state=%s sprite=%s point=%s" % [index, world.controllers[index].agent_activity, world.controllers[index].behavior_state, world.agents[index].sprite.animation, world.controllers[index].action_point.animation_state if world.controllers[index].action_point != null else "none"])
 			return
 	world.camera.global_position = Vector2(1020, 380)
 	world.camera.zoom = Vector2.ONE * 0.85

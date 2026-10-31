@@ -27,12 +27,12 @@ func _run() -> void:
 	world.agent_slots.orca_workers.clear()
 	world.control_panel.resize_ui()
 	var workers := []
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		workers.append({"dispatchId": "ctx_attention_%d" % index, "taskId": "task_attention_%d" % index,
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "run_attention", "derivedStatus": "running", "tasks": [], "workers": workers}
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		run.tasks.append({"id": "task_attention_%d" % index, "title": "Attention task %d" % index, "status": "in_progress"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	workers[0].requiresAction = true
@@ -40,13 +40,13 @@ func _run() -> void:
 	workers[1].requiresAction = true
 	workers[1].attentionCategories = ["question"]
 	workers[2].workerState = "blocked"
-	workers[3].requiresAction = true
-	workers[3].attentionCategories = ["input_required"]
+	workers[8].requiresAction = true
+	workers[8].attentionCategories = ["input_required"]
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	await process_frame
 	if not _expect(world.attention_panel.visible and world.attention_rows.get_child_count() == 2, "Only confirmed question and input notices should appear"):
 		return
-	if not _expect(world.attention_rows.get_child(0).text.find("ctx_attention_1") != -1 and world.attention_rows.get_child(1).text.find("ctx_attention_3") != -1, "Notice identities are wrong"):
+	if not _expect(world.attention_rows.get_child(0).text.find("ctx_attention_1") != -1 and world.attention_rows.get_child(1).text.find("ctx_attention_8") != -1, "Notice identities are wrong"):
 		return
 	var first_button = world.attention_rows.get_child(0)
 	var first_signature: String = world.overview.attention_signature
@@ -76,16 +76,16 @@ func _run() -> void:
 	var before_unassigned: Vector2 = world.camera.global_position
 	_click(world.attention_rows.get_child(1))
 	await create_timer(0.5).timeout
-	if not _expect(not world.village_view_mode and world.monitor_panel.visible and world.monitor_panel.selected_key == "orca:ctx_attention_3", "Unassigned notice did not open its detail from H view"):
+	if not _expect(not world.village_view_mode and world.monitor_panel.visible and world.monitor_panel.selected_key == "orca:ctx_attention_8", "Unassigned notice did not open its detail from H view"):
 		return
-	if not _expect(world.monitor_panel.detail_view.detail.text.find("Worker: ctx_attention_3\nTask: task_attention_3\nRun: run_attention") != -1 and world.camera.global_position.distance_to(before_unassigned) < 1.0, "Unassigned notice moved camera or opened wrong detail"):
+	if not _expect(world.monitor_panel.detail_view.detail.text.find("Worker: ctx_attention_8\nTask: task_attention_8\nRun: run_attention") != -1 and world.camera.global_position.distance_to(before_unassigned) < 1.0, "Unassigned notice moved camera or opened wrong detail"):
 		return
 	workers[1].attentionCategories = ["approval"]
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(world.attention_rows.get_child(0).text.find("승인") != -1, "Confirmed approval was not shown"):
 		return
 	workers[1].requiresAction = false
-	workers[3].requiresAction = false
+	workers[8].requiresAction = false
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _expect(not world.attention_panel.visible, "Resolved notices remained visible"):
 		return

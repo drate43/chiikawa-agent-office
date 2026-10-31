@@ -28,7 +28,7 @@ func _run() -> void:
 	_check(map.world_to_map(Vector2(world.WORLD_SIZE)).is_equal_approx(map.map_rect().end), "actual world extent")
 	_check(map.world_to_map(Vector2(world.WORLD_SIZE) * 0.5).is_equal_approx(map.map_rect().get_center()), "world center")
 	_check(is_equal_approx(map.map_rect().size.aspect(), float(world.WORLD_SIZE.x) / world.WORLD_SIZE.y), "map aspect ratio")
-	_check(world.ZONES.size() == 10 and world.paths.size() == world.LINKS.size(), "all layout zones and paths")
+	_check(world.ZONES.size() == world.LAYOUT.zones.size() and world.paths.size() == world.LINKS.size(), "all layout zones and paths")
 	_check(map.actor_points().size() == world.agents.size(), "only actual main characters")
 	var old_position: Vector2 = world.agents[0].position
 	world.agents[0].position = Vector2(1700, 500)
@@ -58,19 +58,19 @@ func _run() -> void:
 	_check(map_bounds.position.x == 12 and map_bounds.end.y == 584 and not map_bounds.intersects(world.control_panel.controls_host.get_global_rect()), "900x600 lower left placement")
 	world.camera_director.follow_selected = true
 	var click := InputEventMouseButton.new()
-	click.position = map_bounds.position + map.world_to_map(Vector2(1600, 500))
+	click.position = map_bounds.position + map.world_to_map(Vector2(1200, 500))
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	root.push_input(click, true)
-	_check(world.camera.global_position.distance_to(Vector2(1600, 500)) < 1.0 and not world.camera_director.follow_selected, "map click moves camera and releases Follow")
+	_check(world.camera.global_position.distance_to(Vector2(1200, 500)) < 1.0 and not world.camera_director.follow_selected, "map click moves camera and releases Follow")
 	var motion := InputEventMouseMotion.new()
-	motion.position = map_bounds.position + map.world_to_map(Vector2(2000, 600))
+	motion.position = map_bounds.position + map.world_to_map(Vector2(1600, 600))
 	root.push_input(motion, true)
-	_check(world.camera.global_position.distance_to(Vector2(2000, 600)) < 1.0, "map drag moves camera")
+	_check(world.camera.global_position.distance_to(Vector2(1600, 600)) < 1.0, "map drag moves camera")
 	click.pressed = false
 	root.push_input(click, true)
 	var after_release: Vector2 = world.camera.global_position
-	motion.position = map_bounds.position + map.world_to_map(Vector2(2200, 650))
+	motion.position = map_bounds.position + map.world_to_map(Vector2(1700, 650))
 	root.push_input(motion, true)
 	_check(world.camera.global_position == after_release, "map drag stops on release")
 	var old_zoom: Vector2 = world.camera.zoom

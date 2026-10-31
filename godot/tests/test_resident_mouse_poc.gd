@@ -16,28 +16,46 @@ func _run() -> void:
 	var run := {"id": "run_mouse_poc", "workers": [
 		{"dispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "ctx_mouse_child", "parentDispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+		{"dispatchId": "ctx_mouse_child_b", "parentDispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+		{"dispatchId": "ctx_mouse_child_c", "parentDispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
+		{"dispatchId": "ctx_mouse_child_d", "parentDispatchId": "ctx_mouse_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "ctx_mouse_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "ctx_mouse_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
+	# Occupy the current cast before testing overflow residents.
+	var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+	var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+	for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+		run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_mouse_child"
 	var resident = world.resident_manager.orca_residents[key]
+	var residents := [resident]
+	for suffix in ["b", "c", "d"]:
+		residents.append(world.resident_manager.orca_residents["orca:ctx_mouse_child_" + suffix])
+	for index in residents.size():
+		var actor = residents[index]
+		var expected = actor._load_candidate(actor.PAJAMA_RESIDENT_PATHS[index])
+		if actor.placement_index != index or actor.candidate_texture == null or expected == null or actor.candidate_texture.get_image().get_data() != expected.get_image().get_data():
+			_fail("Resident outfit did not follow its placement slot: " + str(index))
+			return
+		var outfit: Image = actor.candidate_texture.get_image()
+		if outfit.get_size() != Vector2i(128, 128) or outfit.get_used_rect() != Rect2i(42, 57, 44, 55) or outfit.get_pixel(0, 0).a != 0.0:
+			_fail("Outfit lost transparent padding or foot pivot: " + str(index))
+			return
+		for y in range(128):
+			for x in range(128):
+				var pixel := outfit.get_pixel(x, y)
+				if pixel.a > 32.0 / 255.0 and pixel.r > 200.0 / 255.0 and pixel.b > 200.0 / 255.0 and pixel.g < 60.0 / 255.0:
+					_fail("Visible magenta chroma-key fringe: " + str(index))
+					return
 	resident.set_process(false)
 	# Task68: residents walk in from the entrance before showing their observed status.
 	if not _finish_passage(resident, "arriving"):
 		return
-	if resident.candidate_texture == null:
-		_fail("Local candidate did not load")
-		return
-	var image: Image = resident.candidate_texture.get_image()
-	if image.get_size() != Vector2i(128, 128) or image.get_used_rect() != Rect2i(42, 57, 44, 55) or image.get_pixel(0, 0).a != 0.0:
-		_fail("Candidate lost transparent padding, 55px height, or foot pivot (64,112)")
-		return
-	for y in range(128):
-		for x in range(128):
-			var pixel := image.get_pixel(x, y)
-			if pixel.a > 32.0 / 255.0 and pixel.r > pixel.g * 1.5 and pixel.b > pixel.g * 1.5:
-				_fail("Visible magenta chroma-key fringe")
-				return
+	for index in range(1, residents.size()):
+		residents[index].set_process(false)
+		if not _finish_passage(residents[index], "arriving"):
+			return
 	# Both visual branches keep the same Node2D, labels, route speed and hit target.
 	for fallback in [false, true]:
 		if fallback:
@@ -59,7 +77,7 @@ func _run() -> void:
 		if not resident.status_label.text.contains("상태 미확인") or resident.greeting_label == null:
 			_fail("Appearance changed status or greeting labels")
 			return
-		if OS.get_cmdline_user_args().has("--fixture-gui"):
+		if OS.get_cmdline_user_args().has("--fixture-gui") and not fallback:
 			world.monitor_panel.hide()
 			world.camera_director.follow_selected = false
 			world.camera.zoom = Vector2.ONE
@@ -68,11 +86,20 @@ func _run() -> void:
 			for _frame in range(20):
 				await process_frame
 			await RenderingServer.frame_post_draw
-			var path := "/private/tmp/chiikawa-resident-mouse-" + ("fallback" if fallback else "candidate") + ".png"
+			var path := "/private/tmp/chiikawa-resident-pajama-four.png"
 			if root.get_texture().get_image().save_png(path) != OK:
 				_fail("GUI capture failed: " + path)
 				return
-	print("RESIDENT MOUSE POC PASS: local RGBA candidate, 55px/foot pivot, fringe, missing-file fallback, route speed, click selection, status/greeting labels; synthetic input")
+			world.camera.global_position = residents[2].global_position
+			world.camera.force_update_scroll()
+			for _frame in range(20):
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var second_path := "/private/tmp/chiikawa-resident-pajama-pink-white.png"
+			if root.get_texture().get_image().save_png(second_path) != OK:
+				_fail("GUI capture failed: " + second_path)
+				return
+	print("RESIDENT MOUSE POC PASS: four reference-based RGBA outfits, 55px/foot pivot, fringe, missing-file fallback, route speed, click selection, status/greeting labels; synthetic input")
 	quit(0)
 
 

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "character_id": "usagi",
+  "action_id": "wrong_character",
+  "animation_id": "wrong_character",
+  "behavior": "grass_pull",
+  "directions": ["S"],
+  "frames_per_direction": 2,
+  "fps": 8,
+  "frame_size": 128,
+  "foot_pivot": [64, 114],
+  "loop_policy": "loop",
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "sheet_path": "../../../chiikawa_action_clips/surprised/sheet.png"
+}

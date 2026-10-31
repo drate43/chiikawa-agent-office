@@ -19,6 +19,8 @@ func _fixture() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	world = main.get_node("World")
+	world.guest_visitors.allow_legacy_guest_demo = true
+	world.guest_visitors.setup_rest_guest()
 	world.live_bridge.set_process(false)
 	for _frame in range(6):
 		await physics_frame
@@ -116,7 +118,7 @@ func _run() -> void:
 	await _step()
 	await _capture("after")
 	recording = false
-	_check(world.agents.size() == 3 and world.controllers.size() == 3 and world.CHARACTER_CAST.size() == 3 and world.registry.records.keys() == records, "three cast and no NPC registry entry")
+	_check(world.agents.size() == 8 and world.controllers.size() == 8 and world.CHARACTER_CAST.size() == 8 and world.registry.records.keys() == records, "eight cast and no extra guest registry entry")
 	for interruption in ["coding", "waiting_approval", "pending", "attention", "bridge_disconnect", "orca_disconnect", "remove", "stop", "social"]:
 		for phase in ["approach", "greet", "reply"]:
 			await _fixture()
@@ -159,6 +161,13 @@ func _run() -> void:
 	await _fixture()
 	# Real resident creation path with synthetic Orca input; no live claim.
 	world.live_mode = 0
+	# Preserve the old full-cast resident scenario now that the village has eight slots.
+	for slot in range(2, world.CHARACTER_CAST.size()):
+		var filler_key := "orca:legacy_fixture_%d" % slot
+		world.registry.upsert_live({"key": filler_key, "provider": "orca", "sessionId": "legacy_fixture_%d" % slot,
+			"agentId": "legacy_fixture_%d" % slot, "parentAgentId": "legacy_parent", "worldRole": "cast_child",
+			"state": "coding", "currentActivity": "coding", "lifecycle": "running", "connected": true})
+		world.agent_slots.assign_orca_slot(filler_key, slot, "coding")
 	var parent := {"dispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var child := {"dispatchId": "ctx_npc_child", "parentDispatchId": "ctx_npc_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var cast_main := {"dispatchId": "ctx_npc_main", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
@@ -183,7 +192,7 @@ func _run() -> void:
 	world.agents[0].clear_reaction()
 	world.guest_visitors.start_momonga_guest_demo()
 	world.guest_visitors.tick_momonga_encounter(0.0)
-	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach" and world.guest_visitors.rest_guest.visible and world.agents.size() == 3 and world.resident_manager.orca_residents.size() == 1 and resident.route == route_before, "three cast/resident/Kurimanju coexistence")
+	_check(world.guest_visitors.momonga_encounter.get("phase") == "approach" and world.guest_visitors.rest_guest.visible and world.agents.size() == 8 and world.resident_manager.orca_residents.has("orca:ctx_npc_child") and resident.route == route_before, "eight cast/resident/legacy guest coexistence")
 	parent.activity = "coding"
 	parent["activityEvidence"] = {"source": "official_worker_transcript", "tool": "apply_patch"}
 	world.agent_slots.on_orca_snapshot([{"id": "run_npc", "workers": [parent, child]}], "connected")
@@ -196,7 +205,7 @@ func _run() -> void:
 	_check(world.guest_visitors.momonga_encounter.is_empty() and (world.controllers[idle_index].pending_activity == "coding" or world.controllers[idle_index].agent_activity == "coding"), "visited Worker new work wins")
 	_check(FileAccess.get_sha256(CANDIDATE) == HASH, "candidate hash unchanged")
 	main.free()
-	print("MOMONGA ENCOUNTER %s: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; three cast/resident/Kurimanju; fixture only, Live NOT_TESTED; GUI frames=%d" % ["PASS" if failures == 0 else "FAIL", capture_frame])
+	print("MOMONGA ENCOUNTER %s: real navigation/greet/reply/idle resume; work/approval/pending/attention/disconnect/removal/social cancellation in all phases; cooldown; eight cast/resident/legacy guest; fixture only, Live NOT_TESTED; GUI frames=%d" % ["PASS" if failures == 0 else "FAIL", capture_frame])
 	quit(1 if failures else 0)
 
 

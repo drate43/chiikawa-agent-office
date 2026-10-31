@@ -16,6 +16,7 @@ func _run() -> void:
 	mode.select(1)
 	mode.item_selected.emit(1)
 	var world = main.get_node("World")
+	world.live_bridge.set_process(false)
 	for _frame in range(6):
 		await physics_frame
 	if main.find_child("MockVillageDemo", true, false) == null:
@@ -39,7 +40,11 @@ func _run() -> void:
 			seen[phase] = true
 			if phase == "work":
 				for index in range(3):
-					if world.controllers[index].action_point == null or world.controllers[index].action_point.kind != ["Weed", "StudyBook", "TrainingMonster"][index]:
+					var point = world.controllers[index].action_point
+					var expected_activity: String = ["coding", "planning", "debugging"][index]
+					if point == null and world.cast.active_manager_visits.get(index) == expected_activity:
+						continue
+					if point == null or point.kind != ["Weed", "StudyBook", "TrainingMonster"][index]:
 						_fail("Distinct Mock work prop missing for actor %d" % index)
 						return
 			if phase == "exam_result":
@@ -52,7 +57,11 @@ func _run() -> void:
 				return
 			completion_visual_verified = true
 		if DisplayServer.get_name() != "headless" and phase in ["work", "greeting", "exam_result", "completion"] and not captured.has(phase):
-			var ready: bool = phase != "work" or world.controllers[0].action_point.animation_state == "working" and world.controllers[1].action_point.animation_state == "working" and world.controllers[2].action_point.animation_state == "working"
+			var ready: bool = phase != "work"
+			if phase == "work":
+				ready = true
+				for index in range(3):
+					ready = ready and world.controllers[index].action_point != null and world.controllers[index].action_point.animation_state == "working"
 			ready = ready and (phase != "completion" or world.controllers[1].behavior_state == "Working")
 			if ready:
 				RenderingServer.force_draw()

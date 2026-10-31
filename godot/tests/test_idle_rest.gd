@@ -13,6 +13,9 @@ func _run() -> void:
 	root.add_child(main)
 	var world = main.get_node("World")
 	world.live_bridge.set_process(false)
+	var mode: OptionButton = main.find_child("AgentMode", true, false)
+	mode.select(1)
+	mode.item_selected.emit(1)
 	for _frame in range(6):
 		await physics_frame
 	for index in range(3):
@@ -32,6 +35,15 @@ func _run() -> void:
 		if index > 0:
 			actor.global_position = point.action_position
 			actor._arrive()
+	# Keep the three non-moving fixture actors from physically blocking the one natural walk.
+	# Their assigned points/actions remain active; this test does not cover agent collision routing.
+	var peer_collision_shapes: Array[CollisionShape2D] = []
+	var peer_collision_states: Array[bool] = []
+	for index in range(1, world.agents.size()):
+		var collision_shape: CollisionShape2D = world.agents[index].get_node("CollisionShape2D")
+		peer_collision_shapes.append(collision_shape)
+		peer_collision_states.append(collision_shape.disabled)
+		collision_shape.set_deferred("disabled", true)
 	var arrived := false
 	for _frame in range(1200):
 		await physics_frame
@@ -39,8 +51,16 @@ func _run() -> void:
 		if arrived:
 			break
 	if not arrived:
-		_fail("Idle character did not walk to its rest spot")
+		var controller = world.controllers[0]
+		var actor = world.agents[0]
+		var point = controller.action_point
+		var peer_positions := []
+		for index in range(1, world.agents.size()):
+			peer_positions.append({"index": index, "position": world.agents[index].global_position, "route": world.agents[index].route, "collision_disabled": peer_collision_shapes[index - 1].disabled})
+		_fail("Idle character did not walk to its rest spot: pos=%s route=%s route_index=%d velocity=%s next=%s stalled=%.2f repaths=%d yield=%s activity=%s state=%s pending=%s reaction=%s point=%s target=%s peers=%s social=%s guest=%s riverside=%s" % [actor.global_position, actor.route, actor.route_index, actor.velocity, actor.navigation_agent.get_next_path_position(), actor.stalled_seconds, actor.repath_attempts, actor.yield_target, controller.agent_activity, controller.behavior_state, controller.pending_activity, actor.reaction_kind, point.interaction_id if point != null else "<null>", point.action_position if point != null else Vector2.INF, peer_positions, world.social_director.social_scene, world.guest_visitors.momonga_encounter, world.riverside.visit])
 		return
+	for index in range(peer_collision_shapes.size()):
+		peer_collision_shapes[index].set_deferred("disabled", peer_collision_states[index])
 	await create_timer(0.35).timeout
 	for index in range(3):
 		var actor = world.agents[index]

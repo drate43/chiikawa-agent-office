@@ -36,7 +36,7 @@ func capture(phase: String) -> void:
 	await process_frame
 	var frame := root.get_texture().get_image()
 	check(frame.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "separate 900x600 GUI")
-	var path := "res://../docs/task82-fixture-" + phase + ".png"
+	var path := "res://../docs/images/captures/activities/hunting/task82-fixture-" + phase + ".png"
 	check(frame.save_png(path) == OK, "saved capture")
 	captures.append(path)
 
@@ -50,7 +50,7 @@ func _run() -> void:
 	await advance(0.1)
 	world.set_process(false)
 	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
-	check(world.world_size.x == (3200 if "--expanded" in OS.get_cmdline_user_args() else 2560), "map dimensions preserved")
+	check(world.world_size.x == (2304 if "--expanded" in OS.get_cmdline_user_args() else 2048), "map dimensions preserved")
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.status_label.hide()
@@ -106,6 +106,9 @@ func _run() -> void:
 	workers[0].activity = "unknown"
 	workers[1].activity = "unknown"
 	world.agent_slots.on_live_session({"key": "claude:coop_cast_main", "provider": "claude", "sessionId": "coop_cast_main", "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_started", "eventSequence": 1})
+	# Fill every remaining cast slot before the child enters the resident system.
+	for index in range(3, world.CHARACTER_CAST.size()):
+		world.agent_slots.on_live_session({"key": "claude:coop_filler_%d" % index, "provider": "claude", "sessionId": "coop_filler_%d" % index, "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_started", "eventSequence": 1})
 	workers.append({"dispatchId": "coop_child", "parentDispatchId": "coop_a", "workerState": "ready", "activity": "debugging", "activityEvidence": {"source": "official_worker_transcript"}})
 	snapshot()
 	# Hold the neutral fixture actor here while the resident enters; no teleport.
@@ -209,6 +212,14 @@ func _run() -> void:
 	await capture("work-return")
 	workers[-1].outcome = "succeeded"
 	snapshot()
-	check(resident.foraging_point == null and resident.passage_phase == "departing", "end releases own work and walks out")
+	var child_key := "orca:coop_child"
+	check(resident.foraging_point == null and world.resident_manager.resident_rewards.has(child_key), "end releases own work and queues confirmed reward")
+	world.resident_manager.tick_resident_completion(0.016)
+	check(resident.passage_phase == "reward_approach" and not resident.passage_route.is_empty(), "resident heads to reward counter")
+	resident.position = world.resident_manager.resident_rewards[child_key].point.action_position
+	resident.passage_route.clear()
+	world.resident_manager.on_resident_passage_finished("reward_approach", child_key)
+	world.resident_manager.tick_resident_completion(1.6)
+	check(resident.passage_phase == "departing" and not resident.passage_route.is_empty(), "resident leaves after collecting reward")
 	print("TASK82 PASS checks=", checks, " Fixture; Live NOT_TESTED; captures=", captures)
 	quit(0)

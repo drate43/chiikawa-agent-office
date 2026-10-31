@@ -26,12 +26,15 @@ func _run() -> void:
 	if gui:
 		root.size = Vector2i(900, 600)
 	var main = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
 	world = main.get_node("World")
+	world.map_settings_path = "user://dust_map_%d.cfg" % OS.get_process_id()
+	root.add_child(main)
 	world.live_bridge.set_process(false)
 	for _frame in range(6):
 		await physics_frame
 	world.set_process(false)
+	for index in range(5):
+		run.workers.insert(index + 3, {"dispatchId": "task69_extra_%d" % index, "workerState": "ready", "activity": "unknown"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.resident_manager.end_resident_greeting()
 	resident = world.resident_manager.orca_residents[KEY]
@@ -54,7 +57,7 @@ func _run() -> void:
 	resident.position = Vector2(1930, 610)
 	dust.puffs.clear()
 	dust.strides.clear()
-	_check(world.WORLD_SIZE == Vector2i(2560, 960) and world.agents.size() == 3, "layout/cast count")
+	_check(world.WORLD_SIZE == Vector2i(2048, 1152) and world.agents.size() == world.CHARACTER_CAST.size(), "layout/cast count")
 	if gui:
 		await _gui_run()
 	else:
@@ -63,12 +66,12 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 func _start(direction: Vector2) -> void:
-	for actor in world.agents:
+	for actor in world.agents.slice(0, 3):
 		actor.social_destination = actor.global_position + direction * 110.0
 	resident.route = PackedVector2Array([resident.position + direction * 110.0])
 
 func _step(delta: float) -> void:
-	for actor in world.agents:
+	for actor in world.agents.slice(0, 3):
 		actor._physics_process(delta)
 	resident._process(delta)
 	dust._process(delta)
@@ -76,7 +79,7 @@ func _step(delta: float) -> void:
 	_check(dust.puffs.size() <= dust.MAX_PUFFS, "puff cap")
 
 func _stop() -> void:
-	for actor in world.agents:
+	for actor in world.agents.slice(0, 3):
 		actor.social_destination = Vector2.INF
 		actor.assign_task("idle", PackedVector2Array())
 	resident.route.clear()
@@ -92,7 +95,7 @@ func _headless_run() -> void:
 		owners[puff.owner] = true
 	_check(owners.size() == 4, "three cast + confirmed resident simultaneous displacement must emit")
 	_stop()
-	for actor in world.agents:
+	for actor in world.agents.slice(0, 3):
 		for state in ["idle", "coding", "waiting_approval", "unknown"]:
 			actor.task_state = state
 			actor._physics_process(1.0 / 60.0)
@@ -177,12 +180,12 @@ func _gui_run() -> void:
 	label.text = "Task69 FIXTURE | continuous movement | Live NOT_TESTED"
 	label.add_theme_color_override("font_color", Color.BLACK)
 	layer.add_child(label)
-	for actor in world.agents:
+	for actor in world.agents.slice(0, 3):
 		actor.set_physics_process(true)
 	resident.set_process(true)
 	_start(Vector2.UP)
 	var origins := []
-	for actor in world.agents:
+	for actor in world.agents.slice(0, 3):
 		origins.append(actor.position)
 	origins.append(resident.position)
 	await _capture("start")
@@ -226,4 +229,4 @@ func _capture(tag: String) -> void:
 	await process_frame
 	var image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "GUI is not a separate 900x600 window")
-	_check(image.save_jpg("res://../docs/task69-dust-" + tag + ".jpg", 0.94) == OK, "GUI capture failed")
+	_check(image.save_jpg("res://../docs/images/captures/world/effects/task69-dust-" + tag + ".jpg", 0.94) == OK, "GUI capture failed")

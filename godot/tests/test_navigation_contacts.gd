@@ -26,7 +26,7 @@ func _run() -> void:
 	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
 	for _frame in range(5):
 		await physics_frame
-	for index in range(3, 10):
+	for index in range(world.agents.size(), 10):
 		world.cast.spawn_agent(index)
 	for index in range(10):
 		world.controllers[index].clear_assignment()
@@ -62,7 +62,7 @@ func _run() -> void:
 				_fail("GUI and viewport must both be 900x600")
 				return
 			RenderingServer.force_draw()
-			if root.get_texture().get_image().save_png("res://../docs/task77-%s-%04d.png" % [OS.get_environment("TASK77_CAPTURE_LABEL"), _frame]) != OK:
+			if root.get_texture().get_image().save_png("res://../docs/images/captures/ui/navigation/task77-%s-%04d.png" % [OS.get_environment("TASK77_CAPTURE_LABEL"), _frame]) != OK:
 				push_error("NAVIGATION CONTACTS FAIL: GUI capture failed")
 				quit(1)
 				return

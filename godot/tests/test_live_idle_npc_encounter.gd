@@ -30,6 +30,8 @@ func _fixture(target: int = 0, visitor: String = "shisa") -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	world = main.get_node("World")
+	world.guest_visitors.allow_legacy_guest_demo = true
+	world.guest_visitors.setup_rest_guest()
 	world.live_bridge.set_process(false)
 	for _frame in range(6):
 		await physics_frame
@@ -82,7 +84,7 @@ func _capture(phase: String, index: int) -> void:
 		for label in world.agent_labels + world.agent_badges:
 			if label.is_visible_in_tree():
 				_check(not bounds.grow(3.0).intersects(label.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, label.size)), "speech/name separation")
-	_check(image.save_png("res://../docs/task64-idle-" + phase + ".png") == OK, "capture save")
+	_check(image.save_png("res://../docs/images/captures/activities/social/task64-idle-" + phase + ".png") == OK, "capture save")
 
 
 func _run() -> void:
@@ -115,7 +117,7 @@ func _run() -> void:
 				await _capture("returned", index)
 			for other in range(3):
 				_check(world.controllers[other].agent_activity == other_activities[other], "three independent activities preserved")
-			_check(world.agents.size() == 3 and world.registry.records.size() == 3, "no guest worker entry")
+			_check(world.agents.size() == 8 and world.registry.records.size() == 8, "no guest worker entry")
 			world.guest_visitors.tick_momonga_encounter(0.0)
 			_check(world.guest_visitors.momonga_encounter.is_empty(), "no duplicate during cooldown")
 	# These states may look neutral, but never qualify as observed idle.
@@ -185,5 +187,5 @@ func _run() -> void:
 	world.guest_visitors.tick_momonga_encounter(0.0)
 	_check(world.guest_visitors.momonga_encounter.get("index") == 0 and not world.guest_visitors.momonga_encounter.get("live", true), "Mock demo remains separate")
 	main.free()
-	print("LIVE IDLE NPC %s: %d checks; both visitors x slots 0..2 real navigation; explicit idle gates, four-phase cancellation, one reservation, three cast work, Mock; actual Orca Live Idle NOT_TESTED" % ["PASS" if failures == 0 else "FAIL", checks])
+	print("LIVE IDLE NPC %s: %d checks; both visitors x slots 0..2 real navigation; explicit idle gates, four-phase cancellation, one reservation, first three cast work, Mock; actual Orca Live Idle NOT_TESTED" % ["PASS" if failures == 0 else "FAIL", checks])
 	quit(1 if failures else 0)

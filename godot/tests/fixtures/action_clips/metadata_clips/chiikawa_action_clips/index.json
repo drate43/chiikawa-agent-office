@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "clips": [
+    "hunting_fast/action.json",
+    "qualification_exam_high/action.json",
+    "wrong_character/action.json"
+  ]
+}

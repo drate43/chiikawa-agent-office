@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "action_id": "qualification_exam_high",
+  "animation_id": "high_exam",
+  "behavior": "qualification_exam",
+  "directions": ["S"],
+  "frames_per_direction": 2,
+  "fps": 8,
+  "frame_size": 128,
+  "foot_pivot": [64, 114],
+  "loop_policy": "once",
+  "minimum_duration": 0.8,
+  "interrupt_priority": 10,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "sheet_path": "../../../chiikawa_action_clips/surprised/sheet.png"
+}

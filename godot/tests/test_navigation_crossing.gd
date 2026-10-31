@@ -14,8 +14,17 @@ func _run() -> void:
 	var world = main.get_node("World")
 	for _frame in range(5):
 		await physics_frame
-	var starts := [Vector2(390, 480), Vector2(620, 480), Vector2(505, 370)]
-	var targets := [starts[1], starts[0], Vector2(505, 590)]
+	var center := Vector2(300, 550)
+	var starts := [center + Vector2(-115, 0), center + Vector2(115, 0), center + Vector2(0, -110)]
+	var targets := [starts[1], starts[0], center + Vector2(0, 110)]
+	var navigation_map: RID = world.navigation_region.get_navigation_map()
+	NavigationServer2D.map_force_update(navigation_map)
+	for radius in [0.0, 55.0, 115.0]:
+		for direction in range(20):
+			var sample: Vector2 = center + Vector2.RIGHT.rotated(TAU * direction / 20.0) * radius
+			if NavigationServer2D.map_get_closest_point(navigation_map, sample).distance_to(sample) > 2.0:
+				_fail("Crossing arena contains an obstacle at %s" % sample)
+				return
 	var failed := false
 	for index in range(3):
 		var actor = world.agents[index]

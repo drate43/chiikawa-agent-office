@@ -11,7 +11,7 @@ func _run() -> void:
 			if not await _check_case(provider, bridge_first):
 				quit(1)
 				return
-	print("CROSS SOURCE DUPLICATE PASS: Claude/Codex, both arrival orders, separate records, one of three cast slots")
+	print("CROSS SOURCE DUPLICATE PASS: Claude/Codex, both arrival orders, independently assigned sessions without verified identity mapping")
 	quit(0)
 
 
@@ -46,10 +46,12 @@ func _check_case(provider: String, bridge_first: bool) -> bool:
 	var valid: bool = world.registry.records.has(bridge_key) and world.registry.records.has(orca_key) \
 		and world.registry.records[bridge_key].provider == provider \
 		and world.registry.records[orca_key].provider == "orca" \
-		and world.registry.records.size() == 4 and world.agents.size() == 3 \
+		and world.registry.records.size() == 2 and world.agents.size() == world.CHARACTER_CAST.size() \
 		and assigned_slots.size() == 1 and assigned_slots.has(assigned_key) \
-		and other_slots.is_empty() and not world.actor_keys.has(other_key) \
-		and world.actor_keys.has(assigned_key) and world.actor_keys.count("mock:1") + world.actor_keys.count("mock:2") + world.actor_keys.count("mock:0") == 2
+		and other_slots.size() == 1 and other_slots.has(other_key) \
+		and world.actor_keys.has(assigned_key) and world.actor_keys.has(other_key) \
+		and world.actor_keys.find(assigned_key) != world.actor_keys.find(other_key) \
+		and world.actor_keys.count("") == world.agents.size() - 2
 	if not valid:
 		push_error("CROSS SOURCE DUPLICATE FAIL: %s bridge_first=%s records=%s live=%s orca=%s actors=%s" % [
 			provider, bridge_first, world.registry.records.keys(), world.live_sessions, world.orca_slots, world.actor_keys])

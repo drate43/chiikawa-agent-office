@@ -42,7 +42,7 @@ func _capture(label: String, actor) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual GUI dimensions")
-	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/task71-" + label + ".png")) == OK, "GUI capture " + label)
+	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/world/map/task71-" + label + ".png")) == OK, "GUI capture " + label)
 
 
 func _trip(key: String, actor, prefix: String) -> void:
@@ -64,7 +64,7 @@ func _trip(key: String, actor, prefix: String) -> void:
 		_check(Rect2(Vector2.ZERO, Vector2(world.world_size)).has_point(actor.position), "world bounds")
 		if world.district_rest.visit.is_empty():
 			break
-		crossed_boundary = crossed_boundary or actor.position.x > 2600.0
+		crossed_boundary = crossed_boundary or actor.position.x > world.WORLD_SIZE.x
 		var phase: String = world.district_rest.visit.phase
 		if phase == "resting" and not resting:
 			resting = true
@@ -74,7 +74,7 @@ func _trip(key: String, actor, prefix: String) -> void:
 		if phase == "return" and not returning:
 			returning = true
 			await _capture(prefix + "-return", actor)
-	_check(crossed_boundary and resting and returning and rest_motion and world.district_rest.visit.is_empty(), "continuous walk, existing rest animation, return, release")
+	_check(crossed_boundary and resting and returning and rest_motion and world.district_rest.visit.is_empty(), "continuous walk, existing rest animation, return, release: crossed=%s resting=%s returning=%s motion=%s visit=%s actor=%s" % [crossed_boundary, resting, returning, rest_motion, world.district_rest.visit.get("phase", "empty"), actor.position])
 	_check(actor.position.distance_to(origin) < 20.0, "walked back to departure point")
 	_check(world.district_rest.rest_point.reserved_by == -1, "real RestSpot released")
 	await _capture(prefix + "-home", actor)
@@ -97,6 +97,9 @@ func _run() -> void:
 	for frame in range(8):
 		await physics_frame
 	world.set_process(false)
+	# Keep unrelated social staging out of this manually driven travel fixture.
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 9999.0
 	world.district_rest.set_process(true)
 	world.district_rest.cooldown = 9999.0
 	world.riverside.cooldown = 9999.0
@@ -124,13 +127,14 @@ func _run() -> void:
 	var actor = world.agents[0]
 	world.controllers[0].clear_assignment()
 	world.controllers[0].agent_activity = "idle"
+	world.cast.stop_waiting_roam(0)
 	actor.clear_reaction()
 	actor.controlled = false
 	# Initial Fixture placement only. All visit and return movement uses real physics.
 	actor.position = world.ZONES.rest + Vector2(-100, 20)
 	var progress: Dictionary = world.registry.records["codex:district"].taskProgress.duplicate(true)
-	_check(world.live_mode == 0 and world.world_size == Vector2i(2560, 960), "Live startup existing bounds")
-	_check(not world.ZONES.has("outer_living") and world.paths.size() == 16, "existing layout default")
+	_check(world.live_mode == 0 and world.world_size == Vector2i(2048, 1152), "Live startup existing bounds")
+	_check(not world.ZONES.has("outer_living") and world.paths.size() == world.LAYOUT.links.size(), "existing layout default")
 	var original_zones: Dictionary = world.ZONES.duplicate(true)
 	var original_props: Array[Vector2] = world.blocking_props.duplicate()
 	await _overview("existing")
@@ -138,9 +142,9 @@ func _run() -> void:
 	world.map_comparison.item_selected.emit(1)
 	for frame in range(8):
 		await physics_frame
-	_check(world.expanded_map and world.world_size == Vector2i(3200, 960), "GUI selector changes actual bounds")
-	_check(world.camera.limit_right == 3200 and world.ground.get_used_cells().size() == 3000, "camera and ground grow")
-	_check(world.paths.size() == 18 and world.path_graph.are_points_connected(world.zone_ids.outer_living, world.path_graph.get_point_connections(world.zone_ids.outer_living)[0]), "loop graph connected")
+	_check(world.expanded_map and world.world_size == Vector2i(2304, 1280), "GUI selector changes actual bounds")
+	_check(world.camera.limit_right == 2304 and world.ground.get_used_cells().size() == 2880, "camera and ground grow")
+	_check(world.paths.size() == world.LAYOUT.links.size() + world.DISTRICT_CANDIDATE.links.size() and world.path_graph.are_points_connected(world.zone_ids.outer_living, world.path_graph.get_point_connections(world.zone_ids.outer_living)[0]), "loop graph connected")
 	_check(world.blocking_props == original_props, "existing obstacles unchanged")
 	for zone in original_zones:
 		_check(world.ZONES[zone] == original_zones[zone], "existing zone coordinates " + zone)
@@ -148,11 +152,16 @@ func _run() -> void:
 	var nav_map: RID = world.navigation_region.get_navigation_map()
 	var nav_path := NavigationServer2D.map_get_path(nav_map, world.ZONES.east_trail, world.ZONES.outer_living, true)
 	_check(not nav_path.is_empty() and nav_path[-1].distance_to(world.ZONES.outer_living) < 2.0, "NavigationServer reaches beyond old boundary")
-	for road_index in [15, 16]:
+	var district_roads := 0
+	for road_index in range(world.LINKS.size()):
+		if world.LINKS[road_index][0] != "outer_living" and world.LINKS[road_index][1] != "outer_living":
+			continue
+		district_roads += 1
 		var road: PackedVector2Array = world.paths[road_index]
 		for i in range(road.size() - 1):
 			for obstacle in world.blocking_props:
 				_check(Geometry2D.get_closest_point_to_segment(obstacle, road[i], road[i + 1]).distance_to(obstacle) >= 64.0, "new path obstacle clearance")
+	_check(district_roads == world.DISTRICT_CANDIDATE.links.size(), "all district roads checked")
 	await _overview("expanded")
 	world.camera.zoom = Vector2.ONE
 	await _trip("codex:district", actor, "main")
@@ -201,6 +210,8 @@ func _run() -> void:
 	var child := {"dispatchId": "river-child", "parentDispatchId": "river-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "river-run", "workers": [{"dispatchId": "river-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child,
 		{"dispatchId": "river-main-extra", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}]}
+	for index in range(5):
+		run.workers.insert(1, {"dispatchId": "river-fill-%d" % index, "activity": "unknown", "workerState": "ready", "outcome": "in_progress"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:river-child"
 	var resident = world.resident_manager.orca_residents[key]
@@ -235,6 +246,9 @@ func _run() -> void:
 	_check(world.district_rest.visit.is_empty(), "terminal releases before departure")
 	run.workers.pop_back()
 	world.agent_slots.release_orca_slot("orca:river-main-extra")
+	for index in range(5):
+		run.workers.remove_at(1)
+		world.agent_slots.release_orca_slot("orca:river-fill-%d" % index)
 	# Automatic selection and two eligible main actors share the same reservation.
 	world.agent_slots.on_live_session(_session(sequence))
 	var other := _session(1)
@@ -286,11 +300,11 @@ func _run() -> void:
 			break
 		await physics_frame
 		world._process(0.0)
-	_check(not world.expanded_map and world.world_size == world.WORLD_SIZE and world.camera.limit_right == 2560, "switch back bounds/camera")
-	_check(world.paths.size() == 16 and world.ground.get_used_cells().size() == 2400 and not world.ZONES.has("outer_living"), "switch back graph/tiles/zone")
+	_check(not world.expanded_map and world.world_size == world.WORLD_SIZE and world.camera.limit_right == 2048, "switch back bounds/camera")
+	_check(world.paths.size() == world.LAYOUT.links.size() and world.ground.get_used_cells().size() == 2304 and not world.ZONES.has("outer_living"), "switch back graph/tiles/zone")
 	for frame in range(8): await physics_frame
-	var removed_path := NavigationServer2D.map_get_path(nav_map, world.ZONES.east_trail, Vector2(2860, 530), true)
-	_check(removed_path.is_empty() or removed_path[-1].x < 2560, "shrunken navigation excludes district")
+	var removed_path := NavigationServer2D.map_get_path(nav_map, world.ZONES.east_trail, Vector2(2070, 1040), true)
+	_check(removed_path.is_empty() or removed_path[-1].x < 2048, "shrunken navigation excludes district")
 	world.map_switcher.set_map_comparison(true)
 	for frame in range(8): await physics_frame
 	# Switching during travel returns continuously before removing reachable space.
@@ -301,8 +315,8 @@ func _run() -> void:
 	_check(world.district_rest.start("codex:district"), "switch trip starts")
 	for frame in range(3600):
 		await physics_frame
-		if actor.position.x > 2650: break
-	_check(actor.position.x > 2650, "switch trip reached expanded area")
+		if actor.position.x > world.WORLD_SIZE.x: break
+	_check(actor.position.x > world.WORLD_SIZE.x, "switch trip reached expanded area: pos=%s visit=%s route=%s" % [actor.position, world.district_rest.visit, actor.route])
 	world.map_switcher.set_map_comparison(false)
 	_check(world.pending_existing_map and world.expanded_map and world.district_rest.visit.phase == "return", "switch waits for real return")
 	for frame in range(3600):
@@ -310,7 +324,7 @@ func _run() -> void:
 		await physics_frame
 		_check(actor.position.distance_to(before) < 4, "switch return continuous")
 		if world.district_rest.visit.is_empty(): break
-	_check(world.district_rest.visit.is_empty() and actor.position.x < 2560, "switch walked home")
+	_check(world.district_rest.visit.is_empty() and actor.position.x < 2048, "switch walked home")
 	world._process(0.0)
 	_check(not world.expanded_map and not world.pending_existing_map, "queued switch completes")
 	_check(world.district_rest.rest_point.reserved_by == -1 and world.registry.records["codex:district"].taskProgress == progress, "switch releases without progress")
@@ -350,4 +364,4 @@ func _overview(label: String) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "full map actual GUI dimensions")
-	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/task71-" + label + "-full-map.png")) == OK, "full map GUI capture")
+	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/world/map/task71-" + label + "-full-map.png")) == OK, "full map GUI capture")

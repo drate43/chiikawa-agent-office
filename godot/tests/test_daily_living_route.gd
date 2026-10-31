@@ -22,6 +22,7 @@ func _run() -> void:
 	world.controllers[0].set_process(false)
 	actor.global_position = world.ZONES.hamlet
 	var route: PackedVector2Array = world.path_graph.get_point_path(world.zone_ids.hamlet, world.zone_ids.rest)
+	route.append(world.ZONES.rest)
 	actor.assign_task("idle", route)
 	for _frame in range(1100):
 		var previous: Vector2 = actor.global_position
@@ -44,8 +45,15 @@ func _run() -> void:
 
 
 func _check_routes(world) -> bool:
-	var road: PackedVector2Array = world.paths[15]
-	if road[0] != world.ZONES.hamlet or road[-1] != world.ZONES.rest:
+	var road := PackedVector2Array()
+	for index in range(world.LINKS.size()):
+		if world.LINKS[index][0] == "hamlet" and world.LINKS[index][1] == "rest":
+			road = world.paths[index]
+			break
+	if road.is_empty():
+		_fail("Home-to-rest link is missing")
+		return false
+	if road[0] != world.ZONE_INFO.hamlet.roadEntry or road[-1] != world.ZONE_INFO.rest.roadEntry:
 		_fail("Home-to-rest road is missing")
 		return false
 	for index in range(road.size() - 1):
@@ -56,7 +64,7 @@ func _check_routes(world) -> bool:
 	for origin in (["hamlet", "outer_living"] if world.expanded_map else ["hamlet"]):
 		for destination in ["rest", "meadow"]:
 			var route: PackedVector2Array = world.path_graph.get_point_path(world.zone_ids[origin], world.zone_ids[destination])
-			if route.is_empty() or route[-1] != world.ZONES[destination] or route.has(world.ZONES.battle):
+			if route.is_empty() or route[-1] != world.ZONE_INFO[destination].roadEntry or route.has(world.ZONE_INFO.battle.roadEntry):
 				_fail("Daily route crosses the battle center: " + origin + " to " + destination)
 				return false
 			for point in route:
@@ -64,9 +72,21 @@ func _check_routes(world) -> bool:
 					_fail("Daily route crosses the battle clearing: " + origin + " to " + destination)
 					return false
 	var hunting: PackedVector2Array = world.path_graph.get_point_path(world.zone_ids.hamlet, world.zone_ids.battle)
-	if hunting.is_empty() or hunting[-1] != world.ZONES.battle:
+	if hunting.is_empty() or hunting[-1] != world.ZONE_INFO.battle.roadEntry:
 		_fail("Hunting destination became unreachable")
 		return false
+	var painted: Array[PackedVector2Array] = world.world_builder.visible_paths()
+	for pair in [["hamlet", "battle"], ["study", "exam"], ["forest", "study"]]:
+		var trip: PackedVector2Array = world.path_graph.get_point_path(world.zone_ids[pair[0]], world.zone_ids[pair[1]])
+		for waypoint in trip:
+			var on_road := false
+			for path in painted:
+				if path.has(waypoint):
+					on_road = true
+					break
+			if not on_road:
+				_fail("A regular trip used an unpainted shortcut: %s to %s" % pair)
+				return false
 	return true
 
 

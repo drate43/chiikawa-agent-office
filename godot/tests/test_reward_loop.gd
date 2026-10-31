@@ -7,8 +7,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
 	var world = main.get_node("World")
+	world.map_settings_path = "user://reward_map_%d.cfg" % OS.get_process_id()
+	root.add_child(main)
 	world.live_bridge.set_process(false)
 	for _frame in range(6):
 		await physics_frame
@@ -64,11 +65,22 @@ func _run() -> void:
 		_fail("Duplicate completed snapshot replayed the pickup")
 		return
 	await create_timer(0.9).timeout
-	if point.animation_state != "reward_picked" or point.motion_phase < 0.99:
-		_fail("Pickup did not finish as a one-shot animation")
+	if not world.agent_slots.reward_return_targets.has("orca:ctx_reward_0") or actor.carry_kind != "reward" or actor.route.is_empty():
+		_fail("Pickup did not start a carried reward return after the one-shot animation")
 		return
-	world._process(3.0)
-	if world.orca_slots.has("orca:ctx_reward_0") or world.registry.status("orca:ctx_reward_0") != "completed" or world.actor_keys[0] != "mock:0" or controller.agent_activity != "idle" or controller.zone_name != "rest" or controller.action_point == null or actor.route.is_empty():
+	if DisplayServer.get_name() != "headless":
+		root.size = Vector2i(900, 600)
+		world.camera_director.follow_selected = false
+		world.camera.zoom = Vector2.ONE * 1.4
+		world.camera.global_position = actor.global_position
+		world.camera.force_update_scroll()
+		for _frame in range(4):
+			await process_frame
+		root.get_texture().get_image().save_png("/private/tmp/chiikawa-reward-return.png")
+	actor.global_position = world.agent_slots.reward_return_targets["orca:ctx_reward_0"]
+	actor._arrive()
+	world._process(0.1)
+	if world.orca_slots.has("orca:ctx_reward_0") or world.registry.status("orca:ctx_reward_0") != "completed" or world.actor_keys[0] != "" or not actor.visible:
 		_fail("Completed Worker did not release its slot while retaining completion UI")
 		return
 	workers.append({"dispatchId": "ctx_reward_abandoned", "taskId": "task_reward", "agent": "codex",
@@ -85,6 +97,9 @@ func _run() -> void:
 		_fail("Abandoned Worker received a pickup")
 		return
 	world._process(3.0)
+	var mode: OptionButton = main.find_child("AgentMode", true, false)
+	mode.select(1)
+	mode.item_selected.emit(1)
 	controller.dwell_remaining = 0.0
 	world.cast.assign_agent_state(0, "completed")
 	point = controller.action_point

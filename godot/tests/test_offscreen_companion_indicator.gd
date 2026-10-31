@@ -12,6 +12,7 @@ func _initialize() -> void:
 func _run() -> void:
 	root.size = Vector2i(900, 600)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.get_node("World").map_settings_path = "user://offscreen_fixture_%d.cfg" % OS.get_process_id()
 	root.add_child(main)
 	world = main.get_node("World")
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
@@ -24,6 +25,7 @@ func _run() -> void:
 	world.live_bridge.snapshot_received.disconnect(world.agent_slots.on_live_snapshot)
 	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
 	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
+	world.map_switcher.set_map_comparison(false)
 	world.set_process(false)
 	world.registry.records.clear()
 	world.agent_slots.orca_workers.clear()
@@ -35,7 +37,14 @@ func _run() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	run = {"id": "observed_edge_run", "tasks": [], "workers": workers}
+	var initial_run: Dictionary = run.duplicate(true)
+	initial_run.workers = workers.slice(0, 3)
+	world.agent_slots.on_orca_snapshot([initial_run], "connected")
+	# Independent Live sessions occupy the remaining cast; only the three Orca actors belong to this camera scenario.
+	for index in range(3, world.CHARACTER_CAST.size()):
+		world.agent_slots.on_live_session({"key": "claude:camera_filler_%d" % index, "provider": "claude", "sessionId": "camera_filler_%d" % index, "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_started", "eventSequence": 1})
 	world.agent_slots.on_orca_snapshot([run], "connected")
+
 	world.registry.records["orca:edge_2"].runId = "other_run"
 	for index in range(3):
 		world.controllers[index].clear_assignment()
@@ -49,9 +58,17 @@ func _run() -> void:
 	world.agents[2].global_position = Vector2(1500, 600)
 	world.monitor_panel.show_agent("orca:edge_0")
 	await _press(KEY_G)
+	# At the east world limit, the camera places the group center beneath the side panels.
+	# Keep the camera clamped and place the visible fixture in the actual clear viewport area.
+	world.camera.force_update_scroll()
+	var clear_screen: Rect2 = world.camera_director.group_world_screen_rect()
+	var camera_inverse: Transform2D = root.get_canvas_transform().affine_inverse()
+	world.agents[0].global_position = camera_inverse * clear_screen.get_center() + Vector2(0, 48)
 	world.camera_director.update_companion_indicators()
 	_expect(world.camera_director.group_camera_indices() == [0, 1] and not world.camera_director.group_camera_fits and is_equal_approx(world.camera.zoom.x, 0.8), "Fixture did not naturally hit minimum group zoom")
-	_expect(_visible("orca:edge_1") and not _visible("orca:edge_0"), "Natural offscreen/onscreen pair was not distinguished")
+	var visible_actor0_point: Vector2 = root.get_canvas_transform() * (world.agents[0].global_position + Vector2(0, -48))
+	_expect(clear_screen.grow(-10.0).has_point(visible_actor0_point), "Onscreen fixture landed outside the unobscured viewport: clear=%s projected=%s" % [clear_screen, visible_actor0_point])
+	_expect(_visible("orca:edge_1") and not _visible("orca:edge_0"), "Natural offscreen/onscreen pair was not distinguished: camera=%s zoom=%s indicators=%s viewport=%s projected=%s,%s limits=%s clear=%s" % [world.camera.global_position, world.camera.zoom, world.camera_director.companion_indicators, root.size, root.get_canvas_transform() * world.agents[0].global_position, root.get_canvas_transform() * world.agents[1].global_position, Vector2(world.camera.limit_right, world.camera.limit_bottom), clear_screen])
 	_expect(not world.camera_director.companion_indicators.has("orca:edge_2") and not world.camera_director.companion_indicators.has("orca:edge_3"), "Other Run or unassigned worker received indicator")
 	var label: Label = world.camera_director.companion_indicators["orca:edge_1"]
 	_expect(label.text.contains(world.agents[1].behavior_profile.display_name) and label.text.contains("→"), "Indicator omitted actual character name/right direction")

@@ -37,7 +37,7 @@ func _capture(label: String, _actor = null) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual 900x600 GUI")
-	_check(image.save_png("res://../docs/task84-" + label + ".png") == OK, "capture " + label)
+	_check(image.save_png("res://../docs/images/captures/world/homes/task84-" + label + ".png") == OK, "capture " + label)
 
 func _click(position: Vector2) -> void:
 	var event := InputEventMouseButton.new()

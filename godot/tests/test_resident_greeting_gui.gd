@@ -42,7 +42,7 @@ func _capture(phase: String) -> void:
 	await _frame()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual 900x600 window and render")
-	_check(image.save_png("res://../docs/task79-" + phase + ".png") == OK, "capture " + phase)
+	_check(image.save_png("res://../docs/images/captures/activities/social/task79-" + phase + ".png") == OK, "capture " + phase)
 	print("GUI_CAPTURE ", phase, " frame=", Engine.get_process_frames(), " greeting=", world.resident_manager.resident_greeting, " position=", resident.position if is_instance_valid(resident) else Vector2.ZERO)
 
 

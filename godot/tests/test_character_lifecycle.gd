@@ -50,7 +50,7 @@ func _run() -> void:
 	_expect(world.agent_labels[0].text.contains("office") and world.agent_labels[0].text.contains("배정 규칙") and world.agent_labels[1].text.contains("문서 갱신"), "Assigned labels do not show project and task: " + world.agent_labels[0].text)
 	_expect(world.agent_labels[2].text.ends_with("자유 주민"), "Free villager label changed")
 	world.agent_slots.on_live_session(_end(a))
-	_expect(not world.live_sessions.has(a.key) and world.actor_keys[0] == "mock:0" and world.agents[0].visible, "Interrupted end did not free the character on the map")
+	_expect(not world.live_sessions.has(a.key) and world.actor_keys[0].is_empty() and world.agents[0].visible, "Interrupted end did not free the character on the map")
 	_expect(world.controllers[0].agent_activity == "idle" and world.agent_labels[0].text.ends_with("자유 주민"), "Freed character did not rest as a free villager")
 	var reopened := _session("window_a_reopened", "배정 규칙")
 	world.agent_slots.on_live_session(reopened.duplicate(true))
@@ -58,12 +58,15 @@ func _run() -> void:
 	world.agent_slots.on_bridge_connection(false)
 	_expect(world.live_sessions.get(reopened.key) == 0 and world.agent_labels[0].text.contains("연결 끊김"), "Bridge outage released instead of freezing")
 	world.agent_slots.on_bridge_connection(true)
+	for index in range(world.CHARACTER_CAST.size() - 3):
+		world.agent_slots.on_live_session(_session("filler_%d" % index, "capacity fixture"))
+	var parent_index: int = world.agent_slots.available_cast_index()
 	var workers := [
 		{"dispatchId": "lc_parent", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "lc_child", "parentDispatchId": "lc_parent", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]
 	var run := [{"id": "lifecycle_run", "workers": workers, "tasks": []}]
 	world.agent_slots.on_orca_snapshot(run, "connected")
-	_expect(world.orca_slots.get("orca:lc_parent") == 2, "Orca top-level Worker was not mapped like a main session")
+	_expect(world.orca_slots.get("orca:lc_parent") == parent_index, "Orca top-level Worker was not mapped like a main session")
 	_expect(world.resident_manager.orca_residents.has("orca:lc_child") and not world.orca_slots.has("orca:lc_child"), "Orca child with a full cast did not become a resident")
 	world.agent_slots.on_live_session(_end(b))
 	world.agent_slots.on_orca_snapshot(run, "connected")

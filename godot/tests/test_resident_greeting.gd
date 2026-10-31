@@ -34,6 +34,11 @@ func _fixture() -> void:
 	run = {"id": "run_greeting", "workers": [parent, child,
 		{"dispatchId": "ctx_greeting_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "ctx_greeting_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
+	# Occupy the current cast before testing overflow residents.
+	var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+	var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+	for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+		run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	for controller in world.controllers:
 		controller.set_process(false)
@@ -110,7 +115,7 @@ func _run() -> void:
 	if world.resident_manager.resident_greeting.get("phase") != "greet" or moving_ticks < 2 or not resident.greeting_label.text.contains("게임 연출") or world.agents[world.orca_slots[PARENT]].reaction_kind != "social_acknowledge":
 		_fail("Child did not walk near its parent and receive a safe social reply")
 		return
-	if world.agents.size() != 3 or world.registry.records[CHILD].currentActivity != "unknown" or world.registry.records[PARENT].currentActivity != "unknown":
+	if world.agents.size() != world.CHARACTER_CAST.size() or world.registry.records[CHILD].currentActivity != "unknown" or world.registry.records[PARENT].currentActivity != "unknown":
 		_fail("Greeting changed the cast or unknown worker semantics")
 		return
 	for _tick in range(20):

@@ -2,6 +2,7 @@ extends SceneTree
 
 const IDS := ["chiikawa", "hachiware", "usagi"]
 const STYLES := ["cautious", "cheerful", "energetic"]
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const ACTIONS := {"debugging": ["TrainingMonster", "hunting", "attack"], "planning": ["StudyBook", "studying", "page_turn"], "testing": ["ExamDesk", "exam", "writing"]}
 
 
@@ -43,10 +44,10 @@ func _run() -> void:
 		if root.get_texture().get_image().save_png("/private/tmp/chiikawa-study-exam-trio.png") != OK:
 			_fail("Initial trio screenshot could not be saved")
 			return
-	var visible_widths := []
+	var visible_heights := []
 	for actor in world.agents.slice(0, 3):
 		var idle_frame: Texture2D = actor.sprite.sprite_frames.get_frame_texture("idle_S", 0)
-		visible_widths.append(float(idle_frame.get_image().get_used_rect().size.x) * actor.sprite.scale.x)
+		visible_heights.append(float(FrameGeometry.body_height(idle_frame.get_image())) * actor.sprite.scale.y)
 	# The Chiikawa front is the standing pose of its registered runtime walk build (v2 art since 2026-10-25).
 	var registered: SpriteFrames = world.CHARACTER_CAST[0].walk
 	if not registered.has_animation("idle_S"):
@@ -54,11 +55,18 @@ func _run() -> void:
 		return
 	var front_image: Image = registered.get_frame_texture("idle_S", 0).get_image()
 	var active_front: Image = world.agents[0].sprite.sprite_frames.get_frame_texture("idle_S", 0).get_image()
-	if front_image.get_size() != Vector2i(128, 128) or front_image.get_data() != active_front.get_data():
+	if front_image.get_size() != Vector2i(128, 128) or active_front.get_size() != Vector2i(160, 160):
 		_fail("Chiikawa front differs from its registered runtime walk")
 		return
-	if visible_widths.max() / visible_widths.min() > 1.12:
-		_fail("Character body width mismatch: " + str(visible_widths))
+	for y in range(128):
+		for x in range(128):
+			var expected_pixel := front_image.get_pixel(x, y)
+			var actual_pixel := active_front.get_pixel(x + 16, y + 16)
+			if expected_pixel.a > 0.5 and not expected_pixel.is_equal_approx(actual_pixel):
+				_fail("Runtime padding changed opaque front pixels")
+				return
+	if visible_heights.max() / visible_heights.min() > 1.03:
+		_fail("Character body height mismatch: " + str(visible_heights))
 		return
 	var capture_only := OS.get_environment("CHI_ACTION_CAPTURE_ONLY")
 	for activity in ACTIONS:
@@ -137,7 +145,8 @@ func _run() -> void:
 				return
 			if not (activity == "testing" and index == 0):
 				var active_stage: String = "actions/" + STYLES[index] + "_" + ACTIONS[activity][1] + "_" + actor.last_action_marker
-				if actor.action_motion.current_animation != active_stage:
+				var signature: bool = actor.UNIQUE_POSES.has(actor.unique_action) and actor.unique_action_remaining > 0.0
+				if actor.action_motion.current_animation != active_stage and not signature:
 					_fail("Motion lost prop timing: " + IDS[index] + " " + activity + " " + actor.action_motion.current_animation)
 					return
 		if activity == "debugging":

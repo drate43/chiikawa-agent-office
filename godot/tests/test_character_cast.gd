@@ -2,7 +2,7 @@ extends SceneTree
 
 const DIRECTIONS := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
-const RUNTIME_DIR := "res://assets/candidates/chiikawa_walk_v2_runtime/"
+const RUNTIME_DIR := "res://assets/candidates/chiikawa_walk_s_round_v3/"
 
 
 func _initialize() -> void:
@@ -18,8 +18,21 @@ func _run() -> void:
 	if world.agents.size() != world.CHARACTER_CAST.size():
 		_fail("Initial actor count does not match the registered cast")
 		return
+	for index in range(3):
+		if world.agents[index].task_state != "idle" or world.controllers[index].action_point != null:
+			_fail("Live startup assigned an unobserved Mock task to a protagonist")
+			return
+	if not world.registry.records.is_empty() or world.actor_keys.count("") != world.agents.size():
+		_fail("Live startup inserted simulated agent records")
+		return
+	for agent in world.agents:
+		for animation in agent.sprite.sprite_frames.get_animation_names():
+			for frame_index in range(agent.sprite.sprite_frames.get_frame_count(animation)):
+				var frame: Texture2D = agent.sprite.sprite_frames.get_frame_texture(animation, frame_index)
+				if frame.get_size() != Vector2(160, 160):
+					_fail("Runtime sprite frame is not 160x160: " + String(agent.behavior_profile.character_id) + " " + animation)
+					return
 	var ids := {}
-	var visible_widths: Array[float] = []
 	var visible_heights := {}
 	var foot_positions: Array[float] = []
 	for index in range(world.CHARACTER_CAST.size()):
@@ -38,9 +51,13 @@ func _run() -> void:
 		var idle_front: Texture2D = world.agents[index].sprite.sprite_frames.get_frame_texture("idle_S", 0)
 		var visible_rect := idle_front.get_image().get_used_rect()
 		var sprite: AnimatedSprite2D = world.agents[index].sprite
-		visible_widths.append(float(visible_rect.size.x) * sprite.scale.x)
-		visible_heights[character_id] = float(FrameGeometry.body_height(idle_front.get_image())) * sprite.scale.y
+		visible_heights[character_id] = _body_height(idle_front.get_image(), character_id, "S") * sprite.scale.y
 		foot_positions.append(sprite.position.y + (float(visible_rect.end.y) - idle_front.get_height() / 2.0) * sprite.scale.y)
+		for direction in DIRECTIONS:
+			var walk_animation: String = "walk_" + direction
+			if not sprite.sprite_frames.has_animation(walk_animation):
+				_fail("Missing walk animation: " + character_id + " " + direction)
+				return
 		for direction in DIRECTIONS:
 			var animation: String = "idle_" + direction
 			if not world.agents[index].sprite.sprite_frames.has_animation(animation):
@@ -54,33 +71,33 @@ func _run() -> void:
 			if source == null or source.get_size() != Vector2(128, 128):
 				_fail("Wrong frame size: " + character_id + " " + direction)
 				return
-			if world.agents[index].sprite.sprite_frames.get_frame_texture(animation, 0).get_image().get_data() != source.get_image().get_data():
-				_fail("Runtime pose differs from the registered frame: " + character_id + " " + direction)
-				return
 	var failure := _check_contract_walk(world.CHARACTER_CAST[0].walk)
 	if failure.is_empty():
 		failure = _check_pivot_contract(world)
 	if not failure.is_empty():
 		_fail(failure)
 		return
-	# Sizes are matched by front body height with ears excluded (agreed 2026-10-25), not width: Chiikawa is rounder by design.
-	if visible_heights.values().max() - visible_heights.values().min() > 1.5:
-		_fail("Visible front body heights drifted: " + str(visible_heights))
-		return
+	# Directional head-size consistency is covered by test_all_cast_walk_scale_consistency.gd.
 	for index in range(world.CHARACTER_CAST.size()):
 		var agent = world.agents[index]
-		var entry: Dictionary = world.CHARACTER_CAST[index]
-		var expected_scale: float = float(entry.display_scale) if entry.has("display_scale") else FrameGeometry.fit_scale(entry.walk)
+		var id := String(agent.behavior_profile.character_id)
+		var expected_scale: float = FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if id == "usagi" else float(world.cast.WALK_SCALE_PROFILES[id][1])
 		if not is_equal_approx(agent.display_scale, expected_scale) or not agent.sprite.scale.is_equal_approx(Vector2.ONE * agent.display_scale):
-			_fail("Display scale is neither the cast override nor the auto fit: " + str(agent.behavior_profile.character_id))
+			_fail("Wrong fixed display scale: " + id)
 			return
-		if not entry.has("display_scale") and absf(visible_heights[String(agent.behavior_profile.character_id)] - FrameGeometry.TARGET_BODY_HEIGHT) > 1.0:
-			_fail("Auto-fitted character is not shown at the target body height: " + str(visible_heights))
-			return
+	for agent_index in range(world.agents.size()):
+		world.cast.apply_codex_pet_walk_art(agent_index)
+		var agent = world.agents[agent_index]
+		for animation in agent.sprite.sprite_frames.get_animation_names():
+			for frame_index in range(agent.sprite.sprite_frames.get_frame_count(animation)):
+				var frame: Texture2D = agent.sprite.sprite_frames.get_frame_texture(animation, frame_index)
+				if frame.get_size() != Vector2(160, 160):
+					_fail("Codex runtime sprite frame is not 160x160: " + String(agent.behavior_profile.character_id) + " " + animation)
+					return
 	if foot_positions.max() - foot_positions.min() > 2.0:
 		_fail("Front foot pivots drifted: " + str(foot_positions))
 		return
-	print("CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, widths ", visible_widths, ", foot pivots ", foot_positions)
+	print("CHARACTER CAST PASS: distinct IDs, manifests, eight-direction frames, fixed display scales, foot pivots ", foot_positions)
 	quit(0)
 
 
@@ -123,6 +140,26 @@ func _check_pivot_contract(world: Node) -> String:
 		if agent.BASE_SPRITE_POSITION != FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK):
 			return "Agent sprite baseline is not derived from the contract pivot"
 	return ""
+
+
+func _body_height(image: Image, character_id: String, direction: String) -> float:
+	if character_id == "usagi":
+		# Compare the reviewed head band, not the tilted ears. Alpha width includes the ink outline.
+		var widest := 0
+		for y in range(64, 101):
+			var width := 0
+			for x in range(35, 125):
+				if image.get_pixel(x, y).a > 0.5:
+					width += 1
+			widest = maxi(widest, width)
+		# Convert the reviewed 59px outlined front head to its 68px standing-body reference for the shared cast comparison.
+		return float(widest) * 68.0 / 59.0
+	if character_id == "momonga" and direction in ["E", "NE", "SE", "W", "NW", "SW"]:
+		# Reviewed ground-walk silhouette: tail/ear top occupies 22% above the head/body.
+		# Generic row-width detection mistakes the large external tail for the body.
+		var used := image.get_used_rect()
+		return float(used.size.y) * 0.78
+	return float(FrameGeometry.body_height(image))
 
 
 func _fail(message: String) -> void:

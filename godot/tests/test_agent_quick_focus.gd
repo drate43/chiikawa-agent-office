@@ -21,12 +21,12 @@ func _run() -> void:
 	mode.select(0)
 	mode.item_selected.emit(0)
 	var workers := []
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		workers.append({"dispatchId": "ctx_focus_%d" % index, "taskId": "task_focus_%d" % index,
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "run_focus", "derivedStatus": "running", "tasks": [], "workers": workers}
-	for index in range(4):
+	for index in range(world.CHARACTER_CAST.size() + 1):
 		run.tasks.append({"id": "task_focus_%d" % index, "title": "Focus task %d" % index, "status": "in_progress"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.input_router.select_agent(0)
@@ -105,7 +105,7 @@ func _run() -> void:
 	if not is_equal_approx(world.camera.zoom.x, 1.0):
 		_fail("Zoom reset stopped working")
 		return
-	var overflow_key := "orca:ctx_focus_3"
+	var overflow_key := "orca:ctx_focus_8"
 	row = world.monitor_panel.live_list.list_keys.find(overflow_key)
 	var before_overflow: Vector2 = world.camera.global_position
 	_click_row(list, row)
@@ -113,7 +113,7 @@ func _run() -> void:
 	if world.monitor_panel.selected_key != overflow_key or world.selected_agent != 1 or world.camera.global_position.distance_to(before_overflow) > 1.0:
 		_fail("Unassigned Worker was falsely mapped to a character")
 		return
-	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_focus_3\nTask: task_focus_3\nRun: run_focus") == -1:
+	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_focus_8\nTask: task_focus_8\nRun: run_focus") == -1:
 		_fail("Unassigned Worker detail is wrong")
 		return
 	row = world.monitor_panel.live_list.list_keys.find(key)
@@ -125,7 +125,7 @@ func _run() -> void:
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	world.agent_slots.release_orca_slot(key)
 	world.overview.refresh_monitor()
-	if world.actor_keys[1] != "mock:1" or world.monitor_panel.selected_key != key or world.camera_director.follow_selected:
+	if world.actor_keys[1] != "" or world.monitor_panel.selected_key != key or world.camera_director.follow_selected:
 		_fail("Completed Worker remained mapped or selection changed to Mock")
 		return
 	if world.monitor_panel.detail_view.detail.text.find("Worker: ctx_focus_1\nTask: task_focus_1\nRun: run_focus") == -1:

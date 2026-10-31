@@ -30,13 +30,22 @@ func _run() -> void:
 			return
 		actor.route_index = maxi(0, actor.route.size() - 1)
 		actor.global_position = controller.action_point.action_position
-	await physics_frame
-	await create_timer(0.45).timeout
+		actor._arrive()
+	var observed_actions := {}
+	for _sample in range(90):
+		await physics_frame
+		for index in range(3):
+			var controller = world.controllers[index]
+			var sprite: AnimatedSprite2D = world.agents[index].sprite
+			if controller.current_action_type == "grass_pull" and controller.current_animation == EXPECTED[index] and sprite.animation == EXPECTED[index]:
+				observed_actions[index] = true
+		if observed_actions.size() == 3:
+			break
 	for index in range(3):
 		var actor = world.agents[index]
 		var controller = world.controllers[index]
 		var sprite: AnimatedSprite2D = actor.get_node("Sprite")
-		if controller.current_action_type != "grass_pull" or controller.current_animation != EXPECTED[index] or sprite.animation != EXPECTED[index]:
+		if not observed_actions.has(index):
 			_fail("Wrong coding action: " + IDS[index] + " / " + String(sprite.animation))
 			return
 		if (controller.action_point.visual_offset != Vector2.ZERO) != (index == 1):
@@ -50,7 +59,7 @@ func _run() -> void:
 			return
 		for frame in range(FRAME_COUNTS[index]):
 			var image: Image = sprite.sprite_frames.get_frame_texture(EXPECTED[index], frame).get_image()
-			if image.get_size() != Vector2i(128, 128) or image.get_pixel(0, 0).a > 0.0 or image.get_used_rect().end.y != 114 and index > 0:
+			if image.get_size() != Vector2i(160, 160) or image.get_pixel(0, 0).a > 0.0 or image.get_used_rect().end.y != 130 and index > 0:
 				_fail("Frame size, alpha or feet baseline: " + IDS[index])
 				return
 	if DisplayServer.get_name() != "headless":
@@ -76,6 +85,7 @@ func _run() -> void:
 			return
 		actor.route_index = maxi(0, actor.route.size() - 1)
 		actor.global_position = controller.action_point.action_position
+		actor._arrive()
 	await physics_frame
 	await create_timer(0.32).timeout
 	for index in range(3):
@@ -94,6 +104,7 @@ func _run() -> void:
 				return
 			actor.route_index = maxi(0, actor.route.size() - 1)
 			actor.global_position = controller.action_point.action_position
+			actor._arrive()
 		await physics_frame
 		await create_timer(0.32).timeout
 		for index in range(3):

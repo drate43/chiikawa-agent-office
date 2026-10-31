@@ -14,13 +14,17 @@ func _run() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var world = main.get_node("World")
+	world.guest_visitors.allow_legacy_guest_demo = true
+	world.guest_visitors.setup_rest_guest()
+	world.guest_visitors.allow_legacy_guest_demo = true
+	world.guest_visitors.setup_rest_guest()
 	world.live_bridge.set_process(false)
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
 	mode.select(1)
 	mode.item_selected.emit(1)
 	for _frame in range(6):
 		await physics_frame
-	_check(world.WORLD_SIZE == Vector2i(2560, 960), "existing map dimensions")
+	_check(world.WORLD_SIZE == Vector2i(2048, 1152), "existing map dimensions")
 	_check(world.guest_visitors.momonga_guest == null and world.get_node_or_null("MomongaGuest") == null, "ordinary startup has no Momonga")
 	_check(not ResourceLoader.has_cached(CANDIDATE), "ordinary runtime has not loaded candidate resource")
 	_check(main.find_child("MomongaGuestDemo", true, false) != null, "debug demo button")
@@ -66,9 +70,9 @@ func _run() -> void:
 	_check(world.guest_visitors.momonga_demo_elapsed > bob_start and absf(sprite.position.y + 50.0) <= 0.35 and guest.position == anchor, "actual process advances bob at fixed anchor")
 	world.guest_visitors.start_momonga_guest_demo()
 	_check(world.guest_visitors.momonga_guest == guest and world.find_children("MomongaGuest", "Node2D", false, false).size() == 1, "repeated start keeps singleton")
-	_check(world.agents.size() == 3 and world.controllers.size() == 3 and world.CHARACTER_CAST.size() == 3 and world.actor_keys.size() == 3, "three cast slots unchanged")
+	_check(world.agents.size() == 8 and world.controllers.size() == 8 and world.CHARACTER_CAST.size() == 8 and world.actor_keys.size() == 8, "eight cast slots unchanged")
 	_check(world.interactions["rest"].size() == int(world.ZONE_INFO["rest"].interactionSlots), "rest reservations unchanged")
-	_check(world.registry.records.keys() == record_keys and world.registry.histories.size() == 3 and world.agent_slots.live_records.is_empty() and world.live_sessions.is_empty() and world.agent_slots.orca_workers.is_empty() and world.orca_slots.is_empty() and world.resident_manager.orca_residents.is_empty(), "no new bridge/Worker/monitor records")
+	_check(world.registry.records.keys() == record_keys and world.registry.histories.size() == 8 and world.agent_slots.live_records.is_empty() and world.live_sessions.is_empty() and world.agent_slots.orca_workers.is_empty() and world.orca_slots.is_empty() and world.resident_manager.orca_residents.is_empty(), "no new bridge/Worker/monitor records")
 	await _capture(world, "visible")
 	var old_guest: WeakRef = weakref(guest)
 	var escape := InputEventKey.new()
@@ -88,14 +92,14 @@ func _run() -> void:
 	main.free()
 	_check(teardown_guest.get_ref() == null, "scene teardown removes visitor")
 	_check(FileAccess.get_sha256(CANDIDATE) == HASH, "source hash unchanged after tests")
-	print("MOMONGA GUEST %s: 900x600; startup isolation, exact pixels, fixed anchor, 0.35px bob, three cast slots, Kurimanju coexistence, no Worker records, singleton, Escape/repeated exit/teardown" % ("PASS" if failures == 0 else "FAIL"))
+	print("MOMONGA GUEST %s: 900x600; startup isolation, exact pixels, fixed anchor, 0.35px bob, eight cast slots, Kurimanju coexistence, no Worker records, singleton, Escape/repeated exit/teardown" % ("PASS" if failures == 0 else "FAIL"))
 	quit(1 if failures else 0)
 
 
 func _capture(world: Node, phase: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	world.status_label.text = "개발용 방문 데모 · Mock 세 친구 + 쿠리만쥬 + 모몽가\n미승인 정면 후보 · %s · Live 세션 없음" % phase
+	world.status_label.text = "개발용 방문 데모 · Mock 캐스트 8명 + 쿠리만쥬 + 모몽가\n미승인 정면 후보 · %s · Live 세션 없음" % phase
 	for _frame in range(3):
 		await process_frame
 	await RenderingServer.frame_post_draw

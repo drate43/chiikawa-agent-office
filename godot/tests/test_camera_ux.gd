@@ -15,15 +15,42 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for frame in range(12):
 		await process_frame
+	world.set_process(false)
 	var failures: Array[String] = []
 	var world_point := Vector2(690, 390)
 	var controls_point: Vector2 = world.control_panel.controls_host.global_position + Vector2(140, 280)
+	world.camera.zoom = Vector2.ONE
+	world.camera_director.follow_selected = true
+	var drag_start: Vector2 = world.camera.position
+	await _left(world_point, true)
+	if not world.camera_director.follow_selected or world.camera.position != drag_start:
+		failures.append("Left press moved camera or cancelled Follow before drag")
+	await _motion(world_point + Vector2(32, 18), Vector2(32, 18), MOUSE_BUTTON_MASK_LEFT)
+	await _left(world_point + Vector2(32, 18), false)
+	if world.camera.position.distance_to(drag_start) < 20.0 or world.camera_director.follow_selected:
+		failures.append("Left drag did not pan camera and release Follow")
+	var click_start: Vector2 = world.camera.position
+	await _left(world_point, true)
+	await _left(world_point, false)
+	if world.camera.position.distance_to(click_start) > 0.1:
+		failures.append("Left click panned camera")
+	var panel_start: Vector2 = world.camera.position
+	await _left(controls_point, true)
+	await _motion(controls_point + Vector2(35, 20), Vector2(35, 20), MOUSE_BUTTON_MASK_LEFT)
+	await _left(controls_point + Vector2(35, 20), false)
+	if world.camera.position.distance_to(panel_start) > 0.1:
+		failures.append("Panel left drag also panned camera")
 	var initial_zoom: float = world.camera.zoom.x
 	await _wheel(world_point, MOUSE_BUTTON_WHEEL_UP)
 	var world_zoom: float = world.camera.zoom.x
 	print("CAMERA UX world wheel: %.3f -> %.3f" % [initial_zoom, world_zoom])
 	if world_zoom <= initial_zoom:
 		failures.append("World wheel did not zoom camera")
+	for index in range(20):
+		await _wheel(world_point, MOUSE_BUTTON_WHEEL_DOWN)
+	var fit_width_zoom: float = root.size.x / float(world.world_size.x)
+	if not is_equal_approx(world.camera.zoom.x, fit_width_zoom):
+		failures.append("World wheel did not fit the map width")
 	world.camera.zoom = Vector2.ONE
 	await _wheel(controls_point, MOUSE_BUTTON_WHEEL_DOWN)
 	print("CAMERA UX controls wheel: camera=%.3f" % world.camera.zoom.x)
@@ -54,6 +81,14 @@ func _run() -> void:
 		failures.append("Key 0 did not reset zoom")
 	if not world.camera_director.follow_selected or world.camera.position.distance_to(position_before) > 0.1:
 		failures.append("Key 0 changed Follow or camera position")
+	var fit := InputEventKey.new()
+	fit.keycode = KEY_F
+	fit.pressed = true
+	root.push_input(fit, true)
+	await process_frame
+	var visible_size: Vector2 = Vector2(root.size) / world.camera.zoom
+	if world.camera_director.follow_selected or world.camera.position.distance_to(Vector2(world.world_size) / 2.0) > 0.1 or visible_size.x < world.world_size.x or visible_size.y < world.world_size.y:
+		failures.append("Key F did not frame the full map")
 	if DisplayServer.get_name() != "headless":
 		var screenshot := "/private/tmp/chiikawa-camera-ux-verified.png"
 		if root.get_texture().get_image().save_png(screenshot) != OK:
@@ -73,5 +108,23 @@ func _wheel(point: Vector2, button: MouseButton) -> void:
 	event.position = point
 	event.button_index = button
 	event.pressed = true
+	root.push_input(event, true)
+	await process_frame
+
+
+func _left(point: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	root.push_input(event, true)
+	await process_frame
+
+
+func _motion(point: Vector2, relative: Vector2, mask: int) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = point
+	event.relative = relative
+	event.button_mask = mask
 	root.push_input(event, true)
 	await process_frame

@@ -31,7 +31,7 @@ func _capture(label: String, actor) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual GUI dimensions")
-	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/task70-" + label + ".png")) == OK, "GUI capture " + label)
+	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/world/riverside/task70-" + label + ".png")) == OK, "GUI capture " + label)
 
 
 func _trip(key: String, actor, prefix: String) -> void:
@@ -69,12 +69,16 @@ func _run() -> void:
 	if gui:
 		DisplayServer.window_set_size(root.size)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
 	world = main.get_node("World")
+	world.map_settings_path = "user://riverside_map_%d.cfg" % OS.get_process_id()
+	root.add_child(main)
 	world.live_bridge.set_process(false)
 	for frame in range(8):
 		await physics_frame
 	world.set_process(false)
+	# This fixture manually drives water visits while the world's social timer is paused.
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 9999.0
 	world.riverside.set_process(true)
 	world.riverside.cooldown = 9999.0
 	world.day_night.set_phase(0.5)
@@ -103,10 +107,15 @@ func _run() -> void:
 	# Initial Fixture placement only. All visit and return movement uses real physics.
 	actor.position = world.ZONES.rest + Vector2(-100, 20)
 	var progress: Dictionary = world.registry.records["codex:river"].taskProgress.duplicate(true)
-	_check(world.agents.size() == 3 and world.STATE_ZONES.idle == "rest" and world.WORLD_SIZE == Vector2i(2560, 960), "cast, activity mapping, bounds preserved")
-	_check(world.camera.limit_right == 2560 and world.minimap.map_rect().has_point(world.minimap.world_to_map(world.ZONES.riverside)), "camera/minimap include water")
-	var road: PackedVector2Array = world.paths[14]
-	_check(road[0] == world.ZONES.east_trail and road[-1] == world.ZONES.riverside, "connected visible path")
+	_check(world.agents.size() == world.CHARACTER_CAST.size() and world.STATE_ZONES.idle == "rest" and world.WORLD_SIZE == Vector2i(2048, 1152), "cast, activity mapping, bounds preserved")
+	_check(world.camera.limit_right == 2048 and world.minimap.map_rect().has_point(world.minimap.world_to_map(world.ZONES.riverside)), "camera/minimap include water")
+	var road_index := -1
+	for index in range(world.LINKS.size()):
+		if world.LINKS[index][0] == "east_trail" and world.LINKS[index][1] == "riverside":
+			road_index = index
+	_check(road_index >= 0, "riverside link exists")
+	var road: PackedVector2Array = world.paths[road_index]
+	_check(road[0] == world.ZONE_INFO.east_trail.roadEntry and road[-1] == world.ZONE_INFO.riverside.roadEntry, "connected visible path")
 	for i in range(road.size() - 1):
 		for obstacle in world.blocking_props:
 			_check(Geometry2D.get_closest_point_to_segment(obstacle, road[i], road[i + 1]).distance_to(obstacle) >= 64.0, "path obstacle clearance")
@@ -156,6 +165,8 @@ func _run() -> void:
 	var child := {"dispatchId": "river-child", "parentDispatchId": "river-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	var run := {"id": "river-run", "workers": [{"dispatchId": "river-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child,
 		{"dispatchId": "river-main-extra", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}]}
+	for index in range(5):
+		run.workers.insert(1, {"dispatchId": "river-fill-%d" % index, "activity": "unknown", "workerState": "ready", "outcome": "in_progress"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:river-child"
 	var resident = world.resident_manager.orca_residents[key]
@@ -188,6 +199,9 @@ func _run() -> void:
 	_check(world.riverside.visit.is_empty(), "terminal releases before departure")
 	run.workers.pop_back()
 	world.agent_slots.release_orca_slot("orca:river-main-extra")
+	for index in range(5):
+		run.workers.remove_at(1)
+		world.agent_slots.release_orca_slot("orca:river-fill-%d" % index)
 	# Automatic selection and two eligible main actors share the same reservation.
 	world.agent_slots.on_live_session(_session(sequence))
 	var other := _session(1)

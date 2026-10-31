@@ -54,7 +54,19 @@ func _run() -> void:
 			actor.global_position = world.controllers[index].action_point.action_position
 			actor._arrive()
 		await create_timer(0.35).timeout
-		world._process(3.0)
+		for _frame in range(180):
+			await physics_frame
+			if keys.all(func(key: String) -> bool: return world.agent_slots.reward_return_targets.has(key)):
+				break
+		for key in keys:
+			if not world.agent_slots.reward_return_targets.has(key):
+				_fail("Completed Worker did not start its return in cycle %d" % cycle)
+				return
+			var index: int = world.orca_slots[key]
+			var actor = world.agents[index]
+			actor.global_position = world.agent_slots.reward_return_targets[key]
+			actor._arrive()
+		world._process(0.1)
 		if not world.orca_slots.is_empty() or not world.camera_director.group_camera_run_id.is_empty() or not world.camera_director.companion_indicators.is_empty():
 			_fail("Completed slots or group remained in cycle %d" % cycle)
 			return

@@ -19,6 +19,12 @@ func _run() -> void:
 		problem = await _check_clips()
 	if problem.is_empty():
 		problem = await _check_activity_clips()
+	if problem.is_empty():
+		problem = await _check_field_work_selection()
+	if problem.is_empty():
+		problem = _check_gathering_effect()
+	if problem.is_empty():
+		problem = _check_clip_provenance()
 	ActionClips.set_roots(["res://assets/generated/", "res://assets/candidates/"])
 	if problem.is_empty():
 		print("ACTION CLIPS PASS")
@@ -26,6 +32,76 @@ func _run() -> void:
 	else:
 		push_error("ACTION CLIPS FAIL: " + problem)
 		quit(1)
+
+
+func _check_gathering_effect() -> String:
+	var actor := _spawn([])
+	var point := Node2D.new()
+	var script := GDScript.new()
+	script.source_code = FAKE_POINT
+	script.reload()
+	point.set_script(script)
+	actor.add_child(point)
+	point.position = Vector2(50, 0)
+	actor.bind_action_point(point, "gathering")
+	var positions: Array[Vector2] = []
+	for index in range(4):
+		actor.action_clock = (float(index) + 0.5) * 0.6
+		var pose: Dictionary = actor.gathering_effect_pose()
+		if pose.get("stage", "") != ["reach", "pick", "inspect", "deposit"][index]:
+			return "Gathering stage did not advance"
+		positions.append(pose.position)
+	for index in range(1, positions.size()):
+		if positions[index].distance_to(positions[index - 1]) < 2.0:
+			return "Gathering berry did not move between stages"
+	actor.bind_action_point(null)
+	if not actor.gathering_effect_pose().is_empty():
+		return "Gathering effect persisted after leaving the action point"
+	actor.behavior_profile = load("res://scripts/character_behavior_profile.gd").new()
+	actor.behavior_profile.character_id = "hachiware"
+	actor.bind_action_point(point, "exam")
+	actor.sprite.sprite_frames.add_animation("two_pose_fixture")
+	var texture: Texture2D = actor.sprite.sprite_frames.get_frame_texture("idle_S", 0)
+	actor.sprite.sprite_frames.add_frame("two_pose_fixture", texture)
+	actor.sprite.sprite_frames.add_frame("two_pose_fixture", texture)
+	var exam_positions: Array[Vector2] = []
+	for phase in [0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0]:
+		exam_positions.append(actor.two_pose_action_motion("two_pose_fixture", phase).position)
+	if exam_positions[0] != Vector2.ZERO or exam_positions[1] == exam_positions[2] or exam_positions[3] != Vector2.ZERO:
+		return "Two-pose exam motion did not advance through writing and return"
+	actor.behavior_profile.character_id = "usagi"
+	actor.bind_action_point(point, "hunting")
+	if actor.two_pose_action_motion("two_pose_fixture", 2.0 / 3.0).position.x <= 0.0:
+		return "Hunting thrust did not move toward the target"
+	actor.behavior_profile.character_id = "kurimanju"
+	var startled: Dictionary = actor.two_pose_reaction_motion("clip_codex_surprised_S", "startled", 0.45)
+	var recovered: Dictionary = actor.two_pose_reaction_motion("clip_codex_surprised_S", "startled", 0.9)
+	if startled.position.y < 2.0 or recovered.position.length() > 0.01:
+		return "Two-pose failure reaction did not recoil and recover"
+	var idle_a: Dictionary = actor.two_pose_reaction_motion("clip_codex_idle_S", "idle", 0.6)
+	var idle_b: Dictionary = actor.two_pose_reaction_motion("clip_codex_idle_S", "idle", 1.8)
+	if idle_a.position.distance_to(idle_b.position) < 1.0:
+		return "Two-pose idle did not breathe"
+	actor.behavior_profile.character_id = "hachiware"
+	if actor.two_pose_reaction_motion("clip_waiting_S", "approval_wait", 0.6).is_empty() or actor.two_pose_reaction_motion("clip_celebrating_S", "test_passed", 0.45).position.y >= -3.0:
+		return "Two-pose waiting or celebration motion was missing"
+	actor.behavior_profile.character_id = "kurimanju"
+	actor.bind_action_point(null)
+	actor.sprite.sprite_frames.add_animation("clip_codex_surprised_S")
+	actor.sprite.sprite_frames.add_frame("clip_codex_surprised_S", texture)
+	actor.reaction_kind = "startled"
+	actor.reaction_clip = "clip_codex_surprised_S"
+	actor.action_clock = 0.0
+	actor._physics_process(0.45)
+	if actor.sprite.position.distance_to(actor._base_sprite_position()) < 2.0 or absf(actor.sprite.rotation) < 0.04:
+		return "Failure reaction did not move the visible sprite"
+	actor.clear_reaction()
+	actor.assign_task("coding", PackedVector2Array())
+	actor._physics_process(0.0)
+	if actor.sprite.position.distance_to(actor._base_sprite_position()) > 0.01 or absf(actor.sprite.rotation) > 0.001:
+		return "Reaction motion persisted after the reaction ended"
+	actor.queue_free()
+	return ""
 
 
 func _check_catalog_copy() -> String:
@@ -47,6 +123,20 @@ func _check_catalog_copy() -> String:
 	for action in BehaviorController.ACTIVITY_ACTIONS.values():
 		if not behaviors.has(ActionClips.ACTION_TYPE_BEHAVIOR.get(action, action)):
 			return "BehaviorController action has no catalog behavior: " + action
+	return ""
+
+
+func _check_clip_provenance() -> String:
+	ActionClips.set_roots(["res://assets/candidates/"])
+	var rakko = ActionClips.new("rakko")
+	var animation: String = rakko.animation_for("grass_pull", "S", "rakko_v1_field_work")
+	if animation.is_empty():
+		return "Rakko field work clip missing"
+	var provenance: Dictionary = rakko.clip_provenance(animation)
+	if provenance.canon_status != "invented" or provenance.approval_status != "미확인":
+		return "Playing Rakko clip inherited the behavior's verified status or candidate was approved"
+	if rakko.clip_provenance("clip_fake_S").canon_status != "미확인":
+		return "An unregistered clip gained a canon status"
 	return ""
 
 
@@ -184,4 +274,37 @@ func _check_activity_clips() -> String:
 		return "unknown did not play the idle clip: " + str(present.sprite.animation)
 	if String(absent.sprite.animation).begins_with("clip_") or absent.sprite.animation != "idle_S":
 		return "unknown without a clip changed: " + str(absent.sprite.animation)
+	return ""
+
+
+func _check_field_work_selection() -> String:
+	ActionClips.set_roots(["res://assets/generated/", "res://assets/candidates/"])
+	var profile_script = load("res://scripts/character_behavior_profile.gd")
+	for character in ["chiikawa", "hachiware", "usagi", "shisa", "momonga", "kani", "rakko", "kurimanju"]:
+		var actor: CharacterBody2D = load("res://scenes/mock_agent.tscn").instantiate()
+		actor.action_manifest = null
+		actor.behavior_profile = profile_script.new()
+		actor.behavior_profile.character_id = character
+		root.add_child(actor)
+		var point := Node2D.new()
+		var script := GDScript.new()
+		script.source_code = FAKE_POINT
+		script.reload()
+		point.set_script(script)
+		actor.add_child(point)
+		var images := []
+		for activity in ["coding", "researching"]:
+			var action: String = BehaviorController.ACTIVITY_ACTIONS[activity]
+			actor.task_state = activity
+			actor.facing = "S"
+			actor.bind_action_point(point, action)
+			await physics_frame
+			await physics_frame
+			var expected: String = actor.action_animation_for(action, "S")
+			if expected.is_empty() or actor.sprite.animation != expected or not actor.sprite.is_playing():
+				return "%s %s did not play its selected clip: %s" % [character, activity, actor.sprite.animation]
+			images.append(actor.sprite.sprite_frames.get_frame_texture(expected, 0).get_image().get_data())
+		if images[0] == images[1]:
+			return "%s grass-pull and gathering still use the same frame" % character
+		actor.queue_free()
 	return ""

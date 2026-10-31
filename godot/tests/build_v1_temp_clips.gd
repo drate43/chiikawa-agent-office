@@ -1,6 +1,6 @@
 extends SceneTree
 # Converts the earlier v1 project's action clips into contract action clips (TEMPORARY art, local PoC only).
-# godot --headless --path godot --script res://tests/build_v1_temp_clips.gd -- <agent-office-next dir> [preview dir] [clip|char]
+# godot --headless --path godot --script res://tests/build_v1_temp_clips.gd -- <agent-office-next dir> [preview dir] [clip|char] [missing]
 # Output: res://assets/candidates/<character_id>_action_clips/{index.json, <behavior>/action.json + sheet.png}.
 # Each frame is cropped with the v1 rect, scaled and placed so the v1 foot anchor lands on the contract pivot.
 # Scale: scale_mode "char" = one factor per character (median of the clip factors), "clip" = one per clip.
@@ -22,7 +22,9 @@ const CAST := {
 		"waiting": {"clip": "look-around", "proxy": true},
 		"surprised": {"clip": "signature-reaction", "pick": [1, 2], "proxy": true},
 		"disappointed": {"clip": "signature-reaction", "pick": [0, 1], "proxy": true},
-		"hunting": {"clip": "look-around", "pick": [2, 3], "proxy": true}}},
+		"hunting": {"clip": "look-around", "pick": [2, 3], "proxy": true},
+		"chiikawa_unique_02": {"clip": "signature-reaction", "pick": [0, 1], "proxy": true},
+		"chiikawa_unique_03": {"clip": "signature-reaction", "pick": [1, 2, 3], "proxy": true}}},
 	"hachiware": {"v1": "hachi", "walk": "res://assets/candidates/hachiware_actions_v2/walk_placeholder.res", "clips": {
 		"grass_pull": "field-work", "studying": "study", "eating": "ramen", "resting": "guitar", "receive_reward": "grass-inspection",
 		"idle": {"clip": "signature-reaction", "pick": [0], "proxy": true},
@@ -32,7 +34,9 @@ const CAST := {
 		"celebrating": {"clip": "signature-reaction", "pick": [1, 2, 3], "proxy": true},
 		"surprised": {"clip": "signature-reaction", "pick": [1, 2], "proxy": true},
 		"disappointed": {"clip": "signature-reaction", "pick": [0, 4], "proxy": true},
-		"hunting": {"clip": "look-around", "pick": [2, 3], "proxy": true}}},
+		"hunting": {"clip": "look-around", "pick": [2, 3], "proxy": true},
+		"hachiware_unique_02": {"clip": "signature-reaction", "pick": [0, 1, 2], "proxy": true},
+		"hachiware_unique_03": {"clip": "signature-reaction", "pick": [1, 2, 3], "proxy": true}}},
 	"usagi": {"v1": "usagi", "walk": "res://assets/candidates/usagi_walk_runtime/walk.res", "clips": {
 		"grass_pull": "field-work", "eating": "ramen", "receive_reward": "grass-inspection", "celebrating": "signature-reaction", "resting": "rice-ball",
 		"hunting": {"clip": "pole", "pick": [1, 2], "proxy": true},
@@ -42,7 +46,9 @@ const CAST := {
 		"qualification_exam": {"clip": "look-around", "pick": [1, 2], "proxy": true},
 		"waiting": {"clip": "look-around", "proxy": true},
 		"surprised": {"clip": "signature-reaction", "pick": [1, 2], "proxy": true},
-		"disappointed": {"clip": "signature-reaction", "pick": [0, 4], "proxy": true}}},
+		"disappointed": {"clip": "signature-reaction", "pick": [0, 4], "proxy": true},
+		"usagi_unique_01": {"clip": "dance", "scale": 0.98, "proxy": true},
+		"usagi_unique_02": {"clip": "pole", "pick": [0, 1, 3], "proxy": true}}},
 }
 
 
@@ -51,6 +57,7 @@ func _initialize() -> void:
 	var v1_root: String = args[0] if args.size() > 0 else ""
 	var preview_dir: String = args[1] if args.size() > 1 else ""
 	var scale_mode: String = args[2] if args.size() > 2 else "char"
+	var only_missing: bool = args.size() > 3 and args[3] == "missing"
 	var v1_clips = _read_json(v1_root.path_join("src/character-actions.json"))
 	var layouts = _read_json(v1_root.path_join("public/assets/character-actions/frame-layout.json"))
 	var catalog = _read_json(ProjectSettings.globalize_path("res://").path_join(CATALOG))
@@ -64,6 +71,9 @@ func _initialize() -> void:
 	var sheets := {}
 	for character_id in CAST:
 		var cast: Dictionary = CAST[character_id]
+		var out_dir := "res://assets/candidates/%s_action_clips" % character_id
+		var old_index = _read_json(ProjectSettings.globalize_path(out_dir + "/index.json")) if only_missing else null
+		var index_entries: Array = old_index.clips.duplicate() if old_index is Dictionary else []
 		var walk: SpriteFrames = load(cast.walk)
 		var target := float(FrameGeometry.body_height(walk.get_frame_texture("idle_S", 0).get_image()))
 		var by_id := {}
@@ -73,6 +83,8 @@ func _initialize() -> void:
 		var built := {}
 		var factors: Array[float] = []
 		for behavior in cast.clips:
+			if only_missing and FileAccess.file_exists(ProjectSettings.globalize_path("%s/%s/action.json" % [out_dir, behavior])):
+				continue
 			var spec = cast.clips[behavior]
 			var clip: Dictionary = by_id[spec if spec is String else spec.clip]
 			var positions: Array = range(clip.frames.size()) if spec is String or not spec.has("pick") else spec.pick
@@ -89,14 +101,16 @@ func _initialize() -> void:
 			var first: Rect2i = crops[0].rect
 			var height := FrameGeometry.body_height(sheets[sheet_path].get_region(first))
 			var factor := target / float(height)
+			if spec is Dictionary:
+				factor *= float(spec.get("scale", 1.0))
 			factors.append(factor)
 			built[behavior] = {"clip": clip, "durations": durations, "proxy": spec is Dictionary, "sheet": sheets[sheet_path], "crops": crops, "factor": factor}
+		if factors.is_empty():
+			continue
 		factors.sort()
 		var common := factors[factors.size() / 2]
 		print("%s: target body %d, clip factors %s, common %.4f" % [character_id, int(target), str(factors), common])
 		# Pass 2: compose.
-		var out_dir := "res://assets/candidates/%s_action_clips" % character_id
-		var index_entries: Array = []
 		var preview_rows: Array = []
 		for behavior in built:
 			var item: Dictionary = built[behavior]
@@ -135,12 +149,14 @@ func _initialize() -> void:
 				manifest.directions = meta.directions
 				manifest.mirrored_from = meta.mirrored_from
 			_write_json(ProjectSettings.globalize_path(folder + "/action.json"), manifest)
-			index_entries.append(behavior + "/action.json")
+			if not index_entries.has(behavior + "/action.json"):
+				index_entries.append(behavior + "/action.json")
 			preview_rows.append(sheet_image)
 		_write_json(ProjectSettings.globalize_path(out_dir + "/index.json"), {"version": 1, "character_id": character_id, "clips": index_entries})
 		if not preview_dir.is_empty():
 			_write_preview(preview_dir.path_join("%s_v1clips.png" % character_id), preview_rows)
-	_build_armor(v1_root)
+	if not only_missing:
+		_build_armor(v1_root)
 	quit()
 
 

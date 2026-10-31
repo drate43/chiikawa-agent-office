@@ -1,7 +1,7 @@
 extends SceneTree
 
-const ORIGINAL_ZONES := {"central": Vector2(620, 515), "meadow": Vector2(295, 650), "forest": Vector2(365, 235), "study": Vector2(765, 235), "exam": Vector2(1155, 285), "battle": Vector2(1265, 635), "rest": Vector2(875, 765), "hamlet": Vector2(1780, 565)}
-const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "study", "waiting_approval": "central", "unknown": "rest", "idle": "rest", "completed": "central"}
+const ORIGINAL_ZONES := {"central": Vector2(760, 580), "meadow": Vector2(300, 580), "forest": Vector2(300, 250), "study": Vector2(760, 250), "exam": Vector2(1220, 250), "battle": Vector2(1220, 650), "rest": Vector2(650, 1000), "hamlet": Vector2(1390, 900)}
+const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "review", "waiting_approval": "central", "unknown": "rest", "idle": "rest", "completed": "central"}
 var world
 
 
@@ -22,10 +22,10 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for _frame in range(12):
 		await physics_frame
-	if world.WORLD_SIZE != Vector2i(2560, 960) or world.WORLD_SIZE.x % world.TILE_SIZE != 0 or world.ground.get_used_cells().size() != 2400:
+	if world.WORLD_SIZE != Vector2i(2048, 1152) or world.WORLD_SIZE.x % world.TILE_SIZE != 0 or world.ground.get_used_cells().size() != 2304:
 		_fail("World size or tile coverage changed")
 		return
-	if world.STATE_ZONES != ORIGINAL_STATES or world.ZONES.size() != 10 or world.LINKS.size() != 16 or world.interactions.size() != 8:
+	if world.STATE_ZONES != ORIGINAL_STATES or world.ZONES.size() != 11 or world.LINKS.size() != 18 or world.interactions.size() != 9:
 		_fail("Existing activities or work zones changed")
 		return
 	for zone in ORIGINAL_ZONES:
@@ -45,8 +45,16 @@ func _run() -> void:
 	if world.camera.limit_right != world.WORLD_SIZE.x or world.camera.limit_bottom != world.WORLD_SIZE.y or not world.minimap.map_rect().has_point(world.minimap.world_to_map(trail)):
 		_fail("Camera or minimap excludes eastern trail")
 		return
-	var road: PackedVector2Array = world.paths[13]
-	if road[0] != world.ZONES["hamlet"] or road[-1] != trail or road.size() < 3:
+	var road_index := -1
+	for index in range(world.LINKS.size()):
+		if world.LINKS[index][0] == "hamlet" and world.LINKS[index][1] == "east_trail":
+			road_index = index
+			break
+	if road_index == -1:
+		_fail("Visible organic hamlet connection is missing")
+		return
+	var road: PackedVector2Array = world.paths[road_index]
+	if road[0] != world.ZONE_INFO.hamlet.roadEntry or road[-1] != world.ZONE_INFO.east_trail.roadEntry or road.size() < 3:
 		_fail("Visible organic hamlet connection is missing")
 		return
 	var map_id: RID = world.navigation_region.get_navigation_map()
@@ -100,6 +108,7 @@ func _run() -> void:
 	world._unhandled_input(trail_view)
 	actor.controlled = false
 	var return_route: PackedVector2Array = world.path_graph.get_point_path(world.zone_ids["east_trail"], world.zone_ids["hamlet"])
+	return_route.append(world.ZONES.hamlet)
 	actor.assign_task("idle", return_route)
 	for _frame in range(1200):
 		var previous: Vector2 = actor.global_position
@@ -138,7 +147,7 @@ func _run() -> void:
 	await process_frame
 	if not _capture("overview"):
 		return
-	print("EAST TRAIL PASS: 2560x960, original eight zones/activity mapping, scenic bounds/entry/zero work, road clearance, keyboard outward/navigation return without teleport, eight directions, camera/H/minimap")
+	print("EAST TRAIL PASS: 2048x1152, village zones/activity mapping, scenic bounds/entry/zero work, road clearance, keyboard outward/navigation return without teleport, eight directions, camera/H/minimap")
 	quit(0)
 
 

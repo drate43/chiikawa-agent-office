@@ -1,6 +1,6 @@
 extends "res://tests/test_expandable_district.gd"
 
-const LEDGER := "user://task80_restoration_validation"
+var ledger := "/tmp/chiikawa-task80-" + OS.get_environment("TASK80_FIXTURE_ID") if not OS.get_environment("TASK80_FIXTURE_ID").is_empty() else "/tmp/chiikawa-task80-%d" % OS.get_process_id()
 const RESTORATION := preload("res://scripts/community_restoration.gd")
 
 
@@ -15,7 +15,7 @@ func _capture(label: String, actor) -> void:
 	RenderingServer.force_draw()
 	var image: Image = root.get_texture().get_image()
 	_check(image.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "isolated actual 900x600 GUI")
-	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/task80-" + label + ".png")) == OK, "capture " + label)
+	_check(image.save_png(ProjectSettings.globalize_path("res://../docs/images/captures/world/community/task80-" + label + ".png")) == OK, "capture " + label)
 
 
 func _worker(id: String, outcome: String = "in_progress", state: String = "ready") -> Dictionary:
@@ -34,15 +34,15 @@ func _run() -> void:
 		DisplayServer.window_set_title("Task80 FIXTURE · Live NOT_TESTED · 900x600")
 	if OS.get_cmdline_user_args().has("--stage=restore"):
 		var restored = RESTORATION.new()
-		restored.configure(LEDGER, true)
+		restored.configure(ledger, true)
 		_check(restored.is_open() and restored.credited == ["success-a", "success-b"], "fresh process restores exactly two distinct fixture successes")
 		var live = RESTORATION.new()
-		live.configure(LEDGER, false)
+		live.configure(ledger, false)
 		_check(not live.is_open() and not FileAccess.file_exists(live.save_path), "fixture never written as Live")
 		var restored_main: Node = load("res://scenes/main.tscn").instantiate()
 		world = restored_main.get_node("World")
 		world.restoration_fixture_mode = true
-		world.restoration_save_path = LEDGER
+		world.restoration_save_path = ledger
 		world.map_settings_path = "user://task80_restore_map_%d.cfg" % OS.get_process_id()
 		root.add_child(restored_main)
 		world.live_bridge.set_process(false)
@@ -53,11 +53,11 @@ func _run() -> void:
 		print("RESTORATION RESTORE PASS: fresh-process fixture persistence; Live ledger absent")
 		quit(0)
 		return
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(LEDGER + ".fixture.cfg"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ledger + ".fixture.cfg"))
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	world = main.get_node("World")
 	world.restoration_fixture_mode = true
-	world.restoration_save_path = LEDGER
+	world.restoration_save_path = ledger
 	world.map_settings_path = "user://task80_map_%d.cfg" % OS.get_process_id()
 	root.add_child(main)
 	world.live_bridge.set_process(false)
@@ -120,7 +120,7 @@ func _run() -> void:
 	for repeat in range(5): _snapshot(a)
 	_check(world.restoration.credited.size() == 1, "duplicate snapshots deduplicated")
 	var reloaded = RESTORATION.new()
-	reloaded.configure(LEDGER, true)
+	reloaded.configure(ledger, true)
 	_check(reloaded.credited == ["success-a"], "partial progress saved and reloaded")
 	reloaded.observe(a)
 	_check(reloaded.credited.size() == 1, "saved success replay cannot credit")
@@ -151,7 +151,7 @@ func _run() -> void:
 	b.outcome = "succeeded"
 	_snapshot(b)
 	_check(world.restoration.is_open() and world.restoration.credited == ["success-a", "success-b"] and world.district_rest.rest_point.visible, "second distinct success opens existing RestSpot")
-	_check(not FileAccess.file_exists(LEDGER + ".live.cfg"), "fixture never saves Live progress")
+	_check(not FileAccess.file_exists(ledger + ".live.cfg"), "fixture never saves Live progress")
 	await _capture("open", world.district_rest.rest_point)
 	world.agent_slots.on_live_session(_session(2))
 	world.controllers[0].clear_assignment()

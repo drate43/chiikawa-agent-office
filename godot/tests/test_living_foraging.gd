@@ -18,6 +18,9 @@ func _run() -> void:
 	var controller = world.controllers[0]
 	controller.clear_assignment()
 	var bush = world.interactions["forest"][0]
+	if bush.position.y >= bush.action_position.y or bush.position.distance_to(bush.action_position) > 60.0:
+		_fail("The low fruit tree is not placed beside its reachable forest stand")
+		return
 	if bush.regrow_seconds != bush.FORAGING_REGROW_SECONDS or bush.reservation_state != "available":
 		_fail("First forest bush is not an available living resource")
 		return
@@ -36,6 +39,18 @@ func _run() -> void:
 	if controller.behavior_state != "Working" or bush.animation_state != "working":
 		_fail("The living bush did not begin a work cycle")
 		return
+	if DisplayServer.get_name() != "headless":
+		root.size = Vector2i(900, 600)
+		world.camera.global_position = bush.action_position + Vector2(38, -28)
+		world.camera.zoom = Vector2.ONE * 3.0
+		world.control_panel.controls_panel.hide()
+		world.monitor_panel.hide()
+		for _frame in range(3):
+			await process_frame
+		RenderingServer.force_draw()
+		if root.get_texture().get_image().save_png("/private/tmp/chiikawa-low-berry-tree-work.png") != OK:
+			_fail("Could not capture the actor and low fruit tree together")
+			return
 	await create_timer(1.2).timeout
 	if bush.reservation_state not in ["depleted", "regrowing"] or bush.reserved_by != -1 or bush.work_tween != null:
 		_fail("A completed cycle did not deplete and release the bush")

@@ -3,7 +3,7 @@ extends SceneTree
 const CANDIDATE := "res://assets/candidates/shisa_front_poc/official_front_S.png"
 const SOURCE := "res://../references/local/chiikawa/source_charapage.png"
 const CROP := "res://assets/candidates/shisa_front_poc/official_front_source_rgba.png"
-const CAPTURE := "res://../docs/task62-shisa-official-compare.png"
+const CAPTURE := "res://../docs/images/captures/characters/shisa/task62-shisa-official-compare.png"
 
 
 func _initialize() -> void:

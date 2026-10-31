@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _cast_fixture_filled := false
+
 const KEY := "orca:hunt_child"
 var world
 var resident
@@ -26,6 +28,13 @@ func check(ok: bool, message: String) -> void:
 		assert(ok, message)
 
 func snapshot() -> void:
+	if not _cast_fixture_filled:
+		# Occupy the current cast before testing overflow residents.
+		var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+		var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+		for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+			run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+		_cast_fixture_filled = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func advance(seconds: float) -> void:
@@ -55,7 +64,7 @@ func capture(phase: String) -> void:
 	await process_frame
 	var frame = root.get_texture().get_image()
 	check(frame.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual separate GUI and viewport 900x600")
-	check(frame.save_png("res://../docs/task75-fixture-" + phase + ".png") == OK, "capture saved")
+	check(frame.save_png("res://../docs/images/captures/activities/hunting/task75-fixture-" + phase + ".png") == OK, "capture saved")
 
 func _run() -> void:
 	root.size = Vector2i(900, 600)
@@ -68,7 +77,7 @@ func _run() -> void:
 		await physics_frame
 	world.set_process(false)
 	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
-	check(world.world_size.x == (3200 if "--expanded" in OS.get_cmdline_user_args() else 2560), "map size preserved")
+	check(world.world_size.x == (2304 if "--expanded" in OS.get_cmdline_user_args() else 2048), "map size preserved")
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.status_label.hide()
@@ -101,8 +110,10 @@ func _run() -> void:
 	child.activityEvidence = {"source": "official_worker_transcript", "tool": "exec_command"}
 	snapshot()
 	check(resident.foraging_enabled and resident.foraging_point == null, "confirmed resident waits for main target without taking static points")
-	check(world.orca_slots.size() == 3 and not world.orca_slots.has(KEY), "all three main slots preserved")
+	check(world.orca_slots.size() == world.CHARACTER_CAST.size() and not world.orca_slots.has(KEY), "all three main slots preserved")
 	check(target.reserved_by == 0, "busy main target cannot be stolen")
+	# The solo cycle leaves the second cooperative position unreserved.
+	workers[1].activity = "unknown"
 	workers[0].activity = "unknown"
 	snapshot()
 	await advance(1.2)
@@ -126,7 +137,7 @@ func _run() -> void:
 	check(target.cycle_sequence == sequence + 1 and not target.visible and target.reserved_by == -1, "one bounded hit hides and releases target")
 	check(resident.forage_tween == null and resident.body_offset == Vector2.ZERO, "resident attack stops after cycle")
 	check(world.registry.records[KEY] == observed and world.registry.records[KEY].currentActivity == "debugging", "game hunting never resolves real bug or changes worker state")
-	for index in [1, 2]:
+	for index in [2]:
 		check(world.controllers[index].action_point != null and world.controllers[index].action_point.kind == "TrainingMonster" and world.controllers[index].agent_activity == "debugging", "other main hunting points preserved")
 	await capture("after-target-exit")
 	await advance(2.4)
@@ -149,6 +160,14 @@ func _run() -> void:
 			break
 		other._process(0.1)
 	check(other.foraging_enabled and other.foraging_point != null and other.foraging_point != target and target.reserved_by == resident.get_instance_id(), "two residents reserve distinct positions on one target")
+	await advance(1.5)
+	check(target.hunting_finished and target.cycle_sequence == sequence + 1, "first position waits for its travelling partner")
+	check(resident.forage_tween == null and resident.body_offset == Vector2.ZERO, "waiting resident stops its completed body attack")
+	other.position = other.foraging_point.action_position
+	other.route.clear()
+	other._process(0.01)
+	resident._process(0.01)
+	check(not target.hunting_finished and resident.forage_tween != null, "partner arrival resumes resident body without restarting prop")
 	world.resident_manager.remove_resident("orca:hunt_sibling")
 	workers.erase(sibling)
 	# Cancellation during attack kills both body and prop timelines before a hit completes.

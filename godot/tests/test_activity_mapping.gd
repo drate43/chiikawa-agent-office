@@ -54,8 +54,12 @@ func _run() -> void:
 		await physics_frame
 	var npc = world.staff_npcs
 	var armor = npc.figures.get("labor_armor")
-	if armor == null or world.STATE_ZONES.waiting_approval != "central" or world.STATE_ZONES.idle != "rest":
+	var pouch = npc.figures.get("pochette_armor")
+	var ramen = npc.figures.get("ramen_armor")
+	if armor == null or pouch == null or ramen == null or world.STATE_ZONES.waiting_approval != "central" or world.STATE_ZONES.idle != "rest":
 		return _fail("Mapping or labor armor entry missing")
+	if pouch.node.texture == null or ramen.node.texture == null or pouch.entry.zone != "hamlet" or ramen.entry.zone != "east_trail":
+		return _fail("Shop armor candidate or location missing")
 	var board: Dictionary = world.ZONE_INFO.central.requestBoard
 	var records_before: Array = world.registry.records.keys()
 	var slots_before := [world.live_sessions.duplicate(), world.orca_slots.duplicate()]
@@ -80,8 +84,8 @@ func _run() -> void:
 	_settle(index)
 	world.agent_slots.on_live_session(_session(key, 5, "idle", "waiting"))
 	_settle(index)
-	if controller.zone_name != "rest" or world.agents[index].reaction_kind == "approval_wait":
-		return _fail("Idle after approval did not return to rest: %s %s %s %s" % [controller.zone_name, world.agents[index].reaction_kind, controller.behavior_state, controller.pending_activity])
+	if not world.cast.waiting_roam.has(index) or world.agents[index].reaction_kind == "approval_wait":
+		return _fail("Idle after approval did not resume roaming: %s %s %s %s" % [controller.zone_name, world.agents[index].reaction_kind, controller.behavior_state, controller.pending_activity])
 	world.agent_slots.release_live_session(key)
 
 	# 2. The armor also gestures at the reward counter, not at unrelated work.
@@ -177,7 +181,7 @@ func _run() -> void:
 	world.agent_slots.on_orca_snapshot([wait_run], "connected")
 	_settle(approval_index)
 	_settle(blocked_index)
-	if world.controllers[approval_index].zone_name != "central" or world.controllers[blocked_index].zone_name != "rest":
+	if world.controllers[approval_index].zone_name != "central" or world.controllers[blocked_index].agent_activity != "idle" or not world.cast.waiting_roam.has(blocked_index):
 		return _fail("Orca waits not split: approval=%s blocked=%s" % [world.controllers[approval_index].zone_name, world.controllers[blocked_index].zone_name])
 	world.agent_slots.on_orca_snapshot([wait_run], "connected")
 	if world.controllers[approval_index].zone_name != "central" or world.controllers[approval_index].action_point == null:
@@ -194,8 +198,12 @@ func _run() -> void:
 	for record_key in world.registry.records:
 		if not records_before.has(record_key) and not record_key.begins_with("codex:"):
 			return _fail("Unexpected registry record: " + record_key)
-	if world.registry.records.has("labor_armor") or not armor.node.idle_tween.is_valid():
+	if world.registry.records.has("labor_armor") or world.registry.records.has("pochette_armor") or world.registry.records.has("ramen_armor") or not armor.node.idle_tween.is_valid():
 		return _fail("NPC leaked into the registry or lost its idle loop")
+	var pouch_gestures: int = pouch.node.gestures_played
+	npc.on_arrival("idle", "hamlet")
+	if pouch.node.gestures_played != pouch_gestures + 1 or ramen.node.gestures_played != 0:
+		return _fail("Shop armor reacted outside its own role or zone")
 	await create_timer(0.5).timeout
 	if armor.node.bob == 0.0:
 		return _fail("Idle loop did not move")

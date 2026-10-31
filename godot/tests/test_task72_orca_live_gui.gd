@@ -25,7 +25,7 @@ func _run() -> void:
 		return
 	world.map_comparison.select(1)
 	world.map_comparison.item_selected.emit(1)
-	if not world.expanded_map or world.world_size != Vector2i(3200, 960) or world.camera.limit_right != 3200:
+	if not world.expanded_map or world.world_size != Vector2i(2304, 1280) or world.camera.limit_right != 2560:
 		_fail("Actual Live map selector did not apply expanded candidate")
 		return
 	var key := ""
@@ -56,7 +56,7 @@ func _run() -> void:
 	world.camera.global_position = world.agents[index].global_position
 	await create_timer(0.5).timeout
 	RenderingServer.force_draw()
-	var capture := ProjectSettings.globalize_path("res://../docs/task72-orca-live-worker.png")
+	var capture := ProjectSettings.globalize_path("res://../docs/images/captures/agents/live/task72-orca-live-worker.png")
 	if root.get_texture().get_image().save_png(capture) != OK:
 		_fail("Actual Live GUI capture failed")
 		return

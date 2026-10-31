@@ -1,7 +1,7 @@
 extends SceneTree
 
 const CANDIDATE := "res://assets/candidates/kurimanju_front_poc/front_reference_S.png"
-const CAPTURE := "res://../docs/kurimanju-front-compare.png"
+const CAPTURE := "res://../docs/images/captures/characters/kurimanju/kurimanju-front-compare.png"
 const FOOT_Y := 114
 
 

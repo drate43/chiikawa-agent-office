@@ -21,8 +21,8 @@ func _run() -> void:
 	for _frame in range(3):
 		await physics_frame
 	var world := main.get_node("World")
-	if world.agents.size() != 3:
-		_fail("Expected three agents")
+	if world.agents.size() != world.CHARACTER_CAST.size():
+		_fail("Expected every registered cast actor")
 		return
 	if world.get_node("Ground").get_used_cells().size() != (world.WORLD_SIZE.x / world.TILE_SIZE) * (world.WORLD_SIZE.y / world.TILE_SIZE):
 		_fail("TileMapLayer ground is incomplete")

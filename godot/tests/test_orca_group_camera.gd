@@ -33,7 +33,16 @@ func _run() -> void:
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
 	var run := {"id": "observed_run", "derivedStatus": "running", "tasks": [], "workers": workers}
+	var initial_run: Dictionary = run.duplicate(true)
+	initial_run.workers = workers.slice(0, 3)
+	world.agent_slots.on_orca_snapshot([initial_run], "connected")
+	# Independent Live sessions occupy the remaining cast; only the three Orca actors belong to this camera scenario.
+	for index in range(3, world.CHARACTER_CAST.size()):
+		world.agent_slots.on_live_session({"key": "claude:camera_filler_%d" % index, "provider": "claude", "sessionId": "camera_filler_%d" % index, "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_started", "eventSequence": 1})
 	world.agent_slots.on_orca_snapshot([run], "connected")
+
+	for actor in world.agents:
+		actor.move_speed = 0.0
 	for index in range(3):
 		world.controllers[index].clear_assignment()
 		world.agents[index].move_speed = 0.0

@@ -17,6 +17,11 @@ func _run() -> void:
 		{"dispatchId": "ctx_stroll_parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}, child,
 		{"dispatchId": "ctx_stroll_main_a", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
 		{"dispatchId": "ctx_stroll_main_b", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]}
+	# Occupy the current cast before testing overflow residents.
+	var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+	var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+	for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+		run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var key := "orca:ctx_stroll_child"
 	var resident = world.resident_manager.orca_residents[key]
@@ -130,7 +135,7 @@ func _run() -> void:
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _finish_passage(resident, "departing"):
 		return
-	if world.resident_manager.orca_residents.has(key) or world.registry.status(key) != "completed" or world.agents.size() != 3:
+	if world.resident_manager.orca_residents.has(key) or world.registry.status(key) != "completed" or world.agents.size() != world.CHARACTER_CAST.size():
 		_fail("Confirmed completion failed to remove only the temporary resident")
 		return
 	print("RESIDENT STROLL PASS: 60s bounded walks/pauses, duplicate snapshots, Orca/Bridge freeze/reconnect, user-action waiting, idle, verified work interruption, automatic return, completion; synthetic time/input only")

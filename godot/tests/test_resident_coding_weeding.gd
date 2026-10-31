@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _cast_fixture_filled := false
+
 var world
 var resident
 var child := {"dispatchId": "weed_child", "parentDispatchId": "weed_parent", "workerState": "ready", "outcome": "in_progress", "activity": "coding"}
@@ -14,6 +16,13 @@ func _initialize() -> void:
 	call_deferred("_run_gui" if "--gui" in OS.get_cmdline_user_args() else "_run")
 
 func _snapshot() -> void:
+	if not _cast_fixture_filled:
+		# Occupy the current cast before testing overflow residents.
+		var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+		var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+		for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+			run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+		_cast_fixture_filled = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func _run() -> void:
@@ -47,7 +56,7 @@ func _run() -> void:
 	resident._process(0.01)
 	var weed = resident.foraging_point
 	assert(weed == world.interactions.meadow[0] and weed.reserved_by == resident.get_instance_id())
-	assert(world.orca_slots.size() == 3 and not world.orca_slots.has(KEY))
+	assert(world.orca_slots.size() == world.CHARACTER_CAST.size() and not world.orca_slots.has(KEY))
 	assert(not weed.reserve(0, "coding"))
 	var saved_route = resident.route.duplicate()
 	_snapshot()
@@ -236,7 +245,7 @@ func _run_gui() -> void:
 			await _capture("work")
 			worked = true
 			break
-	assert(captured_move and worked and world.orca_slots.size() == 3)
+	assert(captured_move and worked and world.orca_slots.size() == world.CHARACTER_CAST.size())
 	var first = resident.foraging_point
 	var continued := false
 	for _frame in range(7200):
@@ -256,7 +265,7 @@ func _capture(phase: String) -> void:
 	await process_frame
 	var frame = root.get_texture().get_image()
 	assert(frame.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600))
-	assert(frame.save_png("res://../docs/task66-resident-" + phase + ".png") == OK)
+	assert(frame.save_png("res://../docs/images/captures/activities/grass_pull/task66-resident-" + phase + ".png") == OK)
 
 
 # Advance the real passage route with a bounded synthetic clock; never teleport.

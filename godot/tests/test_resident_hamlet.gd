@@ -13,7 +13,7 @@ func _run() -> void:
 	world.live_bridge.set_process(false)
 	for _frame in range(12):
 		await physics_frame
-	if world.ZONES.size() != 10 or not world.ZONES.has("hamlet") or world.camera.limit_right != world.WORLD_SIZE.x:
+	if world.ZONES.size() != world.ZONE_INFO.size() or not world.ZONES.has("hamlet") or world.camera.limit_right != world.WORLD_SIZE.x:
 		_fail("Expanded village or camera limit is missing")
 		return
 	var map_id: RID = world.navigation_region.get_navigation_map()
@@ -31,8 +31,13 @@ func _run() -> void:
 	var run := {"id": "run_resident_test", "derivedStatus": "running", "tasks": [
 		{"id": "task_parent", "title": "부모 작업", "status": "dispatched"},
 		{"id": "task_child", "title": "자식 작업", "status": "dispatched"}], "workers": workers}
+	# Occupy the current cast before testing overflow residents.
+	var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+	var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+	for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+		run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if world.controllers[1].zone_name != "rest":
+	if world.controllers[1].action_point != null or world.registry.records["orca:ctx_child"].currentActivity != "unknown":
 		_fail("Unconfirmed child was sent to the residential zone")
 		return
 	workers[1]["parentDispatchId"] = "ctx_parent"
@@ -50,19 +55,19 @@ func _run() -> void:
 	if world.registry.records["orca:ctx_unverified"].get("worldRole") != "worker" or not String(world.registry.records["orca:ctx_unverified"].get("parentAgentId", "")).is_empty():
 		_fail("Unverified parent was treated as a confirmed relationship")
 		return
-	if world.orca_slots.has(child_key) or world.agents.size() != 3 or world.controllers.size() != 3 or world.resident_manager.orca_residents.size() != 1:
+	if world.orca_slots.has(child_key) or world.agents.size() != world.CHARACTER_CAST.size() or world.controllers.size() != world.CHARACTER_CAST.size() or world.resident_manager.orca_residents.size() != 1:
 		_fail("Resident consumed or expanded the main character pool")
 		return
 	var resident = world.resident_manager.orca_residents[child_key]
 	if not _finish_passage(resident, "arriving"):
 		return
-	if resident.zone_name != "hamlet" or world.controllers[0].zone_name != "rest" or world.controllers[2].zone_name != "rest":
+	if resident.zone_name != "hamlet" or world.controllers[0].action_point != null or world.controllers[2].action_point != null:
 		_fail("Resident and ordinary Worker neutral destinations are mixed up")
 		return
 	if not resident.status_label.text.contains("상태 미확인") or world.registry.records[child_key].currentActivity != "unknown":
 		_fail("Unknown child activity acquired an inferred activity")
 		return
-	if world.orca_slots.size() != 3 or world.orca_slots.get("orca:ctx_main_extra") != 1 or world.orca_slots.get("orca:ctx_parent") != 0 or world.orca_slots.get("orca:ctx_unverified") != 2:
+	if world.orca_slots.size() != world.CHARACTER_CAST.size() or world.orca_slots.get("orca:ctx_main_extra") != 1 or world.orca_slots.get("orca:ctx_parent") != 0 or world.orca_slots.get("orca:ctx_unverified") != 2:
 		_fail("Resident blocked a main slot or changed existing main Worker mapping: " + str(world.orca_slots))
 		return
 	var sequence: int = world.registry.records[child_key].eventSequence
@@ -110,7 +115,7 @@ func _run() -> void:
 	var sibling := {"dispatchId": "ctx_sibling", "parentDispatchId": "ctx_parent", "taskId": "task_child", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
 	workers.append(sibling)
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if world.resident_manager.orca_residents.size() != 2 or world.resident_manager.orca_residents["orca:ctx_sibling"].position.distance_to(resident.position) < 30.0 or world.orca_slots.size() != 3:
+	if world.resident_manager.orca_residents.size() != 2 or world.resident_manager.orca_residents["orca:ctx_sibling"].position.distance_to(resident.position) < 30.0 or world.orca_slots.size() != world.CHARACTER_CAST.size():
 		_fail("A second confirmed child was hidden, overlapped, or consumed a main slot")
 		return
 	var partial_run := run.duplicate(true)
@@ -125,7 +130,7 @@ func _run() -> void:
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	if not _finish_passage(resident, "departing"):
 		return
-	if world.resident_manager.orca_residents.has(child_key) or world.registry.status(child_key) != "completed" or world.orca_slots.size() != 3:
+	if world.resident_manager.orca_residents.has(child_key) or world.registry.status(child_key) != "completed" or world.orca_slots.size() != world.CHARACTER_CAST.size():
 		_fail("Confirmed child completion failed to remove only the temporary resident")
 		return
 	world.agent_slots.on_orca_snapshot([run], "connected")

@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _cast_fixture_filled := false
+
 const KEY := "orca:plan_child"
 var world
 var resident
@@ -29,6 +31,13 @@ func check(ok: bool, message: String) -> void:
 		assert(ok, message)
 
 func snapshot() -> void:
+	if not _cast_fixture_filled:
+		# Occupy the current cast before testing overflow residents.
+		var fixture_ids: Array = run.workers.map(func(worker): return worker.dispatchId)
+		var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
+		for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
+			run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+		_cast_fixture_filled = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 
 func advance(seconds: float) -> void:
@@ -58,7 +67,7 @@ func capture(phase: String) -> void:
 	await process_frame
 	var frame = root.get_texture().get_image()
 	check(frame.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600), "actual GUI and viewport 900x600")
-	check(frame.save_png("res://../docs/task76-fixture-" + phase + ".png") == OK, "save capture")
+	check(frame.save_png("res://../docs/images/captures/activities/study/task76-fixture-" + phase + ".png") == OK, "save capture")
 
 func _run() -> void:
 	root.size = Vector2i(900, 600)
@@ -72,7 +81,7 @@ func _run() -> void:
 	# Keep observed Fixture state stable; actor navigation and animation still run.
 	world.set_process(false)
 	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
-	check(world.world_size.x == (3200 if "--expanded" in OS.get_cmdline_user_args() else 2560), "requested map size preserved")
+	check(world.world_size.x == (2304 if "--expanded" in OS.get_cmdline_user_args() else 2048), "requested map size preserved")
 	world.control_panel.controls_panel.hide()
 	world.monitor_panel.hide()
 	world.status_label.hide()
@@ -86,6 +95,13 @@ func _run() -> void:
 	workers.append(child)
 	run = {"id": "task76_plan_fixture", "workers": workers}
 	snapshot()
+	# This resource fixture begins after the separately tested manager waypoint.
+	for index in range(3):
+		var actor = world.agents[index]
+		if world.cast.active_manager_visits.has(index):
+			actor.global_position = actor.route[-1]
+			actor.route_index = actor.route.size() - 1
+			actor._arrive()
 	resident = world.resident_manager.orca_residents[KEY]
 	resident.set_process(gui)
 	# Entry uses the existing road passage without teleporting.

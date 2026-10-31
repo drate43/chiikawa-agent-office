@@ -13,24 +13,38 @@ func _run() -> void:
 	mode.select(1)
 	mode.item_selected.emit(1)
 	var world = main.get_node("World")
+	# Exercise movement only; mock scenarios otherwise assign a new route after 30 seconds.
+	world.set_process(false)
 	world.live_bridge.set_process(false)
+	world.cast.set_process(false)
 	for _frame in range(5):
 		await physics_frame
-	for index in range(3, 10):
+	for index in range(world.agents.size(), 10):
 		world.cast.spawn_agent(index)
-	var center := Vector2(505, 480)
+	var center := Vector2(300, 550)
 	var starts: Array[Vector2] = []
 	var targets: Array[Vector2] = []
 	var failed: Array[int] = []
+	var navigation_map: RID = world.navigation_region.get_navigation_map()
+	NavigationServer2D.map_force_update(navigation_map)
+	# Keep the crossing fixture in open navigation space even as scenery changes.
+	for radius in [0.0, 55.0, 110.0, 155.0]:
+		for direction in range(20):
+			var sample: Vector2 = center + Vector2.RIGHT.rotated(TAU * direction / 20.0) * radius
+			if NavigationServer2D.map_get_closest_point(navigation_map, sample).distance_to(sample) > 2.0:
+				push_error("NAVIGATION MULTIROUTE FAIL: crossing arena contains an obstacle at %s" % sample)
+				quit(1)
+				return
 	for index in range(10):
 		var offset := Vector2.RIGHT.rotated(TAU * index / 10.0) * 155.0
 		var actor = world.agents[index]
 		world.controllers[index].clear_assignment()
+		world.controllers[index].set_process(false)
 		actor.controlled = false
-		actor.global_position = center + offset
+		actor.global_position = NavigationServer2D.map_get_closest_point(navigation_map, center + offset)
 		actor.velocity = Vector2.ZERO
 		starts.append(actor.global_position)
-		targets.append(center - offset)
+		targets.append(NavigationServer2D.map_get_closest_point(navigation_map, center - offset))
 		actor.navigation_failed.connect(func() -> void: failed.append(index))
 	for index in range(10):
 		world.agents[index].assign_task("coding", PackedVector2Array([targets[index]]))

@@ -20,7 +20,7 @@ func _run() -> void:
 	world.map_switcher.set_map_comparison("--expanded" in OS.get_cmdline_user_args())
 	for _frame in range(5):
 		await physics_frame
-	for index in range(3, 10):
+	for index in range(world.agents.size(), 10):
 		world.cast.spawn_agent(index)
 	for index in range(10):
 		world.controllers[index].clear_assignment()

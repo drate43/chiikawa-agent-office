@@ -1,7 +1,8 @@
 extends SceneTree
 # Contract-driven walk build: drawn per-direction frames + mirrored directions -> 8-direction runtime SpriteFrames.
 # godot --headless --path godot --script res://tests/build_walk_from_frames.gd -- res://assets/candidates/<runtime>/build_spec.json
-# Spec keys: character_id, source_dir (walk_<DIR>_0..3.png), fallback_frames (SpriteFrames with walk_<DIR>), fps.
+# Spec keys: character_id, source_dir (walk_<DIR>_0..3.png), fallback_frames (SpriteFrames with walk_<DIR>), fps,
+# optional idle_frame (default direction-wide passing frame) and idle_frames (per-direction override).
 # Output goes next to the spec: walk.png, walk.res, animation.json. Unapproved candidates only.
 
 const CATALOG := "../contracts/action_catalog.json" # relative to the project root (res://)
@@ -85,7 +86,8 @@ func _initialize() -> void:
 		# Opt-in: a standing pose per direction from the same art (the passing frame), so idle never falls back to another character's sheet.
 		if not spec.has("idle_frame"):
 			continue
-		var idle_column: int = clampi(int(spec.idle_frame), 0, frame_count - 1)
+		var idle_columns: Dictionary = spec.get("idle_frames", {})
+		var idle_column: int = clampi(int(idle_columns.get(DIRECTIONS[row], spec.idle_frame)), 0, frame_count - 1)
 		var idle_animation := StringName("idle_" + DIRECTIONS[row])
 		sprite_frames.add_animation(idle_animation)
 		var idle_atlas := AtlasTexture.new()

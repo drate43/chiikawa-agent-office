@@ -30,6 +30,10 @@ func _run() -> void:
 		workers.append({"dispatchId": "tour_%d" % index, "taskId": "task_%d" % index,
 			"agent": "codex", "workerState": "ready", "dispatchStatus": "dispatched",
 			"outcome": "in_progress", "activity": "unknown"})
+	world.agent_slots.on_orca_snapshot([{ "id": "tour_fixture", "tasks": [], "workers": workers.slice(0, 3)}], "connected")
+	# Independent Live sessions occupy the remaining cast; only the three Orca actors belong to this camera scenario.
+	for index in range(3, world.CHARACTER_CAST.size()):
+		world.agent_slots.on_live_session({"key": "claude:camera_filler_%d" % index, "provider": "claude", "sessionId": "camera_filler_%d" % index, "state": "unknown", "currentActivity": "unknown", "lifecycle": "running", "connected": true, "connectionStatus": "connected", "lastEvent": "session_started", "eventSequence": 1})
 	_snapshot()
 	for index in range(3):
 		world.controllers[index].clear_assignment()

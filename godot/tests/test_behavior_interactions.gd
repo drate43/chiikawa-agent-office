@@ -82,7 +82,7 @@ func _run() -> void:
 		_fail("Missing walk animation had no idle fallback")
 		return
 	sprite.sprite_frames = original_frames
-	for index in range(3, 10):
+	for index in range(world.agents.size(), 10):
 		world.cast.spawn_agent(index)
 	if world.agents.size() != 10:
 		_fail("Could not spawn ten independent Mock agents")

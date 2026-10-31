@@ -12,8 +12,9 @@ func _run() -> void:
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_size(root.size)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
 	var world = main.get_node("World")
+	world.map_settings_path = "user://day_night_map_%d.cfg" % OS.get_process_id()
+	root.add_child(main)
 	var mode: OptionButton = main.find_child("AgentMode", true, false)
 	mode.select(1)
 	mode.item_selected.emit(1)
@@ -22,8 +23,8 @@ func _run() -> void:
 	world.live_bridge.set_process(false)
 	var cycle = world.day_night
 	_check(cycle.cycling and cycle.phase < 0.01, "starts in daytime and cycles by default")
-	_check(cycle.environment_items.size() == 3 + world.PROP_CANDIDATES.size() + _interaction_count(world), "ground, art, movement dust and existing environment renderers registered")
-	_check(world.ground.get_used_cells().size() == (world.WORLD_SIZE.x / world.TILE_SIZE) * (world.WORLD_SIZE.y / world.TILE_SIZE), "existing 2048x960 ground is complete")
+	_check(cycle.environment_items.size() == 3 + world.get_node("VillageTileBackground").get_child_count() + world.PROP_CANDIDATES.size() + world.world_builder.ZONE_DECOR.size() + _interaction_count(world), "ground, background tile layers, art, dust and existing environment renderers registered")
+	_check(world.ground.get_used_cells().size() == (world.WORLD_SIZE.x / world.TILE_SIZE) * (world.WORLD_SIZE.y / world.TILE_SIZE), "existing 2048x1152 ground is complete")
 	_check(world.modulate == Color.WHITE and world.self_modulate == Color.WHITE, "world parent remains untinted")
 	var camera_position: Vector2 = world.camera.position
 	var camera_zoom: Vector2 = world.camera.zoom
