@@ -1,0 +1,26 @@
+{
+  "classification": "game_reconstruction",
+  "visual_score": 81,
+  "minimum_score": 75,
+  "raw_sha256": "b4e746fa856d5a90d8d18bef1a43707beec7cf76cd651792cfcb3be42305260c",
+  "reference_sha256": "e55dee8f08182c3d5a376e5dcd758a5a711af5486ce778df1f2eafb6700b1ff8",
+  "normalized_sha256": "f8303334d9e200b281743d94f16c4189edaddc0f3f834b3f9e66f9494d61df6b",
+  "raw_alpha_bbox": [
+    377,
+    206,
+    899,
+    1020
+  ],
+  "normalized_alpha_bbox": [
+    30,
+    10,
+    97,
+    114
+  ],
+  "body_height_excluding_ears": 72,
+  "limitations": [
+    "Single static keypose; runtime motion provides small movement.",
+    "Small book/table drawn in art; exam and sticker work reuse writing pose.",
+    "Not a canon-verified Usagi studying scene."
+  ]
+}

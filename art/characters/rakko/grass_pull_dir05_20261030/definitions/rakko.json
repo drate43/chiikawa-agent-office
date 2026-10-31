@@ -1,0 +1,14 @@
+{
+  "id": "rakko",
+  "canon_version": "local-unapproved-dir05",
+  "default_frame_size": [
+    128,
+    128
+  ],
+  "anchor_config": {
+    "x": 0.5,
+    "y": 0.890625,
+    "max_width": 0.85,
+    "max_height": 0.6269982839595376
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "status": "unapproved_candidate",
+  "canon_status": "game_reconstruction",
+  "generator": "builtin image_gen",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    254
+  ],
+  "alpha_zero_pixels": 297583,
+  "alpha_zero_ratio": 0.18919817606608072,
+  "alpha_partial_pixels": 1275281,
+  "alpha_bbox": [
+    0,
+    0,
+    1524,
+    1008
+  ],
+  "reference_sources": [
+    {
+      "path": "references/local/chiikawa/movie_user_apple_scene_2026.png",
+      "sha256": "67babe3e48c164aee0882c74ee8097099436b1e085c97e9736939c443ed329de"
+    },
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    }
+  ],
+  "raw_sources": [
+    {
+      "path": "art/environments/forest_district_20261029/raw_01.png",
+      "sha256": "2640d5cab29b58f42d6a719a14a9f8f2ff1d690e0217a2357358c22f972f8173"
+    },
+    {
+      "path": "art/environments/forest_district_20261029/raw_02.png",
+      "sha256": "641338cbb5af5349188fbca4afb05495546dcc7bd81cdc9b4dfb40e450fc3921"
+    }
+  ],
+  "candidate": {
+    "path": "godot/assets/candidates/forest_district_20261029/scene.png",
+    "sha256": "641338cbb5af5349188fbca4afb05495546dcc7bd81cdc9b4dfb40e450fc3921"
+  },
+  "planned_display": [
+    500,
+    360
+  ],
+  "requested_actor_area": [
+    440,
+    240
+  ],
+  "visual_limit": "Tree/shrub band reaches approximately 37% of plate height despite targeted correction. Avoid claiming a full 440x240 unobstructed actor rectangle at 500x360 until placement review."
+}

@@ -1,0 +1,31 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "references/local/chiikawa/grass_pull_user_scene.png",
+  "reference_role": "사용자 제공 초원의 얇은 갈색 풀선·크림 흙·연초록 색면 참고. 원본 출처 미검증",
+  "comparison": "godot/assets/candidates/review_district_20261029/scene.png",
+  "comparison_role": "보류된 천막 작업장의 제거 요소 확인용. 생성 입력에는 사용하지 않음",
+  "location_status": "게임용 검토구역 재구성. 원작의 특정 장소 재현 아님",
+  "target_rect": [
+    560,
+    374
+  ],
+  "size": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+    0,
+    25,
+    1504,
+    1002
+  ],
+  "zero_alpha_pixels": 566298,
+  "alpha_extrema": [
+    0,
+    254
+  ],
+  "source_image": "/Users/ymkim/.codex/generated_images/01a1850e-5206-7e70-b603-4fc51145d130/exec-bff125d6-4c0c-4a0c-aa85-ac9c6cc96992.png",
+  "generation_prompt": "3:2 transparent irregular light-green lawn island. Thin brown sparse grass marks, a few cream patches, low rounded bushes only at top. Central/lower 75% empty workspace. No canopy, poles, timber floor, boxes, stationery, flowers, text, characters, fantasy structures. Match supplied grass scene simple pastel tone.",
+  "edit_prompt": "Preserve grass clearing composition; remove outer glow/haze/drop shadow/vignette, leave 5% transparent margins, opaque interior, flat pastel color."
+}

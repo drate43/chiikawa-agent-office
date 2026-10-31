@@ -1,0 +1,80 @@
+{
+  "character_id": "rakko",
+  "action": "sleeping",
+  "canon_status": "game_reconstruction",
+  "tool": "built-in image_gen",
+  "prompt_path": "art/characters/rakko/sleep_context_v1/prompt.txt",
+  "source_path": "/Users/ymkim/.codex/generated_images/01a182b8-c9ff-74d2-9ce5-aba0e5a4b2d0/exec-97484bec-9d2d-4ef5-85d9-f8615243870a.png",
+  "source_copy": "art/characters/rakko/sleep_context_v1/source_sleep.png",
+  "source_sha256": "65161a98192e398c2d01239469e872bbf7172a1f9705bfa159ff142adca21c0f",
+  "identity_reference": "godot/assets/candidates/codex_minipet_pack/rakko/idle.png frame0",
+  "identity_reference_sha256": "a2845127981b47feb98c6d3431dfba8d59918e6bc0f0e6bafb50a5e776d62639",
+  "candidate_path": "godot/assets/candidates/rakko_sleep_context_v1/sleep_S_0.png",
+  "candidate_sha256": "b6a1f15fc78c97d0a813371ed86c717c114cca981ccf53fa68d458a8c54600de",
+  "metrics": {
+    "source_size": [
+      1536,
+      1024
+    ],
+    "clean_alpha_bbox": [
+      210,
+      193,
+      1254,
+      847
+    ],
+    "candidate_size": [
+      128,
+      128
+    ],
+    "alpha_bbox": [
+      10,
+      46,
+      118,
+      114
+    ],
+    "alpha_minmax": [
+      0,
+      255
+    ],
+    "visible_pixels": 5344,
+    "solid_pixels_alpha240": 4719,
+    "body_size": [
+      108,
+      68
+    ],
+    "pivot": [
+      64,
+      114
+    ],
+    "proportion_preserved": true,
+    "cleanup": "Only alpha<8 noise removed; transparent RGB zeroed. Visible halo in raw RGB is alpha0, not opaque background."
+  },
+  "review": {
+    "identity": 18,
+    "anatomy": 26,
+    "pose": 24,
+    "line_color": 11,
+    "readability": 9,
+    "total": 88,
+    "temporary_minimum": 75,
+    "target": 80,
+    "accepted_for_local_candidate": true,
+    "deductions": [
+      "Identity -2: head slightly broader and muzzle simplified compared with idle.",
+      "Anatomy -4: tucked far foot overlaps near foot; scarf covers part of torso connection, but no extra limbs.",
+      "Pose -1: single keypose has no breathing animation.",
+      "Line/color -4: slightly heavier contour ticks, pale fill is gently varied rather than purely flat.",
+      "Readability -1: cheek and tiny muzzle dots merge at small display size."
+    ],
+    "remaining": [
+      "Official sleeping scene not verified; this is a constructed game pose.",
+      "Runtime/GUI integration is outside task."
+    ],
+    "distribution_allowed": false
+  },
+  "existing_search": {
+    "v1": "sleeping action reuses look-around, not sleep",
+    "shisa": "eyes_closed is standing, not sleeping",
+    "codex": "entire source_spritesheet inspected, no lying sleep pose"
+  }
+}

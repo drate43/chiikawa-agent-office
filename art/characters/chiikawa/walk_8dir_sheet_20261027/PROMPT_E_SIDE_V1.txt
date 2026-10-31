@@ -1,0 +1,7 @@
+Use case: stylized-concept. Asset type: one full-body transparent game sprite.
+
+Create a NEW RIGHT-FACING TRUE SIDE PROFILE of the little round white Chiikawa in Image 1. Image 1 is the sole identity and proportion reference, not an edit target. Draw this as a single die-cut sticker: one white filled shape and one continuous dark brown border around its exterior. Its two round ears, one tiny visible hand bump and two tiny feet are all shaped into the SAME exterior border. The interior of the white shape contains exactly one small eye, one eyebrow, one cheek and the tiny nose/mouth at the rightmost edge. There are no other brown marks on the torso.
+
+The body remains almost circular and nearly as wide as it is tall. Hand bump projects only about 7% of body width, and foot bumps extend only about 8% of body width below the belly. The hand bump is at waist height along the LEFT outside edge in this side view; the other hand is hidden behind the body. Feet stay close to the centre, with one small foot touching the ground and the other slightly raised to suggest a gentle walk. Do not draw a separate arm or a line outlining an arm against the belly. Keep the facial scale, colours and stroke weight close to Image 1.
+
+One character only, centred with generous margin. True transparent alpha; no backdrop, checkerboard, shadow, floor, label, text, props or extra copies.

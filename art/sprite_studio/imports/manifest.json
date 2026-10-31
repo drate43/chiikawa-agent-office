@@ -1,0 +1,33 @@
+{
+  "character_id": "gray_mob",
+  "canon_version": "1",
+  "action": "walk",
+  "direction": "S",
+  "frames": [
+    {
+      "file": "gray_mob_pet_walk_v2_00.png",
+      "frame_index": 0
+    },
+    {
+      "file": "gray_mob_pet_walk_v2_01.png",
+      "frame_index": 1
+    },
+    {
+      "file": "gray_mob_pet_walk_v2_02.png",
+      "frame_index": 2
+    },
+    {
+      "file": "gray_mob_pet_walk_v2_03.png",
+      "frame_index": 3
+    }
+  ],
+  "generation_metadata": {
+    "model": "OpenAI image_gen",
+    "source_kind": "game_reconstruction_candidate",
+    "frame_00_motion_reference": "godot/assets/candidates/chiikawa_walk_v2_pilot/walk_S_2.png (foot-pose crop)",
+    "frame_00_reference_sha256": "b1939b993fdcd4971d5fbb1c2d933dfe27945b64c0b0a08a9585d121194cb588",
+    "frames_01_to_03_motion_reference": "chiikawa-dots-pets-all.zip:chiikawa/spritesheet.png row 1",
+    "pet_archive_sha256": "e7d47a0b2224e53312a404f31382f7eb6840fe4eb5e42ae075c0cef2ffe632d2",
+    "pet_cadence_crop_sha256": "3156b57e5305bb4a7d663a28926b7c2d2a0a1803ffcd126957730e282a59e430"
+  }
+}

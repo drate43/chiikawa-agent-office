@@ -1,0 +1,42 @@
+{
+  "tool": "built-in image_gen",
+  "original_post": "https://x.com/ngnchiikawa/status/1268956330552786944",
+  "access_limitation": "원작 X 직접 접근 403. 상위 작업에서 확보한 재게시 이미지 파일을 시각 확인했으며 재게시 경로/정확성은 독립 검증하지 않음",
+  "local_reference": "/private/tmp/chiikawa_booth_1268956330552786944.webp",
+  "reference_sha256": "4affcadf2d5717acb5d97c9ac227cf6162e1e56c6b0874c76e023f88eafb1763",
+  "reference_role": "원작 상단 노동 표시·작은 직사각 접수창구·앞벽 종이 일감표의 구조 참고",
+  "comparison": "godot/assets/candidates/labor_booth_20261029/scene.png",
+  "comparison_role": "삭제할 초록차양·거대공고판·보상바구니·목재매대 확인용. 생성 입력 사용 안 함",
+  "game_reconstruction": "전체 벽면 범위·투시·색·소품 간격은 게임용 재구성. 원작의 창구 외관 전체가 확인된 것은 아님",
+  "target_rect": [
+    220,
+    150
+  ],
+  "npc_feet_anchor_normalized": [
+    0.66,
+    0.91
+  ],
+  "npc_feet_anchor_pixel": [
+    1002,
+    943
+  ],
+  "npc_feet_anchor_alpha": 0,
+  "size": [
+    1518,
+    1036
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+    241,
+    20,
+    1318,
+    1036
+  ],
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "transparent_pixel_count": 1153662,
+  "source_image": "/Users/ymkim/.codex/generated_images/01a1850e-5206-7e70-b603-4fc51145d130/exec-43320d73-c8f4-4ac5-bc0f-3d21089bf210.png",
+  "prompt": "Small plain cream wall-mounted rectangular labor reception window, based on upper-right comic panel; blank narrow header, empty aperture and shallow sill, three small blank paper job notes below; thin brown lines, simple pastel fills; no lettering/NPC/awning/giant board/baskets/books/timber stall/posts/decorative beams/ground; front NPC anchor (.66,.91) empty; 220x150 display; 3:2 transparent cutout with margins."
+}

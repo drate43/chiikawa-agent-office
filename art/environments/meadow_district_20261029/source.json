@@ -1,0 +1,46 @@
+{
+  "status": "unapproved_candidate",
+  "canon_status": "game_reconstruction",
+  "generator": "builtin image_gen",
+  "generation_count": 1,
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    254
+  ],
+  "alpha_zero_pixels": 246892,
+  "alpha_zero_ratio": 0.1569697062174479,
+  "alpha_bbox": [
+    0,
+    8,
+    1535,
+    1008
+  ],
+  "reference_sources": [
+    {
+      "path": "references/local/chiikawa/movie_user_apple_scene_2026.png",
+      "sha256": "67babe3e48c164aee0882c74ee8097099436b1e085c97e9736939c443ed329de"
+    },
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    }
+  ],
+  "raw_source": {
+    "path": "art/environments/meadow_district_20261029/raw_01.png",
+    "sha256": "d291ef851e4010635201006596b303577499d63a96fe620b809b3730e050649b"
+  },
+  "candidate": {
+    "path": "godot/assets/candidates/meadow_district_20261029/scene.png",
+    "sha256": "d291ef851e4010635201006596b303577499d63a96fe620b809b3730e050649b"
+  },
+  "planned_display": [
+    560,
+    374
+  ],
+  "visual_notes": "Sacks/basket confined upper-left approximately 23% height. Central/lower 70% free of props; sparse tiny short-grass strokes remain within floor although prompt requested no weed tufts. No substantial standalone weed objects."
+}

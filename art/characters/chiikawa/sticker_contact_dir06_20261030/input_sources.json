@@ -1,0 +1,44 @@
+[
+  {
+    "path": "godot/assets/candidates/chiikawa_walk_s_round_v3/walk_S_0.png",
+    "sha256": "3ba35ef1d625643e432562f410fe930499b933082f4d5ed01e26426a41f3c328",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_bbox": [
+      17,
+      10,
+      111,
+      114
+    ]
+  },
+  {
+    "path": "godot/assets/candidates/village_sticker_workbench_20261030/sticker_workbench.png",
+    "sha256": "84d69114a67f8afc6594f0795bb6dafccea2442ba1221b11c97b7df7bb6e9001",
+    "size": [
+      284,
+      135
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      284,
+      135
+    ]
+  },
+  {
+    "path": "docs/images/captures/world/district_paint_20261030/review_working.png",
+    "sha256": "f59fe69053c87cf2f7f6f53629675bcf4af7c61fee7aedd2c6d789fb294be408",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ]
+  }
+]

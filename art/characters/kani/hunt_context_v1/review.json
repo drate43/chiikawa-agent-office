@@ -1,0 +1,28 @@
+{
+  "character": "kani",
+  "action": "hunting",
+  "classification": "game_reconstruction",
+  "score": 82,
+  "minimum_score": 75,
+  "source_sha256": "3d21d399664161ee4a4251efc0c50a41aaef0ac7e623a7719abc940a46082892",
+  "candidate_sha256": "181b2042f7e8966b919d4ddaa032ee1bc2ff52a1e66bb56468e9c908eabe42ba",
+  "candidate": "godot/assets/candidates/kani_hunt_context_v1/hunting_S_0.png",
+  "canvas": [
+    128,
+    128
+  ],
+  "alpha_bbox": [
+    14,
+    10,
+    114,
+    114
+  ],
+  "body_only_bbox": [
+    16,
+    10,
+    94,
+    114
+  ],
+  "body_bbox_note": "Approximate character-only bounding box excluding right-side hunting fork; crab hair accessories retained.",
+  "processing": "Preserved raw; alpha <64 discarded, alpha crop, uniform Lanczos resize max120w/104h, baseline114. No anatomy edits."
+}

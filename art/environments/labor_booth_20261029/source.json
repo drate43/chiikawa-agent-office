@@ -1,0 +1,36 @@
+{
+  "asset_id": "labor_booth_20261029",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "invented_game_reconstruction",
+  "tool": "builtin image_gen",
+  "generations": 1,
+  "raw_file": "scene.png",
+  "sha256": "9b859aceef20b20cbe8e493ffbc187e2407bcdcfd7f90031c8e9f1d493d57ab4",
+  "size": [
+    1522,
+    1033
+  ],
+  "mode": "RGBA",
+  "display_recommendation": [
+    220,
+    150
+  ],
+  "staff_foot_anchor_normalized": [
+    0.66,
+    0.91
+  ],
+  "staff_foot_anchor_pixels": [
+    1005,
+    940
+  ],
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    },
+    {
+      "path": "godot/assets/candidates/village_request_board_v1/board.png",
+      "sha256": "bdbcb7a68c383063b7d8f57b22f5fa4a0066b98f8bb80ed60901769cc8b242a9"
+    }
+  ]
+}

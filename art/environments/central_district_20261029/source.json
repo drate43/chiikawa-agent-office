@@ -1,0 +1,43 @@
+{
+  "asset_id": "central_district_20261029",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "invented_game_reconstruction",
+  "tool": "builtin image_gen",
+  "generations": 1,
+  "file": "scene.png",
+  "sha256": "cc600bb4197e14cebc60c5f6c1ca1cbb429a342dfa9e1a2733a58d93f85f6531",
+  "size": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "transparent_fraction": 0.1815338134765625,
+  "alpha_ge128_bbox": [
+    7,
+    13,
+    1530,
+    1010
+  ],
+  "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "display_recommendation": [
+    560,
+    374
+  ],
+  "clear_floor_normalized_rect": [
+    0.15,
+    0.32,
+    0.88,
+    0.88
+  ],
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "character_id": "rakko",
+  "action": "hunting_ready",
+  "canon_status": "game_reconstruction",
+  "tool": "built-in image_gen",
+  "source_path": "art/characters/rakko/hunt_context_v1/source_hunt_generated.png",
+  "source_sha256": "5c3e4364170117ff6aa34166b6496d92ba0cc189c8480f4abde561fdd036bf3a",
+  "prompt_path": "art/characters/rakko/hunt_context_v1/prompt.txt",
+  "identity_reference": "godot/assets/candidates/codex_minipet_pack/rakko/idle.png frame0",
+  "identity_reference_sha256": "a2845127981b47feb98c6d3431dfba8d59918e6bc0f0e6bafb50a5e776d62639",
+  "candidate_path": "godot/assets/candidates/rakko_hunt_context_v1/hunt_S_0.png",
+  "candidate_sha256": "84ef617ff4fba560ddd34dd8a4018ebf3c73c92600ed1fd1bd743f27182ebc02",
+  "metrics": {
+    "size": [
+      128,
+      128
+    ],
+    "alpha_bbox": [
+      11,
+      23,
+      117,
+      118
+    ],
+    "alpha_minmax": [
+      0,
+      255
+    ],
+    "visible_pixels": 5885,
+    "body_top_y": 23,
+    "feet_baseline_y": 114,
+    "sword_tip_y": 118,
+    "pivot": [
+      64,
+      114
+    ],
+    "preserve_proportions": true,
+    "cleanup": "Remove only alpha<8 noise, zero transparent RGB. No anatomy drawing."
+  },
+  "existing_source_comparison": {
+    "v1": "hunting alias is field-work/gathering, no sword",
+    "shisa": "No dedicated hunting found",
+    "codex_working": "Actual sword source inspected, frame0 copied for comparison. Correct identity/style, usable upright one-hand raised blade, 84/100 (20+27+14+15+8).",
+    "selected": "Generated dedicated two-hand guard, action more explicit, 88/100; no retry performed."
+  },
+  "review": {
+    "identity": 18,
+    "anatomy": 27,
+    "pose": 24,
+    "line_color": 10,
+    "readability": 9,
+    "total": 88,
+    "temporary_minimum": 75,
+    "target": 80,
+    "accepted_for_local_candidate": true,
+    "deductions": [
+      "Identity -2: face slightly taller and larger eyes than idle.",
+      "Anatomy -3: gripping paws overlap but remain attached to two arms, stable two-foot stance.",
+      "Pose -1: facing mostly front rather than pronounced three-quarter, blade direction is right-down.",
+      "Line/color -5: contour ticks a little thicker and pale fill has faint variation.",
+      "Readability -1: tiny grip details merge at game scale."
+    ],
+    "remaining": [
+      "Single keypose; no attack animation.",
+      "Sword already included: parent should disable separate weapon overlay.",
+      "Game reconstruction without official pose verification."
+    ],
+    "distribution_allowed": false
+  }
+}

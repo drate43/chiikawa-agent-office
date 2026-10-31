@@ -1,0 +1,39 @@
+{
+  "asset_id": "ramen_booth_20261029",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "invented_game_reconstruction",
+  "tool": "builtin image_gen",
+  "generations": 1,
+  "file": "scene.png",
+  "sha256": "b662d62696ac093193b87febf729dad2ef337681547a5be789bac62d5d8a2f59",
+  "size": [
+    1518,
+    1036
+  ],
+  "mode": "RGBA",
+  "transparent_fraction": 0.2555912066781632,
+  "alpha_ge128_bbox": [
+    64,
+    37,
+    1477,
+    1000
+  ],
+  "display_recommendation": [
+    220,
+    150
+  ],
+  "staff_foot_anchor_normalized": [
+    0.36,
+    0.91
+  ],
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    },
+    {
+      "path": "godot/assets/candidates/village_life_generated_v1/noodle_counter.png",
+      "sha256": "7fbe21ac125824ce87e49d5122f1e54fd511a5d955b1c05d3fb0267e12d39093"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "asset": "study_district_canon_simple_20261029",
+  "status": "unapproved_local_candidate",
+  "generator": "Codex built-in image_gen",
+  "raw_origin": "/Users/ymkim/.codex/generated_images/01a184ee-3627-7060-8f13-65e3a2fa7fff/exec-44e6deba-b481-4d60-9868-0f4ea480cb6f.png",
+  "raw": "art/environments/study_district_canon_simple_20261029/source.png",
+  "candidate": "godot/assets/candidates/study_district_canon_simple_20261029/scene.png",
+  "sha256": "349bd5571eac7024e3a737d739c79f2cbaee928526d90559297537c01cf63044",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "display_rect": [
+    560,
+    374
+  ],
+  "alpha": {
+    "min": 0,
+    "max": 254,
+    "transparent_pixels": 459826,
+    "partial_pixels": 1113038,
+    "opaque_pixels": 0,
+    "bbox": [
+      0,
+      0,
+      1535,
+      1024
+    ]
+  },
+  "reference": {
+    "path": "references/local/chiikawa/grass_pull_user_scene.png",
+    "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0",
+    "role": "actual user-supplied meadow scene; environment colors, sparse ground marks, simplicity only; original provenance not independently verified"
+  },
+  "canon_status": "reference-informed environment reconstruction; no canonical study place claim",
+  "self_score": 80,
+  "processing": "none; raw byte-for-byte copy"
+}

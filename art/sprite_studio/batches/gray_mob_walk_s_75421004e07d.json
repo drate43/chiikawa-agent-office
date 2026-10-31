@@ -1,0 +1,52 @@
+{
+  "batch_id": "gray_mob_walk_s_75421004e07d",
+  "character_id": "gray_mob",
+  "canon_version": "1",
+  "action": "walk",
+  "direction": "S",
+  "source_files": [
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_walk_s_75421004e07d/000_f08fbcfdd575.png",
+      "sha256": "f08fbcfdd5756ce857df8f4420a01d091cad1904c5b5d3eed99b1ac46b775282",
+      "frame_index": 0,
+      "input_name": "gray_mob__walk__S__00.png"
+    }
+  ],
+  "frame_indices": [
+    0
+  ],
+  "generation_metadata": {},
+  "validation_results": {
+    "status": "failed",
+    "errors": [
+      "missing/extra frame indices: expected [0, 1, 2, 3], got [0]"
+    ],
+    "warnings": [],
+    "frames": [
+      {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_walk_s_75421004e07d/000_f08fbcfdd575.png",
+        "errors": [],
+        "warnings": [],
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGBA",
+        "has_alpha": true,
+        "alpha_range": [
+          0,
+          255
+        ],
+        "bbox": [
+          51,
+          184,
+          1184,
+          1142
+        ],
+        "frame_index": 0
+      }
+    ],
+    "human_review": "Original appearance, anatomy, line style and rights require a person; automated validation does not approve them."
+  },
+  "approval_status": "failed"
+}

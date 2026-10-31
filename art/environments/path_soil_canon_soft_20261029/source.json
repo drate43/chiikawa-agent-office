@@ -1,0 +1,64 @@
+{
+  "asset_id": "path_soil_canon_soft_20261029",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "style-inspired material only; original road shape not verified",
+  "tool": "builtin image_gen",
+  "generations": 1,
+  "raw_file": "art/environments/path_soil_canon_soft_20261029/source_texture.png",
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "raw_sha256": "1ce017f1da578aeb4d01b638eaac9f9e6838028e79ab27e61ffe6cf97cb8ad72",
+  "texture_file": "godot/assets/candidates/path_soil_canon_soft_20261029/texture.png",
+  "size": [
+    1024,
+    1024
+  ],
+  "mode": "RGB",
+  "opaque": true,
+  "normalization": "uniform1254to1024resizeonly; no color or contrast edits",
+  "sha256": "43eb39b92a771f5806b01c46bca7056532528a0911d236c1bbbfcd675258071e",
+  "mean_rgb": [
+    231.7428321838379,
+    236.21894550323486,
+    190.64348697662354
+  ],
+  "stddev_rgb": [
+    9.10894806460795,
+    1.6207281662624329,
+    7.884573151299299
+  ],
+  "edge_mean_absolute_rgb_difference": {
+    "left_right": [
+      4.8837890625,
+      1.408203125,
+      4.7099609375
+    ],
+    "top_bottom": [
+      9.8935546875,
+      1.7841796875,
+      8.279296875
+    ]
+  },
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0",
+      "generation_input": true,
+      "role": "palette and broad anime colorwash only"
+    },
+    {
+      "path": "godot/assets/candidates/path_soil_material_20261029/texture.png",
+      "sha256": "2738c6e397a89ec412b32b691d5e7de37884e37bc12937914649d43b909d1ef8",
+      "generation_input": false,
+      "role": "negative comparison and current scene inspection"
+    },
+    {
+      "path": "docs/images/captures/world/district_identity_20261029/overview.png",
+      "sha256": "eae592901de6be34fa7c2a9b1795191a05ccd7b937a30227f163170aac428db0",
+      "generation_input": false,
+      "role": "negative comparison and current scene inspection"
+    }
+  ]
+}

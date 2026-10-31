@@ -1,7 +1,7 @@
 # Gemini 임시 주민 이미지 시험
 
 - 대화: https://gemini.google.com/app/42bcacd285997b66
-- 입력: `docs/chiikawa-resident-slots-world.png`는 색·축척 참고용으로만 사용했습니다. 기존 캐릭터 복제를 요청하지 않았습니다.
+- 입력: `docs/images/captures/characters/residents/chiikawa-resident-slots-world.png`는 색·축척 참고용으로만 사용했습니다. 기존 캐릭터 복제를 요청하지 않았습니다.
 - 목적: 실제 자식 Worker를 나타내는 **독립적인 게임 주민** 정면 한 장입니다. 치이카와 원작 캐릭터나 공식 자료가 아닙니다.
 - 인터페이스: Gemini 웹의 `이미지 만들기`와 `Pro` 표시를 사용했습니다. 실제 이미지 생성 백엔드 모델 ID와 Nano Banana 세부 버전은 확인되지 않았습니다.
 

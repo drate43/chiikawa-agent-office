@@ -21,7 +21,7 @@
 | `references/local/chiikawa/source_charapage.png` | `856b8b0e181c4a1c2a826816ed0b19eaad271fb580e76c5b21273885ec0ff07e` |
 | `godot/assets/candidates/shisa_front_poc/official_front_source_rgba.png` | `a29db923dcf76343a2188d559a7c4ba92f4f10fc999c8635612dfde711ab7e4c` |
 | `godot/assets/candidates/shisa_front_poc/official_front_S.png` | `7f0a9306dec37def311622e666530b263ab36e475634b72c258c4860306c6bae` |
-| `docs/task62-shisa-official-compare.png` | `ba3f857ca212619bc9991dac079ae397eb88c26fb04c8e6de0a5f869c582bd64` |
+| `docs/images/captures/characters/shisa/task62-shisa-official-compare.png` | `ba3f857ca212619bc9991dac079ae397eb88c26fb04c8e6de0a5f869c582bd64` |
 | `godot/tests/test_shisa_official_front_preview.gd` | `d7e2769686757a6d9b1a7ec450c1d80589df2d2181468578fb10768a3de8d3bb` |
 
 ## 구조와 alpha 검수
@@ -47,7 +47,7 @@
 godot --path godot --script res://tests/test_shisa_official_front_preview.gd
 ```
 
-Godot 4.7.2 OpenGL/Metal GUI가 종료 코드 0으로 실행됐습니다. `SHISA DATA PASS`와 `SHISA GUI PASS`를 출력했고, [900×600 캡처](../../../docs/task62-shisa-official-compare.png)를 실제 viewport에서 저장했습니다. **GUI_TESTED**이며 headless 이미지를 GUI 증거로 사용하지 않았어요.
+Godot 4.7.2 OpenGL/Metal GUI가 종료 코드 0으로 실행됐습니다. `SHISA DATA PASS`와 `SHISA GUI PASS`를 출력했고, [900×600 캡처](../../../docs/images/captures/characters/shisa/task62-shisa-official-compare.png)를 실제 viewport에서 저장했습니다. **GUI_TESTED**이며 headless 이미지를 GUI 증거로 사용하지 않았어요.
 
 프리뷰는 현재 세 캐릭터의 `idle_S` 리소스를 사용해요. 치이카와에 해당 애니메이션이 없으면 기존 런타임과 같은 `chiikawa_user_sheet/idle_S.png`로 돌아갑니다. 우사기는 `mock_agent.gd`의 표시 배율 1.1과 세로 보정 -5를 반영했고, 나머지는 1.0입니다.
 

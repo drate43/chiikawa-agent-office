@@ -1,0 +1,54 @@
+{
+  "batch_id": "gray_mob_idle_s_3a8b0e6689a6",
+  "character_id": "gray_mob",
+  "canon_version": "1",
+  "action": "idle",
+  "direction": "S",
+  "source_files": [
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_idle_s_3a8b0e6689a6/000_8280e97d45f1.png",
+      "sha256": "8280e97d45f1eb7a22310e7bf447d3694e857146a972ece7910f5352ad944966",
+      "frame_index": 0,
+      "input_name": "gray_mob__idle__S__00.png"
+    }
+  ],
+  "frame_indices": [
+    0
+  ],
+  "generation_metadata": {},
+  "validation_results": {
+    "status": "review_required",
+    "errors": [],
+    "warnings": [
+      "frame 0: alpha silhouette touches image boundary; possible clipping"
+    ],
+    "frames": [
+      {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_idle_s_3a8b0e6689a6/000_8280e97d45f1.png",
+        "errors": [],
+        "warnings": [
+          "alpha silhouette touches image boundary; possible clipping"
+        ],
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGBA",
+        "has_alpha": true,
+        "alpha_range": [
+          0,
+          255
+        ],
+        "bbox": [
+          49,
+          258,
+          927,
+          1254
+        ],
+        "frame_index": 0
+      }
+    ],
+    "human_review": "Original appearance, anatomy, line style and rights require a person; automated validation does not approve them."
+  },
+  "approval_status": "review_required"
+}

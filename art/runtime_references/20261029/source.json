@@ -1,0 +1,138 @@
+{
+  "chiikawa": {
+    "display_scale": 0.785714285714286,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/chiikawa-idle-E.png",
+        "sha256": "1c5c86773de0c6f73f5f3c70ead45862d04d96199463f008e8066fc4d89aefa7"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/chiikawa-idle-N.png",
+        "sha256": "a563d2d672e22118e485adc4a5d24de330d6c1d0d93cb28b79dffe50d3c08e8f"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/chiikawa-idle-S.png",
+        "sha256": "1b1773993b58379c2c91f7a4b8e5cfb842dc565d8794c15f38ab960b664ff6df"
+      }
+    }
+  },
+  "hachiware": {
+    "display_scale": 1.0,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/hachiware-idle-E.png",
+        "sha256": "5c02e0127da4e94213adf70e500d7eeac9c2eea401f6af9fa05db7528f0470d2"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/hachiware-idle-N.png",
+        "sha256": "9c04b20885cca5800d2bd46b307b19a55fe0e7a15cb9afee2d271d7ccc3490b9"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/hachiware-idle-S.png",
+        "sha256": "56d1db28da46555d8a8afc7373ee658c992bd5f8242e85ed288a6f1c83b009f8"
+      }
+    }
+  },
+  "kani": {
+    "display_scale": 0.916666666666667,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/kani-idle-E.png",
+        "sha256": "520582e11c8185ab0a01619e5c7fad9734ef092f8f047add57ff58c24731de83"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/kani-idle-N.png",
+        "sha256": "dc569d2299fcdaf0a259569ddcc939fbd2750c689ae2709ee3eb8b227d1725c0"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/kani-idle-S.png",
+        "sha256": "1b2b872740d732b6ac3fb05edfa404dccbc1ed1d32b7ac3b1f75fd7728c7fa2c"
+      }
+    }
+  },
+  "kurimanju": {
+    "display_scale": 0.939024390243902,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/kurimanju-idle-E.png",
+        "sha256": "5b82b0c54aaa0e9fa3fa9f65d1410831871e8a279575bf1b8b8fc4b26925593e"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/kurimanju-idle-N.png",
+        "sha256": "7f2c64d396d7b720cb6b70099d12997ded74ebf7fd4376a72c81faf11fcb03f6"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/kurimanju-idle-S.png",
+        "sha256": "30fd6bef13c53100f30ebc5fc242db72b8dd2983ab48453180db324eb78c14d5"
+      }
+    }
+  },
+  "momonga": {
+    "display_scale": 0.9625,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/momonga-idle-E.png",
+        "sha256": "6db50a78c0c47eb384baace474b288d925fb665e7f0d271ba7d549f14e55652d"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/momonga-idle-N.png",
+        "sha256": "e409a1b56ddafb9502cd0682ab527d95c58dd640cde0f0ae9a56fb70879492a9"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/momonga-idle-S.png",
+        "sha256": "db6764ce08f383ee1498950fddd2345bee66d7a5293d29cc551d534063f7f96d"
+      }
+    }
+  },
+  "rakko": {
+    "display_scale": 0.950617283950617,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/rakko-idle-E.png",
+        "sha256": "c4d8f08898f29503cdcc6dc7720ae583e9ab01055ae0be806fa1b6c9a99a853a"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/rakko-idle-N.png",
+        "sha256": "970eb7fffbea5de6d38ed34c2885d58e2a3a8706722ce1409ae068c1bdf8cf75"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/rakko-idle-S.png",
+        "sha256": "f03e3d08668730a9eb587cc6695bddd21d13a4aaae89bc93849fe98376578961"
+      }
+    }
+  },
+  "shisa": {
+    "display_scale": 0.83695652173913,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/shisa-idle-E.png",
+        "sha256": "9c384536d44747a10979a8b6cde2306f26a686351f1351014d192067759aa869"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/shisa-idle-N.png",
+        "sha256": "688e2498f66a1f77ed4502e5a35988ebcec5b87f0ca8f994fa2c05c78ccbbbeb"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/shisa-idle-S.png",
+        "sha256": "5bd72195b25fab4350864d6487d67b01966c61e6659a416099223c10f4e6e33f"
+      }
+    }
+  },
+  "usagi": {
+    "display_scale": 1.13235294117647,
+    "frames": {
+      "E": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/usagi-idle-E.png",
+        "sha256": "5b88edc8ac5d9948822aff9d7c75da94d9f4b52edbdfbcbe6f267932214b886e"
+      },
+      "N": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/usagi-idle-N.png",
+        "sha256": "2caf7b9902d34f16757bcfa6d98fa9ffd218ae86960285d6e3b3c99b5bf8eebb"
+      },
+      "S": {
+        "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/../art/runtime_references/20261029/usagi-idle-S.png",
+        "sha256": "e3b53d9f2b3c05cfacab2f9874244798f12a9401ad18ff8d35a477b669941f6a"
+      }
+    }
+  }
+}

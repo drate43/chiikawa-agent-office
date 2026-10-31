@@ -1,0 +1,13 @@
+{
+  "id": "idle",
+  "directions": [
+    "S"
+  ],
+  "frame_count": 1,
+  "key_poses": [],
+  "fps": 2,
+  "loop_mode": "loop",
+  "anchor_policy": "foot",
+  "transition_rules": {},
+  "character_overrides": {}
+}

@@ -1,0 +1,25 @@
+{
+  "character_id": "momonga",
+  "visual_score": 82,
+  "minimum": 75,
+  "body_height": 80,
+  "body_source_top": 400,
+  "source_bbox": [
+    154,
+    219,
+    1180,
+    1116
+  ],
+  "candidate_bbox": [
+    7,
+    14,
+    121,
+    114
+  ],
+  "raw_sha256": "1dd89bd02f0c269901c713ae7bd04566802fa6f192aeec4ba84dae55657520f6",
+  "candidate_sha256": "41ab22ab798deb34610b21fc89ae89f07c8f355fbe944c4a783862a2cd128efc",
+  "reference": "art/characters/momonga/hunt_context_v1/idle_reference.png",
+  "reference_sha256": "81c2ba221883616e4766bd483a574111d4f71dcd30b80933d1e019c0dbbbec93",
+  "distribution_allowed": false,
+  "manual_approved": false
+}

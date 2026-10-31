@@ -1,0 +1,43 @@
+{
+  "asset": "study_district_20261029",
+  "status": "temporary_unapproved_candidate",
+  "generator": "Codex built-in image_gen",
+  "raw_origin": "/Users/ymkim/.codex/generated_images/01a184ee-3627-7060-8f13-65e3a2fa7fff/exec-4114bf74-bf7a-4632-a3c4-c0bdf0092fa0.png",
+  "raw": "art/environments/study_district_20261029/source.png",
+  "candidate": "godot/assets/candidates/study_district_20261029/scene.png",
+  "sha256": "5ce348ecd926ad99c16b252af87deea8bbff6948896bdaf7f5db7b179f7ff59a",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha": {
+    "min": 0,
+    "max": 254,
+    "transparent_pixels": 391207,
+    "partial_pixels": 1181657,
+    "opaque_pixels": 0,
+    "bbox": [
+      0,
+      0,
+      1525,
+      1024
+    ]
+  },
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    },
+    {
+      "path": "references/local/chiikawa/movie_user_apple_scene_2026.png",
+      "sha256": "67babe3e48c164aee0882c74ee8097099436b1e085c97e9736939c443ed329de"
+    },
+    {
+      "path": "godot/assets/candidates/chiikawa_study_book_original_ref_v2/book.png",
+      "sha256": "ed411aaf067c8711fe89ab3e66efdd9a8852cc227f45a74c8374524e6e73d4e6"
+    }
+  ],
+  "self_score": 78,
+  "canon_status": "inspired_game_reconstruction_not_canon"
+}

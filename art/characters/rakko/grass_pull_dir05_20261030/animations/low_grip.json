@@ -1,0 +1,10 @@
+{
+  "id": "low_grip",
+  "directions": [
+    "S"
+  ],
+  "frame_count": 1,
+  "fps": 1,
+  "loop_mode": "once",
+  "anchor_policy": "foot"
+}

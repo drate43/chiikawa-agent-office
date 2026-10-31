@@ -1,0 +1,100 @@
+{
+  "status": "validated",
+  "errors": [],
+  "warnings": [],
+  "frames": [
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_walk_s_f2f75bdecb70/000_0f7e93d21492.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 4228,
+      "bbox": [
+        345,
+        386,
+        913,
+        1080
+      ],
+      "frame_index": 0
+    },
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_walk_s_f2f75bdecb70/001_4ab915237209.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 4184,
+      "bbox": [
+        343,
+        386,
+        916,
+        1044
+      ],
+      "frame_index": 1
+    },
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_walk_s_f2f75bdecb70/002_86d379262450.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 4283,
+      "bbox": [
+        344,
+        386,
+        915,
+        1063
+      ],
+      "frame_index": 2
+    },
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/art/sprite_studio/sources/gray_mob_walk_s_f2f75bdecb70/003_68c8482b6c9a.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 3561,
+      "bbox": [
+        345,
+        385,
+        914,
+        1050
+      ],
+      "frame_index": 3
+    }
+  ],
+  "human_review": "Original appearance, anatomy, line style and rights require a person; automated validation does not approve them."
+}

@@ -1,0 +1,60 @@
+{
+  "asset": "pochette_booth_canon_20261029",
+  "status": "unapproved_local_candidate",
+  "generator": "Codex built-in image_gen",
+  "raw_origin": "/Users/ymkim/.codex/generated_images/01a184ee-3627-7060-8f13-65e3a2fa7fff/exec-b8bf84df-700a-454d-b935-912eba472e46.png",
+  "raw": "art/environments/pochette_booth_canon_20261029/raw.png",
+  "candidate": "godot/assets/candidates/pochette_booth_canon_20261029/scene.png",
+  "sha256": "d01fc62ec1454499de42448ffeb961afd38311320cf7e9bf7716a3a379ec8395",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "display_rect": [
+    220,
+    150
+  ],
+  "npc_foot_anchor_normalized": [
+    0.3,
+    0.9
+  ],
+  "npc_foot_anchor_display": [
+    66,
+    135
+  ],
+  "alpha": {
+    "min": 0,
+    "max": 254,
+    "transparent_pixels": 1295506,
+    "partial_pixels": 277358,
+    "opaque_pixels": 0,
+    "bbox": [
+      41,
+      231,
+      1352,
+      846
+    ]
+  },
+  "references": [
+    {
+      "original_input": "/private/tmp/chiikawa_booth_1384551713055539200.webp",
+      "preserved": "art/environments/pochette_booth_canon_20261029/references/chiikawa_booth_1384551713055539200.webp",
+      "sha256": "900216398d2ec345b7d1c2c7a0145d7eab4657acbab5e761b830d1e5b440cb11",
+      "original_post_id": "1384551713055539200",
+      "original_post_url": "https://x.com/ngnchiikawa/status/1384551713055539200",
+      "provenance": "public repost associated with original ID; original X access403 reported by researching teammate; not independently official-authenticated"
+    },
+    {
+      "original_input": "/private/tmp/chiikawa_booth_1384829156098068491.webp",
+      "preserved": "art/environments/pochette_booth_canon_20261029/references/chiikawa_booth_1384829156098068491.webp",
+      "sha256": "aa419bd8ec1d894ec6ca650ab2cf60c755a8c1e31edf748384690c56f6ab906f",
+      "original_post_id": "1384829156098068491",
+      "original_post_url": "https://x.com/ngnchiikawa/status/1384829156098068491",
+      "provenance": "public repost associated with original ID; original X access403 reported by researching teammate; not independently official-authenticated"
+    }
+  ],
+  "visual_evidence": "ground-level pajama sale, small folding sign, carried rolled mat; full stall placement and cream mat color are game reconstruction",
+  "self_score": 80,
+  "processing": "none; byte-for-byte copy"
+}

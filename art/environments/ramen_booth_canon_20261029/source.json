@@ -1,0 +1,63 @@
+{
+  "asset_id": "ramen_booth_canon_20261029",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "inspired visible original entrance; full cutout geometry and opened entry invented",
+  "generator": "builtin image_gen",
+  "generations": 1,
+  "raw_sha256": "bc869a17caa1a285f3fb14f8ecb8d68ae3d7a8b143daccf243c21475d1be1354",
+  "size": [
+    1518,
+    1036
+  ],
+  "mode": "RGBA",
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "transparent_fraction": 0.2924780370432544,
+  "alpha_ge128_bbox": [
+    94,
+    91,
+    1424,
+    953
+  ],
+  "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "world_display_size": [
+    220,
+    150
+  ],
+  "staff_foot_anchor_normalized": [
+    0.36,
+    0.91
+  ],
+  "staff_foot_anchor_display_pixels": [
+    79.2,
+    136.5
+  ],
+  "references": [
+    {
+      "original_post_id": "1306257198255763456",
+      "original_url": "https://x.com/ngnchiikawa/status/1306257198255763456",
+      "direct_access": "403 Forbidden; original page not directly accessible",
+      "observed_repost_url": "https://anna-movies.com/chiikawa/assets/images/manga-post-1306257198255763456-image-1.webp",
+      "local_path": "art/environments/ramen_booth_canon_20261029/references/original_post_1306257198255763456.webp",
+      "sha256": "eca040053b9e4d798c95cd66ba93177ea87c47f222d80f938bcdec55fcdbb721",
+      "role": "entrance yellow sign and cyan glazing"
+    },
+    {
+      "original_post_id": "1308777306362646531",
+      "original_url": "https://x.com/ngnchiikawa/status/1308777306362646531",
+      "direct_access": "not directly checked; visual inspection used the identified repost",
+      "observed_repost_url": "https://anna-movies.com/chiikawa/assets/images/manga-post-1308777306362646531-image-1.webp",
+      "local_path": "art/environments/ramen_booth_canon_20261029/references/original_post_1308777306362646531.webp",
+      "sha256": "6d9f595dc92ba3591dce3578135863c264f8a19fed7b975ba2004002f090eae5",
+      "role": "red indoor counter color only"
+    }
+  ],
+  "video_status": "Provided official YouTube video not visually confirmed; web fetch failed and ego browser did not start"
+}

@@ -1,0 +1,39 @@
+{
+  "status": "unapproved_candidate",
+  "canon_status": "invented_material",
+  "generator": "builtin image_gen",
+  "generation_count": 1,
+  "raw_dimensions": [
+    1254,
+    1254
+  ],
+  "dimensions": [
+    1024,
+    1024
+  ],
+  "mode": "RGB",
+  "alpha_range": [
+    255,
+    255
+  ],
+  "mean_rgb": [
+    238.1,
+    221.09,
+    180.56
+  ],
+  "target_color": "#eee4c3",
+  "edge_mean_absolute_rgb_delta": {
+    "left_right": 4.42,
+    "top_bottom": 4.644
+  },
+  "raw_source": {
+    "path": "art/environments/path_soil_material_20261029/raw_01.png",
+    "sha256": "191a75d33d378660ad8ed9d2b466a110d2d61c3888f09c33b5e1a1ed814c8b10"
+  },
+  "candidate": {
+    "path": "godot/assets/candidates/path_soil_material_20261029/texture.png",
+    "sha256": "2738c6e397a89ec412b32b691d5e7de37884e37bc12937914649d43b909d1ef8"
+  },
+  "postprocess": "Whole-image Lanczos resize to 1024x1024 only; no painting, alpha creation or color adjustment.",
+  "visual_notes": "Full-bleed low-contrast warm cream dirt material. Sparse tiny beige pebble/sand flecks, paper grain, ground strokes. No grass, props, path shape, border, holes, horizon or visible lighting gradient. Seamless-style; exact wrap continuity not guaranteed."
+}

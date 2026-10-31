@@ -1,0 +1,14 @@
+{
+  "id": "chiikawa",
+  "canon_version": "local-dir06",
+  "default_frame_size": [
+    128,
+    128
+  ],
+  "anchor_config": {
+    "x": 0.5,
+    "y": 0.890625,
+    "max_width": 0.859375,
+    "max_height": 0.8359375
+  }
+}

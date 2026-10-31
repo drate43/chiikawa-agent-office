@@ -1,0 +1,46 @@
+{
+  "status": "unapproved_candidate",
+  "canon_status": "game_reconstruction",
+  "generator": "builtin image_gen",
+  "generation_count": 1,
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    254
+  ],
+  "alpha_zero_pixels": 357419,
+  "alpha_zero_ratio": 0.22724088033040366,
+  "alpha_bbox": [
+    0,
+    0,
+    1535,
+    1024
+  ],
+  "reference_sources": [
+    {
+      "path": "references/local/chiikawa/movie_user_apple_scene_2026.png",
+      "sha256": "67babe3e48c164aee0882c74ee8097099436b1e085c97e9736939c443ed329de"
+    },
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    }
+  ],
+  "raw_source": {
+    "path": "art/environments/battle_district_20261029/raw_01.png",
+    "sha256": "b547a3140e3413780f8f8a4343e59ade1a58ce7b3db930cb620f323f32143815"
+  },
+  "candidate": {
+    "path": "godot/assets/candidates/battle_district_20261029/scene.png",
+    "sha256": "b547a3140e3413780f8f8a4343e59ade1a58ce7b3db930cb620f323f32143815"
+  },
+  "planned_display": [
+    520,
+    360
+  ],
+  "visual_notes": "Raised border objects extend to approximately 40-42% at extreme sides, around 34% in middle. Lower 58-65% clear of vertical objects; flat flush ground stones are surface detail. One generation only; placement review required."
+}

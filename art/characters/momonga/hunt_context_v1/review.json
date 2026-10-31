@@ -1,0 +1,27 @@
+{
+  "source": "art/characters/momonga/hunt_context_v1/raw.png",
+  "source_sha256": "d546458769809cc9ac3af1685ec07cd287456942f95a5c4efec796443307194c",
+  "candidate": "godot/assets/candidates/momonga_hunt_context_v1/hunting.png",
+  "candidate_sha256": "ea89f1898703a73adbe2a467f0dae32d2fedf0c24d505e70f0c38b98226d0e07",
+  "bbox": [
+    4,
+    25,
+    124,
+    114
+  ],
+  "body_only_bbox_excluding_weapon_tail_ears": [
+    21,
+    47,
+    90,
+    114
+  ],
+  "body_height": 67,
+  "visual_score": 82,
+  "classification": "game_reconstruction",
+  "approved": false,
+  "notes": [
+    "One compact weapon integrated in art; disable runtime weapon overlay.",
+    "Tail remains external. Body-only height annotation excludes ears, tail and weapon.",
+    "Simple transparent crop and uniform resize only; no anatomy alteration."
+  ]
+}

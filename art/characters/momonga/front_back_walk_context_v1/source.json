@@ -1,0 +1,132 @@
+{
+  "status": "unapproved_local_candidate",
+  "generator": "Codex built-in image_gen",
+  "raw_sha256": "442e4c204e1bb4cd70dfdda9cb2556796dc6a08f47725568432c60abd76a8e77",
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "cell_size": [
+    160,
+    160
+  ],
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale": 0.15121951219512195,
+  "processing": "equal-cell crop, alpha-threshold bounding-box crop, shared uniform resize, translation only; no alpha cleanup, anatomy paint or XY distortion",
+  "frames": [
+    {
+      "path": "front_0.png",
+      "source_cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "bbox_in_cell": [
+        44,
+        105,
+        603,
+        584
+      ],
+      "normalized_content_size": [
+        85,
+        72
+      ],
+      "paste": [
+        23,
+        58
+      ],
+      "sha256": "66f379044b5909de4d8ffac716029aa6c726010482931318ca97e3f1eb27f263"
+    },
+    {
+      "path": "front_1.png",
+      "source_cell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "bbox_in_cell": [
+        20,
+        109,
+        575,
+        586
+      ],
+      "normalized_content_size": [
+        84,
+        72
+      ],
+      "paste": [
+        25,
+        58
+      ],
+      "sha256": "d37ea55e1257db537fdadf4275d280bddee2c42485cd115cd0ade8bdd6f9f96a"
+    },
+    {
+      "path": "back_0.png",
+      "source_cell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "bbox_in_cell": [
+        44,
+        56,
+        616,
+        532
+      ],
+      "normalized_content_size": [
+        86,
+        72
+      ],
+      "paste": [
+        23,
+        58
+      ],
+      "sha256": "3aab8c316ce02b9e726267959a953c82139abb548b624c6f9f50c1b895c5f227"
+    },
+    {
+      "path": "back_1.png",
+      "source_cell": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "bbox_in_cell": [
+        17,
+        58,
+        586,
+        537
+      ],
+      "normalized_content_size": [
+        86,
+        72
+      ],
+      "paste": [
+        25,
+        58
+      ],
+      "sha256": "0d42f6d0d1dd116332f13b62a372d0f5587fe95818484840a2d2d3e2a30f5fe2"
+    }
+  ],
+  "references": [
+    {
+      "path": "references/local/momonga/front_anime_atlas.png",
+      "sha256": "c04dc33ef3bd056916e4436eed5fc944545420536fc835d3a5d0ed6e0accabb9"
+    },
+    {
+      "path": "godot/assets/candidates/momonga_ground_walk_context_v1/right.png",
+      "sha256": "9b3256f718d90488975dd4a8e017d51c2efac6b96cc964e062f92911776561c4"
+    },
+    {
+      "path": "art/characters/momonga/front_back_walk_context_v1/side_reference.png",
+      "sha256": "eb70a0ab66e2d393d54dc778a8d55b01ea78056d977c75c28735637c15699bb7"
+    }
+  ],
+  "self_score": 79
+}

@@ -1,0 +1,25 @@
+{
+  "id": "gray_mob",
+  "name": "Gray Mob GPT Candidate",
+  "canon_version": "1",
+  "master_images": {
+    "S": "../characters/residents/gray_mob_gpt_v1/mob_front_idle_source.png"
+  },
+  "appearance_rules": [
+    "Provisional GPT gray mob candidate; human canon review required"
+  ],
+  "color_palette": [],
+  "expected_anatomy": {},
+  "symmetry_rules": {},
+  "default_frame_size": [
+    128,
+    128
+  ],
+  "anchor_config": {
+    "x": 0.5,
+    "y": 0.9,
+    "max_width": 0.72,
+    "max_height": 0.78
+  },
+  "reference_sources": []
+}

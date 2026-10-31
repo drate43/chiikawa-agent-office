@@ -1,0 +1,13 @@
+{
+  "id": "walk",
+  "directions": [
+    "S"
+  ],
+  "frame_count": 4,
+  "key_poses": [],
+  "fps": 4,
+  "loop_mode": "loop",
+  "anchor_policy": "foot",
+  "transition_rules": {},
+  "character_overrides": {}
+}

@@ -1,0 +1,46 @@
+{
+  "status": "unapproved_candidate",
+  "canon_status": "game_reconstruction",
+  "generator": "builtin image_gen",
+  "generation_count": 1,
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    254
+  ],
+  "alpha_zero_pixels": 285303,
+  "alpha_zero_ratio": 0.18139076232910156,
+  "alpha_bbox": [
+    0,
+    15,
+    1524,
+    1024
+  ],
+  "reference_sources": [
+    {
+      "path": "references/local/chiikawa/movie_user_apple_scene_2026.png",
+      "sha256": "67babe3e48c164aee0882c74ee8097099436b1e085c97e9736939c443ed329de"
+    },
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    }
+  ],
+  "raw_source": {
+    "path": "art/environments/hamlet_district_20261029/raw_01.png",
+    "sha256": "72f4e8808e2459287f8a26482d48ee7164119e6ad16f04d5cb74bafc9278bc26"
+  },
+  "candidate": {
+    "path": "godot/assets/candidates/hamlet_district_20261029/scene.png",
+    "sha256": "72f4e8808e2459287f8a26482d48ee7164119e6ad16f04d5cb74bafc9278bc26"
+  },
+  "planned_display": [
+    560,
+    374
+  ],
+  "visual_notes": "Two flat door landing pads at upper-mid left/right. Short rounded fences and flower hedges confined top and upper extreme sides. Central/lower 65% free of vertical props, but sparse flat grass and tiny flowers remain."
+}

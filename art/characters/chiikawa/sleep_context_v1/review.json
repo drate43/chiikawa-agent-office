@@ -1,0 +1,83 @@
+{
+  "character_id": "chiikawa",
+  "action": "sleeping",
+  "canon_status": "game_reconstruction",
+  "tool": "built-in image_gen",
+  "source_path": "/Users/ymkim/.codex/generated_images/01a182b8-c9ff-74d2-9ce5-aba0e5a4b2d0/exec-4aadba5b-7885-4001-a19d-73ca8e491afe.png",
+  "source_copy": "art/characters/chiikawa/sleep_context_v1/source_sleep.png",
+  "source_sha256": "e0a811b17e74151fe8490e17e5e579cf4c43ddd6903d591702380df41b60cf85",
+  "identity_reference": "godot/assets/candidates/codex_minipet_pack/chiikawa/idle.png frame0",
+  "identity_reference_sha256": "2d677e178c74ccd60040080bbbe0d52c83cad5d8f97c65314563ba7e2aed95f6",
+  "candidate_path": "godot/assets/candidates/chiikawa_sleep_context_v1/sleep_S_0.png",
+  "candidate_sha256": "d9923ec4dd89fbc54a54fc7ef1cc27c0a59f6352aed8907139dbcd9ec8b7d0a2",
+  "metrics": {
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_bbox": [
+      63,
+      69,
+      1136,
+      1069
+    ],
+    "candidate_size": [
+      128,
+      128
+    ],
+    "alpha_bbox": [
+      12,
+      44,
+      116,
+      114
+    ],
+    "alpha_minmax": [
+      0,
+      255
+    ],
+    "visible_pixel_count": 5393,
+    "solid_pixel_count": 4866,
+    "pivot": [
+      64,
+      114
+    ],
+    "display_width": 104,
+    "display_height": 70,
+    "proportion_preserved": true,
+    "clean_alpha_bbox": [
+      212,
+      382,
+      1072,
+      962
+    ],
+    "alpha_cleanup": "Remove only alpha<8 compression/noise; preserve remaining generated alpha."
+  },
+  "review": {
+    "identity": 18,
+    "anatomy": 26,
+    "pose": 24,
+    "line_color": 11,
+    "readability": 9,
+    "total": 88,
+    "temporary_minimum": 75,
+    "target": 80,
+    "accepted_for_local_candidate": true,
+    "deductions": [
+      "Identity -2: broader horizontal head and simpler mouth than idle reference.",
+      "Anatomy -4: tucked far foot partly overlaps near foot; forearm is a conventional curved internal line. No extra limb.",
+      "Pose -1: single keypose does not establish breathing animation.",
+      "Line/color -4: slightly heavier outline and very faint fill variation vs current idle.",
+      "Readability -1: tucked far foot less separated at small size."
+    ],
+    "remaining": [
+      "No official sleeping pose source; constructed game pose.",
+      "Runtime/GUI integration and animation are outside this artifact task."
+    ],
+    "distribution_allowed": false
+  },
+  "existing_search": {
+    "v1": "sleeping action.json reused resting/rice-ball, not sleeping",
+    "shisa": "eyes_closed is upright, not sleeping",
+    "codex": "source_spritesheet contains upright idle/working/look poses, no lying sleeping"
+  }
+}

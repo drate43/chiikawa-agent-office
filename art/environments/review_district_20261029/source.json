@@ -1,0 +1,39 @@
+{
+  "asset": "review_district_20261029",
+  "status": "temporary_unapproved_candidate",
+  "generator": "Codex built-in image_gen",
+  "raw_origin": "/Users/ymkim/.codex/generated_images/01a184ee-3627-7060-8f13-65e3a2fa7fff/exec-0774ddb6-ef4c-4137-a3c3-abcfadafcc14.png",
+  "raw": "art/environments/review_district_20261029/source.png",
+  "candidate": "godot/assets/candidates/review_district_20261029/scene.png",
+  "sha256": "f016a91eb4bf63eb297f6e235771e8683246b457d790e52155759b5791170ae3",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode": "RGBA",
+  "alpha": {
+    "min": 0,
+    "max": 254,
+    "transparent_pixels": 423883,
+    "partial_pixels": 1148981,
+    "opaque_pixels": 0,
+    "bbox": [
+      0,
+      0,
+      1535,
+      1024
+    ]
+  },
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0"
+    },
+    {
+      "path": "references/local/chiikawa/movie_user_apple_scene_2026.png",
+      "sha256": "67babe3e48c164aee0882c74ee8097099436b1e085c97e9736939c443ed329de"
+    }
+  ],
+  "self_score": 80,
+  "canon_status": "inspired_game_reconstruction_not_canon"
+}
