@@ -38,7 +38,9 @@ func _run() -> void:
 		if actor.global_position.distance_to(before) > actor.move_speed * (1.0 / 30.0):
 			_fail("Rerouting moved the character in one abrupt jump")
 			return
-	if world.agent_badges[0].text.find("시험 중") == -1 or world.agent_badges[2].text.find("토벌 중") == -1:
+	# Crowded routine bubbles collapse on screen (docs/CHARACTER_ASSIGNMENT.md); the layout keeps the decided text.
+	var bubbles: Array = range(3).map(func(index): return world.overview.actor_label_layout.get(index, {}).get("badge", world.agent_badges[index].text))
+	if bubbles[0].find("시험 중") == -1 or bubbles[2].find("토벌 중") == -1:
 		_fail("Village status bubbles did not follow confirmed Mock actions")
 		return
 	print("VILLAGE LIFE PASS: three profile cues, immediate moving reroute, no teleport, point release, study/exam/hunting bubbles")

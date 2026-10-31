@@ -25,6 +25,8 @@ func _run() -> void:
 	world.live_bridge.session_update.disconnect(world.agent_slots.on_live_session)
 	world.live_bridge.connection_changed.disconnect(world.agent_slots.on_bridge_connection)
 	world.set_process(false)
+	# Waiting roam (ROADMAP D17) would re-route the settled fixture pair on a random pause.
+	world.cast.set_process(false)
 	world.registry.records.clear()
 	world.agent_slots.orca_workers.clear()
 	world.social_director.social_cooldown = 10000.0

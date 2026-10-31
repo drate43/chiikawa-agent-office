@@ -39,6 +39,8 @@ func _fixture() -> void:
 	var fixture_mains: int = run.workers.filter(func(worker): return not fixture_ids.has(worker.get("parentDispatchId", ""))).size()
 	for filler in range(fixture_mains, world.CHARACTER_CAST.size()):
 		run.workers.append({"dispatchId": "cast_filler_%d" % filler, "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+	# Paused waiting-roam mains are social-available (ROADMAP D17); the Run gathering is test_social_interaction's, and world processing is off so it would never end.
+	world.social_director.social_seen_runs[run.id] = true
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	for controller in world.controllers:
 		controller.set_process(false)
@@ -214,6 +216,21 @@ func _run() -> void:
 					return
 			if interruption == "child_succeeded":
 				var home: int = resident.home_index
+				# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+				var received := false
+				for _tick in range(1200):
+					if resident.passage_phase == "departing":
+						break
+					world.resident_manager.tick_resident_completion(0.1)
+					received = received or world.resident_manager.resident_rewards.get(CHILD, {}).get("phase") == "receiving"
+					var reward_before: Vector2 = resident.position
+					resident._process(0.1)
+					if resident.position.distance_to(reward_before) > 10.51:
+						_fail("Reward trip teleported")
+						return
+				if not received:
+					_fail("Greeting cancellation left without receiving the reward")
+					return
 				if resident.passage_phase != "departing":
 					_fail("Greeting cancellation skipped departure walking")
 					return

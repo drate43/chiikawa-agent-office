@@ -73,6 +73,9 @@ func _run() -> void:
 				click.pressed = true
 				click.position = world.agents[0].get_global_transform_with_canvas() * Vector2(0, -48)
 				root.push_input(click, true)
+				# Selection happens on a non-drag release (docs/IDLE_GAME_P2_EXECUTION_2026-10-30.md).
+				click.pressed = false
+				root.push_input(click, true)
 				await process_frame
 				_check(world.selected_agent == 0, "viewport click passes labels")
 			world.monitor_panel.hide()
