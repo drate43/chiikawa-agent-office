@@ -19,7 +19,8 @@ func _run() -> void:
 	var minimum_distance := INF
 	# Living weeds deplete after one pull, so record the first arrival instead of the final snapshot.
 	var reached_slots := {}
-	for _frame in range(360):
+	# The rebuilt village (village_layout.tres) puts the meadow slots ~900px of road from the plaza.
+	for _frame in range(900):
 		await physics_frame
 		for index in range(3):
 			var point = world.controllers[index].action_point

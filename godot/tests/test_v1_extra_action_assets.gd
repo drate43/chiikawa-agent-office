@@ -23,7 +23,11 @@ func _run() -> void:
 			if not manifest is Dictionary or manifest.get("behavior") != behavior or not manifest.get("representative_picture", false) or manifest.get("distribution_allowed", true):
 				_fail("Invalid temporary manifest: " + behavior)
 				return
-			if FileAccess.get_sha256(ProjectSettings.globalize_path(path + "sheet.png")) != manifest.sheet_sha256:
+			# Scale-normalized clips point sheet_path at a res:// copy; resolve it the way action_clips.gd does.
+			var sheet_path := String(manifest.sheet_path)
+			if not sheet_path.begins_with("res://"):
+				sheet_path = path + sheet_path
+			if FileAccess.get_sha256(ProjectSettings.globalize_path(sheet_path)) != manifest.sheet_sha256:
 				_fail("Sheet hash differs: " + behavior)
 				return
 			var animation := "clip_%s_S" % behavior

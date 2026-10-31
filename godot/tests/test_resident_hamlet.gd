@@ -128,7 +128,7 @@ func _run() -> void:
 	workers[1]["outcome"] = "succeeded"
 	workers[1]["dispatchStatus"] = "completed"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _finish_passage(resident, "departing"):
+	if not _finish_reward(resident, world.resident_manager) or not _finish_passage(resident, "departing"):
 		return
 	if world.resident_manager.orca_residents.has(child_key) or world.registry.status(child_key) != "completed" or world.orca_slots.size() != world.CHARACTER_CAST.size():
 		_fail("Confirmed child completion failed to remove only the temporary resident")
@@ -189,6 +189,37 @@ func _run() -> void:
 func _fail(message: String) -> void:
 	push_error("RESIDENT HAMLET FAIL: " + message)
 	quit(1)
+
+
+# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+func _finish_reward(actor, manager) -> bool:
+	var key: String = manager.orca_residents.find_key(actor)
+	if not manager.resident_rewards.has(key):
+		push_error("RESIDENT HAMLET FAIL: Confirmed success did not queue a reward visit")
+		quit(1)
+		return false
+	var was_processing: bool = actor.is_processing()
+	actor.set_process(false)
+	var received := false
+	for _tick in range(1200):
+		if actor.passage_phase == "departing":
+			actor.set_process(was_processing)
+			if not received:
+				push_error("RESIDENT HAMLET FAIL: Resident left without receiving the reward")
+				quit(1)
+				return false
+			return true
+		manager.tick_resident_completion(0.1)
+		received = received or manager.resident_rewards.get(key, {}).get("phase") == "receiving"
+		var before: Vector2 = actor.position
+		actor._process(0.1)
+		if actor.position.distance_to(before) > 10.51:
+			push_error("RESIDENT HAMLET FAIL: Reward trip exceeded natural walking speed")
+			quit(1)
+			return false
+	push_error("RESIDENT HAMLET FAIL: Reward visit exceeded 120 synthetic seconds")
+	quit(1)
+	return false
 
 
 # Advance the real passage route with a bounded synthetic clock; never teleport.

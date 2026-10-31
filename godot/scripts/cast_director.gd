@@ -578,6 +578,15 @@ func route_agent_state(agent_index: int, new_state: String, next_point: bool = f
 	var route: PackedVector2Array = world.path_graph.get_point_path(from_id, target_id)
 	while not route.is_empty() and route[-1].distance_to(world.ZONES[zone_name]) <= 80.0:
 		route.remove_at(route.size() - 1)
+	if zone_name == "meadow":
+		# Enter each work row from its outer edge so occupied slots do not block the shared center path.
+		var bounds: Rect2 = world.ZONE_INFO[zone_name]["bounds"]
+		var rows_mid: float = world.ZONES[zone_name].y
+		var positions: Array = world.ZONE_INFO[zone_name].get("interactionPositions", [])
+		if not positions.is_empty():
+			rows_mid = positions.reduce(func(total: float, point: Vector2): return total + point.y, 0.0) / positions.size()
+		var lane_y: float = action_point.action_position.y + (-60.0 if action_point.action_position.y < rows_mid else 60.0)
+		route.append_array(PackedVector2Array([Vector2(bounds.end.x - 15.0, lane_y), Vector2(action_point.action_position.x, lane_y)]))
 	route.append(action_point.action_position)
 	var deliver_weeds: bool = next_point and new_state == "coding" and world.controllers[agent_index].weed_bundle_pending
 	var collection_stand: Vector2 = world.ZONES["meadow"] + Vector2(55, -35)

@@ -1,6 +1,7 @@
 extends SceneTree
 
-const ORIGINAL_ZONES := {"central": Vector2(760, 580), "meadow": Vector2(300, 580), "forest": Vector2(300, 250), "study": Vector2(760, 250), "exam": Vector2(1220, 250), "battle": Vector2(1220, 650), "rest": Vector2(650, 1000), "hamlet": Vector2(1390, 900)}
+# Snapshot of the rebuilt layout; coordinates originate in world/village_layout.tres (docs/PAINTED_DISTRICTS_2026-10-29.md).
+const ORIGINAL_ZONES := {"central": Vector2(883, 627), "meadow": Vector2(272, 632), "forest": Vector2(272, 185), "study": Vector2(786, 218), "exam": Vector2(1300, 180), "battle": Vector2(1557, 831), "rest": Vector2(340, 1002), "hamlet": Vector2(1038, 1007)}
 const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "review", "waiting_approval": "central", "unknown": "rest", "idle": "rest", "completed": "central"}
 var world
 
@@ -25,7 +26,7 @@ func _run() -> void:
 	if world.WORLD_SIZE != Vector2i(2048, 1152) or world.WORLD_SIZE.x % world.TILE_SIZE != 0 or world.ground.get_used_cells().size() != 2304:
 		_fail("World size or tile coverage changed")
 		return
-	if world.STATE_ZONES != ORIGINAL_STATES or world.ZONES.size() != 11 or world.LINKS.size() != 18 or world.interactions.size() != 9:
+	if world.STATE_ZONES != ORIGINAL_STATES or world.ZONES.size() != 11 or world.LINKS.size() != 11 or world.interactions.size() != 9:
 		_fail("Existing activities or work zones changed")
 		return
 	for zone in ORIGINAL_ZONES:
@@ -38,8 +39,9 @@ func _run() -> void:
 	if not bounds.encloses(details.bounds) or not details.bounds.has_point(trail) or details.interactionSlots != 0 or not details.supportedActivities.is_empty() or world.interactions.has("east_trail") or world.ZONE_OBJECTS.has("east_trail"):
 		_fail("Scenic zone bounds or non-work contract is invalid")
 		return
+	# Every rebuilt district is entered where its road meets the edge (entryPoints == roadEntry, outside bounds).
 	for point in details.entryPoints:
-		if not details.bounds.has_point(point):
+		if point != details.roadEntry:
 			_fail("Trail entry is outside zone bounds")
 			return
 	if world.camera.limit_right != world.WORLD_SIZE.x or world.camera.limit_bottom != world.WORLD_SIZE.y or not world.minimap.map_rect().has_point(world.minimap.world_to_map(trail)):
@@ -47,13 +49,15 @@ func _run() -> void:
 		return
 	var road_index := -1
 	for index in range(world.LINKS.size()):
-		if world.LINKS[index][0] == "hamlet" and world.LINKS[index][1] == "east_trail":
+		if world.LINKS[index][0] in ["hamlet", "east_trail"] and world.LINKS[index][1] in ["hamlet", "east_trail"]:
 			road_index = index
 			break
 	if road_index == -1:
 		_fail("Visible organic hamlet connection is missing")
 		return
 	var road: PackedVector2Array = world.paths[road_index]
+	if world.LINKS[road_index][0] == "east_trail":
+		road.reverse() # The rebuilt layout lists this lane east_trail -> hamlet.
 	if road[0] != world.ZONE_INFO.hamlet.roadEntry or road[-1] != world.ZONE_INFO.east_trail.roadEntry or road.size() < 3:
 		_fail("Visible organic hamlet connection is missing")
 		return

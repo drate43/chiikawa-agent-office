@@ -56,6 +56,21 @@ func until_attack() -> void:
 		check(resident.position.distance_to(before) <= 10.6, "existing natural walking speed")
 	check(false, "target reached within 100 seconds")
 
+# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+func until_departing(key: String) -> void:
+	check(world.resident_manager.resident_rewards.has(key), "confirmed success queues a reward visit")
+	var received := false
+	for _tick in range(1200):
+		if resident.passage_phase == "departing":
+			check(received, "reward received before leaving")
+			return
+		world.resident_manager.tick_resident_completion(0.1)
+		received = received or world.resident_manager.resident_rewards.get(key, {}).get("phase") == "receiving"
+		var before: Vector2 = resident.position
+		await advance(0.1)
+		check(resident.position.distance_to(before) <= 10.6, "reward trip uses natural walking speed")
+	check(false, "reward visit finished within 120 seconds")
+
 func capture(phase: String) -> void:
 	if not gui:
 		return
@@ -211,6 +226,7 @@ func _run() -> void:
 	child.outcome = "succeeded"
 	snapshot()
 	check(target.reserved_by == -1 and target.work_tween == null and resident.forage_tween == null, "completion stops attack")
+	await until_departing(KEY)
 	check(resident.passage_phase == "departing" and world.registry.records[KEY].currentActivity == "debugging", "completion retains observed activity and uses exit policy")
 	await capture("after-exit")
 	for _tick in range(1000):

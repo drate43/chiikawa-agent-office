@@ -174,7 +174,7 @@ func _run() -> void:
 		else:
 			child.outcome = terminal
 			_snapshot()
-			if terminal == "succeeded" and not _finish_passage(visitor, "departing"):
+			if terminal == "succeeded" and not (_finish_reward(visitor, world.resident_manager) and _finish_passage(visitor, "departing")):
 				return
 		assert(not world.resident_manager.orca_residents.has(key) and point.reserved_by == -1)
 	# Switching directly between work activities releases the old resource and restarts its route.
@@ -266,6 +266,37 @@ func _capture(phase: String) -> void:
 	var frame = root.get_texture().get_image()
 	assert(frame.get_size() == Vector2i(900, 600) and DisplayServer.window_get_size() == Vector2i(900, 600))
 	assert(frame.save_png("res://../docs/images/captures/activities/grass_pull/task66-resident-" + phase + ".png") == OK)
+
+
+# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+func _finish_reward(actor, manager) -> bool:
+	var key: String = manager.orca_residents.find_key(actor)
+	if not manager.resident_rewards.has(key):
+		push_error("RESIDENT CODING WEEDING FAIL: Confirmed success did not queue a reward visit")
+		quit(1)
+		return false
+	var was_processing: bool = actor.is_processing()
+	actor.set_process(false)
+	var received := false
+	for _tick in range(1200):
+		if actor.passage_phase == "departing":
+			actor.set_process(was_processing)
+			if not received:
+				push_error("RESIDENT CODING WEEDING FAIL: Resident left without receiving the reward")
+				quit(1)
+				return false
+			return true
+		manager.tick_resident_completion(0.1)
+		received = received or manager.resident_rewards.get(key, {}).get("phase") == "receiving"
+		var before: Vector2 = actor.position
+		actor._process(0.1)
+		if actor.position.distance_to(before) > 10.51:
+			push_error("RESIDENT CODING WEEDING FAIL: Reward trip exceeded natural walking speed")
+			quit(1)
+			return false
+	push_error("RESIDENT CODING WEEDING FAIL: Reward visit exceeded 120 synthetic seconds")
+	quit(1)
+	return false
 
 
 # Advance the real passage route with a bounded synthetic clock; never teleport.

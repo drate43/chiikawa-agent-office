@@ -23,7 +23,10 @@ func _run() -> void:
 	world.live_bridge.set_process(false)
 	var cycle = world.day_night
 	_check(cycle.cycling and cycle.phase < 0.01, "starts in daytime and cycles by default")
-	_check(cycle.environment_items.size() == 3 + world.get_node("VillageTileBackground").get_child_count() + world.PROP_CANDIDATES.size() + world.world_builder.ZONE_DECOR.size() + _interaction_count(world), "ground, background tile layers, art, dust and existing environment renderers registered")
+	# District scenery and its booth layer tint too; props under a painted plate are not spawned (district_scenery.json).
+	var scenery = world.get_node("DistrictScenery")
+	var spawned_props: int = world.PROP_CANDIDATES.filter(func(item): return not scenery.replaces_decoration(item[1])).size()
+	_check(cycle.environment_items.size() == 3 + 2 + world.get_node("VillageTileBackground").get_child_count() + spawned_props + _interaction_count(world), "ground, background tile layers, art, dust, district scenery and existing environment renderers registered")
 	_check(world.ground.get_used_cells().size() == (world.WORLD_SIZE.x / world.TILE_SIZE) * (world.WORLD_SIZE.y / world.TILE_SIZE), "existing 2048x1152 ground is complete")
 	_check(world.modulate == Color.WHITE and world.self_modulate == Color.WHITE, "world parent remains untinted")
 	var camera_position: Vector2 = world.camera.position

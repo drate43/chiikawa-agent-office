@@ -55,6 +55,21 @@ func walk_until_work() -> void:
 		check(resident.position.distance_to(before) <= 10.6, "natural walking speed")
 	check(false, "arrival and exam within 60 seconds")
 
+# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+func until_departing(key: String) -> void:
+	check(world.resident_manager.resident_rewards.has(key), "confirmed success queues a reward visit")
+	var received := false
+	for _tick in range(1200):
+		if resident.passage_phase == "departing":
+			check(received, "reward received before leaving")
+			return
+		world.resident_manager.tick_resident_completion(0.1)
+		received = received or world.resident_manager.resident_rewards.get(key, {}).get("phase") == "receiving"
+		var before: Vector2 = resident.position
+		await advance(0.1)
+		check(resident.position.distance_to(before) <= 10.6, "reward trip uses natural walking speed")
+	check(false, "reward visit finished within 120 seconds")
+
 func capture(phase: String) -> void:
 	if not gui:
 		return
@@ -207,6 +222,7 @@ func _run() -> void:
 	child.outcome = "succeeded"
 	snapshot()
 	check(seat.reserved_by == -1 and seat.work_tween == null and resident.forage_tween == null, "worker success releases without fictional exam pass")
+	await until_departing(KEY)
 	check(resident.passage_phase == "departing" and world.registry.records[KEY].currentActivity == "testing", "success uses existing exit and retains observed activity")
 	await capture("exit")
 	for _tick in range(1000):

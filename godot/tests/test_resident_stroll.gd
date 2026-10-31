@@ -86,7 +86,13 @@ func _run() -> void:
 	child["requiresAction"] = true
 	child["attentionCategories"] = ["question"]
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	for _tick in range(100):
+	# Confirmed user-action waiting walks to the plaza request board (docs/D4_ACTIVITY_MAPPING.md).
+	if resident.zone_name != "central" or not world.resident_manager.attention_points.has(key):
+		_fail("User-action waiting did not reserve the plaza request board")
+		return
+	for _tick in range(600):
+		if resident.route.is_empty():
+			break
 		resident._process(0.1)
 	var waiting_position: Vector2 = resident.position
 	for _tick in range(100):
@@ -98,7 +104,10 @@ func _run() -> void:
 	child["attentionCategories"] = []
 	child["activity"] = "idle"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	for _tick in range(45):
+	# From the plaza board it walks home first, then resumes strolling there.
+	for _tick in range(600):
+		if resident.strolling:
+			break
 		resident._process(0.1)
 	if not resident.strolling or world.registry.records[key].currentActivity != "idle":
 		_fail("Connected idle did not resume neutral strolling")
@@ -133,7 +142,7 @@ func _run() -> void:
 		return
 	child["outcome"] = "succeeded"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if not _finish_passage(resident, "departing"):
+	if not _finish_reward(resident, world.resident_manager) or not _finish_passage(resident, "departing"):
 		return
 	if world.resident_manager.orca_residents.has(key) or world.registry.status(key) != "completed" or world.agents.size() != world.CHARACTER_CAST.size():
 		_fail("Confirmed completion failed to remove only the temporary resident")
@@ -145,6 +154,37 @@ func _run() -> void:
 func _fail(message: String) -> void:
 	push_error("RESIDENT STROLL FAIL: " + message)
 	quit(1)
+
+
+# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+func _finish_reward(actor, manager) -> bool:
+	var key: String = manager.orca_residents.find_key(actor)
+	if not manager.resident_rewards.has(key):
+		push_error("RESIDENT STROLL FAIL: Confirmed success did not queue a reward visit")
+		quit(1)
+		return false
+	var was_processing: bool = actor.is_processing()
+	actor.set_process(false)
+	var received := false
+	for _tick in range(1200):
+		if actor.passage_phase == "departing":
+			actor.set_process(was_processing)
+			if not received:
+				push_error("RESIDENT STROLL FAIL: Resident left without receiving the reward")
+				quit(1)
+				return false
+			return true
+		manager.tick_resident_completion(0.1)
+		received = received or manager.resident_rewards.get(key, {}).get("phase") == "receiving"
+		var before: Vector2 = actor.position
+		actor._process(0.1)
+		if actor.position.distance_to(before) > 10.51:
+			push_error("RESIDENT STROLL FAIL: Reward trip exceeded natural walking speed")
+			quit(1)
+			return false
+	push_error("RESIDENT STROLL FAIL: Reward visit exceeded 120 synthetic seconds")
+	quit(1)
+	return false
 
 
 # Advance the real passage route with a bounded synthetic clock; never teleport.

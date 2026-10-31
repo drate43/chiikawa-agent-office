@@ -82,7 +82,8 @@ func _run() -> void:
 	child.state = "waiting_approval"
 	child.currentActivity = "waiting_approval"
 	world.agent_slots.on_live_session(child.duplicate(true))
-	_expect(not resident.strolling and resident.zone_name == "hamlet" and resident.status_label.text.contains("조치 필요"), "Approval did not stop work/stroll")
+	# Approval waiting walks to the plaza request board (docs/D4_ACTIVITY_MAPPING.md).
+	_expect(not resident.strolling and resident.zone_name == "central" and resident.status_label.text.contains("조치 필요"), "Approval did not stop work/stroll")
 	# Late relationship metadata releases a previously assigned child slot.
 	filler_b.eventSequence = 2
 	filler_b.lastEvent = "session_end"

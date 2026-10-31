@@ -24,7 +24,8 @@ func _run() -> void:
 			info.erase("outer_living")
 		var size := Vector2i(2304, 1280) if expanded else Vector2i(2048, 1152)
 		background.configure(zones, paths, size, info)
-		for pair in [[background.forest_layer, Vector2(160, 80)], [background.flora_layer, Vector2(144, 48)]]:
+		# Forest floor and flora decorate their own districts (docs/VILLAGE_TILE_LAYERS.md); there only work spots stay clear.
+		for pair in [[background.forest_layer, Vector2(160, 80), ["forest", "battle", "east_trail"]], [background.flora_layer, Vector2(144, 48), ["meadow", "forest", "east_trail"]]]:
 			var layer: TileMapLayer = pair[0]
 			if layer.get_used_cells().is_empty():
 				_fail("peripheral vegetation disappeared")
@@ -34,10 +35,17 @@ func _run() -> void:
 				if not Rect2(Vector2.ZERO, Vector2(size)).encloses(footprint):
 					_fail("painted tile outside map")
 					return
-				for zone in info.values():
-					if not zone.get("supportedActivities", []).is_empty() and footprint.intersects(zone.bounds):
+				for zone_name in info:
+					var zone: Dictionary = info[zone_name]
+					if zone.get("supportedActivities", []).is_empty() or not footprint.intersects(zone.bounds):
+						continue
+					if not pair[2].has(zone_name):
 						_fail("painted vegetation overlaps activity bounds")
 						return
+					for action_position in zone.get("interactionPositions", []):
+						if footprint.has_point(action_position):
+							_fail("painted vegetation covers a work spot")
+							return
 	print("VILLAGE ACTION SPACE PASS: base/expanded/restored work clearings and map bounds")
 	quit(0)
 

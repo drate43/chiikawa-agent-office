@@ -38,6 +38,30 @@ func _walk(resident, phase: String) -> void:
 		_expect(resident.position.distance_to(before) <= 10.51, "Passage teleported")
 	_expect(false, "Passage never finished")
 
+# Confirmed success visits the reward counter before leaving (docs/D4_ACTIVITY_MAPPING.md).
+func _reward(resident) -> void:
+	var received := false
+	for _tick in range(1200):
+		if resident.passage_phase == "departing":
+			_expect(received, "Resident left without receiving the reward")
+			return
+		world.resident_manager.tick_resident_completion(0.1)
+		received = received or world.resident_manager.resident_rewards.get(KEY, {}).get("phase") == "receiving"
+		var before: Vector2 = resident.position
+		resident._process(0.1)
+		_expect(resident.position.distance_to(before) <= 10.51, "Reward trip teleported")
+	_expect(false, "Reward visit never finished")
+
+# Success waits for a reward slot; with no safe exit it is removed in place, never walked out.
+func _removed_without_passage(key: String) -> bool:
+	for _tick in range(1000):
+		if not world.resident_manager.orca_residents.has(key):
+			return true
+		if not world.resident_manager.orca_residents[key].passage_phase.is_empty():
+			return false
+		world.resident_manager.tick_resident_completion(0.1)
+	return false
+
 func _run() -> void:
 	var gui := "--gui" in OS.get_cmdline_user_args()
 	if gui:
@@ -85,7 +109,9 @@ func _run() -> void:
 	child.outcome = "succeeded"
 	_snapshot()
 	_expect(world.registry.status(KEY) == "completed" and world.resident_manager.orca_residents.has(KEY), "Success disappeared before walking out")
-	_expect(resident.passage_phase == "departing" and point.reserved_by == -1 and resident.forage_tween == null and resident.body_offset == Vector2.ZERO, "Departure did not tidy work")
+	_expect(world.resident_manager.resident_rewards.has(KEY) and point.reserved_by == -1 and resident.forage_tween == null and resident.body_offset == Vector2.ZERO, "Departure did not tidy work")
+	_reward(resident)
+	_expect(resident.passage_phase == "departing", "Reward visit did not end in departure")
 	passage = resident.passage_route.duplicate()
 	_snapshot()
 	_expect(resident.passage_route == passage, "Duplicate terminal snapshot restarted exit")
@@ -143,7 +169,7 @@ func _run() -> void:
 		world.blocking_props.append(entry)
 	child.outcome = "succeeded"
 	_snapshot()
-	_expect(not world.resident_manager.orca_residents.has("orca:task68_blocked"), "Blocked exits did not remove immediately")
+	_expect(_removed_without_passage("orca:task68_blocked"), "Blocked exits did not remove without walking")
 	world.blocking_props.assign(obstacles)
 	# No safe route: remove immediately instead of crossing a blocked/absent path.
 	child.dispatchId = "task68_unsafe"
@@ -154,7 +180,7 @@ func _run() -> void:
 	world.path_graph.clear()
 	child.outcome = "succeeded"
 	_snapshot()
-	_expect(not world.resident_manager.orca_residents.has("orca:task68_unsafe"), "Missing safe exit did not remove immediately")
+	_expect(_removed_without_passage("orca:task68_unsafe"), "Missing safe exit did not remove without walking")
 	print("TASK68 HEADLESS ", "PASS" if failures == 0 else "FAIL", ": Fixture entrance/continuous movement/arrival/stroll/work/tidy/exit/dedup/Orca+Bridge disconnect/reconnect/Claude end/fail/cancel/unsafe exit; Live NOT_TESTED")
 	quit(0 if failures == 0 else 1)
 

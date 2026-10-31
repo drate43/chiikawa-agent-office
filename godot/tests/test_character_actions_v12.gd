@@ -45,7 +45,8 @@ func _run() -> void:
 			_fail("Initial trio screenshot could not be saved")
 			return
 	var visible_heights := []
-	for actor in world.agents.slice(0, 3):
+	# Usagi is sized by head width, not body height (docs/CAST_SCALE_CONSISTENCY_2026-10-29.md); test_usagi_scale_consistency and test_all_cast_walk_scale_consistency pin it.
+	for actor in world.agents.slice(0, 2):
 		var idle_frame: Texture2D = actor.sprite.sprite_frames.get_frame_texture("idle_S", 0)
 		visible_heights.append(float(FrameGeometry.body_height(idle_frame.get_image())) * actor.sprite.scale.y)
 	# The Chiikawa front is the standing pose of its registered runtime walk build (v2 art since 2026-10-25).
