@@ -40,7 +40,9 @@ func _process(delta: float) -> void:
 			# Free Live visitors pause briefly at the rest clearing; assigned rest/sleep
 			# never enters waiting_roam and keeps its controller-owned timing.
 			var short_rest: bool = world.live_mode == 0 and state.get("clearing", false) and not actor.sleeping and world.ZONE_INFO.rest.bounds.has_point(actor.position)
-			state.pause = roam_random.randf_range(4.0, 7.0) if short_rest else roam_random.randf_range(12.0, 22.0) if state.get("clearing", false) else roam_random.randf_range(1.5, 4.0)
+			# Idle art is a single frame, so a Live visitor standing 12-22 s read as frozen; other Live clearings stop 6-10 s.
+			var live_clearing: bool = world.live_mode == 0 and state.get("clearing", false)
+			state.pause = roam_random.randf_range(4.0, 7.0) if short_rest else roam_random.randf_range(6.0, 10.0) if live_clearing else roam_random.randf_range(12.0, 22.0) if state.get("clearing", false) else roam_random.randf_range(1.5, 4.0)
 		elif not state.moving:
 			state.pause = maxf(0.0, float(state.pause) - delta)
 			if state.pause <= 0.0:
@@ -84,7 +86,15 @@ func stop_waiting_roam(index: int) -> void:
 func _route_waiting_actor(index: int) -> bool:
 	var actor: CharacterBody2D = world.agents[index]
 	var origin_id: int = world.path_graph.get_closest_point(actor.global_position)
-	if roam_random.randf() < 0.65:
+	var destinations: Array[int] = []
+	for zone_name in ["hamlet", "east_trail", "riverside", "rest"]:
+		var bounds: Rect2 = world.ZONE_INFO[zone_name]["bounds"].grow(-24.0)
+		for point_id in world.path_graph.get_point_ids():
+			var point: Vector2 = world.path_graph.get_point_position(point_id)
+			if bounds.has_point(point) and point.distance_to(actor.global_position) > 72.0:
+				destinations.append(point_id)
+	# The lanes now run outside these district bounds, so an empty lane list must not cost a 2 s retry.
+	if destinations.is_empty() or roam_random.randf() < 0.65:
 		var clearings := PackedVector2Array()
 		for zone in ["hamlet", "east_trail", "riverside", "rest"]:
 			for point: Vector2 in world.ZONE_INFO[zone].get("leisurePoints", []):
@@ -98,13 +108,6 @@ func _route_waiting_actor(index: int) -> bool:
 			actor.assign_task("idle", route)
 			return true
 	waiting_roam[index]["clearing"] = false
-	var destinations: Array[int] = []
-	for zone_name in ["hamlet", "east_trail", "riverside", "rest"]:
-		var bounds: Rect2 = world.ZONE_INFO[zone_name]["bounds"].grow(-24.0)
-		for point_id in world.path_graph.get_point_ids():
-			var point: Vector2 = world.path_graph.get_point_position(point_id)
-			if bounds.has_point(point) and point.distance_to(actor.global_position) > 72.0:
-				destinations.append(point_id)
 	if destinations.is_empty():
 		return false
 	for _attempt in range(mini(8, destinations.size())):

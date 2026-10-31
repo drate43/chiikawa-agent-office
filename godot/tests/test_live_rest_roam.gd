@@ -43,12 +43,19 @@ func _run() -> void:
 	actor.position = world.ZONE_INFO.hamlet.leisurePoints[0]
 	world.cast.waiting_roam[0] = {"moving": true, "clearing": true, "pause": 0.0}
 	world.cast._process(0.0)
+	var other_pause: float = world.cast.waiting_roam[0].pause
+	if other_pause < 6.0 or other_pause > 10.0:
+		return _fail("Other Live clearing pause not bounded to 6-10 s: %s" % other_pause)
+	world.cast.waiting_roam[0] = {"moving": true, "clearing": true, "pause": 0.0}
+	world.live_mode = 1
+	world.cast._process(0.0)
+	world.live_mode = 0
 	if world.cast.waiting_roam[0].pause < 12.0:
-		return _fail("Other district rest duration changed")
+		return _fail("Mock clearing duration changed")
 	world.cast.stop_waiting_roam(0)
 	if world.registry.records != original_records:
 		return _fail("Roaming changed observed session records")
-	print("LIVE REST ROAM PASS: 4-7 second Live rest pause, physical walk resumes, other clearings keep long pauses, registry unchanged")
+	print("LIVE REST ROAM PASS: 4-7 second Live rest pause, 6-10 second other Live clearings, physical walk resumes, Mock clearings keep long pauses, registry unchanged")
 	main.free()
 	quit(0)
 func _fail(message: String) -> void:

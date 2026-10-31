@@ -144,6 +144,9 @@ func tick(delta: float) -> void:
 		if global_position.distance_to(yield_target) > 6.0:
 			navigation.target_position = yield_target
 			velocity = global_position.direction_to(navigation.get_next_path_position()) * travel_speed
+		else:
+			# A reached side-step is spent; keeping it froze clustered residents forever.
+			yield_target = Vector2.INF
 	elif pause_remaining > 0.0:
 		pause_remaining = maxf(0.0, pause_remaining - delta)
 		if pause_remaining == 0.0:
@@ -153,7 +156,7 @@ func tick(delta: float) -> void:
 			route_index += 1
 			if route_index >= route.size():
 				route.clear()
-				pause_remaining = 8.0
+				pause_remaining = randf_range(5.0, 10.0) # varied stops keep residents out of step
 				if interaction_target != Vector2.INF and global_position.distance_to(interaction_target) <= 105.0:
 					interacting = true
 					interaction_duration = 10.0 if interaction_kind == "bench" else 5.0 if interaction_kind == "tree" else 6.0

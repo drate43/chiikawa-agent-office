@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 				art.foot_pivot = manifest.foot_pivot
 			actor.configure_art(art)
 			actor.configure_visual_variant(data.residents[index])
+			actor.travel_speed *= 0.92 + 0.06 * index # residents walk at slightly different paces
 			actors.append(actor)
 			pending_spawns[actor] = true
 		var actor = actors[index]
@@ -96,6 +97,7 @@ func _process(delta: float) -> void:
 						if visit != Vector2.INF:
 							points.append(visit)
 							break
+				var prop_start := points.size()
 				# Only instantiated props and occupied furniture tiles are real scene objects.
 				for prop in world.get_children():
 					if prop.get_script() == preload("res://scripts/village_prop.gd") and prop.kind in ["bush", "flower_bush", "tree", "rock", "log"]:
@@ -103,6 +105,10 @@ func _process(delta: float) -> void:
 				var furniture: TileMapLayer = world.get_node("VillageTileBackground").furniture_layer
 				for cell in furniture.get_used_cells():
 					add_prop_destination(points, furniture.to_global(furniture.map_to_local(cell)), "bench")
+				# Every resident shares the same prop list; start each at a different prop so they spread out.
+				var props := points.slice(prop_start)
+				var shift := floori(float(props.size() * index) / count)
+				points = points.slice(0, prop_start) + props.slice(shift) + props.slice(0, shift)
 			circuits[actor] = points
 			destinations[actor] = 0
 			if points.is_empty():
