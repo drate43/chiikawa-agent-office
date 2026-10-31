@@ -7,7 +7,7 @@ var actors: Array[Node2D] = []
 var data := {}
 var circuits := {}
 var destinations := {}
-var claimed: Node2D
+var claimed: Array = []
 var map_ready_after_frame := 0
 var pending_spawns := {}
 var prop_targets := {}
@@ -23,8 +23,8 @@ func configure(p_world) -> void:
 
 func on_map_changed() -> void:
 	map_ready_after_frame = Engine.get_physics_frames() + 1
-	if is_instance_valid(claimed):
-		release_observer(claimed)
+	for actor in claimed.duplicate():
+		release_observer(actor)
 	var count := 4 if world.expanded_map else 2
 	while actors.size() > count:
 		var actor: Node2D = actors.pop_back()
@@ -246,30 +246,32 @@ func has_actor(actor: Node2D) -> bool:
 	return is_instance_valid(actor) and actors.has(actor)
 
 
-func claim_observer(origin: Vector2, max_distance: float) -> Node2D:
-	if is_instance_valid(claimed):
+# limit > 1 only for one event that stages several residents together (world_events.json V17).
+func claim_observer(origin: Vector2, max_distance: float, limit: int = 1) -> Node2D:
+	claimed = claimed.filter(func(actor): return is_instance_valid(actor))
+	if claimed.size() >= limit:
 		return null
 	var nearest: Node2D
 	var distance := max_distance
 	for actor in actors:
 		var current_distance: float = actor.global_position.distance_to(origin)
-		if actor.is_visible_in_tree() and actor.yield_target == Vector2.INF and current_distance <= distance:
+		if actor.is_visible_in_tree() and actor.yield_target == Vector2.INF and current_distance <= distance and not claimed.has(actor):
 			nearest = actor
 			distance = current_distance
 	if nearest != null:
-		claimed = nearest
-		claimed.observing = true
-		claimed.observer_origin = origin
-		claimed.velocity = Vector2.ZERO
-		claimed.face_toward(origin)
-		claimed.update_visual()
+		claimed.append(nearest)
+		nearest.observing = true
+		nearest.observer_origin = origin
+		nearest.velocity = Vector2.ZERO
+		nearest.face_toward(origin)
+		nearest.update_visual()
 	return nearest
 
 
 func release_observer(actor: Node2D) -> void:
-	if actor != claimed:
+	if not claimed.has(actor):
 		return
-	if is_instance_valid(claimed):
-		claimed.observing = false
-		claimed.update_visual()
-	claimed = null
+	claimed.erase(actor)
+	if is_instance_valid(actor):
+		actor.observing = false
+		actor.update_visual()

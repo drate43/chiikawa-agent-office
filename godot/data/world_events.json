@@ -29,6 +29,8 @@
           "variant": "momonga_v1_cute_pose"
         }
       },
+      "witness_any": true,
+      "mob_observer": "fallback",
       "asset_status": "existing_candidate",
       "source": "https://mezamashi.media/articles/-/17818",
       "canon_scope": "official_synopsis_only",
@@ -49,6 +51,8 @@
       "max_distance": 160,
       "min_distance": 96,
       "visuals": {},
+      "requires_sleep": true,
+      "visual_optional": true,
       "asset_status": "existing_sleep_only",
       "source": "https://mezamashi.media/articles/-/237895",
       "canon_scope": "official_synopsis_only",
@@ -116,6 +120,7 @@
           }
         }
       },
+      "witness_passing": "required",
       "asset_status": "local_candidate_connected",
       "source": "https://mezamashi.media/articles/-/5053",
       "canon_scope": "official_synopsis_only",
@@ -143,6 +148,7 @@
           "variant": "context_studying"
         }
       },
+      "witness_passing": "allowed",
       "asset_status": "existing_candidate",
       "source": "https://mezamashi.media/articles/-/125505",
       "canon_scope": "official_synopsis_only",
@@ -180,6 +186,11 @@
           }
         }
       },
+      "actor_motion_octants": [
+        1,
+        2,
+        3
+      ],
       "asset_status": "local_candidate_connected",
       "source": "https://mezamashi.media/articles/-/251222",
       "canon_scope": "official_synopsis_only",
@@ -214,6 +225,8 @@
           }
         }
       },
+      "phase": "morning",
+      "once_per_day": true,
       "asset_status": "local_candidate_connected",
       "source": "https://mezamashi.media/articles/-/251222",
       "canon_scope": "official_synopsis_only",
@@ -249,12 +262,666 @@
           }
         }
       },
+      "forbid_food_visible": true,
       "asset_status": "local_candidate_connected",
       "source": "https://mezamashi.media/articles/-/5053",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "",
       "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다."
+    },
+    {
+      "id": "V01",
+      "title": "치이카와 노래에 귀 기울이는 하치와레",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "rest"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 3,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        },
+        "hachiware": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "require_stationary": true,
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/5053",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "D(179화)와 G(313화)를 섞은 재구성입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V02",
+      "title": "주먹밥 피크닉",
+      "actor": "chiikawa",
+      "witnesses": [
+        "usagi"
+      ],
+      "zones": [
+        "rest",
+        "hamlet"
+      ],
+      "duration_seconds": 10,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "resting",
+          "variant": "resting"
+        },
+        "usagi": {
+          "behavior": "resting",
+          "variant": "resting"
+        }
+      },
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/5980",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "168화 피크닉 출발. 음식 종류는 inspired입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V03",
+      "title": "갑자기 뛰쳐나가는 우사기",
+      "actor": "usagi",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "central",
+        "east_trail"
+      ],
+      "duration_seconds": 4,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "usagi": {
+          "behavior": "usagi_unique_01",
+          "variant": "usagi_unique_01"
+        }
+      },
+      "require_stationary": true,
+      "mob_observer": "optional",
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/5980",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "168화 갑자기 달려 나감. 제자리 도약 연출은 재구성입니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V04",
+      "title": "노을을 나란히 보기",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "rest",
+        "east_trail",
+        "hamlet"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1800,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        },
+        "hachiware": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "phase": "evening",
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "정지 포즈뿐이라 화면에서 읽기 어려울 수 있습니다(C 선례의 waiting).",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V05",
+      "title": "밤에 나란히 잠든 둘",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "rest",
+        "hamlet"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 1800,
+      "max_distance": 160,
+      "min_distance": 0,
+      "visuals": {},
+      "phase": "night",
+      "requires_sleep": true,
+      "visual_optional": true,
+      "asset_status": "existing_sleep_only",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "B와 같은 관람 방식입니다. 한 명이라도 깨면 중단합니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V06",
+      "title": "서서 먹는 랏코",
+      "actor": "rakko",
+      "witnesses": [
+        "chiikawa",
+        "hachiware"
+      ],
+      "zones": [
+        "east_trail"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "rakko": {
+          "behavior": "eating",
+          "variant": "rakko_v1_ramen"
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/2066",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "213화 소바를 라멘 그림으로 대체합니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V07",
+      "title": "더위 속 쿠리만쥬의 한잔",
+      "actor": "kurimanju",
+      "witnesses": [
+        "chiikawa",
+        "hachiware"
+      ],
+      "zones": [
+        "rest",
+        "outer_living",
+        "east_trail"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "kurimanju": {
+          "behavior": "eating",
+          "variant": "kurimanju_v1_sip"
+        }
+      },
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/334627",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "369화 더운 날 발견. 음료 종류는 확인하지 못했습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V08",
+      "title": "쿠리만쥬 간식",
+      "actor": "kurimanju",
+      "witnesses": [],
+      "zones": [
+        "rest",
+        "outer_living"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "kurimanju": {
+          "behavior": "eating",
+          "variant": "kurimanju_v1_snack"
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V09",
+      "title": "랏코의 디저트",
+      "actor": "rakko",
+      "witnesses": [],
+      "zones": [
+        "rest",
+        "outer_living"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "rakko": {
+          "behavior": "eating",
+          "variant": "rakko_v1_dessert"
+        }
+      },
+      "mob_observer": "optional",
+      "asset_status": "existing_candidate",
+      "source": "https://www.anime-chiikawa.jp/info.html?k=entry%2F0323",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "단것을 좋아한다는 설정만 공식 인터뷰 기준입니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V10",
+      "title": "랏코 커피를 본 쿠리만쥬",
+      "actor": "rakko",
+      "witnesses": [
+        "kurimanju"
+      ],
+      "zones": [
+        "rest",
+        "outer_living"
+      ],
+      "duration_seconds": 7,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "rakko": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "forbid_food_visible": true,
+      "asset_status": "local_candidate_connected",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "H의 구경꾼 변형입니다. H와 같은 시트라 H처럼 음식이 보이는 자리에서는 시작하지 않습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V11",
+      "title": "모몽가 꼬리 손질",
+      "actor": "momonga",
+      "witnesses": [],
+      "zones": [
+        "central",
+        "east_trail"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "momonga": {
+          "behavior": "resting",
+          "variant": "momonga_v1_tail"
+        }
+      },
+      "mob_observer": "optional",
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V12",
+      "title": "책에 흥미를 보이는 모몽가",
+      "actor": "momonga",
+      "witnesses": [
+        "chiikawa"
+      ],
+      "zones": [
+        "hamlet",
+        "central"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "momonga": {
+          "behavior": "studying",
+          "variant": "context_studying"
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/237895",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "304화. 공부 구역 밖에서만 쓰며 책 모양은 확인하지 못했습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V13",
+      "title": "카니의 주먹밥",
+      "actor": "kani",
+      "witnesses": [],
+      "zones": [
+        "rest"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "kani": {
+          "behavior": "resting",
+          "variant": "kani_v1_rice_ball"
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V14",
+      "title": "시사의 면 한 그릇",
+      "actor": "shisa",
+      "witnesses": [],
+      "zones": [
+        "east_trail"
+      ],
+      "duration_seconds": 7,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "shisa": {
+          "behavior": "eating",
+          "variant": "shisa_v1_noodles"
+        }
+      },
+      "mob_observer": "optional",
+      "asset_status": "existing_candidate",
+      "source": "https://www.anime-chiikawa.jp/chara.html",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "라멘집 조수 설정만 공식 소개 기준입니다. 출입구 회피는 공통 장소 조건(68px)을 따릅니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V15",
+      "title": "노래를 엿듣는 모브",
+      "actor": "chiikawa",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest"
+      ],
+      "duration_seconds": 7,
+      "cooldown_seconds": 1080,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 3,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "mob_observer": "required",
+      "asset_status": "local_candidate_connected",
+      "source": "https://mezamashi.media/articles/-/5053",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "D의 변형이며 모브는 재구성입니다. 모브가 사라지면 중단합니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V16",
+      "title": "꽃 앞 모브를 보는 하치와레",
+      "actor": "hachiware",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest"
+      ],
+      "duration_seconds": 4,
+      "cooldown_seconds": 900,
+      "max_distance": 240,
+      "min_distance": 120,
+      "visuals": {},
+      "lead": "mob",
+      "look_at": "mob_interacting",
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "모브의 기존 꽃수풀 반응(6초)을 바라보기만 하며 모브를 멈추거나 예약하지 않습니다. 반응이 끝나기 전에 마치도록 4초이고, 모브가 112px 안의 주민을 피해 비키므로 120px부터입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V17",
+      "title": "벤치에서 쉬는 모브 둘",
+      "actor": "mob",
+      "witnesses": [],
+      "zones": [
+        "rest"
+      ],
+      "duration_seconds": 10,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 0,
+      "visuals": {},
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/264216",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "회색 주민의 존재만 공식 확인입니다. 서로 바라보며 멈춥니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V18",
+      "title": "일하는 쪽을 돌아보기",
+      "actor": [
+        "chiikawa",
+        "hachiware",
+        "usagi"
+      ],
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central",
+        "east_trail",
+        "outer_living",
+        "riverside"
+      ],
+      "duration_seconds": 3,
+      "cooldown_seconds": 600,
+      "max_distance": 400,
+      "min_distance": 160,
+      "visuals": {},
+      "require_unassigned": true,
+      "look_at": "worker",
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "시선만 보내고 다가가거나 감정을 표현하지 않습니다. 작업자 상태가 바뀌면 중단합니다. 화면 안 판정은 캐릭터 표시 여부로 대신합니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V19",
+      "title": "포셰트 가게 앞 구경",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        },
+        "hachiware": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "가게 진열은 재게시 자료 대조입니다. 부스 주변 좌표 제한은 넣지 않고 hamlet 구역 전체를 씁니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V20",
+      "title": "라멘 가게 앞 서성임",
+      "actor": [
+        "chiikawa",
+        "usagi"
+      ],
+      "witnesses": [],
+      "zones": [
+        "east_trail"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 900,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {},
+      "phase": "evening",
+      "mob_observer": "optional",
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "정지 자세만 씁니다. 입구 쪽 바라보기는 넣지 않았습니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
+    },
+    {
+      "id": "V21",
+      "title": "물가에서 멍하니",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "riverside"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1200,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        },
+        "hachiware": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/7040",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "C 근거(156화)에서 장소만 바꾼 재구성입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1
     }
   ],
   "retry_seconds": 1

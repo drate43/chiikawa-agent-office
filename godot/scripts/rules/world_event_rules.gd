@@ -21,8 +21,65 @@ static func eligible(state: Dictionary) -> bool:
 	return state.provider == "orca" and state.lifecycle == "running"
 
 
+const PHASES := {"morning": [0.0, 0.18], "day": [0.18, 0.55], "evening": [0.55, 0.72], "night": [0.72, 1.0]}
+# Behavior activities that mean a character is doing real work (action_clips.gd BEHAVIOR_ACTIVITY).
+const WORK_ACTIVITIES := ["coding", "researching", "planning", "testing", "debugging", "reviewing"]
+const RECENT_LEADS := 2
+
+
+static func in_phase(name: String, phase: float) -> bool:
+	return phase >= float(PHASES[name][0]) and phase < float(PHASES[name][1])
+
+
 static func morning(phase: float) -> bool:
-	return phase >= 0.0 and phase < 0.18
+	return in_phase("morning", phase)
+
+
+static func working(activity: String) -> bool:
+	return WORK_ACTIVITIES.has(activity)
+
+
+# Fairness group of an event: its lead field, else its actor (a candidate list counts as one group).
+static func lead(event: Dictionary) -> String:
+	if event.has("lead"):
+		return String(event.lead)
+	return "|".join(event.actor) if event.actor is Array else String(event.actor)
+
+
+# Ids to try this round. The lead that started longest ago goes first (random among ties) and its
+# events follow in a weighted random order. Recent ids and the last RECENT_LEADS leads are tried only
+# after every fresh event: a hard exclusion starved the base screen, where few leads can act
+# (1200 s headless run 2026-10-31: nothing after 412 s while V03/C/V01 were ready).
+static func attempt_order(events: Array, recent: Array, lead_started: Dictionary, random: RandomNumberGenerator) -> Array:
+	var recent_ids: Array = recent.map(func(entry): return entry.id)
+	var recent_leads: Array = recent.slice(-RECENT_LEADS).map(func(entry): return entry.lead)
+	var tiers := [{}, {}, {}] # fresh, recent lead, recent id; each lead -> [[key, id]]
+	for event in events:
+		var weight := float(event.get("weight", 1.0))
+		if not event.get("enabled", true) or weight <= 0.0:
+			continue
+		var key := lead(event)
+		var groups: Dictionary = tiers[2 if recent_ids.has(event.id) else 1 if recent_leads.has(key) else 0]
+		if not groups.has(key):
+			groups[key] = []
+		# Sorting by u^(1/w) descending is a weighted draw without replacement.
+		groups[key].append([pow(random.randf(), 1.0 / weight), event.id])
+	var order: Array = []
+	for groups in tiers:
+		var ties := {}
+		for key in groups:
+			ties[key] = random.randf()
+		var leads: Array = groups.keys()
+		leads.sort_custom(func(a, b):
+			var first := float(lead_started.get(a, -INF))
+			var second := float(lead_started.get(b, -INF))
+			return first < second or (first == second and ties[a] < ties[b]))
+		for key in leads:
+			var entries: Array = groups[key]
+			entries.sort_custom(func(a, b): return a[0] > b[0])
+			for entry in entries:
+				order.append(entry[1])
+	return order
 
 
 static func segment_distance(point: Vector2, start: Vector2, end: Vector2) -> float:

@@ -116,6 +116,8 @@ func _reset() -> void:
 	events.cooldowns.clear()
 	events.global_cooldown = 0.0
 	events.last_event = ""
+	events.recent.clear()
+	events.lead_started.clear()
 	events.morning_used_day = -1
 	events.attempt_remaining = 9999.0
 	world.pending_existing_map = false
@@ -181,6 +183,10 @@ func _run() -> void:
 	events.configure(world)
 	world.add_child(events)
 	_check(not events.is_processing(), "manual process contract")
+	# The original eight keep their pinned behavior in isolation; the added events have their own test.
+	var legacy_ids := ["A", "B", "C", "D", "E", "F", "G", "H"]
+	_check(events.catalog.events.slice(0, 8).map(func(item): return item.id) == legacy_ids, "original eight catalog entries keep their ids and order")
+	events.catalog.events = events.catalog.events.filter(func(item): return legacy_ids.has(item.id))
 	_check(events.catalog.events.size() == 8, "all eight catalog entries")
 	# Every event uses its shipped candidate frames; no idle stand-in for the four new sheets.
 	for event in events.catalog.events:
@@ -429,6 +435,47 @@ func _run() -> void:
 	_check(not events.try_start("C"), "reception cannot become event spot")
 	world.ZONE_INFO.central.erase("requestBoard")
 	_check(Rules.morning(0.05) and not Rules.morning(0.5), "G morning window")
+	# Pins for the per-ID branches before they move into data fields.
+	_reset()
+	_pair("chiikawa", "rakko")
+	_check(not events.try_start("D"), "D refuses a stationary witness")
+	world.agents[events._index("rakko")].route = PackedVector2Array([Vector2(340, 260)])
+	_check(events.try_start("D"), "D passing witness starts")
+	_check(world.agents[events._index("rakko")].route == PackedVector2Array([Vector2(340, 260)]), "D passing witness keeps its route")
+	_check(not world.controllers[events._index("chiikawa")].is_processing() and not world.controllers[events._index("rakko")].is_processing(), "D takes both controllers")
+	_reset()
+	_pair("shisa", "kurimanju")
+	world.agents[events._index("kurimanju")].route = PackedVector2Array([Vector2(300, 260)])
+	_check(events.try_start("E"), "E witness may be passing")
+	_check(world.agents[events._index("kurimanju")].route == PackedVector2Array([Vector2(300, 260)]), "E passing witness keeps its route")
+	_reset()
+	_pair("shisa", "kurimanju")
+	_check(events.try_start("E"), "E stationary witness also starts")
+	_reset()
+	_pair("chiikawa", "hachiware")
+	world.agents[1].route = PackedVector2Array([Vector2(300, 260)])
+	_check(events.try_start("C"), "C witness on a non-road route starts")
+	_check(world.agents[1].route.is_empty(), "C witness route is cleared by the takeover")
+	_reset()
+	_pair("rakko")
+	world.controllers[events._index("rakko")].action_point = {"food_visible": true}
+	_check(not events.try_start("H"), "H refuses while food is visible")
+	world.controllers[events._index("rakko")].action_point = {"food_visible": false}
+	_check(events.try_start("H"), "H starts without visible food")
+	_reset()
+	_pair("momonga", "usagi")
+	var fallback_observer := Node2D.new()
+	world.add_child(fallback_observer)
+	fallback_observer.position = Vector2(320, 200)
+	world.ambient_villagers.observer = fallback_observer
+	var fallback_releases: int = world.ambient_villagers.releases
+	_check(events.try_start("A"), "A accepts any eligible character as witness")
+	_check(events.active.participants.size() == 2 and events.active.participants[1].actor == world.agents[events._index("usagi")] and not events.has_actor(fallback_observer), "A prefers a character witness over the mob fallback")
+	_check(world.ambient_villagers.releases == fallback_releases, "A never claims a mob when a character witnessed")
+	_reset()
+	_pair("momonga")
+	_check(not events.try_start("A"), "A without witness or mob does not start")
+	fallback_observer.queue_free()
 	# Retry only failed attempts. First attempt, success spacing and cooldown gates stay intact.
 	_reset()
 	for actor in world.agents:

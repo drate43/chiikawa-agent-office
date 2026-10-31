@@ -97,7 +97,7 @@ func _run() -> void:
 			previous_event_elapsed = float(active.elapsed)
 			previous_duration = float(active.event.duration_seconds)
 			for participant in active.participants:
-				if id != "B":
+				if not active.event.get("requires_sleep", false):
 					_invariant(not participant.controller.is_processing() and not world.cast.waiting_roam.has(participant.index), "event and controller/roaming simultaneously own actor %d" % participant.index)
 		previous_id = id
 		if id.is_empty():
@@ -146,8 +146,11 @@ func _diagnose_events(elapsed: float) -> void:
 	for event in events.catalog.events:
 		var result: Dictionary = event_diagnostics[event.id]
 		result.samples += 1
-		var index: int = events._index(event.actor)
-		if index < 0 or not events._eligible(index, event.id == "B"):
+		# Diagnostics follow the first candidate only; actor-less mob events report missing_actor.
+		var index: int = events._index(String(event.actor[0] if event.actor is Array else event.actor))
+		var sleep: bool = event.get("requires_sleep", false)
+		var moving: bool = event.has("actor_motion_octants")
+		if index < 0 or not events._eligible(index, sleep):
 			if index >= 0:
 				var state: Dictionary = events._state(index)
 				var reasons: Array[String] = []
@@ -156,38 +159,38 @@ func _diagnose_events(elapsed: float) -> void:
 				if not state.visible: reasons.append("not_visible")
 				if state.activity != "idle" or state.task != "idle": reasons.append("not_idle")
 				if not state.pending_activity.is_empty(): reasons.append("pending_activity")
-				if event.id == "B" and not world.agents[index].sleeping: reasons.append("not_sleeping")
+				if sleep and not world.agents[index].sleeping: reasons.append("not_sleeping")
 				_count_block(result, "eligibility:" + str(reasons))
 			else:
 				_count_block(result, "missing_actor")
 			continue
 		result.eligible += 1
 		var actor = world.agents[index]
-		if not events._place_allowed(actor, event, event.id == "B", event.id == "F"):
-			var reasons: Array[String] = _place_blockers(actor.global_position, event.id == "B", event.id == "F")
+		if not events._place_allowed(actor, event, sleep, moving):
+			var reasons: Array[String] = _place_blockers(actor.global_position, sleep, moving)
 			var in_zone := false
 			for zone in event.zones:
-				if world.ZONE_INFO[zone].bounds.has_point(actor.global_position): in_zone = true
+				if world.ZONE_INFO.has(zone) and world.ZONE_INFO[zone].bounds.has_point(actor.global_position): in_zone = true
 			if not in_zone: reasons.append("outside_event_zones")
 			_count_block(result, "place:" + str(reasons))
 			continue
 		result.place += 1
 		var indices: Array = [index]
-		var witness: bool = event.id != "A" and event.witnesses.is_empty()
+		var witness: bool = not event.get("witness_any", false) and event.witnesses.is_empty()
 		for other_index in range(world.agents.size()):
 			if other_index == index or not events._eligible(other_index):
 				continue
 			var other = world.agents[other_index]
-			if event.id != "A" and not event.witnesses.has(other.behavior_profile.character_id):
+			if not event.get("witness_any", false) and not event.witnesses.has(other.behavior_profile.character_id):
 				continue
 			var distance: float = actor.global_position.distance_to(other.global_position)
-			if distance < float(event.min_distance) or distance > float(event.max_distance) or (event.id == "D" and other.route.is_empty()):
+			if distance < float(event.min_distance) or distance > float(event.max_distance) or (event.get("witness_passing", "") == "required" and other.route.is_empty()):
 				continue
-			if events._place_allowed(other, event, false, event.id in ["D", "E"] and not other.route.is_empty()):
+			if events._place_allowed(other, event, sleep, event.has("witness_passing") and not other.route.is_empty()):
 				witness = true
 				indices.append(other_index)
 				break
-		if not witness and event.id == "A":
+		if not witness and event.get("mob_observer", "") == "fallback":
 			for observer in world.ambient_villagers.actors:
 				var distance: float = actor.global_position.distance_to(observer.global_position)
 				if observer.visible and observer.yield_target == Vector2.INF and distance >= float(event.min_distance) and distance <= float(event.max_distance) and events._place_allowed(observer, event):
@@ -201,13 +204,13 @@ func _diagnose_events(elapsed: float) -> void:
 			_count_block(result, "witness:" + str(distances))
 			continue
 		result.witness += 1
-		if event.id == "G" and (not Rules.morning(world.day_night.phase) or events.morning_used_day == events.game_day):
-			_count_block(result, "not_morning_or_used")
+		if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (event.get("once_per_day", false) and events.morning_used_day == events.game_day):
+			_count_block(result, "outside_phase_or_used")
 			continue
-		if event.id == "F" and not events._front_carry_motion(actor):
+		if moving and not events._motion_allowed(actor, event.actor_motion_octants):
 			_count_block(result, "not_front_carry_motion")
 			continue
-		if event.id == "H" and world.controllers[index].action_point != null and world.controllers[index].action_point.food_visible:
+		if event.get("forbid_food_visible", false) and world.controllers[index].action_point != null and world.controllers[index].action_point.food_visible:
 			continue
 		result.time_motion += 1
 		if not events._assets_ready(event, indices):

@@ -9,7 +9,11 @@ var cooldowns := {}
 var global_cooldown := 0.0
 var attempt_remaining := 45.0
 var last_event := ""
+var recent: Array = [] # last five starts, oldest first: {"id", "lead"}
+var lead_started := {} # lead -> clock at its last start
+var clock := 0.0
 var game_day := 0
+# shortcut: one day marker shared by every once_per_day event (only G today); split per event when a second one ships.
 var morning_used_day := -1
 var previous_day_phase := 0.0
 var random := RandomNumberGenerator.new()
@@ -32,7 +36,7 @@ func has_actor(actor: Node2D) -> bool:
 	for participant in active.get("participants", []):
 		if participant.actor == actor:
 			return true
-	return active.get("observer") == actor
+	return active.get("observers", []).has(actor)
 
 
 func cancel_actor(actor: Node2D, reason: String) -> void:
@@ -100,7 +104,7 @@ func _place_allowed(actor: Node2D, event: Dictionary, sleep_existing: bool = fal
 		for name in ["requestBoard", "rewardCounter"]:
 			if info.has(name) and position.distance_to(info[name].position) < 96.0:
 				return false
-		# B only observes an existing reservation; never reserves or releases it.
+		# Sleep events only observe an existing reservation; never reserve or release it.
 		if not sleep_existing:
 			for point in info.get("interactionPositions", []):
 				if position.distance_to(point) < 46.0:
@@ -122,7 +126,9 @@ func _animation(actor, visual: Dictionary) -> String:
 
 
 func _assets_ready(event: Dictionary, indices: Array) -> bool:
-	if event.asset_status == "assets_pending" or (event.id != "B" and not event.visuals.has(event.actor)):
+	if event.asset_status == "assets_pending":
+		return false
+	if not event.get("visual_optional", false) and (indices.is_empty() or not event.visuals.has(world.agents[indices[0]].behavior_profile.character_id)):
 		return false
 	for index in indices:
 		var actor = world.agents[index]
@@ -138,13 +144,94 @@ func _assets_ready(event: Dictionary, indices: Array) -> bool:
 	return true
 
 
-func _front_carry_motion(actor) -> bool:
+func _motion_allowed(actor, octants: Array) -> bool:
 	# Match mock_agent's movement octants, using the actual navigation/yield velocity.
 	# A southward route alone does not prove the next navigation step faces south.
 	if actor.route_index >= actor.route.size() or actor.velocity.length_squared() <= 1.0:
 		return false
 	var octant := posmod(roundi(wrapf(actor.velocity.angle(), 0.0, TAU) / (PI / 4.0)), 8)
-	return octant in [1, 2, 3] # SE, S, SW; the supplied carrying sheet is front-only.
+	return octants.any(func(value): return int(value) == octant) # JSON numbers are floats.
+
+
+func _primary(event: Dictionary) -> int:
+	var sleep: bool = event.get("requires_sleep", false)
+	var octants: Array = event.get("actor_motion_octants", [])
+	for character in (event.actor if event.actor is Array else [event.actor]):
+		var index := _index(character)
+		if not _eligible(index, sleep):
+			continue
+		var actor = world.agents[index]
+		var point = world.controllers[index].action_point
+		if not _place_allowed(actor, event, sleep, not octants.is_empty()):
+			continue
+		if (not octants.is_empty() and not _motion_allowed(actor, octants)) or (event.get("require_stationary", false) and not actor.route.is_empty()):
+			continue
+		if (event.get("require_unassigned", false) and _state(index).assigned) or (event.get("forbid_food_visible", false) and point != null and point.food_visible):
+			continue
+		return index
+	return -1
+
+
+func _claim_mob(origin: Vector2, event: Dictionary) -> Node2D:
+	if world.ambient_villagers == null:
+		return null
+	var observer: Node2D = world.ambient_villagers.claim_observer(origin, float(event.max_distance))
+	if observer != null and (origin.distance_to(observer.global_position) < float(event.min_distance) or not _place_allowed(observer, event)):
+		world.ambient_villagers.release_observer(observer)
+		return null
+	return observer
+
+
+# Two background residents already close together; both stop and face each other.
+func _claim_mob_pair(event: Dictionary) -> Array:
+	if world.ambient_villagers == null:
+		return []
+	var mobs: Array = world.ambient_villagers.actors
+	var usable := func(mob): return mob.is_visible_in_tree() and not mob.observing and mob.yield_target == Vector2.INF and _place_allowed(mob, event)
+	for first in mobs:
+		for second in mobs:
+			if mobs.find(second) <= mobs.find(first):
+				continue
+			var distance: float = first.global_position.distance_to(second.global_position)
+			if distance < float(event.min_distance) or distance > float(event.max_distance) or not usable.call(first) or not usable.call(second):
+				continue
+			var claimed: Array = []
+			for mob in [first, second]:
+				var observer: Node2D = world.ambient_villagers.claim_observer(mob.global_position, 0.5, 2)
+				if observer != null:
+					claimed.append(observer)
+			if claimed.size() == 2 and claimed.has(first) and claimed.has(second):
+				first.observer_origin = second.global_position
+				second.observer_origin = first.global_position
+				return claimed
+			_release(claimed)
+	return []
+
+
+func _flower_mob(origin: Vector2, event: Dictionary) -> Node2D:
+	if world.ambient_villagers == null:
+		return null
+	for mob in world.ambient_villagers.actors:
+		var distance: float = origin.distance_to(mob.global_position)
+		# Only watch a reaction that outlasts the event; the resident is never claimed or stopped.
+		if mob.is_visible_in_tree() and mob.interacting and not mob.observing and mob.interaction_kind == "flower_bush" and mob.pause_remaining >= float(event.duration_seconds) and distance >= float(event.min_distance) and distance <= float(event.max_distance):
+			return mob
+	return null
+
+
+func _worker(primary: int, event: Dictionary) -> int:
+	for index in range(world.agents.size()):
+		var other = world.agents[index]
+		var distance: float = world.agents[primary].global_position.distance_to(other.global_position)
+		if index != primary and other.visible and Rules.working(world.controllers[index].agent_activity) and distance >= float(event.min_distance) and distance <= float(event.max_distance):
+			return index
+	return -1
+
+
+func _release(observers: Array) -> void:
+	for observer in observers:
+		if is_instance_valid(observer):
+			world.ambient_villagers.release_observer(observer)
 
 
 # This entry point observes the same real state and cooldowns as automatic selection.
@@ -157,81 +244,108 @@ func try_start(event_id: String) -> bool:
 	for entry in catalog.events:
 		if entry.id == event_id:
 			event = entry
-	if event.is_empty():
+	if event.is_empty() or not event.get("enabled", true):
 		return false
-	var primary := _index(event.actor)
-	if not _eligible(primary, event_id == "B"):
+	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (event.get("once_per_day", false) and morning_used_day == game_day):
 		return false
-	var actor = world.agents[primary]
-	if not _place_allowed(actor, event, event_id == "B", event_id == "F"):
-		return false
-	if event_id == "G" and (not Rules.morning(world.day_night.phase) or morning_used_day == game_day):
-		return false
-	if event_id == "F" and not _front_carry_motion(actor):
-		return false
-	if event_id == "H" and world.controllers[primary].action_point != null and world.controllers[primary].action_point.food_visible:
-		return false
-	var indices: Array = [primary]
-	var observer: Node2D
-	if event_id == "A" or not event.witnesses.is_empty():
-		for index in range(world.agents.size()):
-			if index == primary or not _eligible(index):
-				continue
-			var other = world.agents[index]
-			if event_id != "A" and not event.witnesses.has(other.behavior_profile.character_id):
-				continue
-			if event_id == "D" and other.route.is_empty():
-				continue
-			var distance: float = actor.global_position.distance_to(other.global_position)
-			if distance < float(event.min_distance) or distance > float(event.max_distance) or not _place_allowed(other, event, false, event_id in ["D", "E"] and not other.route.is_empty()):
-				continue
-			indices.append(index)
-			break
-		if indices.size() == 1 and event_id == "A" and world.ambient_villagers != null:
-			observer = world.ambient_villagers.claim_observer(actor.global_position, float(event.max_distance))
-			if observer != null and (actor.global_position.distance_to(observer.global_position) < float(event.min_distance) or not _place_allowed(observer, event)):
-				world.ambient_villagers.release_observer(observer)
-				observer = null
-		if indices.size() == 1 and observer == null:
+	var sleep: bool = event.get("requires_sleep", false)
+	var octants: Array = event.get("actor_motion_octants", [])
+	var passing: String = event.get("witness_passing", "")
+	var mob_mode: String = event.get("mob_observer", "")
+	var indices: Array = []
+	var observers: Array = []
+	var look_target: Node2D
+	var worker := -1
+	if event.actor is String and event.actor == "mob":
+		observers = _claim_mob_pair(event)
+		if observers.is_empty():
 			return false
+	else:
+		var primary := _primary(event)
+		if primary < 0:
+			return false
+		indices.append(primary)
+		var actor = world.agents[primary]
+		var any_witness: bool = event.get("witness_any", false)
+		if any_witness or not event.witnesses.is_empty():
+			for index in range(world.agents.size()):
+				if index == primary or not _eligible(index, sleep):
+					continue
+				var other = world.agents[index]
+				if not any_witness and not event.witnesses.has(other.behavior_profile.character_id):
+					continue
+				if (passing == "required" and other.route.is_empty()) or (event.get("require_stationary", false) and not other.route.is_empty()):
+					continue
+				var distance: float = actor.global_position.distance_to(other.global_position)
+				if distance < float(event.min_distance) or distance > float(event.max_distance) or not _place_allowed(other, event, sleep, not passing.is_empty() and not other.route.is_empty()):
+					continue
+				indices.append(index)
+				break
+			if indices.size() == 1 and mob_mode != "fallback":
+				return false
+		if mob_mode in ["required", "optional"] or (mob_mode == "fallback" and indices.size() == 1):
+			var observer := _claim_mob(actor.global_position, event)
+			if observer != null:
+				observers.append(observer)
+			elif mob_mode != "optional":
+				return false
+		match String(event.get("look_at", "")):
+			"mob_interacting":
+				look_target = _flower_mob(actor.global_position, event)
+				if look_target == null:
+					return false
+			"worker":
+				worker = _worker(primary, event)
+				if worker < 0:
+					return false
 	if not _assets_ready(event, indices):
-		if observer != null:
-			world.ambient_villagers.release_observer(observer)
+		_release(observers)
 		return false
 	var characters: Array = []
 	for index in indices:
 		characters.append(String(world.agents[index].behavior_profile.character_id))
-	active = {"id": event_id, "event": event, "elapsed": 0.0, "phase": "anticipation", "participants": [], "observer": observer, "expanded_map": world.expanded_map, "world_size": world.world_size,
-		"characters": characters, "shared_village_log": world.actor_keys[primary].is_empty()}
+	if indices.is_empty():
+		characters = ["mob", "mob"]
+	active = {"id": event_id, "event": event, "elapsed": 0.0, "phase": "anticipation", "participants": [], "observers": observers, "look_target": look_target,
+		"worker": worker, "worker_activity": world.controllers[worker].agent_activity if worker >= 0 else "", "expanded_map": world.expanded_map, "world_size": world.world_size,
+		"characters": characters, "shared_village_log": indices.is_empty() or world.actor_keys[indices[0]].is_empty()}
+	if worker >= 0:
+		active.look_target = world.agents[worker]
 	for index in indices:
 		var participant_actor = world.agents[index]
 		var controller = world.controllers[index]
 		var participant := {"index": index, "actor": participant_actor, "controller": controller, "controller_processing": controller.is_processing(), "overlay": null, "sprite_visible": participant_actor.sprite.visible, "route": participant_actor.route.duplicate(), "route_index": participant_actor.route_index, "velocity": participant_actor.velocity}
-		if event_id != "B":
+		if not sleep:
 			world.cast.stop_waiting_roam(index)
 			controller.clear_assignment()
 			controller.set_process(false)
 			participant_actor.velocity = Vector2.ZERO
 			# Passing characters keep their chosen route; no invented destination or return route.
-			if (event_id == "F" and index == primary) or (event_id in ["D", "E"] and index != primary):
+			var moving_primary: bool = not octants.is_empty() and index == indices[0]
+			if moving_primary or (not passing.is_empty() and index != indices[0]):
 				participant_actor.route = participant.route
 				participant_actor.route_index = participant.route_index
-				if event_id == "F":
+				if moving_primary:
 					participant_actor.velocity = participant.velocity
 		participant["state"] = _state(index)
 		participant["action_point"] = controller.action_point
 		active.participants.append(participant)
-	if event_id == "F":
+	if not octants.is_empty():
 		active.phase = "action"
 		for participant in active.participants:
 			_show_visual(participant, event)
-	if event_id == "G":
+	if event.get("once_per_day", false):
 		morning_used_day = game_day
 	cooldowns[event_id] = float(event.cooldown_seconds)
+	var lead := Rules.lead(event)
+	recent.append({"id": event_id, "lead": lead})
+	if recent.size() > 5:
+		recent.pop_front()
+	lead_started[lead] = clock
 	if active.shared_village_log:
 		world.debug_overlay.log_village_event(event_id, event.title, active.characters, "시작")
 	else:
-		world.debug_overlay.log_staged(world.actor_keys[primary], event.title + " (게임 연출)")
+		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)")
 	return true
 
 
@@ -279,6 +393,7 @@ func _process(delta: float) -> void:
 	if phase < previous_day_phase:
 		game_day += 1
 	previous_day_phase = phase
+	clock += delta
 	global_cooldown = maxf(0.0, global_cooldown - delta)
 	for id in cooldowns:
 		cooldowns[id] = maxf(0.0, float(cooldowns[id]) - delta)
@@ -287,35 +402,51 @@ func _process(delta: float) -> void:
 		if attempt_remaining <= 0.0:
 			# A missed eligibility window retries soon; successful events keep the quiet interval.
 			attempt_remaining = float(catalog.retry_seconds)
-			var events: Array = catalog.events.duplicate()
-			events.shuffle()
-			for event in events:
-				if try_start(event.id):
+			for id in Rules.attempt_order(catalog.events, recent, lead_started, random):
+				if try_start(id):
 					attempt_remaining = random.randf_range(float(catalog.attempt_seconds[0]), float(catalog.attempt_seconds[1]))
 					break
 		return
 	if active.expanded_map != world.expanded_map or active.world_size != world.world_size or world.pending_existing_map:
 		cancel_all("map_changed")
 		return
+	var event: Dictionary = active.event
 	for participant in active.participants:
 		if not is_instance_valid(participant.actor) or participant.index >= world.agents.size() or world.agents[participant.index] != participant.actor:
 			cancel_all("actor_replaced")
 			return
-		if _state(participant.index) != participant.state or not _eligible(participant.index, active.id == "B") or world.controllers[participant.index].action_point != participant.action_point:
+		if _state(participant.index) != participant.state or not _eligible(participant.index, event.get("requires_sleep", false)) or world.controllers[participant.index].action_point != participant.action_point:
 			cancel_all("observed_state_changed")
 			return
-	if active.id == "F" and not _front_carry_motion(active.participants[0].actor):
+		if event.get("require_stationary", false) and not participant.actor.route.is_empty():
+			cancel_all("participant_moved")
+			return
+	if event.has("actor_motion_octants") and not _motion_allowed(active.participants[0].actor, event.actor_motion_octants):
 		cancel_all("unsupported_carry_direction")
 		return
-	if active.observer != null and (not is_instance_valid(active.observer) or not active.observer.visible):
-		cancel_all("observer_unavailable")
+	for observer in active.observers:
+		if not is_instance_valid(observer) or not observer.visible:
+			cancel_all("observer_unavailable")
+			return
+	var target = active.look_target
+	if target != null and (not is_instance_valid(target) or not target.visible):
+		cancel_all("look_target_unavailable")
+		return
+	if event.get("look_at", "") == "mob_interacting" and (not target.interacting or target.observing or target.velocity.length_squared() > 1.0):
+		cancel_all("subject_moved")
+		return
+	if active.worker >= 0 and (active.worker >= world.agents.size() or world.agents[active.worker] != target or world.controllers[active.worker].agent_activity != active.worker_activity):
+		cancel_all("worker_changed")
 		return
 	active.elapsed += delta
-	var duration: float = active.event.duration_seconds
+	var duration: float = event.duration_seconds
 	if active.phase == "anticipation" and active.elapsed >= 0.7:
 		active.phase = "action"
 		for participant in active.participants:
-			_show_visual(participant, active.event)
+			_show_visual(participant, event)
+		# A glance only: the actor turns toward its subject without walking or emoting.
+		if target != null:
+			active.participants[0].actor.face_toward(target.global_position)
 	elif active.phase == "action" and active.elapsed >= duration * 0.65:
 		active.phase = "response"
 		# Front-only supplied art stays front-only; the witness uses its existing facing poses.
@@ -332,15 +463,15 @@ func _finish(resume: bool, reason: String, changed_actor: Node2D = null) -> void
 	active = {}
 	last_event = previous.id
 	global_cooldown = float(catalog.global_cooldown_seconds)
-	if is_instance_valid(previous.observer):
-		world.ambient_villagers.release_observer(previous.observer)
+	_release(previous.observers)
+	var sleep: bool = previous.event.get("requires_sleep", false)
 	for participant in previous.participants:
 		if not is_instance_valid(participant.actor):
 			continue
 		if is_instance_valid(participant.overlay):
 			participant.overlay.queue_free()
 			participant.actor.sprite.visible = participant.sprite_visible
-		if previous.id != "B" and is_instance_valid(participant.controller):
+		if not sleep and is_instance_valid(participant.controller):
 			participant.controller.set_process(participant.controller_processing)
 			var same_actor: bool = participant.index < world.agents.size() and world.agents[participant.index] == participant.actor
 			var unchanged_companion: bool = not resume and reason in ["activity_changed", "observed_state_changed"] and previous.participants.size() == 2 and participant.actor != changed_actor and same_actor and not world.pending_existing_map and previous.expanded_map == world.expanded_map and previous.world_size == world.world_size and _state(participant.index) == participant.state and participant.controller.action_point == participant.action_point
