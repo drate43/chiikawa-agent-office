@@ -64,6 +64,24 @@ func _walk(actor, phase: String) -> void:
 		_check(actor.position.distance_to(before) <= (5.0 if gui else 10.51), "passage continuous")
 	_check(false, "passage timeout " + phase)
 
+# Confirmed success collects its reward before walking out (docs/D4_ACTIVITY_MAPPING.md).
+func _reward(actor, key: String) -> void:
+	_check(world.resident_manager.resident_rewards.has(key), "confirmed success queues reward")
+	var received := false
+	for tick in range(12000 if gui else 2000):
+		if not is_instance_valid(actor) or actor.passage_phase == "departing":
+			_check(received, "reward received before exit")
+			return
+		var before: Vector2 = actor.position
+		world.resident_manager.tick_resident_completion(1.0 / 60.0 if gui else 0.1)
+		received = received or world.resident_manager.resident_rewards.get(key, {}).get("phase") == "receiving"
+		if gui:
+			await physics_frame
+		else:
+			actor._process(0.1)
+		_check(actor.position.distance_to(before) <= (5.0 if gui else 10.51), "reward trip continuous")
+	_check(false, "reward timeout")
+
 func _route(actor) -> void:
 	for tick in range(12000 if gui else 2000):
 		if actor.route.is_empty() and (not actor.foraging_enabled or actor.forage_tween != null):
@@ -98,6 +116,9 @@ func _run() -> void:
 	world.set_process(false)
 	world.riverside.set_process(false)
 	world.district_rest.set_process(false)
+	# Keep unrelated social staging out of this manually driven travel fixture (same as test_expandable_district).
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 9999.0
 	world.riverside.cooldown = 99999.0
 	world.district_rest.cooldown = 99999.0
 	world.day_night.set_phase(0.5)
@@ -190,6 +211,7 @@ func _run() -> void:
 	_check(a.home_index == 0 and b.home_index == 1, "re-expansion stable homes")
 	run.workers[1].outcome = "succeeded"
 	_snapshot()
+	await _reward(a, A)
 	_check(a.passage_phase == "departing" and a.home_index == 0, "confirmed completion holds home until exit")
 	await _capture("exit", a)
 	await _walk(a, "departing")
@@ -238,6 +260,7 @@ func _run() -> void:
 		_check(d == world.resident_manager.orca_residents["orca:late73"] and d.passage_route == remaining, "reconnect keeps relocation and instance")
 		late.outcome = "succeeded"
 		_snapshot()
+		await _reward(d, "orca:late73")
 		_check(d.passage_phase == "departing", "completion replaces relocation with natural exit")
 		await _walk(d, "departing")
 		await _walk(c, "relocating")

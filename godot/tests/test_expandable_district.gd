@@ -299,6 +299,8 @@ func _run() -> void:
 		if not world.pending_existing_map:
 			break
 		await physics_frame
+		# A confirmed success first collects its reward, then walks out (docs/D4_ACTIVITY_MAPPING.md).
+		world.resident_manager.tick_resident_completion(1.0 / 60.0)
 		world._process(0.0)
 	_check(not world.expanded_map and world.world_size == world.WORLD_SIZE and world.camera.limit_right == 2048, "switch back bounds/camera")
 	_check(world.paths.size() == world.LAYOUT.links.size() and world.ground.get_used_cells().size() == 2304 and not world.ZONES.has("outer_living"), "switch back graph/tiles/zone")

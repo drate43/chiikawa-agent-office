@@ -172,7 +172,7 @@ zone_info = {
 "entryPoints": [Vector2(795, 408)],
 "environmentProps": ["books", "table"],
 "interactionSlots": 10,
-"interactionPositions": [Vector2(611, 190), Vector2(708, 180), Vector2(660, 261), Vector2(611, 318), Vector2(708, 314), Vector2(854, 171), Vector2(951, 190), Vector2(902, 261), Vector2(854, 318), Vector2(951, 314)],
+"interactionPositions": [Vector2(611, 190), Vector2(708, 180), Vector2(660, 271), Vector2(611, 318), Vector2(708, 314), Vector2(854, 171), Vector2(951, 190), Vector2(902, 261), Vector2(854, 318), Vector2(951, 314)],
 "supportedActivities": ["planning"],
 "mapTitle": "공부 공간",
 "mapPurpose": "책 읽기·계획",

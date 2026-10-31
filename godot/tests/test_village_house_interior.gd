@@ -70,6 +70,9 @@ func _run() -> void:
 	world.district_rest.set_process(false)
 	world.riverside.cooldown = 99999.0
 	world.district_rest.cooldown = 99999.0
+	# Keep unrelated social staging out of this manually driven travel fixture (same as test_expandable_district).
+	world.social_director.end_social()
+	world.social_director.social_cooldown = 9999.0
 	house = world.house_interior
 	house.set_process(false)
 	world.control_panel.controls_panel.hide()
@@ -213,6 +216,8 @@ func _run() -> void:
 			_check(house.occupant_key.is_empty() and house.rest_tween == null, "interruption clears interior " + interruption)
 			if world.resident_manager.orca_residents.has(A):
 				_check(resident.visible and resident.position == door and resident.body_offset == Vector2.ZERO, "exit at door without teleport " + interruption)
+				if interruption == "completed":
+					await _reward(resident, A) # Confirmed success collects its reward first (docs/D4_ACTIVITY_MAPPING.md).
 				if interruption in ["completed", "session_end"]:
 					_check(resident.passage_phase == "departing", "existing departure " + interruption)
 					await _walk(resident, "departing")
