@@ -835,9 +835,7 @@
       "id": "V19",
       "title": "포셰트 가게 앞 구경",
       "actor": "chiikawa",
-      "witnesses": [
-        "hachiware"
-      ],
+      "witnesses": [],
       "zones": [
         "hamlet"
       ],
@@ -847,10 +845,6 @@
       "min_distance": 96,
       "visuals": {
         "chiikawa": {
-          "behavior": "waiting",
-          "variant": "waiting"
-        },
-        "hachiware": {
           "behavior": "waiting",
           "variant": "waiting"
         }
@@ -865,7 +859,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "가게 진열은 재게시 자료 대조입니다. 포셰트 갑옷 직원 위치에서 96~280px 안에서만 시작합니다(96px은 생활 공터의 직원 회피 거리, 280px은 가장 가까운 hamlet 생활 공터 267px을 포함하는 값).",
+      "note": "치이카와 혼자 포셰트 가게 앞을 구경합니다. 하치와레 목격자를 두면 두 사람이 hamlet의 두 생활 공터에 동시에 서야 해서 1800초 관찰 7회 모두 0회였기 때문에 혼자로 바꿨습니다. 포셰트 갑옷 직원 위치에서 96~280px 안에서만 시작합니다(96px은 생활 공터의 직원 회피 거리, 280px은 가장 가까운 hamlet 생활 공터 267px을 포함하는 값). 가게 진열은 재게시 자료 대조입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1
     },

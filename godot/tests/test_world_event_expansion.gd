@@ -369,7 +369,7 @@ func _specific_conditions() -> void:
 				continue
 			world.day_night.phase = PHASE_SAMPLE[phase]
 			_check(not events.try_start(event.id), event.id + " refused outside " + event.phase + ": " + phase)
-	for id in ["V01", "V02", "V04", "V06", "V07", "V10", "V12", "V19", "V21", "V22", "V24", "V25", "V26", "V28"]:
+	for id in ["V01", "V02", "V04", "V06", "V07", "V10", "V12", "V21", "V22", "V24", "V25", "V26", "V28"]:
 		var event := _event(id)
 		_setup(event)
 		world.agents[events._index(event.witnesses[0])].position = Vector2(1800, 900)
