@@ -491,7 +491,7 @@ func focus_social_moment(phase: String) -> void:
 	# Explicit tour ownership takes priority over social camera emphasis.
 	if auto_camera_tour:
 		return
-	if phase not in ["greet", "encourage"]:
+	if phase not in ["greet", "encourage"] or social_scene.is_empty():
 		return
 	var seen: Array = social_scene.get("camera_phases", [])
 	if seen.has(phase):
