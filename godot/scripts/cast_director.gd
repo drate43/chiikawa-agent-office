@@ -614,13 +614,20 @@ func start_reward_return(agent_index: int) -> Vector2:
 	var actor: CharacterBody2D = world.agents[agent_index]
 	if controller.action_point == null or controller.action_point.animation_state != "reward_picked":
 		return Vector2.INF
+	var destination := walk_home(agent_index)
+	actor.set_carry_kind("reward")
+	return destination
+
+
+# The character's own hamlet home (also the reward return target); clears the assignment and walks there.
+func walk_home(agent_index: int) -> Vector2:
+	var actor: CharacterBody2D = world.agents[agent_index]
 	var homes: Array = world.ZONE_INFO.hamlet.interactionPositions
 	var destination: Vector2 = homes[agent_index % homes.size()] + Vector2(0, -24)
 	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
 	route.append(destination)
-	controller.clear_assignment()
+	world.controllers[agent_index].clear_assignment()
 	actor.assign_task("idle", route)
-	actor.set_carry_kind("reward")
 	return destination
 
 

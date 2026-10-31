@@ -787,7 +787,11 @@ func _draw() -> void:
 		color = Color("#9cc3e8")
 	elif reaction_kind == "startled":
 		color = Color("#e58f6a")
+	elif reaction_kind == "nap":
+		color = Color("#d9d2ef")
 	draw_circle(Vector2(35, -92), 9.0, color)
+	if reaction_kind == "nap":
+		draw_string(ThemeDB.fallback_font, Vector2(30, -87), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#5b4f86"))
 	draw_circle(Vector2(24, -82), 3.0, color)
 	if reaction_kind == "approval_wait":
 		for dot in [-5, 0, 5]:

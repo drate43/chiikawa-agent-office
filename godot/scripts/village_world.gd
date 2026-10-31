@@ -344,6 +344,7 @@ func _process(delta: float) -> void:
 		ambient_villagers._process(delta)
 	mock_demo._process(delta)
 	agent_slots.tick_orca_completion(delta)
+	agent_slots.tick_long_rest()
 	camera_director._process(delta)
 	for index in range(agents.size()):
 		if live_mode == 1 and not live_sessions.values().has(index) and not orca_slots.values().has(index):
@@ -380,4 +381,4 @@ func _unhandled_input(event: InputEvent) -> void:
 func _confirmed_live_npc_idle(index: int) -> bool:
 	var key: String = actor_keys[index]
 	var record: Dictionary = registry.records.get(key, {})
-	return live_mode != 1 and live_sessions.get(key, -1) == index and record.get("provider") == "codex" and record.get("currentActivity") == "idle" and record.get("lastEvent") == "session_idle" and record.get("lifecycle") == "waiting" and record.get("connected", false) and record.get("connectionStatus") == "connected"
+	return live_mode != 1 and live_sessions.get(key, -1) == index and not agent_slots.long_resting.has(key) and record.get("provider") == "codex" and record.get("currentActivity") == "idle" and record.get("lastEvent") == "session_idle" and record.get("lifecycle") == "waiting" and record.get("connected", false) and record.get("connectionStatus") == "connected"

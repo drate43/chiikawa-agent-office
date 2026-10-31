@@ -2,6 +2,7 @@ extends RefCounted
 
 # Selected-agent detail of agent_monitor_panel.gd: Orca Run summary, detail text, plan progress, timeline, info copy.
 const MonitorRules := preload("res://scripts/rules/monitor_rules.gd")
+const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 const COPY_FEEDBACK_MS := 1500
 
 var panel
@@ -152,6 +153,9 @@ func render(behavior: String, zone: String) -> void:
 		MonitorRules.format_time(float(progress.get("lastEventAt", 0))), elapsed,
 		MonitorRules.value_or_unknown(progress.get("connectionStatus", "")), blocked, action]
 	detail_text += source_text
+	var now := Time.get_unix_time_from_system() * 1000.0
+	if record.get("worldRole") != "resident" and AssignmentRules.long_rest(record, now):
+		detail_text += "\n쉬는 중 · %d분째" % int((now - float(record.get("lastEventAt", 0))) / 60000.0)
 	_set_detail(detail_text)
 
 

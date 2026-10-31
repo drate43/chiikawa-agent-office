@@ -21,7 +21,9 @@ func _check(value: bool, message: String) -> void:
 func _session(index: int, activity: String = "idle", event: String = "session_idle", lifecycle: String = "waiting", sequence: int = 1) -> Dictionary:
 	return {"key": "codex:task64-%d" % index, "provider": "codex", "sessionId": "task64-%d" % index,
 		"state": activity, "currentActivity": activity, "lastEvent": event, "lifecycle": lifecycle,
-		"connected": true, "connectionStatus": "connected", "eventSequence": sequence, "lastEventAt": 1.0}
+		"connected": true, "connectionStatus": "connected", "eventSequence": sequence,
+		# A just-observed idle; an epoch-old time would read as a 15+ min long rest (agent_slots.tick_long_rest).
+		"lastEventAt": Time.get_unix_time_from_system() * 1000.0}
 
 
 func _fixture(target: int = 0, visitor: String = "shisa") -> void:

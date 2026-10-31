@@ -120,6 +120,8 @@
 
 구현 결과(2026-10-31): 단계 1~4를 `bridge/session_presence.ts`, `claude_logs.ts`, `codex_logs.ts`, `server.ts`에 반영했고 테스트는 `bridge/test_presence.ts`입니다. `/status`의 `presence`에 출처별 `registered`·`estimated`·`available`이 있습니다. 이 컴퓨터에서 임시 포트로 확인한 결과 Claude 6개·Codex rollout 5개가 등록 출처로 잡혔습니다.
 
+단계 5 결과(2026-10-31): 오래 쉼은 `godot/scripts/rules/assignment_rules.gd`의 `long_rest`(대기 판정 + 마지막 이벤트 15분 초과)로 판단하고, `godot/scripts/agent_slots.gd`의 `tick_long_rest`가 캐릭터를 주거지의 자기 집(보수 수령 뒤 귀가하는 자리와 같은 `hamlet.interactionPositions`)으로 한 번 걸려 보낸 뒤 낮잠·이름표 흐림을 적용합니다. 상세의 `쉬는 중 · N분째`는 `godot/scripts/monitor_detail.gd`가 같은 판정으로 표시합니다. 열린 채 턴이 끝난 Codex 세션도 같은 규칙으로 집에서 쉬며 자리는 유지합니다. 집 내부 장면(`village_house_interior.gd`)은 첫 번째 집의 임시 주민 한 명 전용 계약이라 주인공 캐릭터에는 쓰지 않았습니다. "추정" 표시는 세션 기록에 등록/추정 출처 필드가 없어(로그 감시 이벤트는 등록 여부와 무관하게 모두 `confidence: heuristic`, `/status`의 `presence`는 개수만) 구현하지 않았습니다. 테스트는 `godot/tests/test_session_long_rest.gd`입니다.
+
 롤백: 단계마다 커밋을 나눠 되돌릴 수 있게 합니다. presence가 실패하면 코드 안에서 지금 방식으로 후퇴하므로 별도 스위치는 두지 않습니다.
 
 다른 OS: 등록 파일 읽기와 `process.kill(pid, 0)`은 어디서나 되지만, `ps -o lstart`와 `lsof`는 macOS·Linux 전용이라 Windows에서는 Codex가 창 시간 방식으로 남습니다(Windows에서 Claude가 같은 등록 파일을 쓰는지는 **확인 못함**).

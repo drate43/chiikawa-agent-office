@@ -41,6 +41,8 @@ var weed_bundle_pending := false
 var last_foraging_cycle := 0
 var idle_meal_started := false
 var rest_idle_seconds := 0.0
+# Set by agent_slots while an open session naps at home (long rest); keeps the nap pose outside a RestSpot.
+var long_rest := false
 var pending_next_point := false
 var waiting_for_resource := false
 var last_test_result_sequence := -1
@@ -166,7 +168,7 @@ func _process(delta: float) -> void:
 			current_animation = sleep_clip if not sleep_clip.is_empty() else "sleeping"
 	else:
 		rest_idle_seconds = 0.0
-		if actor.sleeping:
+		if actor.sleeping and not long_rest:
 			actor.set_sleeping(false)
 	if behavior_state == "Navigating" and actor.route.is_empty() and actor.task_state == "idle":
 		clear_assignment()

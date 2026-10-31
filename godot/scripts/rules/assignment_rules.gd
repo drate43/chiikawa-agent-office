@@ -61,3 +61,20 @@ static func label(display_name: String, record: Dictionary) -> String:
 		if typeof(value) == TYPE_STRING and not String(value).is_empty():
 			parts.append(String(value))
 	return " · ".join(parts)
+
+
+# Open session idle longer than this goes home to rest (docs/SESSION_PRESENCE_PLAN_2026-10-31.md 5절, user-approved 15 min).
+const LONG_REST_MS := 15.0 * 60.0 * 1000.0
+
+
+# Long rest is judged in Godot from the record alone (no Bridge event): still connected, not ended or failed,
+# waiting with no action needed (same waiting signal agent_slots uses for the stroll), last event older than 15 min.
+static func long_rest(record: Dictionary, now_ms: float) -> bool:
+	var at := float(record.get("lastEventAt", 0))
+	if at <= 0.0 or now_ms - at <= LONG_REST_MS:
+		return false
+	if not record.get("connected", false) or record.get("connectionStatus") != "connected" or record.get("lastEvent") == "session_end":
+		return false
+	if String(record.get("lifecycle", "running")) == "failed" or record.get("requiresAction", false):
+		return false
+	return record.get("lastEvent") in ["session_idle", "turn_completed", "turn_interrupted"] or String(record.get("state", record.get("currentActivity", "unknown"))) in ["idle", "unknown"]

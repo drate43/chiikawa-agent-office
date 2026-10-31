@@ -19,6 +19,10 @@ var live_closing_elapsed := {}
 var reward_return_targets := {}
 var role_preferences := {}
 var status_before_bridge_disconnect := ""
+# Open Live sessions idle past AssignmentRules.LONG_REST_MS nap at home; the walk home plays once per session.
+# Game-only staging: nothing here touches registry lifecycle, task progress or restoration credit.
+var long_resting := {}
+var long_rest_walked := {}
 
 
 func available_cast_index(agent_type: String = "") -> int:
@@ -116,6 +120,50 @@ func tick_orca_completion(delta: float) -> void:
 		live_closing_elapsed[key] += delta
 		if _reward_return_finished(key, live_index) or live_closing_elapsed[key] >= 35.0:
 			release_live_session(key)
+
+
+func tick_long_rest() -> void:
+	var now := Time.get_unix_time_from_system() * 1000.0
+	for key in world.live_sessions:
+		var index: int = world.live_sessions[key]
+		var actor = world.agents[index]
+		if long_resting.has(key):
+			if actor.route.is_empty():
+				if not actor.sleeping:
+					actor.set_sleeping(true)
+				if actor.reaction_kind != "nap":
+					actor.show_reaction("nap")
+			continue
+		if live_closing_elapsed.has(key) or not AssignmentRules.long_rest(world.registry.records.get(key, {}), now):
+			continue
+		# A running village event or guest visit keeps the actor; retry on a later frame.
+		if (world.world_events != null and world.world_events.has_actor(actor)) or world.guest_visitors.momonga_encounter.get("index", -1) == index:
+			continue
+		long_resting[key] = true
+		world.riverside.cancel_key(key)
+		world.district_rest.cancel_key(key)
+		world.cast.stop_waiting_roam(index)
+		world.controllers[index].clear_assignment()
+		world.controllers[index].long_rest = true
+		if not long_rest_walked.has(key):
+			long_rest_walked[key] = true
+			world.cast.walk_home(index)
+		world.agent_labels[index].self_modulate.a = 0.5
+		refresh_label(index, " · 쉬는 중")
+
+
+# Any real change (new event, disconnect, end) ends the nap before the normal handling runs.
+func exit_long_rest(key: String) -> void:
+	if not long_resting.has(key):
+		return
+	long_resting.erase(key)
+	if not world.live_sessions.has(key):
+		return
+	var index: int = world.live_sessions[key]
+	world.controllers[index].long_rest = false
+	if world.agents[index].reaction_kind == "nap":
+		world.agents[index].clear_reaction()
+	world.agent_labels[index].self_modulate.a = 1.0
 
 
 func _reward_return_finished(key: String, index: int) -> bool:
@@ -376,6 +424,7 @@ func on_live_session(session: Dictionary) -> void:
 		var previous_sequence := int(live_records[key].get("eventSequence", 0))
 		if sequence < previous_sequence or (sequence == previous_sequence and world.registry.status(key) != "disconnected"):
 			return
+	exit_long_rest(key)
 	# Claude hooks (or a Codex thread with a confirmed parent) provide the child identity; never join it to an Orca dispatch.
 	var is_child: bool = session.get("provider") in ["claude", "codex"] and not String(session.get("agentId", "")).strip_edges().is_empty() and not String(session.get("parentAgentId", "")).strip_edges().is_empty()
 	if is_child:
@@ -533,6 +582,7 @@ func on_bridge_connection(connected: bool) -> void:
 		for key in live_closing_elapsed.keys():
 			release_live_session(key)
 		for key in world.live_sessions:
+			exit_long_rest(key)
 			var index: int = world.live_sessions[key]
 			world.cast.stop_waiting_roam(index)
 			world.registry.mark_disconnected(key)
@@ -550,6 +600,7 @@ func on_live_snapshot(active_keys: Array) -> void:
 			world.resident_manager.disconnect_live_resident(key)
 	for key in world.live_sessions.keys():
 		if not active_keys.has(key) and not live_closing_elapsed.has(key):
+			exit_long_rest(key)
 			var index: int = world.live_sessions[key]
 			world.cast.stop_waiting_roam(index)
 			world.controllers[index].clear_assignment()
@@ -572,6 +623,8 @@ func refresh_live_list() -> void:
 
 
 func release_live_session(key: String) -> void:
+	exit_long_rest(key)
+	long_rest_walked.erase(key)
 	reward_return_targets.erase(key)
 	world.riverside.cancel_key(key)
 	world.district_rest.cancel_key(key)
