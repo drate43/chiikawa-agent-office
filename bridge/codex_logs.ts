@@ -1,9 +1,10 @@
-import { existsSync, openSync, readSync, readdirSync, closeSync, statSync } from "node:fs";
+import { existsSync, openSync, readSync, readdirSync, closeSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import type { SafeEvent } from "./activity.ts";
 import { commandKind, safeName } from "./activity.ts";
+import type { SessionPresence } from "./session_presence.ts";
 
 type RecordLine = { type?: string; timestamp?: string; payload?: Record<string, any> };
 const MAX_READ = 1024 * 1024;
@@ -68,15 +69,21 @@ export function codexLogEvent(record: RecordLine, sessionId: string): SafeEvent 
 export class CodexLogMonitor {
   private root: string;
   private apply: (event: SafeEvent) => void;
-  private files = new Map<string, { offset: number; partial: string; decoder: StringDecoder; skipFirst: boolean; sessionId: string; identity: CodexIdentity; active: boolean; mtime: number }>();
+  private files = new Map<string, { offset: number; partial: string; decoder: StringDecoder; skipFirst: boolean; sessionId: string; identity: CodexIdentity; active: boolean; mtime: number;
+    registered: boolean; wasRegistered: boolean; announce: boolean; emitted: boolean }>();
   private timer: NodeJS.Timeout | undefined;
   private olderPaths = new Set<string>();
   private lastOlderScan = 0;
+  private presence: SessionPresence | undefined;
 
-  constructor(apply: (event: SafeEvent) => void, root = process.env.CODEX_SESSIONS_DIR ?? resolve(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "sessions")) {
+  constructor(apply: (event: SafeEvent) => void, root = process.env.CODEX_SESSIONS_DIR ?? resolve(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "sessions"), presence?: SessionPresence) {
     this.apply = apply;
     this.root = root;
+    this.presence = presence;
   }
+
+  // Watched rollouts that no open Codex CLI process vouches for (found by the time window only).
+  estimatedCount(): number { return [...this.files.values()].filter(file => !file.registered).length; }
 
   start(): void {
     this.poll();
@@ -86,7 +93,8 @@ export class CodexLogMonitor {
   close(): void { if (this.timer) clearInterval(this.timer); }
 
   poll(now = Date.now()): void {
-    const paths = new Set<string>();
+    let paths = new Set<string>();
+    const open = this.presence?.codex;
     // A Codex conversation can keep writing to a rollout created days ago.
     // Discover older active files periodically, then poll only those paths each second.
     if (!this.lastOlderScan || now - this.lastOlderScan >= 60_000) {
@@ -116,22 +124,29 @@ export class CodexLogMonitor {
       const dir = join(this.root, String(day.getFullYear()), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0"));
       if (existsSync(dir)) for (const file of readdirSync(dir)) if (SESSION_ID.test(file)) paths.add(join(dir, file));
     }
+    for (const path of open ?? []) if (SESSION_ID.test(path)) paths.add(path);
+    // The same rollout can be reached through different paths; watch it once.
+    paths = new Set([...paths].map(path => { try { return realpathSync(path); } catch { return path; } }));
     for (const path of paths) {
       let stat;
       try { stat = statSync(path); } catch { continue; }
       const id = path.match(SESSION_ID)?.[1];
-      if (!id || now - stat.mtimeMs > ACTIVE_MS) continue;
+      const registered = !!open?.has(path);
+      if (!id || (!registered && now - stat.mtimeMs > ACTIVE_MS)) continue;
       let file = this.files.get(path);
       if (!file) {
         const offset = Math.max(0, stat.size - MAX_READ);
         const identity = readIdentity(path, id);
         if (identity == null) continue;
         file = { offset, partial: "", decoder: new StringDecoder("utf8"), skipFirst: offset > 0,
-          sessionId: id, identity, active: false, mtime: stat.mtimeMs };
+          sessionId: id, identity, active: false, mtime: stat.mtimeMs,
+          registered, wasRegistered: registered, announce: registered, emitted: false };
         this.files.set(path, file);
       }
       if (stat.size < file.offset) { file.offset = 0; file.partial = ""; file.decoder = new StringDecoder("utf8"); file.skipFirst = false; }
       file.mtime = stat.mtimeMs;
+      file.registered = registered;
+      if (registered) file.wasRegistered = true;
       if (stat.size === file.offset) continue;
       let fd;
       try { fd = openSync(path, "r"); } catch { continue; }
@@ -151,13 +166,22 @@ export class CodexLogMonitor {
           if (!event) continue;
           file.active = event.kind !== "turn_completed";
           this.apply({ ...event, ...file.identity });
-          if (event.kind === "turn_completed" || event.kind === "turn_interrupted")
+          file.emitted = true;
+          // An open session stays after its turn; only its process closing ends it.
+          if (!file.registered && (event.kind === "turn_completed" || event.kind === "turn_interrupted"))
             this.apply({ provider: "codex", sessionId: id, kind: "session_end", time: event.time });
         }
       } finally { closeSync(fd); }
     }
     for (const [path, file] of this.files) {
-      if (now - file.mtime <= ACTIVE_MS) continue;
+      if (file.announce && !file.emitted) this.apply({ provider: "codex", sessionId: file.sessionId, kind: "session_started", confidence: "heuristic", time: file.mtime, ...file.identity });
+      file.announce = false;
+      if (file.wasRegistered && open && !open.has(path)) {
+        this.apply({ provider: "codex", sessionId: file.sessionId, kind: "session_end" });
+        this.files.delete(path);
+        continue;
+      }
+      if (file.registered || now - file.mtime <= ACTIVE_MS) continue;
       if (file.active) this.apply({ provider: "codex", sessionId: file.sessionId, kind: "session_end" });
       this.files.delete(path);
     }

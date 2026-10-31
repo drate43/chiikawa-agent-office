@@ -1,9 +1,9 @@
-import { closeSync, existsSync, openSync, readSync, readdirSync, statSync } from "node:fs";
-import { homedir } from "node:os";
+import { closeSync, existsSync, openSync, readSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import type { SafeEvent } from "./activity.ts";
 import { commandKind, safeName } from "./activity.ts";
+import { claudeConfigDirs, type SessionPresence } from "./session_presence.ts";
 
 type ClaudeRecord = { type?: string; timestamp?: string; sessionId?: string; session_id?: string; agentId?: string; cwd?: string;
   message?: { role?: string; stop_reason?: string | null; content?: unknown } };
@@ -12,7 +12,7 @@ const MAX_READ = 1024 * 1024;
 const ID = /^[\w.:-]{1,160}$/;
 
 type WatchedFile = { path: string; sessionId: string; agentId?: string; parentAgentId?: string; projectName?: string;
-  offset: number; partial: string; decoder: StringDecoder; mtime: number; active: boolean };
+  offset: number; partial: string; decoder: StringDecoder; mtime: number; active: boolean; wasRegistered?: boolean };
 
 function toolEvent(record: ClaudeRecord, file: WatchedFile): SafeEvent[] {
   const message = record.message;
@@ -67,12 +67,10 @@ function recordEvents(record: ClaudeRecord, file: WatchedFile): SafeEvent[] {
 }
 
 // Orca runs each Claude session under its own profile home, so ~/.claude alone misses those sessions.
+// Orca's projects folder can be a symlink to ~/.claude/projects, so roots are compared by real path.
 export function claudeLogRoots(): string[] {
-  const roots = [join(homedir(), ".claude", "projects")];
-  if (process.env.CLAUDE_CONFIG_DIR) roots.push(join(process.env.CLAUDE_CONFIG_DIR, "projects"));
-  const profiles = join(homedir(), "Library", "Application Support", "orca", "claude-profiles");
-  try { for (const name of readdirSync(profiles)) roots.push(join(profiles, name, "home", "projects")); } catch { /* Orca not installed */ }
-  return [...new Set(roots)];
+  const real = (path: string) => { try { return realpathSync(path); } catch { return path; } };
+  return [...new Set(claudeConfigDirs().map(dir => real(join(dir, "projects"))))];
 }
 
 export class ClaudeLogMonitor {
@@ -81,28 +79,39 @@ export class ClaudeLogMonitor {
   private files = new Map<string, WatchedFile>();
   private timer: NodeJS.Timeout | undefined;
   private discoveryAt = 0;
+  private presence: SessionPresence | undefined;
+  private placeholders = new Set<string>();
 
-  constructor(apply: (event: SafeEvent) => void, roots: string[] = claudeLogRoots()) {
+  constructor(apply: (event: SafeEvent) => void, roots: string[] = claudeLogRoots(), presence?: SessionPresence) {
     this.apply = apply;
     this.roots = roots;
+    this.presence = presence;
+  }
+
+  // Watched main sessions that no presence registration vouches for (found by the time window only).
+  estimatedCount(): number {
+    const registered = this.presence?.claude;
+    return [...this.files.values()].filter(file => !file.agentId && !registered?.has(file.sessionId)).length;
   }
 
   start(): void { this.poll(); this.timer = setInterval(() => this.poll(), 1000); }
   close(): void { if (this.timer) clearInterval(this.timer); }
 
-  private discover(now: number): void {
+  private discover(now: number, registered?: Map<string, unknown>): void {
     if (now - this.discoveryAt < 5000) return;
     this.discoveryAt = now;
     const visit = (directory: string, depth: number): void => {
       let entries;
       try { entries = readdirSync(directory, { withFileTypes: true }); } catch { return; }
       for (const entry of entries) {
-        const path = join(directory, entry.name);
+        let path = join(directory, entry.name);
         if (entry.isDirectory()) { if (depth < 3) visit(path, depth + 1); continue; }
-        if (!entry.isFile() || !entry.name.endsWith(".jsonl") || this.files.has(path)) continue;
+        if (!entry.isFile() || !entry.name.endsWith(".jsonl")) continue;
+        try { path = realpathSync(path); } catch { continue; }
+        if (this.files.has(path)) continue;
         let stat;
         try { stat = statSync(path); } catch { continue; }
-        if (now - stat.mtimeMs > ACTIVE_MS) continue;
+        if (now - stat.mtimeMs > ACTIVE_MS && !registered?.has(basename(path, ".jsonl"))) continue;
         this.openFile(path, stat.size, stat.mtimeMs);
       }
     };
@@ -154,12 +163,19 @@ export class ClaudeLogMonitor {
   }
 
   poll(now = Date.now()): void {
-    this.discover(now);
+    const registered = this.presence?.claude;
+    this.discover(now, registered);
     for (const [path, file] of this.files) {
       let stat;
       try { stat = statSync(path); } catch { continue; }
       file.mtime = stat.mtimeMs;
-      if (now - stat.mtimeMs > ACTIVE_MS) {
+      // A registered main session ends only when its registration closes; subagents follow their parent's close.
+      const registrationId = file.parentAgentId ?? file.sessionId;
+      const isRegistered = !!registered?.has(registrationId);
+      if (isRegistered) file.wasRegistered = true;
+      const closed = !!file.wasRegistered && !!registered && !isRegistered;
+      const expired = !(isRegistered && !file.agentId) && now - stat.mtimeMs > ACTIVE_MS;
+      if (closed || expired) {
         this.apply({ provider: "claude", sessionId: file.sessionId, kind: "session_end", confidence: "heuristic" });
         this.files.delete(path);
         continue;
@@ -184,6 +200,23 @@ export class ClaudeLogMonitor {
           }
         }
       } finally { closeSync(fd); }
+    }
+    this.syncPlaceholders(registered);
+  }
+
+  // A registered session with no transcript yet (or none found) still shows up; it leaves when its registration does.
+  private syncPlaceholders(registered: Map<string, { cwd: string }> | undefined): void {
+    const watched = new Set([...this.files.values()].map(file => file.sessionId));
+    for (const sessionId of this.placeholders) {
+      if (registered?.has(sessionId) && !watched.has(sessionId)) continue;
+      this.placeholders.delete(sessionId);
+      if (!watched.has(sessionId)) this.apply({ provider: "claude", sessionId, kind: "session_end", confidence: "heuristic" });
+    }
+    for (const [sessionId, registration] of registered ?? []) {
+      if (watched.has(sessionId) || this.placeholders.has(sessionId)) continue;
+      this.placeholders.add(sessionId);
+      const project = basename(registration.cwd);
+      this.apply({ provider: "claude", sessionId, kind: "session_started", confidence: "heuristic", ...(safeName(project) ? { projectName: project } : {}) });
     }
   }
 }

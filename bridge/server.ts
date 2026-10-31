@@ -7,6 +7,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { SessionRegistry } from "./registry.ts";
 import { CodexLogMonitor } from "./codex_logs.ts";
 import { ClaudeLogMonitor } from "./claude_logs.ts";
+import { SessionPresence } from "./session_presence.ts";
 import { safeName, type SafeEvent } from "./activity.ts";
 import { OrcaAdapter } from "./orca_adapter.ts";
 import { OrcaHistory } from "./orca_history.ts";
@@ -47,17 +48,21 @@ function accept(event: SafeEvent): void {
   recentEvents.push({ provider: event.provider, kind: event.kind, activity });
   if (recentEvents.length > 20) recentEvents.shift();
 }
-const codexLogs = new CodexLogMonitor(accept);
-const claudeLogs = new ClaudeLogMonitor(accept);
+const presence = new SessionPresence();
+const codexLogs = new CodexLogMonitor(accept, undefined, presence);
+const claudeLogs = new ClaudeLogMonitor(accept, undefined, presence);
 const observeCodexLogs = process.env.CHIIKAWA_CODEX_LOGS === "1";
 const observeClaudeLogs = process.env.CHIIKAWA_CLAUDE_LOGS === "1";
+if (observeCodexLogs || observeClaudeLogs) presence.start();
 if (observeCodexLogs) codexLogs.start();
 if (observeClaudeLogs) claudeLogs.start();
 const kinds = new Set(["session_started", "session_end", "session_idle", "turn_started", "turn_completed", "turn_failed", "turn_interrupted", "tool_started", "tool_completed", "tool_failed", "approval", "input_required", "plan", "review"]);
 const safeId = (value: unknown) => typeof value === "string" && /^[\w.:-]{1,160}$/.test(value);
 const server = createServer((req, res) => {
   if (req.method === "GET" && req.url === "/status" && authorized(req.headers.authorization)) {
-    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ received, receivedKinds, recentEvents, codexLogsEnabled: observeCodexLogs, claudeLogsEnabled: observeClaudeLogs, sessions: registry.snapshot(), orcaRuns: orca.snapshot().runs, orcaConnection: orca.snapshot().connection, orcaHistory: history.snapshot() }));
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ received, receivedKinds, recentEvents, codexLogsEnabled: observeCodexLogs, claudeLogsEnabled: observeClaudeLogs,
+      presence: { claude: { available: !!presence.claude, registered: presence.claude?.size ?? 0, estimated: claudeLogs.estimatedCount() },
+        codex: { available: !!presence.codex, registered: presence.codex?.size ?? 0, estimated: codexLogs.estimatedCount() } }, sessions: registry.snapshot(), orcaRuns: orca.snapshot().runs, orcaConnection: orca.snapshot().connection, orcaHistory: history.snapshot() }));
     return;
   }
   if (req.method !== "POST" || req.url !== "/event" || !authorized(req.headers.authorization)) {
@@ -105,6 +110,7 @@ server.on("upgrade", (req, socket) => {
 server.listen(port, "127.0.0.1", () => console.log(`Agent bridge listening on 127.0.0.1:${port}`));
 function shutdown(): void {
   orca.close();
+  presence.close();
   codexLogs.close();
   claudeLogs.close();
   registry.close();
