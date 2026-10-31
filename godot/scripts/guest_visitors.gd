@@ -105,8 +105,9 @@ func layout_guest_label(guest: Node2D) -> void:
 	var transform := label.get_global_transform_with_canvas()
 	var bounds: Rect2 = transform * Rect2(Vector2.ZERO, label.size)
 	var viewport := world.get_viewport_rect().grow(-6.0)
-	for panel in [world.minimap, world.control_panel.controls_host]:
-		if not panel.is_visible_in_tree():
+	var controls = world.control_panel.controls_host if world.control_panel != null else null
+	for panel in [world.minimap, controls]:
+		if panel == null or not panel.is_visible_in_tree():
 			continue
 		var obstacle: Rect2 = panel.get_global_rect().grow(4.0)
 		if not bounds.intersects(obstacle):
