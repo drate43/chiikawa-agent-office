@@ -1,6 +1,6 @@
 # 이어받기 안내
 
-다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-10-26.
+다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-10-31.
 
 ## 먼저 읽을 문서
 
@@ -42,3 +42,6 @@ headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live
 - 공식 참고 이미지를 생성 요청에 보내는 것은 사용자가 승인했습니다. 참고 원본은 `references/local/`(git 제외)에 있고 수정하지 않습니다.
 - 사용자에게 보여 줄 마을 화면은 작업 트리가 아니라 검증된 커밋을 워크트리로 꺼내 `tools/launch_local.command`로 실행합니다. 작업 중인 파일을 실행하면 깨질 수 있습니다.
 - 원 기획 대화는 ChatGPT 공유 대화이며, 결정 사항은 BRIEF_GAP_REVIEW.md 결정표에 메시지 순번과 함께 옮겨 두었습니다.
+- 2026-10-31 기준 headless 133개(위 기준 세트에서 `test_bridge_token_path`·`test_sprite_studio_export`를 뺀 것)가 전부 통과합니다. 이 둘은 인자·환경변수(`CHIIKAWA_BRIDGE_TOKEN_PATH`, `-- res://assets/candidates/sprite_studio_export_smoke/sprite_frames.tres`)가 있어야 하며 그 조건에서 통과를 확인했습니다. 병렬로 돌릴 때는 `test_momonga_encounter` 등이 부하로 간헐 실패하니 단독 재실행으로 가립니다.
+- 같은 날 `agy -p`가 간단한 프롬프트에도 응답하지 않았습니다. 이미지 생성은 ego-browser로 Gemini 웹(`3.1 Pro`, 모드가 Flash면 이미지가 안 나옵니다)을 쓰며 첫 시험은 [E 걷기 기록](../art/characters/chiikawa/side_e_gemini_20261031/REPORT.md)입니다.
+- 독립 앱(`tools/build_standalone_app.mjs --check`)은 후보 에셋 참조와 export template 부재로 막혀 있고, 실행용은 `node tools/build_local_app.mjs`가 만드는 개발 런처 앱입니다.
