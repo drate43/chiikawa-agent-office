@@ -167,8 +167,8 @@ func _process(delta: float) -> void:
 					if point != Vector2.INF and point.distance_to(requested) < 12.0 and point.distance_to(other_mob.global_position) > 52.0:
 						actor.yield_target = point
 						break
-			if actor.yield_target == Vector2.INF:
-				actor.pause_remaining = maxf(actor.pause_remaining, 0.25)
+			# No side-step: keep the route. Bodies still collide, and the actor's blocked-leg check
+			# breaks a face-off; pausing here left two residents waiting on each other for minutes.
 		elif nearby != null and actor.yield_target == Vector2.INF:
 			var away: Vector2 = (actor.global_position - nearby.global_position).normalized()
 			if away == Vector2.ZERO:
@@ -178,8 +178,8 @@ func _process(delta: float) -> void:
 				if point != Vector2.INF and point.distance_to(nearby.global_position) > 100.0:
 					actor.yield_target = point
 					break
-			if actor.yield_target == Vector2.INF:
-				actor.pause_remaining = maxf(actor.pause_remaining, 0.25)
+			# No side-step: keep walking (core bodies never collide with residents). Pausing here
+			# froze a resident for as long as a core stood at its work spot.
 		elif nearby == null and other_mob == null:
 			actor.yield_target = Vector2.INF
 		if actor.route.is_empty() and actor.pause_remaining <= 0.0 and not world.pending_existing_map:
@@ -199,6 +199,8 @@ func _process(delta: float) -> void:
 
 
 func add_prop_destination(points: PackedVector2Array, position: Vector2, kind: String, node: Node2D = null) -> void:
+	if in_booth(position, 0.0):
+		return # furniture painted over by a shop booth is not a visible seat
 	var map: RID = world.navigation_region.get_navigation_map()
 	for offset in [Vector2(0, 90), Vector2(90, 0), Vector2(-90, 0), Vector2(0, -90)]:
 		var requested: Vector2 = position + offset
@@ -232,6 +234,8 @@ func safe_point(point: Vector2) -> Vector2:
 	for staff in world.LAYOUT.staff:
 		if candidate.distance_to(staff.position) < 90.0:
 			return Vector2.INF
+	if in_booth(candidate, 20.0): # half a body clear of the booth wall
+		return Vector2.INF
 	for info in world.ZONE_INFO.values():
 		for entrance in info.get("entryPoints", []):
 			if candidate.distance_to(entrance) < 54.0:
@@ -240,6 +244,17 @@ func safe_point(point: Vector2) -> Vector2:
 		if is_instance_valid(core) and core.is_visible_in_tree() and candidate.distance_to(core.global_position) < 96.0:
 			return Vector2.INF
 	return candidate
+
+
+# Shop booth art (district_scenery.json) covers its rect; residents neither stop inside nor crowd its front.
+func in_booth(point: Vector2, margin: float) -> bool:
+	var scenery = world.get_node_or_null("DistrictScenery")
+	if scenery == null:
+		return false
+	for booth in scenery.booths:
+		if booth.rect.grow(margin).has_point(point):
+			return true
+	return false
 
 
 func has_actor(actor: Node2D) -> bool:

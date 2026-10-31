@@ -62,7 +62,8 @@ func configure(zones: Dictionary, paths: Array[PackedVector2Array], world_size: 
 				continue
 			flora_layer.set_cell(flora_layer.local_to_map(point), 0, Vector2i.ZERO)
 	furniture_layer.set_cell(furniture_layer.local_to_map(zones["rest"] + Vector2(230, 100)), 0, Vector2i.ZERO)
-	furniture_layer.set_cell(furniture_layer.local_to_map(zones["east_trail"] + Vector2(-35, -42)), 0, Vector2i.ZERO)
+	# Left of the ramen booth: the old (-35, -42) spot sits under the enlarged booth art.
+	furniture_layer.set_cell(furniture_layer.local_to_map(zones["east_trail"] + Vector2(-150, -60)), 0, Vector2i.ZERO)
 	if zones.has("outer_living"):
 		furniture_layer.set_cell(furniture_layer.local_to_map(zones.outer_living + Vector2(0, 125)), 0, Vector2i.ZERO)
 

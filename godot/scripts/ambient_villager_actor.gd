@@ -45,6 +45,8 @@ var navigation := NavigationAgent2D.new()
 var route := PackedVector2Array()
 var route_index := 0
 var pause_remaining := 0.0
+var blocked_time := 0.0
+var blocked_anchor := Vector2.ZERO
 var observing := false
 var observer_origin := Vector2.ZERO
 var yield_target := Vector2.INF
@@ -141,9 +143,10 @@ func tick(delta: float) -> void:
 		return
 	if yield_target != Vector2.INF:
 		interacting = false
-		if global_position.distance_to(yield_target) > 6.0:
-			navigation.target_position = yield_target
-			velocity = global_position.direction_to(navigation.get_next_path_position()) * travel_speed
+		navigation.target_position = yield_target
+		var next := navigation.get_next_path_position()
+		if global_position.distance_to(yield_target) > 6.0 and not navigation.is_navigation_finished():
+			velocity = global_position.direction_to(next) * travel_speed
 		else:
 			# A reached side-step is spent; keeping it froze clustered residents forever.
 			yield_target = Vector2.INF
@@ -152,7 +155,10 @@ func tick(delta: float) -> void:
 		if pause_remaining == 0.0:
 			interacting = false
 	elif route_index < route.size():
-		if global_position.distance_to(route[route_index]) <= 10.0:
+		navigation.target_position = route[route_index]
+		navigation.get_next_path_position()
+		# Graph points under booths/props sit off the navigation mesh; the closest reachable spot counts as arrival.
+		if global_position.distance_to(route[route_index]) <= 10.0 or navigation.is_navigation_finished():
 			route_index += 1
 			if route_index >= route.size():
 				route.clear()
@@ -171,7 +177,21 @@ func tick(delta: float) -> void:
 			velocity = global_position.direction_to(navigation.get_next_path_position()) * travel_speed
 	if velocity.length_squared() > 1.0:
 		face_toward(global_position + velocity)
+		if blocked_time == 0.0:
+			blocked_anchor = global_position
 		move_and_collide(velocity * delta)
+		# Pressed against another body (head-on residents jitter in place): if 1.5 s of walking
+		# gained under 8 px, give up this leg so the manager picks a new one.
+		blocked_time += delta
+		if blocked_time >= 1.5:
+			if global_position.distance_to(blocked_anchor) < 8.0:
+				yield_target = Vector2.INF
+				route.clear()
+				pause_remaining = 0.5
+				velocity = Vector2.ZERO
+			blocked_time = 0.0
+	else:
+		blocked_time = 0.0
 	update_visual()
 
 
