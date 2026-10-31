@@ -77,7 +77,7 @@ export class CodexLogMonitor {
   private presence: SessionPresence | undefined;
 
   constructor(apply: (event: SafeEvent) => void, root = process.env.CODEX_SESSIONS_DIR ?? resolve(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "sessions"), presence?: SessionPresence) {
-    this.apply = apply;
+    this.apply = event => apply({ ...event, presenceSource: [...this.files.values()].some(file => file.sessionId === event.sessionId && file.registered) ? "registered" : "estimated" });
     this.root = root;
     this.presence = presence;
   }

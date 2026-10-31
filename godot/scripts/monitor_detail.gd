@@ -156,6 +156,8 @@ func render(behavior: String, zone: String) -> void:
 	var now := Time.get_unix_time_from_system() * 1000.0
 	if record.get("worldRole") != "resident" and AssignmentRules.long_rest(record, now):
 		detail_text += "\n쉬는 중 · %d분째" % int((now - float(record.get("lastEventAt", 0))) / 60000.0)
+	if String(record.get("presenceSource", "")) == "estimated":
+		detail_text += "\n추정 · 열림 확인 없이 기록 시간으로 판단"
 	_set_detail(detail_text)
 
 

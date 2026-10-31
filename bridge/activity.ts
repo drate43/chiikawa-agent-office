@@ -2,10 +2,12 @@ export type Activity = "idle" | "researching" | "coding" | "planning" | "testing
 export type Lifecycle = "running" | "waiting" | "completed" | "failed" | "interrupted" | "disconnected";
 export type PlanStep = { step: string; status: "pending" | "in_progress" | "completed" | "failed" | "blocked" | "skipped" };
 export type Confidence = "explicit" | "heuristic";
+// Set only by the log watchers: a live registration vouches for the session, or only the log window does. Hook sessions omit it.
+export type PresenceSource = "registered" | "estimated";
 export type SafeEvent = { provider: "claude" | "codex" | "mock"; sessionId: string; kind: string;
   tool?: string; commandKind?: string; success?: boolean; time?: number; eventId?: string; confidence?: Confidence;
   threadId?: string; turnId?: string; agentId?: string; parentAgentId?: string; agentType?: string; projectName?: string;
-  taskTitle?: string; planSteps?: PlanStep[] };
+  taskTitle?: string; planSteps?: PlanStep[]; presenceSource?: PresenceSource };
 
 export const safeName = (value: unknown): value is string => typeof value === "string" && /^[\w.:-]{1,64}$/.test(value);
 

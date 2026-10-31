@@ -7,6 +7,7 @@ import { ClaudeLogMonitor } from "./claude_logs.ts";
 import { CodexLogMonitor } from "./codex_logs.ts";
 import { SessionPresence } from "./session_presence.ts";
 import type { SafeEvent } from "./activity.ts";
+import { SessionRegistry } from "./registry.ts";
 
 const temp = realpathSync(mkdtempSync(join(tmpdir(), "chiikawa-presence-")));
 const realPs = (command: string, args: string[]) => execFileSync(command, args, { encoding: "utf8" });
@@ -73,6 +74,7 @@ writeFileSync(join(projects, "village", "dup-session.jsonl"), line("dup-session"
 const dup: SafeEvent[] = [];
 new ClaudeLogMonitor(e => dup.push(e), [projects, join(temp, "projects-link")]).poll();
 assert.deepEqual(dup.map(e => `${e.sessionId}:${e.kind}`), ["dup-session:tool_started"]);
+assert.equal(dup[0].presenceSource, "estimated", "no registration means the log window estimated it");
 
 // A resting registered session outlives the 60 minute window and ends only when its process does.
 const sessionsC = join(temp, "c", "sessions");
@@ -94,6 +96,8 @@ claudeMonitor.poll(Date.now() + 70 * 60_000);
 const summary = () => claudeEvents.filter(e => e.sessionId.endsWith("-session") && e.sessionId !== "dup-session").map(e => `${e.sessionId}:${e.kind}`).sort();
 assert.deepEqual(summary(), ["no-transcript-session:session_started", "resting-session:tool_started"]);
 assert.equal(claudeEvents.find(e => e.sessionId === "no-transcript-session")!.projectName, "village");
+assert.deepEqual(claudeEvents.filter(e => ["resting-session", "no-transcript-session"].includes(e.sessionId)).map(e => e.presenceSource), ["registered", "registered"], "registered Claude sessions are tagged registered");
+assert.equal(claudeEvents.find(e => e.sessionId === "dup-session")?.presenceSource, "estimated", "unregistered neighbour stays estimated");
 await stop(resting); await stop(fresh);
 claudePresence.poll();
 claudeMonitor.poll();
@@ -111,12 +115,23 @@ const codexEvents: SafeEvent[] = [];
 const codexMonitor = new CodexLogMonitor(e => codexEvents.push(e), codexRoot, codexPresence);
 codexMonitor.poll();
 assert.deepEqual(codexEvents.map(e => e.kind), ["turn_completed"], "no session_end while the process is open");
+assert.equal(codexEvents[0].presenceSource, "registered");
 codexMonitor.poll(Date.now() + 70 * 60_000);
 assert.deepEqual(codexEvents.map(e => e.kind), ["turn_completed"]);
 openRollouts = [];
 codexPresence.poll();
 codexMonitor.poll();
 assert.deepEqual(codexEvents.map(e => e.kind), ["turn_completed", "session_end"]);
+
+// Registry keeps the source on the record; hook events (no source) neither set nor clear it.
+const records: string[] = [];
+const registry = new SessionRegistry(session => records.push(String(session.presenceSource)), 0);
+registry.apply({ provider: "claude", sessionId: "p1", kind: "turn_started", presenceSource: "estimated" });
+registry.apply({ provider: "claude", sessionId: "p1", kind: "tool_started", tool: "Read" });
+registry.apply({ provider: "claude", sessionId: "p1", kind: "tool_started", tool: "Read", presenceSource: "registered" });
+registry.apply({ provider: "claude", sessionId: "hook-only", kind: "turn_started" });
+assert.deepEqual(records, ["estimated", "estimated", "registered", "undefined"]);
+assert.equal(JSON.stringify(registry.snapshot().find(s => s.sessionId === "p1")).includes("registered"), true);
 
 rmSync(temp, { recursive: true, force: true });
 console.log("PRESENCE PASS: live/dead/reused pid, torn JSON, lsof fixture, realpath dedupe, resting session kept, close ends");

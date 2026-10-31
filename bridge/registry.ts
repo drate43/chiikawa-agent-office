@@ -1,11 +1,11 @@
-import { eventConfidence, isEditingTool, resolveActivity, type Activity, type Confidence, type Lifecycle, type SafeEvent } from "./activity.ts";
+import { eventConfidence, isEditingTool, resolveActivity, type Activity, type Confidence, type Lifecycle, type PresenceSource, type SafeEvent } from "./activity.ts";
 import { advanceTaskProgress, type TaskProgress } from "./task_progress.ts";
 
 export type Session = { key: string; provider: string; sessionId: string; threadId?: string; turnId?: string;
   agentId?: string; parentAgentId?: string; agentType?: string; projectName?: string;
   state: Activity; currentActivity: Activity; lifecycle: Lifecycle; connected: boolean;
   connectionStatus: "connected" | "disconnected"; lastEvent: string; lastEventAt: number;
-  eventSequence: number; updatedAt: number; testResult?: "passed" | "failed";
+  eventSequence: number; updatedAt: number; testResult?: "passed" | "failed"; presenceSource?: PresenceSource;
   activitySource?: { event: string; provider: "claude" | "codex"; sessionId: string; observedAt?: number; confidence?: Confidence };
   taskProgress: TaskProgress };
 
@@ -100,6 +100,7 @@ export class SessionRegistry {
       lastEvent: preserveIdle ? "session_idle" : event.kind, lastEventAt: preserveIdle ? previous.lastEventAt : time, eventSequence: (previous?.eventSequence ?? 0) + 1,
       ...(activitySource ? { activitySource } : {}),
       ...(testResult ? { testResult } : {}),
+      ...((event.presenceSource ?? previous?.presenceSource) ? { presenceSource: event.presenceSource ?? previous?.presenceSource } : {}),
       updatedAt: Date.now(),
       taskProgress: advanceTaskProgress(previous?.taskProgress, event, preserveIdle ? "completed" : state, preserveIdle ? "completed" : lifecycle, time),
     };

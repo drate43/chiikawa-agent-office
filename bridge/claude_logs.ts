@@ -83,7 +83,7 @@ export class ClaudeLogMonitor {
   private placeholders = new Set<string>();
 
   constructor(apply: (event: SafeEvent) => void, roots: string[] = claudeLogRoots(), presence?: SessionPresence) {
-    this.apply = apply;
+    this.apply = event => apply({ ...event, presenceSource: this.presence?.claude?.has(event.parentAgentId ?? event.sessionId) ? "registered" : "estimated" });
     this.roots = roots;
     this.presence = presence;
   }
