@@ -15,11 +15,16 @@ const WALK_DIRECTION_SCALE_PATH := "res://data/walk_direction_scale.json"
 const MANAGER_VISIT_ACTIVITIES := ["coding", "researching", "planning", "reviewing", "testing", "debugging"]
 const FIXED_PROTAGONIST_COUNT := 3
 const WALK_ANIMATIONS := ["walk_N", "walk_NE", "walk_E", "walk_SE", "walk_S", "walk_SW", "walk_W", "walk_NW"]
+# Home rest spacing (px) and overflow offsets from a door spot when every door is taken (checked reachable in tests/test_live_display_polish.gd).
+const HOME_SPACING := 40.0
+const HOME_OVERFLOW := [Vector2(48, 0), Vector2(0, -56)]
 const IDLE_ANIMATIONS := ["idle_N", "idle_NE", "idle_E", "idle_SE", "idle_S", "idle_SW", "idle_W", "idle_NW"]
 var world
 var requested_manager_visits := {}
 var active_manager_visits := {}
 var waiting_roam := {}
+# agent index -> rest spot last handed out by walk_home (only counts while the actor is going to or at it).
+var home_spots := {}
 var roam_random := RandomNumberGenerator.new()
 var codex_pet_manifest := {}
 
@@ -620,10 +625,29 @@ func start_reward_return(agent_index: int) -> Vector2:
 
 
 # The character's own hamlet home (also the reward return target); clears the assignment and walks there.
+# Several sessions resting at once each get a distinct spot: own door first, then a free door, then
+# beside/above a door (HOME_OVERFLOW), so naps never stack on one point.
 func walk_home(agent_index: int) -> Vector2:
 	var actor: CharacterBody2D = world.agents[agent_index]
 	var homes: Array = world.ZONE_INFO.hamlet.interactionPositions
 	var destination: Vector2 = homes[agent_index % homes.size()] + Vector2(0, -24)
+	var taken: Array[Vector2] = []
+	for other in home_spots:
+		var other_actor: CharacterBody2D = world.agents[other]
+		var spot: Vector2 = home_spots[other]
+		if other != agent_index and ((not other_actor.route.is_empty() and other_actor.route[-1] == spot) or other_actor.global_position.distance_to(spot) < HOME_SPACING):
+			taken.append(spot)
+	var found := false
+	for offset in [Vector2.ZERO] + HOME_OVERFLOW:
+		for step in range(homes.size()):
+			var candidate: Vector2 = homes[(agent_index + step) % homes.size()] + Vector2(0, -24) + offset
+			if taken.all(func(point: Vector2) -> bool: return point.distance_to(candidate) >= HOME_SPACING):
+				destination = candidate
+				found = true
+				break
+		if found:
+			break
+	home_spots[agent_index] = destination
 	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
 	route.append(destination)
 	world.controllers[agent_index].clear_assignment()

@@ -2,6 +2,7 @@ extends Node
 
 # Agent overview rows, attention notice buttons, monitor refresh and the selected-agent behavior text.
 # The panels/labels themselves are built by control_panel.gd and stay on the world.
+const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 var world
 var overview_signature := ""
 var attention_signature := ""
@@ -28,7 +29,9 @@ func refresh_overview() -> void:
 			title_value = record.get("taskTitle", "")
 		var title := "" if title_value == null else String(title_value)
 		if title.is_empty():
-			title = "시뮬레이션" if record.get("provider") == "mock" else "작업명 미관측"
+			# No task title from the provider: the project name still says which session is working (no prompt text).
+			var project := _project_name(record)
+			title = "시뮬레이션" if record.get("provider") == "mock" else project if not project.is_empty() else "작업명 미관측"
 		var activity := String(progress.get("currentActivity", record.get("currentActivity", "unknown")))
 		var waiting_roam: bool = world.cast.waiting_roam.has(index)
 		if world.registry.status(key) == "disconnected":
@@ -47,6 +50,22 @@ func refresh_overview() -> void:
 		var bubble := _session_bubble(record, activity, world.registry.status(key), blocked, title, waiting_roam) if world.bubble_mode == 1 else _village_bubble(record, index, waiting_roam, world.registry.status(key), activity, blocked)
 		if world.agent_badges[index].text != bubble:
 			world.agent_badges[index].text = bubble
+	# Long-finished sessions hold no character; one folded line at the bottom keeps them countable.
+	var stale := {}
+	var now := Time.get_unix_time_from_system() * 1000.0
+	for key in world.registry.records:
+		var record: Dictionary = world.registry.records[key]
+		if record.get("provider") in ["claude", "codex"] and not world.live_sessions.has(key) and AssignmentRules.stale_completed(record, now):
+			var provider := String(record.provider).capitalize()
+			stale[provider] = int(stale.get(provider, 0)) + 1
+	if not stale.is_empty():
+		var counts := PackedStringArray()
+		var total := 0
+		for provider in stale:
+			counts.append("%s %d" % [provider, stale[provider]])
+			total += stale[provider]
+		rows.append("✓ 끝난 지 %d시간 넘은 세션 %d개 · 마을 밖\n%s · 실제 세션 목록에서 확인" % [int(AssignmentRules.STALE_COMPLETED_MS / 3600000.0), total, ", ".join(counts)])
+		row_indices.append(-1)
 	layout_actor_labels()
 	if rows.is_empty():
 		world.overview_panel.hide()
@@ -66,8 +85,19 @@ func refresh_overview() -> void:
 		button.text = rows[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size.y = 52.0
-		button.pressed.connect(world.input_router.select_agent.bind(row_indices[index]))
+		if row_indices[index] < 0:
+			button.disabled = true
+		else:
+			button.pressed.connect(world.input_router.select_agent.bind(row_indices[index]))
 		world.overview_rows.add_child(button)
+
+
+static func _project_name(record: Dictionary) -> String:
+	var progress = record.get("taskProgress", {})
+	for value in [progress.get("projectName") if progress is Dictionary else null, record.get("projectName")]:
+		if typeof(value) == TYPE_STRING and not String(value).is_empty():
+			return String(value)
+	return ""
 
 
 func _village_bubble(record: Dictionary, index: int, waiting_roam: bool, status: String, activity: String, blocked: String) -> String:
@@ -180,7 +210,8 @@ func layout_actor_labels() -> void:
 			badge.add_theme_stylebox_override("normal", empty_badge_style)
 			badge.size = Vector2.ZERO
 			badge.self_modulate.a = 0.0
-			label.text = String(world.agents[index].behavior_profile.display_name)
+			var project := _project_name(world.registry.records.get(world.actor_keys[index], {}))
+			label.text = String(world.agents[index].behavior_profile.display_name) + ("" if project.is_empty() else " · " + project)
 			label.size = label.get_combined_minimum_size()
 			label.size.x = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 4.0
 			label.position.x = -label.size.x * 0.5

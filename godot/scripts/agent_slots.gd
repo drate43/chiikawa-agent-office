@@ -39,7 +39,8 @@ func available_cast_index(agent_type: String = "") -> int:
 
 # Name label from the slot's current record: free villager, or project/task of the assigned session.
 func refresh_label(index: int, suffix: String = "") -> void:
-	world.agent_labels[index].text = AssignmentRules.label(String(world.agents[index].behavior_profile.display_name) + suffix, world.registry.records.get(world.actor_keys[index], {}))
+	# Project before the state suffix so a clipped tag still says which session it is.
+	world.agent_labels[index].text = AssignmentRules.label(String(world.agents[index].behavior_profile.display_name), world.registry.records.get(world.actor_keys[index], {})) + suffix
 
 
 func cast_index_available(index: int) -> bool:
@@ -124,6 +125,9 @@ func tick_orca_completion(delta: float) -> void:
 
 func tick_long_rest() -> void:
 	var now := Time.get_unix_time_from_system() * 1000.0
+	for key in world.live_sessions.keys():
+		if not live_closing_elapsed.has(key) and AssignmentRules.stale_completed(world.registry.records.get(key, {}), now):
+			release_live_session(key)
 	for key in world.live_sessions:
 		var index: int = world.live_sessions[key]
 		var actor = world.agents[index]
@@ -443,6 +447,15 @@ func on_live_session(session: Dictionary) -> void:
 			release_live_session(key)
 		elif is_child and world.resident_manager.orca_residents.has(key):
 			world.resident_manager.update_orca_resident(key, String(session.get("lifecycle", "running")), String(session.get("currentActivity", "unknown")))
+		refresh_live_list()
+		world.overview.refresh_monitor()
+		return
+	if AssignmentRules.stale_completed(session, Time.get_unix_time_from_system() * 1000.0):
+		# Long-finished turn: listed in the overview summary only, no cast slot or resident body.
+		live_records[key] = session
+		release_live_session(key)
+		if world.resident_manager.orca_residents.has(key):
+			world.resident_manager.remove_resident(key)
 		refresh_live_list()
 		world.overview.refresh_monitor()
 		return

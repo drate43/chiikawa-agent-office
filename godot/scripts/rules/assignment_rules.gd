@@ -78,3 +78,16 @@ static func long_rest(record: Dictionary, now_ms: float) -> bool:
 	if String(record.get("lifecycle", "running")) == "failed" or record.get("requiresAction", false):
 		return false
 	return record.get("lastEvent") in ["session_idle", "turn_completed", "turn_interrupted"] or String(record.get("state", record.get("currentActivity", "unknown"))) in ["idle", "unknown"]
+
+
+# A completed turn this old is history, not a session at work: it gives up its cast character and is
+# listed only (docs/CHARACTER_ASSIGNMENT.md, exception to "a session keeps its character"). Idle/waiting
+# open sessions are not affected. Initial value 6 h; tune here only.
+const STALE_COMPLETED_MS := 6.0 * 60.0 * 60.0 * 1000.0
+
+
+static func stale_completed(record: Dictionary, now_ms: float) -> bool:
+	var progress = record.get("taskProgress", {})
+	var lifecycle := String(record.get("lifecycle", progress.get("lifecycle", "") if progress is Dictionary else ""))
+	var at := float(record.get("lastEventAt", 0))
+	return lifecycle == "completed" and at > 0.0 and now_ms - at > STALE_COMPLETED_MS
