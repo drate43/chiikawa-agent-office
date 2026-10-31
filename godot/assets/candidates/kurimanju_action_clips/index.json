@@ -1,0 +1,29 @@
+{
+  "character_id": "kurimanju",
+  "clips": [
+    "context_hunting/action.json",
+    "context_sleeping/action.json",
+    "codex_surprised/action.json",
+    "codex_disappointed/action.json",
+    "codex_idle/action.json",
+    "kurimanju_v1_ramen/action.json",
+    "kurimanju_v1_sip/action.json",
+    "kurimanju_v1_snack/action.json",
+    "kurimanju_v1_lesson/action.json",
+    "kurimanju_v1_field_work/action.json",
+    "kurimanju_v1_look_around/action.json",
+    "kurimanju_v1_job_ticket/action.json",
+    "kurimanju_v1_grass_inspection/action.json",
+    "kurimanju_v1_signature_reaction/action.json",
+    "idle/action.json",
+    "gathering/action.json",
+    "qualification_exam/action.json",
+    "hunting/action.json",
+    "resting/action.json",
+    "surprised/action.json",
+    "disappointed/action.json",
+    "sticker_work/action.json",
+    "grass_pull_hard/action.json"
+  ],
+  "version": 1.0
+}

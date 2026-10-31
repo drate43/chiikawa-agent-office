@@ -1,0 +1,42 @@
+{
+	"action_id": "kurimanju_v1_snack",
+	"animation_id": "kurimanju_v1_snack",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.455,
+	"frame_durations_ms": [
+		700.0,
+		350.0,
+		600.0,
+		1100.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "7ba9c3f4c60bd043421d0e66309662734a117cddf1351e7ef74385973db35f79",
+	"source_sheet_path": "public/assets/character-actions/seniors.png",
+	"source_sheet_sha256": "cad52b381c053350e11e99f8235f41ed1828bff46f933c865701694d10d98526",
+	"temporary_source": "agent-office-next v1 clip kuri/snack (seniors row 1)",
+	"v1_clip_id": "snack",
+	"version": 1,
+	"display_scale": 0.91986395,
+	"scale_normalization": {
+		"reference": "kurimanju_startup_idle_S",
+		"source_head_width": 73.5,
+		"target_head_width": 67.61,
+		"source_sheet_sha256": "7ba9c3f4c60bd043421d0e66309662734a117cddf1351e7ef74385973db35f79",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

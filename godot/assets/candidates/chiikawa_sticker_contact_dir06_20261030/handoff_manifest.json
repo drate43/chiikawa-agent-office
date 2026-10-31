@@ -1,0 +1,64 @@
+{
+  "handoff_type": "static_visual_candidate_only",
+  "character_id": "chiikawa",
+  "action": "sticker_work",
+  "direction": "S",
+  "keypose_count": 1,
+  "generation_attempts": 2,
+  "canon_status": "invented",
+  "approval_status": "unapproved",
+  "distribution_allowed": false,
+  "runtime_connected": false,
+  "visual_review_status": "visual_rejected",
+  "runtime_review_status": "not_applicable_rejected_art",
+  "candidate_attempt": 2,
+  "proposed_existing_contract_fields": {
+    "furniture_in_art": true,
+    "display_scale": 0.7857142857142857,
+    "foot_pivot": [
+      64,
+      114
+    ]
+  },
+  "proposed_fields_are_not_runtime_registered": true,
+  "frame_128": {
+    "path": "sticker_contact_s_00.png",
+    "sha256": "803c9e2a107d97067f855be9af7ce01ec57d59de7f093d3e21b27c8149feef90",
+    "size": [
+      128,
+      128
+    ],
+    "foot_pivot": [
+      64,
+      114
+    ]
+  },
+  "frame_160": {
+    "path": "sticker_contact_S_preview_160.png",
+    "sha256": "8eaabc629c2ceb5477f7aa23bd30460acea99f223a894102bfdd52c81feccdc7",
+    "size": [
+      160,
+      160
+    ],
+    "foot_pivot": [
+      80,
+      130
+    ]
+  },
+  "raw_file": "attempt_02_raw.png",
+  "raw_sha256": "12ea464af4521e154cd34204e82a513baefb4226a07c8a1841e90c47f3ca1c90",
+  "manual_contact_annotations": "attempt_02_metrics.json",
+  "references_are_official": false,
+  "sticker_count_is_work_success": false,
+  "limitations": [
+    "static anatomy caution at viewer-left lower torso",
+    "one contact keypose, no independent placing motion",
+    "no Godot replay/suppression verification",
+    "no release permission or Inspector approval"
+  ],
+  "visual_rejection_reason": "director confirmed viewer-left protrusion reads as third arm",
+  "attempt_statuses": {
+    "1": "held_table_fit_shrinks_character_20_percent",
+    "2": "visual_rejected_third_arm"
+  }
+}

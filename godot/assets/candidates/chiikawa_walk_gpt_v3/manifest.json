@@ -1,0 +1,260 @@
+{
+  "character": "chiikawa",
+  "status": "visual_rework_required",
+  "source": "art/characters/chiikawa/gpt_walk_v3/raw/walk_atlas_source.png",
+  "source_sha256": "75c8eebfaf1097f2275de1a624a76f6b35359184dcd669ee61307e32d553f4b5",
+  "frame_size": [
+    128,
+    128
+  ],
+  "foot_y": 114,
+  "drawn_directions": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+  ],
+  "frames": [
+    {
+      "direction": "N",
+      "frame": 0,
+      "path": "walk_N_0.png",
+      "sha256": "0ff97f1b3195e4a4ccb01ea3a01361a81d15e1c5cc9d98e6523a3b3dacd8e091",
+      "bbox": [
+        24,
+        15,
+        105,
+        114
+      ]
+    },
+    {
+      "direction": "N",
+      "frame": 1,
+      "path": "walk_N_1.png",
+      "sha256": "d233c6e00688caa2d715535f87f9773b03ca90a921a1e1d6f4f7be8171ce86ca",
+      "bbox": [
+        24,
+        15,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "N",
+      "frame": 2,
+      "path": "walk_N_2.png",
+      "sha256": "fecb2c54522f75794031cac6933d542ff5fea700a4909cbe2e58da5daaebce61",
+      "bbox": [
+        24,
+        15,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "N",
+      "frame": 3,
+      "path": "walk_N_3.png",
+      "sha256": "76ceaf16809dec268b20bae2d5747306d64874517177ed9c718ef2f28c599284",
+      "bbox": [
+        24,
+        14,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "NE",
+      "frame": 0,
+      "path": "walk_NE_0.png",
+      "sha256": "8fb960e031a80faae99bb040dc43d0459f1b0ef00ff47fee4723afb53531a395",
+      "bbox": [
+        24,
+        15,
+        105,
+        114
+      ]
+    },
+    {
+      "direction": "NE",
+      "frame": 1,
+      "path": "walk_NE_1.png",
+      "sha256": "c473fcd49423efd95645c8cd36f4374b2505844a13327cc7ec1ac03e638c9694",
+      "bbox": [
+        25,
+        15,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "NE",
+      "frame": 2,
+      "path": "walk_NE_2.png",
+      "sha256": "11baaba47e98707eab82cf3d8e485f80d572a4c083483f3d06bceeec91905aef",
+      "bbox": [
+        24,
+        13,
+        104,
+        114
+      ]
+    },
+    {
+      "direction": "NE",
+      "frame": 3,
+      "path": "walk_NE_3.png",
+      "sha256": "60a248c7c0f4c00741d7e1a7d4e587682533924b362bd5f827ea6fa602ec6ce8",
+      "bbox": [
+        24,
+        13,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "E",
+      "frame": 0,
+      "path": "walk_E_0.png",
+      "sha256": "2e55d2037a3e12c55e9c6216439d690b6f99e215335f832948005115937c18a3",
+      "bbox": [
+        24,
+        13,
+        104,
+        114
+      ]
+    },
+    {
+      "direction": "E",
+      "frame": 1,
+      "path": "walk_E_1.png",
+      "sha256": "c5497205ed8fec2b2f7d44cc7142d4ebad154fea18909e39ee1f126b03961d17",
+      "bbox": [
+        25,
+        14,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "E",
+      "frame": 2,
+      "path": "walk_E_2.png",
+      "sha256": "b80f5018d8c43b6cdfa1f28ffb57076d5aee657403ea2804228636c4e511b957",
+      "bbox": [
+        25,
+        14,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "E",
+      "frame": 3,
+      "path": "walk_E_3.png",
+      "sha256": "db0422082ce6b1dd9c98762879a70d352ba1a4fe1b3b999d5a0ee694de12b55b",
+      "bbox": [
+        24,
+        13,
+        103,
+        114
+      ]
+    },
+    {
+      "direction": "SE",
+      "frame": 0,
+      "path": "walk_SE_0.png",
+      "sha256": "77f1dee0b136b795ba50a792687feac58c29bcfc5341ab0d76b6b18c9429cbc8",
+      "bbox": [
+        22,
+        11,
+        107,
+        114
+      ]
+    },
+    {
+      "direction": "SE",
+      "frame": 1,
+      "path": "walk_SE_1.png",
+      "sha256": "9a1d4eeabf4d429ba390d1093309e731b51b6afcd3caf749b11fc8867c8f7e2b",
+      "bbox": [
+        22,
+        10,
+        105,
+        114
+      ]
+    },
+    {
+      "direction": "SE",
+      "frame": 2,
+      "path": "walk_SE_2.png",
+      "sha256": "d6148a443dfe31c0c0abd201192cb38b5ac5c879f3b667d13934d2ecd26f3e31",
+      "bbox": [
+        22,
+        12,
+        107,
+        114
+      ]
+    },
+    {
+      "direction": "SE",
+      "frame": 3,
+      "path": "walk_SE_3.png",
+      "sha256": "d9b6ae703c34eb067c62eee28424f2ad261599ac3bd61c4ad6929c76385421f8",
+      "bbox": [
+        21,
+        10,
+        107,
+        114
+      ]
+    },
+    {
+      "direction": "S",
+      "frame": 0,
+      "path": "walk_S_0.png",
+      "sha256": "ced51c4aecc768ed74babf954e21f0032349fa56f67a7b09213cbf92cdd55444",
+      "bbox": [
+        20,
+        11,
+        109,
+        114
+      ]
+    },
+    {
+      "direction": "S",
+      "frame": 1,
+      "path": "walk_S_1.png",
+      "sha256": "fe47bda83dd849ece80816b867fc1b9e057fe0614d7b07bcd0d61bd30e41e38b",
+      "bbox": [
+        20,
+        12,
+        108,
+        114
+      ]
+    },
+    {
+      "direction": "S",
+      "frame": 2,
+      "path": "walk_S_2.png",
+      "sha256": "16b1d1b1d412fa96699c9c31df1b1cb3823b98d3c73df6bc2b5542d4b6aaae6f",
+      "bbox": [
+        20,
+        11,
+        108,
+        114
+      ]
+    },
+    {
+      "direction": "S",
+      "frame": 3,
+      "path": "walk_S_3.png",
+      "sha256": "da491bceb6ec7636409c76b304097900059cde5d9900aaf1b0c6699c956f8e36",
+      "bbox": [
+        20,
+        11,
+        108,
+        114
+      ]
+    }
+  ]
+}

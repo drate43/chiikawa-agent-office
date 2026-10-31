@@ -1,0 +1,37 @@
+{
+  "action_id": "kani_v1_ramen",
+  "animation_id": "kani_v1_ramen",
+  "behavior": "eating",
+  "canon_status": "invented",
+  "character_id": "kani",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.622,
+  "frame_durations_ms": [
+    700.0,
+    300.0,
+    600.0,
+    600.0,
+    1000.0,
+    500.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 6,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "18b129a27881ee170e2407867c89a73fc1f00f0e012a9d265a53e89e1bf54e73",
+  "source_sheet_path": "public/assets/character-actions/ramen.png",
+  "source_sheet_sha256": "3234b9f294bce3aad378fd6a144538c41b3fcd99d981904ebf6bec524c01f0e0",
+  "temporary_source": "agent-office-next v1 clip kani/ramen (ramen row 7)",
+  "v1_clip_id": "ramen",
+  "version": 1,
+  "display_scale": 0.895349
+}

@@ -1,0 +1,25 @@
+{
+	"action_id": "sleeping",
+	"behavior": "sleeping",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 1.846,
+	"frame_size": 128.0,
+	"frames_per_direction": 6.0,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"reused_from_manifest": "resting/action.json",
+	"sheet_path": "../resting/sheet.png",
+	"sheet_sha256": "d778b782c4f203746e70816df1a247263509003b14460876a9175fadfdfca068",
+	"temporary_source": "Same-character temporary picture reused from resting/action.json (agent-office-next v1 clip chiikawa/rice-ball (friends row 2))",
+	"version": 1
+}

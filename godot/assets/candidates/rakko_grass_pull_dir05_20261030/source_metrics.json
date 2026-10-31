@@ -1,0 +1,65 @@
+{
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "mode": "RGBA",
+  "format": "PNG",
+  "raw_sha256": "21cf8e0e30885d80ec1ba59daadfe5e6518767c3e6db59e9e5fb50c6fb06287e",
+  "alpha_range": [
+    0,
+    255
+  ],
+  "fully_transparent_pixels": 1249187,
+  "fully_opaque_pixels": 443,
+  "low_alpha_1_16_pixels": 5856,
+  "transparent_ratio": 0.794387465691923,
+  "alpha_bbox": {
+    "0": [
+      0,
+      39,
+      1204,
+      1230
+    ],
+    "1": [
+      289,
+      361,
+      932,
+      1056
+    ],
+    "16": [
+      292,
+      362,
+      930,
+      1054
+    ],
+    "128": [
+      292,
+      363,
+      929,
+      1053
+    ]
+  },
+  "references": [
+    {
+      "path": "godot/assets/candidates/rakko_front_back_walk_context_v1/walk_S_0.png",
+      "sha256": "d3d7cf452b4c90d026ba17da8f79ad40034f51336f2d3570935132b8b119894e"
+    },
+    {
+      "path": "godot/assets/candidates/rakko_gathering_gpt_20261030/gathering_S_128.png",
+      "sha256": "82c7311fe49cc519d17fba68bc1b15293ecca05168ed24286fc35ad134e35b38"
+    },
+    {
+      "path": "godot/assets/candidates/rakko_action_clips/rakko_v1_field_work/sheet.png",
+      "sha256": "d261871cf01232854677f25576b422a6c8b4898a887efff87df206318d8983d0"
+    },
+    {
+      "path": "godot/assets/candidates/rakko_action_clips/rakko_v1_grass_inspection/sheet.png",
+      "sha256": "34331203d3d60f6ace0736b4874094efb1b0597d934875ad95cd1f547c893bbe"
+    },
+    {
+      "path": "godot/assets/candidates/codex_minipet_pack/rakko/source_spritesheet.png",
+      "sha256": "3c1141a5086709254438df8ee73f0045f3dcf5a6ec6f11c08fe54a676183f4db"
+    }
+  ]
+}

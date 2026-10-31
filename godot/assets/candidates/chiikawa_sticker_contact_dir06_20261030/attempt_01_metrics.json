@@ -1,0 +1,58 @@
+{
+  "attempt": 1,
+  "path": "godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/attempt_01_raw.png",
+  "sha256": "783242005183969e0929755746a41ebc8707a89f931eac915f79e66b340fdc21",
+  "size": [
+    1312,
+    1199
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    255
+  ],
+  "transparent_ratio": 0.5645596431986004,
+  "low_alpha_1_16_pixels": 7476,
+  "bbox_by_alpha": {
+    "0": [
+      51,
+      58,
+      1276,
+      1159
+    ],
+    "16": [
+      128,
+      122,
+      1184,
+      1115
+    ],
+    "128": [
+      129,
+      123,
+      1183,
+      1114
+    ]
+  },
+  "visual_status": "held_table_fit_shrinks_character_20_percent",
+  "visible_limbs": {
+    "arms": 2,
+    "feet": 2,
+    "table_front_legs": 2
+  },
+  "issues": [
+    "table larger/taller than reference relative to character",
+    "character head width about20pct smaller after canvas fit"
+  ],
+  "estimated_raw_review_points": {
+    "character_feet_baseline_y": 1068,
+    "press_paw_contact": [
+      700,
+      710
+    ],
+    "support_paw_contact": [
+      890,
+      690
+    ]
+  },
+  "points_are": "manual static review estimates, not new runtime contact contract"
+}

@@ -1,0 +1,31 @@
+{
+  "character_id": "momonga",
+  "clips": [
+    "context_studying/action.json",
+    "context_studying/exam.json",
+    "context_studying/sticker.json",
+    "context_hunting/action.json",
+    "context_sleeping/action.json",
+    "codex_surprised/action.json",
+    "codex_disappointed/action.json",
+    "codex_idle/action.json",
+    "momonga_v1_ramen/action.json",
+    "momonga_v1_cute_pose/action.json",
+    "momonga_v1_tail/action.json",
+    "momonga_v1_rice_ball/action.json",
+    "momonga_v1_field_work/action.json",
+    "momonga_v1_look_around/action.json",
+    "momonga_v1_ask_comfort/action.json",
+    "momonga_v1_job_ticket/action.json",
+    "momonga_v1_grass_inspection/action.json",
+    "momonga_v1_signature_reaction/action.json",
+    "idle/action.json",
+    "gathering/action.json",
+    "studying/action.json",
+    "qualification_exam/action.json",
+    "hunting/action.json",
+    "sticker_work/action.json",
+    "grass_pull_hard/action.json"
+  ],
+  "version": 1.0
+}

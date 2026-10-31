@@ -1,0 +1,43 @@
+{
+	"action_id": "momonga_v1_ask_comfort",
+	"animation_id": "momonga_v1_ask_comfort",
+	"behavior": "disappointed",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.471,
+	"frame_durations_ms": [
+		900.0,
+		450.0,
+		1000.0,
+		600.0,
+		450.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 5,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "43fe09e00889b9b38cbd6b97b40b6f8ef39c69e09a5de17113c3cbbef57e5ef5",
+	"source_sheet_path": "public/assets/character-actions/daily.png",
+	"source_sheet_sha256": "cbd4e8f163af569999259caaa3fecb25ca4c6a11ffa0743ca6473abda63e91e0",
+	"temporary_source": "agent-office-next v1 clip momonga/ask-comfort (daily row 2)",
+	"v1_clip_id": "ask-comfort",
+	"version": 1,
+	"display_scale": 1.02887931,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 58.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "43fe09e00889b9b38cbd6b97b40b6f8ef39c69e09a5de17113c3cbbef57e5ef5",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

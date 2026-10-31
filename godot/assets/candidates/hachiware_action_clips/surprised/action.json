@@ -1,28 +1,35 @@
 {
-	"action_id": "surprised",
-	"behavior": "surprised",
-	"canon_status": "inspired",
-	"character_id": "hachiware",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 3.077,
-	"frame_durations_ms": [
-		300.0,
-		350.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 2,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "36798e092dc58e910442f340bb8b7dca66b3b673bdfad51f2b5bf070b7e21de6",
-	"temporary_source": "agent-office-next v1 clip hachi/signature-reaction (personality-friends row 1)",
-	"version": 1
+  "action_id": "surprised",
+  "behavior": "surprised",
+  "canon_status": "inspired",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 3.077,
+  "frame_durations_ms": [
+    300.0,
+    350.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 2,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "36798e092dc58e910442f340bb8b7dca66b3b673bdfad51f2b5bf070b7e21de6",
+  "temporary_source": "agent-office-next v1 clip hachi/signature-reaction (personality-friends row 1)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 79.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "36798e092dc58e910442f340bb8b7dca66b3b673bdfad51f2b5bf070b7e21de6"
+  },
+  "display_scale": 0.974684
 }

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "character_id": "momonga",
+  "kind": "ground_walk_game_reconstruction",
+  "frame_size": 160,
+  "frames": 4,
+  "fps": 6,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "body_height": 77,
+  "manual_approved": false,
+  "visual_score": 80,
+  "distribution_allowed": false,
+  "raw_sha256": "83a420de74b1e23759e38a40690f0cc236e712ebecff8300e3b8501a5d283591",
+  "reference_path": "art/characters/momonga/hunt_context_v1/idle_reference.png",
+  "frames_review": [
+    {
+      "body_height": 77,
+      "bbox": [
+        24,
+        31,
+        136,
+        130
+      ],
+      "source_crop": [
+        40,
+        179,
+        508,
+        593
+      ]
+    },
+    {
+      "body_height": 77,
+      "bbox": [
+        24,
+        31,
+        136,
+        130
+      ],
+      "source_crop": [
+        586,
+        178,
+        1058,
+        593
+      ]
+    },
+    {
+      "body_height": 77,
+      "bbox": [
+        23,
+        31,
+        136,
+        130
+      ],
+      "source_crop": [
+        1121,
+        178,
+        1593,
+        592
+      ]
+    },
+    {
+      "body_height": 77,
+      "bbox": [
+        24,
+        31,
+        136,
+        130
+      ],
+      "source_crop": [
+        1671,
+        178,
+        2142,
+        592
+      ]
+    }
+  ],
+  "rows": {
+    "right": {
+      "file": "right.png",
+      "sha256": "9b3256f718d90488975dd4a8e017d51c2efac6b96cc964e062f92911776561c4"
+    },
+    "left": {
+      "file": "left.png",
+      "sha256": "0da01370576c2ba2e82a9bbdf8c2e3dda2868c1f05d81e5144300d416e202cb4"
+    }
+  },
+  "reference_sha256": "81c2ba221883616e4766bd483a574111d4f71dcd30b80933d1e019c0dbbbec93"
+}

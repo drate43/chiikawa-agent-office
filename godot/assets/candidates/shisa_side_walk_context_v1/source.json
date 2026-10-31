@@ -1,0 +1,90 @@
+{
+  "character": "shisa",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "inspired game profile gait; no verified official side reference available",
+  "raw_sha256": "e13bc804f68ed4df4d25323af70285d69311868721e549c5269ab0fc93d5ebc1",
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "cell_size": [
+    160,
+    160
+  ],
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale_all_four": 0.1956521739130435,
+  "target_total_visual_height": 90,
+  "frames": [
+    {
+      "name": "walk_E_0",
+      "raw_bbox": [
+        145,
+        92,
+        518,
+        552
+      ],
+      "normalized_bbox": [
+        44,
+        40,
+        117,
+        130
+      ],
+      "sha256": "f989f3cb3d939bd41cae887f21db1091f62f07f6297f6ab0d88b158ec8027490"
+    },
+    {
+      "name": "walk_E_1",
+      "raw_bbox": [
+        114,
+        91,
+        488,
+        551
+      ],
+      "normalized_bbox": [
+        44,
+        40,
+        117,
+        130
+      ],
+      "sha256": "fc8ab21ccc11c66fd2241edddf8724800482396bae2e53d494b09be71e220ba0"
+    },
+    {
+      "name": "walk_E_2",
+      "raw_bbox": [
+        146,
+        72,
+        518,
+        520
+      ],
+      "normalized_bbox": [
+        44,
+        42,
+        117,
+        130
+      ],
+      "sha256": "d9d55fa9c9f59511e9787e998ec837304ad19f58736a0b05b8ab04d280a0c860"
+    },
+    {
+      "name": "walk_E_3",
+      "raw_bbox": [
+        116,
+        72,
+        489,
+        527
+      ],
+      "normalized_bbox": [
+        44,
+        41,
+        117,
+        130
+      ],
+      "sha256": "74f7edb23a6e9343ee576e2fef267d175d07b7361c045cf84195ad5f7e303735"
+    }
+  ],
+  "reference": {
+    "path": "godot/assets/candidates/codex_minipet_pack/shisa/idle.png",
+    "sha256": "5fc372567d3b528b08e709744cdac14ad9454416d7e4c5b0ba879ed311511be7"
+  }
+}

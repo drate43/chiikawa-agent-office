@@ -1,0 +1,5728 @@
+{
+  "chiikawa": {
+    "approval_wait:E": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:E": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:N": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:NE": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:NW": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:S": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:SE": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:SW": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_01:W": [
+      "clip_chiikawa_unique_01_S",
+      4,
+      4
+    ],
+    "chiikawa_unique_02:E": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:N": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:NE": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:NW": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:S": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:SE": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:SW": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_02:W": [
+      "clip_chiikawa_unique_02_S",
+      2,
+      2
+    ],
+    "chiikawa_unique_03:E": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:N": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:NE": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:NW": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:S": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:SE": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:SW": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "chiikawa_unique_03:W": [
+      "clip_chiikawa_unique_03_S",
+      3,
+      3
+    ],
+    "eating:E": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:N": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:NE": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:NW": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:S": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:SE": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:SW": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "exam:W": [
+      "clip_qualification_exam_S",
+      5,
+      4
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "grass_pull:E": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_hunting_E",
+      2,
+      2
+    ],
+    "hunting:W": [
+      "clip_hunting_W",
+      2,
+      2
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "receive_reward:E": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:N": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:NE": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:NW": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:S": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:SE": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:SW": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "receive_reward:W": [
+      "clip_receive_reward_S",
+      4,
+      4
+    ],
+    "resting:E": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:N": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:NE": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:NW": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:S": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:SE": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:SW": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:W": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "sticker_work:E": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:N": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:NE": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:NW": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:S": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:SE": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:SW": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "sticker_work:W": [
+      "clip_sticker_work_S",
+      6,
+      6
+    ],
+    "studying:E": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:N": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:NE": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:NW": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:S": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:SE": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:SW": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "studying:W": [
+      "clip_studying_S",
+      5,
+      4
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_passed:E": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:N": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:S": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "test_passed:W": [
+      "clip_celebrating_S",
+      5,
+      4
+    ],
+    "waiting:E": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_waiting_S",
+      4,
+      4
+    ]
+  },
+  "hachiware": {
+    "approval_wait:E": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:N": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:NE": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:NW": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:S": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:SE": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:SW": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "approval_wait:W": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "eating:E": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:N": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:NE": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:NW": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:S": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:SE": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:SW": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "exam:W": [
+      "clip_qualification_exam_S",
+      2,
+      2
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      4
+    ],
+    "grass_pull:E": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:E": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:N": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:NE": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:NW": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:S": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:SE": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:SW": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_01:W": [
+      "clip_hachiware_unique_01_S",
+      4,
+      4
+    ],
+    "hachiware_unique_02:E": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:N": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:NE": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:NW": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:S": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:SE": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:SW": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_02:W": [
+      "clip_hachiware_unique_02_S",
+      3,
+      3
+    ],
+    "hachiware_unique_03:E": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:N": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:NE": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:NW": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:S": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:SE": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:SW": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hachiware_unique_03:W": [
+      "clip_hachiware_unique_03_S",
+      3,
+      2
+    ],
+    "hunting:E": [
+      "clip_hunting_E",
+      2,
+      2
+    ],
+    "hunting:W": [
+      "clip_hunting_W",
+      2,
+      2
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "receive_reward:E": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:N": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:NE": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:NW": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:S": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:SE": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:SW": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:W": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "resting:E": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:N": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:NE": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:NW": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:S": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:SE": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:SW": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "resting:W": [
+      "clip_resting_S",
+      5,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "sticker_work:E": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:N": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:NE": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:NW": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:S": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:SE": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:SW": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:W": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "studying:E": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:N": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:NE": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:NW": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:S": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:SE": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:SW": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "studying:W": [
+      "clip_studying_S",
+      4,
+      4
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_passed:E": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:N": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:NE": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:NW": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:S": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:SE": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:SW": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "test_passed:W": [
+      "clip_celebrating_S",
+      3,
+      2
+    ],
+    "waiting:E": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:N": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:NE": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:NW": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:S": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:SE": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:SW": [
+      "clip_waiting_S",
+      2,
+      2
+    ],
+    "waiting:W": [
+      "clip_waiting_S",
+      2,
+      2
+    ]
+  },
+  "kani": {
+    "approval_wait:E": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "eating:E": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_kani_v1_ramen_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:N": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:NE": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:NW": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:S": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:SE": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:SW": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:W": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "grass_pull:E": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_kani_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:N": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:S": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:W": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      6
+    ],
+    "receive_reward:E": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:N": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:NE": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:NW": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:S": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:SE": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:SW": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "receive_reward:W": [
+      "clip_kani_v1_gift_S",
+      4,
+      4
+    ],
+    "resting:E": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:N": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:NE": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:NW": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:S": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:SE": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:SW": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "resting:W": [
+      "clip_kani_v1_rice_ball_S",
+      4,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "sticker_work:E": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:N": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:NE": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:NW": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:S": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:SE": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:SW": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:W": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "studying:E": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:N": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:NE": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:NW": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:S": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:SE": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:SW": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "studying:W": [
+      "clip_kani_v1_book_S",
+      4,
+      4
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_passed:E": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:N": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:S": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "test_passed:W": [
+      "clip_kani_v1_signature_reaction_S",
+      7,
+      4
+    ],
+    "waiting:E": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_kani_v1_look_around_S",
+      4,
+      4
+    ]
+  },
+  "kurimanju": {
+    "approval_wait:E": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "eating:E": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_kurimanju_v1_ramen_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:N": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:NE": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:NW": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:S": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:SE": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:SW": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "exam:W": [
+      "clip_qualification_exam_S",
+      4,
+      4
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "grass_pull:E": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_kurimanju_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:N": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:S": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:W": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "receive_reward:E": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:N": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:NE": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:NW": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:S": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:SE": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:SW": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:W": [
+      "clip_kurimanju_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "resting:E": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:N": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:NE": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:NW": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:S": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:SE": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:SW": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:W": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "sticker_work:E": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:N": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:NE": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:NW": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:S": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:SE": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:SW": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "sticker_work:W": [
+      "clip_sticker_work_S",
+      4,
+      4
+    ],
+    "studying:E": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:N": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:NE": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:NW": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:S": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:SE": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:SW": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "studying:W": [
+      "clip_kurimanju_v1_lesson_S",
+      4,
+      4
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_passed:E": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:N": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:S": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:W": [
+      "clip_kurimanju_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "waiting:E": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_kurimanju_v1_look_around_S",
+      4,
+      4
+    ]
+  },
+  "momonga": {
+    "approval_wait:E": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "eating:E": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_momonga_v1_ramen_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:N": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:NE": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:NW": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:S": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:SE": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:SW": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "exam:W": [
+      "clip_context_exam_S",
+      1,
+      1
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "grass_pull:E": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_momonga_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:N": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:S": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:W": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      5
+    ],
+    "receive_reward:E": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:N": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:NE": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:NW": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:S": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:SE": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:SW": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:W": [
+      "clip_momonga_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "resting:E": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:N": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:NE": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:NW": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:S": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:SE": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:SW": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "resting:W": [
+      "clip_momonga_v1_tail_S",
+      5,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "sticker_work:E": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:N": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:NE": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:NW": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:S": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:SE": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:SW": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "sticker_work:W": [
+      "clip_context_sticker_S",
+      1,
+      1
+    ],
+    "studying:E": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:N": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:NE": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:NW": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:S": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:SE": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:SW": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:W": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_passed:E": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:N": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:S": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "test_passed:W": [
+      "clip_momonga_v1_cute_pose_S",
+      4,
+      4
+    ],
+    "waiting:E": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_momonga_v1_look_around_S",
+      4,
+      4
+    ]
+  },
+  "rakko": {
+    "approval_wait:E": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "eating:E": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_rakko_v1_ramen_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:N": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:NE": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:NW": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:S": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:SE": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:SW": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "exam:W": [
+      "clip_qualification_exam_S",
+      3,
+      3
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "grass_pull:E": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_rakko_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:N": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:S": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:W": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      2
+    ],
+    "receive_reward:E": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:N": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:NE": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:NW": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:S": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:SE": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:SW": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "receive_reward:W": [
+      "clip_rakko_v1_grass_inspection_S",
+      4,
+      2
+    ],
+    "resting:E": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:N": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:NE": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:NW": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:S": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:SE": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:SW": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:W": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      2
+    ],
+    "sticker_work:E": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:N": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:NE": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:NW": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:S": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:SE": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:SW": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "sticker_work:W": [
+      "clip_sticker_work_S",
+      3,
+      3
+    ],
+    "studying:E": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:N": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:NE": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:NW": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:S": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:SE": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:SW": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "studying:W": [
+      "clip_rakko_v1_mentor_S",
+      3,
+      3
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      2
+    ],
+    "test_passed:E": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:N": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:S": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "test_passed:W": [
+      "clip_rakko_v1_signature_reaction_S",
+      6,
+      4
+    ],
+    "waiting:E": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_rakko_v1_look_around_S",
+      4,
+      4
+    ]
+  },
+  "shisa": {
+    "approval_wait:E": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "eating:E": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_shisa_v1_ramen_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:N": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:NE": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:NW": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:S": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:SE": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:SW": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:W": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      4,
+      2
+    ],
+    "grass_pull:E": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_shisa_v1_field_work_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:N": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:NW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:S": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SE": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:SW": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "hunting:W": [
+      "clip_context_hunting_S",
+      1,
+      1
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "receive_reward:E": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:N": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:NE": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:NW": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:S": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:SE": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:SW": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "receive_reward:W": [
+      "clip_shisa_v1_serve_S",
+      4,
+      4
+    ],
+    "resting:E": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:N": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:NE": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:NW": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:S": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:SE": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:SW": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "resting:W": [
+      "clip_resting_S",
+      4,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      8
+    ],
+    "sticker_work:E": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:N": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:NE": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:NW": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:S": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:SE": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:SW": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:W": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "studying:E": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:N": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:NE": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:NW": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:S": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:SE": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:SW": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:W": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      8
+    ],
+    "test_passed:E": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:N": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:S": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "test_passed:W": [
+      "clip_shisa_v1_signature_reaction_S",
+      5,
+      4
+    ],
+    "waiting:E": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_shisa_v1_look_around_S",
+      4,
+      4
+    ]
+  },
+  "usagi": {
+    "approval_wait:E": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:N": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:NE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:NW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:S": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:SE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:SW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "approval_wait:W": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "eating:E": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:N": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:NE": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:NW": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:S": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:SE": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:SW": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "eating:W": [
+      "clip_eating_S",
+      6,
+      4
+    ],
+    "exam:E": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:N": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:NE": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:NW": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:S": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:SE": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:SW": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "exam:W": [
+      "clip_context_qualification_exam_S",
+      1,
+      1
+    ],
+    "gathering:E": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:N": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:NE": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:NW": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:S": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:SE": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:SW": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "gathering:W": [
+      "clip_gathering_S",
+      2,
+      2
+    ],
+    "grass_pull:E": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:N": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:NE": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:NW": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:S": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:SE": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:SW": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull:W": [
+      "clip_grass_pull_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:E": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:N": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:NW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:S": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SE": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:SW": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "grass_pull_hard:W": [
+      "clip_grass_pull_hard_S",
+      4,
+      4
+    ],
+    "hunting:E": [
+      "clip_hunting_E",
+      2,
+      2
+    ],
+    "hunting:W": [
+      "clip_hunting_W",
+      2,
+      2
+    ],
+    "idle:E": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:N": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:NE": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:NW": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:S": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:SE": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:SW": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "idle:W": [
+      "clip_codex_idle_S",
+      6,
+      3
+    ],
+    "receive_reward:E": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:N": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:NE": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:NW": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:S": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:SE": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:SW": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "receive_reward:W": [
+      "clip_receive_reward_S",
+      4,
+      2
+    ],
+    "resting:E": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:N": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:NE": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:NW": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:S": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:SE": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:SW": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "resting:W": [
+      "clip_resting_S",
+      6,
+      4
+    ],
+    "sleeping:E": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:N": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:NW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:S": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SE": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:SW": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "sleeping:W": [
+      "clip_context_sleeping_S",
+      1,
+      1
+    ],
+    "startled:E": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:N": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:NE": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:NW": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:S": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:SE": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:SW": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "startled:W": [
+      "clip_codex_surprised_S",
+      8,
+      3
+    ],
+    "sticker_work:E": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:N": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:NE": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:NW": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:S": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:SE": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:SW": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "sticker_work:W": [
+      "clip_context_sticker_work_S",
+      1,
+      1
+    ],
+    "studying:E": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:N": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:NE": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:NW": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:S": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:SE": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:SW": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "studying:W": [
+      "clip_context_studying_S",
+      1,
+      1
+    ],
+    "test_failed:E": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:N": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:NE": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:NW": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:S": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:SE": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:SW": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_failed:W": [
+      "clip_codex_disappointed_S",
+      8,
+      3
+    ],
+    "test_passed:E": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:N": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:NE": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:NW": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:S": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:SE": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:SW": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "test_passed:W": [
+      "clip_celebrating_S",
+      7,
+      4
+    ],
+    "usagi_unique_01:E": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:N": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:NE": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:NW": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:S": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:SE": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:SW": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_01:W": [
+      "clip_usagi_unique_01_S",
+      5,
+      4
+    ],
+    "usagi_unique_02:E": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:N": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:NE": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:NW": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:S": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:SE": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:SW": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_02:W": [
+      "clip_usagi_unique_02_S",
+      3,
+      3
+    ],
+    "usagi_unique_03:E": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:N": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:NE": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:NW": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:S": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:SE": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:SW": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "usagi_unique_03:W": [
+      "clip_usagi_unique_03_S",
+      7,
+      4
+    ],
+    "waiting:E": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:N": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:NE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:NW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:S": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:SE": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:SW": [
+      "clip_waiting_S",
+      4,
+      4
+    ],
+    "waiting:W": [
+      "clip_waiting_S",
+      4,
+      4
+    ]
+  }
+}

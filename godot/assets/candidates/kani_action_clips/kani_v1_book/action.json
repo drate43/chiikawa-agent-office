@@ -1,0 +1,35 @@
+{
+  "action_id": "kani_v1_book",
+  "animation_id": "kani_v1_book",
+  "behavior": "studying",
+  "canon_status": "invented",
+  "character_id": "kani",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.356,
+  "frame_durations_ms": [
+    1100.0,
+    700.0,
+    250.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "6ce2a66f29bb893bb5e5b283203809e7828935d3e0d555f7a010a5f53b84f8ba",
+  "source_sheet_path": "public/assets/character-actions/helpers.png",
+  "source_sheet_sha256": "490d91dda8c663ba844b9d8c3b8a75c6651799b47264e4ed0dc0919572074fc2",
+  "temporary_source": "agent-office-next v1 clip kani/book (helpers row 3)",
+  "v1_clip_id": "book",
+  "version": 1,
+  "display_scale": 0.916667
+}

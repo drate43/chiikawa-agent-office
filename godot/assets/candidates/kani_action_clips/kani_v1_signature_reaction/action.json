@@ -1,0 +1,38 @@
+{
+  "action_id": "kani_v1_signature_reaction",
+  "animation_id": "kani_v1_signature_reaction",
+  "behavior": "celebrating",
+  "canon_status": "invented",
+  "character_id": "kani",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 4.118,
+  "frame_durations_ms": [
+    300.0,
+    200.0,
+    200.0,
+    200.0,
+    200.0,
+    400.0,
+    200.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 7,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "9236c9b5d6d3e42c629334d9c0dc57defee0dbfeb0d052adfc86f0a2b8a5c376",
+  "source_sheet_path": "public/assets/character-actions/personality-neighbors.png",
+  "source_sheet_sha256": "25da0ec9138a71858fcc0c8fb1807f338d8d50f336309e7a88bca6009715b248",
+  "temporary_source": "agent-office-next v1 clip kani/signature-reaction (personality-neighbors row 3)",
+  "v1_clip_id": "signature-reaction",
+  "version": 1,
+  "display_scale": 0.902379
+}

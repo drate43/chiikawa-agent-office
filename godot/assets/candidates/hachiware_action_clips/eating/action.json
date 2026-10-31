@@ -1,32 +1,39 @@
 {
-	"action_id": "eating",
-	"behavior": "eating",
-	"canon_status": "verified",
-	"character_id": "hachiware",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 1.622,
-	"frame_durations_ms": [
-		700.0,
-		300.0,
-		600.0,
-		600.0,
-		1000.0,
-		500.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 6,
-	"loop_policy": "loop",
-	"original_reference_url": "https://game.watch.impress.co.jp/docs/news/1471327.html",
-	"representative_picture": false,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "3d10efced4e2ef2ddc596dd18783b1cfbc7b5fe154849b2a1c0b12defe91a2d2",
-	"temporary_source": "agent-office-next v1 clip hachi/ramen (ramen row 1)",
-	"version": 1
+  "action_id": "eating",
+  "behavior": "eating",
+  "canon_status": "verified",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.622,
+  "frame_durations_ms": [
+    700.0,
+    300.0,
+    600.0,
+    600.0,
+    1000.0,
+    500.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 6,
+  "loop_policy": "loop",
+  "original_reference_url": "https://game.watch.impress.co.jp/docs/news/1471327.html",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "3d10efced4e2ef2ddc596dd18783b1cfbc7b5fe154849b2a1c0b12defe91a2d2",
+  "temporary_source": "agent-office-next v1 clip hachi/ramen (ramen row 1)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 74.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "3d10efced4e2ef2ddc596dd18783b1cfbc7b5fe154849b2a1c0b12defe91a2d2"
+  },
+  "display_scale": 1.040541
 }

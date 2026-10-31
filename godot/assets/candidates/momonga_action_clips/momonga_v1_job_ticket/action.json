@@ -1,0 +1,42 @@
+{
+	"action_id": "momonga_v1_job_ticket",
+	"animation_id": "momonga_v1_job_ticket",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.509,
+	"frame_durations_ms": [
+		850.0,
+		400.0,
+		950.0,
+		450.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "2159bdcd4ee313cb3c2221adc6b920dbe0b8d8d962e78003e01d8b0f81d21efb",
+	"source_sheet_path": "public/assets/character-actions/counter-actions.png",
+	"source_sheet_sha256": "22e7a83c7ada700544841c89abd49973353a9730ac47a480017486ff711dfe06",
+	"temporary_source": "agent-office-next v1 clip momonga/job-ticket (counter-actions row 3)",
+	"v1_clip_id": "job-ticket",
+	"version": 1,
+	"display_scale": 1.01144068,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 59.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "2159bdcd4ee313cb3c2221adc6b920dbe0b8d8d962e78003e01d8b0f81d21efb",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

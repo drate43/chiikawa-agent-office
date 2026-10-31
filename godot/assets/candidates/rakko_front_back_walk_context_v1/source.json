@@ -1,0 +1,106 @@
+{
+  "character": "rakko",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "inspired; rear gait invented without verified rear reference",
+  "raw_sha256": "ffd461643b42ddf4e08700ed7774b903dcf777a4fcb92d5e01922bbef7bec6e2",
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "cell_size": [
+    160,
+    160
+  ],
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale_all_four": 0.20086083213773315,
+  "target_head_width": 70,
+  "raw_head_widths": [
+    349,
+    348,
+    351,
+    348
+  ],
+  "frames": [
+    {
+      "name": "walk_S_0",
+      "raw_bbox": [
+        160,
+        163,
+        527,
+        556
+      ],
+      "raw_head_width": 349,
+      "normalized_bbox": [
+        43,
+        51,
+        117,
+        130
+      ],
+      "sha256": "d3d7cf452b4c90d026ba17da8f79ad40034f51336f2d3570935132b8b119894e"
+    },
+    {
+      "name": "walk_S_1",
+      "raw_bbox": [
+        78,
+        163,
+        439,
+        558
+      ],
+      "raw_head_width": 348,
+      "normalized_bbox": [
+        44,
+        51,
+        117,
+        130
+      ],
+      "sha256": "fad18319646abf3cdc18a53cc02197d7bd1bde4d407d90517789c04a38a15875"
+    },
+    {
+      "name": "walk_N_0",
+      "raw_bbox": [
+        166,
+        77,
+        526,
+        473
+      ],
+      "raw_head_width": 351,
+      "normalized_bbox": [
+        44,
+        50,
+        116,
+        130
+      ],
+      "sha256": "e54523cf888006f8490a6398b4faac2cba8a054b9898e996f4f09c88ea68641d"
+    },
+    {
+      "name": "walk_N_1",
+      "raw_bbox": [
+        83,
+        77,
+        440,
+        474
+      ],
+      "raw_head_width": 348,
+      "normalized_bbox": [
+        44,
+        50,
+        116,
+        130
+      ],
+      "sha256": "c357b48f23e6665ce9a012bd96ec265681e87fb044ae2229685da4d62836be94"
+    }
+  ],
+  "references": [
+    {
+      "path": "godot/assets/candidates/codex_minipet_pack/rakko/running_right.png",
+      "sha256": "f8d8f6957314bc0f614ce042a4f3ff84f0eacfe870a448dd166bb205b9b5ce37"
+    },
+    {
+      "path": "godot/assets/candidates/codex_minipet_pack/rakko/idle.png",
+      "sha256": "bd1de974fc6ece59d83f1e5451b1c3322e5b994717736442d123717086124622"
+    }
+  ]
+}

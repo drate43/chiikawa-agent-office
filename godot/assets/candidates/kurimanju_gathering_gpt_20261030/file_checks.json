@@ -1,0 +1,65 @@
+{
+  "files": {
+    "godot/assets/candidates/kurimanju_gathering_gpt_20261030/raw_gathering_S.png": {
+      "sha256": "adf5073fbdd259727d149c135947cb8ecc9ce912fad9795e35d2307e69864a23",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    "godot/assets/candidates/kurimanju_gathering_gpt_20261030/gathering_S_review_160x128.png": {
+      "sha256": "4e9580fe95a7f79877f17f488acdbf7fc2cb723b5a770166c7e60f9c20ea4b0f",
+      "size": [
+        160,
+        128
+      ]
+    },
+    "godot/assets/candidates/kurimanju_gathering_gpt_20261030/comparison_2x.png": {
+      "sha256": "804ad8ad3ca1011dab6769f400e53d3626e41332842dfb54559a9fdff98d7afc",
+      "size": [
+        960,
+        340
+      ]
+    },
+    "godot/assets/candidates/kurimanju_front_poc/front_reference_S.png": {
+      "sha256": "f4a97b2200a855eaf9047c4cd240d49f47c6d5c15c253c126921a8e2bf7a77c0",
+      "size": [
+        128,
+        128
+      ]
+    },
+    "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_field_work/sheet.png": {
+      "sha256": "2b3c2849fb6cb196cbd5ee50522bcb832326d12e0fda183e8fea7117e58233d3",
+      "size": [
+        512,
+        128
+      ]
+    },
+    "godot/assets/candidates/kurimanju_gathering_gpt_20261030/gathering_S_alpha_clean.png": {
+      "sha256": "81a231566f5197e1fb6c398c1d581507c432b62cd3e370f952800d579519da78",
+      "size": [
+        1254,
+        1254
+      ]
+    }
+  },
+  "raw_alpha_bbox": [
+    51,
+    69,
+    1210,
+    1182
+  ],
+  "raw_alpha_extrema": [
+    0,
+    255
+  ],
+  "raw_transparent_pixels": 1280045,
+  "normalization_scale": 0.1542649727767695,
+  "alpha_cleanup": "Only alpha values <8 set to 0; RGB untouched; raw preserved.",
+  "clean_alpha_bbox": [
+    243,
+    365,
+    1018,
+    938
+  ]
+}

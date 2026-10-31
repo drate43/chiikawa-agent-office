@@ -1,0 +1,25 @@
+{
+	"action_id": "gathering",
+	"behavior": "gathering",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 2.5,
+	"frame_size": 128.0,
+	"frames_per_direction": 4.0,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "../../kani_gathering_gpt_20261030/sheet.png",
+	"sheet_sha256": "1f168b3cc440374bb9140b0a8046ce41ba20457f02b6bfdb05fb2115f53fb4c0",
+	"temporary_source": "GPT-generated one-pose berry gathering candidate with preserved same-character idle return; see ../../kani_gathering_gpt_20261030/REPORT.md",
+	"version": 1,
+	"display_scale": 0.881713
+}

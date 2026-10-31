@@ -1,0 +1,58 @@
+{
+  "attempt": 2,
+  "raw_sha256": "c03bbf0514f0feeaf6de85dce5dc4511ee034bbd37af44a16f0cfa5a43123748",
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "crop_bbox_above_16": [
+    283,
+    363,
+    961,
+    1066
+  ],
+  "common_source_scale": 0.11416184971098266,
+  "normalization": "same uniform source-pixel scale as accepted first keypose (79/692), fixed foot pivot",
+  "frames": [
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/low_grip_s_00.png",
+      "sha256": "b774c20ff1503a89f6d58632fe80aa8de08b3892f740e96624ee78613546006b",
+      "frame_index": 0,
+      "duration": 1.0
+    }
+  ],
+  "positions": [
+    {
+      "frame_index": 0,
+      "bbox": [
+        26,
+        34,
+        103,
+        114
+      ],
+      "anchor": [
+        64,
+        114
+      ]
+    }
+  ],
+  "visual_status": "director_static_accepted",
+  "same_runtime_display_scale": 0.9506172839506173,
+  "limitations": [
+    "two independent poses repeated into four cells; no independent apex/extraction pose",
+    "head tilt changes visible contour; director comparison pending"
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    255
+  ],
+  "transparent_ratio": 0.7832766089502428,
+  "low_alpha_1_16_pixels": 6439,
+  "visible_limbs": {
+    "arms": 2,
+    "paws": 2,
+    "feet": 2
+  },
+  "source_reference_is_official": false
+}

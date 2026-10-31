@@ -1,0 +1,17 @@
+{
+  "source": "../../../../art/environments/village_ground_bright_20261029/source_scene.png",
+  "source_sha256": "53caff17871dafaa0c8e1fb9ee84179dd07779e4b87bf16543d1217d38b74144",
+  "runtime_asset": "scene.png",
+  "runtime_sha256": "38159ca864da935f2736d92e981b2feb44c5353fa71c116a331dfbdd9738926a",
+  "runtime_size_px": [
+    2048,
+    1152
+  ],
+  "runtime_source_size_px": [
+    1672,
+    941
+  ],
+  "transformation": "Lanczos resize to 2048x1152; no other pixel edits",
+  "generated_at": "2026-10-29",
+  "status": "local_unapproved_candidate"
+}

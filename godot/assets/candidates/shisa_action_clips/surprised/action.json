@@ -1,0 +1,26 @@
+{
+  "action_id": "surprised",
+  "behavior": "surprised",
+  "canon_status": "inspired",
+  "character_id": "shisa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 3.571,
+  "frame_size": 128.0,
+  "frames_per_direction": 5.0,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "shisa_v1_signature_reaction/action.json",
+  "sheet_path": "../shisa_v1_signature_reaction/sheet.png",
+  "sheet_sha256": "e7ad48268d5c7975fbf1d3e5d5fda58e8921d9907f9621e426683ded57c11012",
+  "temporary_source": "Same-character temporary picture reused from shisa_v1_signature_reaction/action.json (agent-office-next v1 clip shisa/signature-reaction (personality-neighbors row 2))",
+  "version": 1,
+  "display_scale": 0.932655
+}

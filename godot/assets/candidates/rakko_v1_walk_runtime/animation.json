@@ -1,0 +1,44 @@
+{
+	"animation_id": "walk",
+	"character_id": "rakko",
+	"directions": [
+		"N",
+		"NE",
+		"E",
+		"SE",
+		"S",
+		"SW",
+		"W",
+		"NW"
+	],
+	"distribution_allowed": false,
+	"estimated_directions": [
+		"NE",
+		"SE",
+		"SW",
+		"NW"
+	],
+	"estimated_from": {
+		"NE": "E",
+		"NW": "W",
+		"SE": "E",
+		"SW": "W"
+	},
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8.0,
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"layout": "direction_rows_frame_columns",
+	"manual_approved": false,
+	"note": "V1 has four cardinal views. Diagonal animation rows copy the v1 side frames. Temporary local runtime candidate only.",
+	"sheet_path": "res://assets/candidates/rakko_v1_walk_runtime/walk.png",
+	"sheet_sha256": "9975f3051754a8276198a470fb949c9551bce0dfd305079ba2394e88f579d92a",
+	"source_candidate": "res://assets/candidates/rakko_v1_walk_candidate/walk_4dir.png",
+	"source_candidate_sha256": "03078fb16ef74cf6103bf3266bb18bb10491e55ec501713fcff2241ccce8fb4d",
+	"source_sheet_path": "public/assets/shisa/rakko/walk.webp",
+	"source_sheet_sha256": "6fa703f6d23c9ea82873cad8e593c455f6ec62eeb2d1930dee33c235781cb566",
+	"version": 1
+}

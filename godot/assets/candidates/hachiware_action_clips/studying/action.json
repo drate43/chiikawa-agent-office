@@ -1,30 +1,37 @@
 {
-	"action_id": "studying",
-	"behavior": "studying",
-	"canon_status": "verified",
-	"character_id": "hachiware",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 1.325,
-	"frame_durations_ms": [
-		1100.0,
-		700.0,
-		220.0,
-		1000.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 4,
-	"loop_policy": "loop",
-	"original_reference_url": "https://www.hulu.jp/watch/100172373",
-	"representative_picture": false,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "d7875c9398b6fd15e605090edf0d8bb91ebc1916a9790e3a1a67f9ca45bcd870",
-	"temporary_source": "agent-office-next v1 clip hachi/study (friends row 4)",
-	"version": 1
+  "action_id": "studying",
+  "behavior": "studying",
+  "canon_status": "verified",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.325,
+  "frame_durations_ms": [
+    1100.0,
+    700.0,
+    220.0,
+    1000.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "https://www.hulu.jp/watch/100172373",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "d7875c9398b6fd15e605090edf0d8bb91ebc1916a9790e3a1a67f9ca45bcd870",
+  "temporary_source": "agent-office-next v1 clip hachi/study (friends row 4)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 76.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "d7875c9398b6fd15e605090edf0d8bb91ebc1916a9790e3a1a67f9ca45bcd870"
+  },
+  "display_scale": 1.013158
 }

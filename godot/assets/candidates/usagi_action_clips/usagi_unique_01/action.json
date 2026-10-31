@@ -1,0 +1,47 @@
+{
+  "action_id": "usagi_unique_01",
+  "behavior": "usagi_unique_01",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 2.451,
+  "frame_durations_ms": [
+    600.0,
+    230.0,
+    230.0,
+    230.0,
+    750.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 5,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/usagi_unique_01_action.png",
+  "sheet_sha256": "a938ea22b7aa52099f774ae645dc66765ceb32f6768a254d2a44a53cae5a193d",
+  "temporary_source": "agent-office-next v1 clip usagi/dance (playful row 2)",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 68,
+    "target_head_width": 55,
+    "uniform_scale": 0.8088235294117647,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "sheet.png",
+      "sheet_sha256": "2eabef24d789baf9556fdc607466919ab9cc29ed039fa551e356d1aef3555247",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

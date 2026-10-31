@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "action_id": "codex_surprised",
+  "behavior": "surprised",
+  "canon_status": "invented",
+  "character_id": "shisa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 8,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/codex_minipet_pack/shisa/failed.png",
+  "sheet_sha256": "914eea50f2d6b749b4d61a279980ec38c25da6fab7456e1883cf9874ab2e7e6b",
+  "temporary_source": "Codex minipet candidate, same character: failed",
+  "display_scale": 0.826358
+}

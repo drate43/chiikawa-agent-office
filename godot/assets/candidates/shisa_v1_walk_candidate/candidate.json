@@ -1,0 +1,37 @@
+{
+	"candidate_type": "v1_four_direction_walk",
+	"character_id": "shisa",
+	"directions_by_row": [
+		"S",
+		"E",
+		"N",
+		"W"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"idle_closed": {
+		"path": "idle_closed.png",
+		"sha256": "350221eddcf88563316c0f7f72a605e210398e13db7094d6678b2807ed9310e0",
+		"source_path": "public/assets/shisa/shisa/eyes_closed.png",
+		"source_sha256": "ffa8c173b803db5ad040f950e270532094be29b674ba590eb23d9642c0c4e7b2"
+	},
+	"idle_open": {
+		"path": "idle_open.png",
+		"sha256": "52ef782f32cd03c40c2f6d941aa4e07008a42c337fa549e2895987c8d94662de",
+		"source_path": "public/assets/shisa/shisa/eyes_open.png",
+		"source_sha256": "9671fa7d7822cfe66774ddd99f54de9d49313d4b0afd39c9648d7f3ac5a20feb"
+	},
+	"note": "Only four cardinal directions exist in v1. Not a completed eight-direction animation manifest.",
+	"sheet_path": "walk_4dir.png",
+	"sheet_sha256": "02a05a364001bf06004781f8a3b68c4c29710d086efd9c7829a935e665154b73",
+	"source_bounds_path": "public/assets/shisa/frame-bounds.json",
+	"source_bounds_sha256": "ca9ff36406f52f4264be5cfe08f1293114f034870e5a43d7d411513ca64f6c09",
+	"source_direction_mapping": "agent-office-next/src/office-scene.ts:632",
+	"source_sheet_path": "public/assets/shisa/shisa/walk.webp",
+	"source_sheet_sha256": "ed75ee53ca82759a1c242d89c0c3e511997a1275dfbf8fd8a3a11244468c5b58"
+}

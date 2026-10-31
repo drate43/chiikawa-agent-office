@@ -1,0 +1,32 @@
+{
+  "character_id": "shisa",
+  "clips": [
+    "context_studying/action.json",
+    "context_studying/exam.json",
+    "context_studying/sticker.json",
+    "context_hunting/action.json",
+    "context_sleeping/action.json",
+    "codex_surprised/action.json",
+    "codex_disappointed/action.json",
+    "codex_idle/action.json",
+    "shisa_v1_ramen/action.json",
+    "shisa_v1_study/action.json",
+    "shisa_v1_serve/action.json",
+    "shisa_v1_noodles/action.json",
+    "shisa_v1_field_work/action.json",
+    "shisa_v1_look_around/action.json",
+    "shisa_v1_job_ticket/action.json",
+    "shisa_v1_grass_inspection/action.json",
+    "shisa_v1_signature_reaction/action.json",
+    "idle/action.json",
+    "gathering/action.json",
+    "qualification_exam/action.json",
+    "hunting/action.json",
+    "resting/action.json",
+    "surprised/action.json",
+    "disappointed/action.json",
+    "sticker_work/action.json",
+    "grass_pull_hard/action.json"
+  ],
+  "version": 1.0
+}

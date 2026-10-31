@@ -1,0 +1,53 @@
+{
+  "godot/assets/candidates/momonga_front_poc/front_reference_S.png": {
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "alpha_bbox": [
+      20,
+      32,
+      110,
+      116
+    ],
+    "alpha_zero": 11165,
+    "alpha_partial": 1030,
+    "alpha_opaque": 4189,
+    "sha256": "ad68e53a6ec839668c6f033c9531fdd5d607b55679d2eac5492322ab6acc3a3e"
+  },
+  "godot/assets/candidates/momonga_action_clips/momonga_v1_field_work/sheet.png": {
+    "size": [
+      512,
+      128
+    ],
+    "mode": "RGBA",
+    "alpha_bbox": [
+      13,
+      29,
+      496,
+      117
+    ],
+    "alpha_zero": 39843,
+    "alpha_partial": 24604,
+    "alpha_opaque": 1089,
+    "sha256": "e780af0971a6747619f9c0722df15379f348069fa7769a8cae84cd11ce67d4a0"
+  },
+  "godot/assets/candidates/momonga_gathering_gpt_20261030/raw_gathering_S.png": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_bbox": [
+      33,
+      17,
+      1218,
+      1216
+    ],
+    "alpha_zero": 1043215,
+    "alpha_partial": 528024,
+    "alpha_opaque": 1277,
+    "sha256": "63d0ff15c317be4c21b5adcc1c23cc4eac0b055bcf93d99910e47cef11ab5e4d"
+  }
+}

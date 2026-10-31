@@ -1,0 +1,35 @@
+{
+  "action_id": "shisa_v1_look_around",
+  "animation_id": "shisa_v1_look_around",
+  "behavior": "waiting",
+  "canon_status": "invented",
+  "character_id": "shisa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.159,
+  "frame_durations_ms": [
+    900.0,
+    1000.0,
+    650.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "bf8ba2884afb6cd9b29b2b1553351d0942da302c3a509ed5f395547eca6f1f28",
+  "source_sheet_path": "public/assets/character-actions/field-helpers.png",
+  "source_sheet_sha256": "8fbfc36e91feb9bc8f3183b90ec84aa2e5b68322ffabc66aa8a931789830147f",
+  "temporary_source": "agent-office-next v1 clip shisa/look-around (field-helpers row 1)",
+  "v1_clip_id": "look-around",
+  "version": 1,
+  "display_scale": 0.953088
+}

@@ -1,0 +1,42 @@
+{
+	"action_id": "kurimanju_v1_look_around",
+	"animation_id": "kurimanju_v1_look_around",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.159,
+	"frame_durations_ms": [
+		900.0,
+		1000.0,
+		650.0,
+		900.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "5cc0b8e20260112f0de6599e14aeeeed229c2fa6fd36239b7850f90942d9a861",
+	"source_sheet_path": "public/assets/character-actions/field-seniors.png",
+	"source_sheet_sha256": "cb3e668f20627be84e52dd2bb825b29a7f556779f345185abcbc88d92bf166a3",
+	"temporary_source": "agent-office-next v1 clip kuri/look-around (field-seniors row 1)",
+	"v1_clip_id": "look-around",
+	"version": 1,
+	"display_scale": 0.94559441,
+	"scale_normalization": {
+		"reference": "kurimanju_startup_idle_S",
+		"source_head_width": 71.5,
+		"target_head_width": 67.61,
+		"source_sheet_sha256": "5cc0b8e20260112f0de6599e14aeeeed229c2fa6fd36239b7850f90942d9a861",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

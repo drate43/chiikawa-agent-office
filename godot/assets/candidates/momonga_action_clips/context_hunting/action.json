@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "character_id": "momonga",
+  "action_id": "context_hunting",
+  "animation_id": "context_hunting",
+  "behavior": "hunting",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/momonga_hunt_context_v1/hunting.png",
+  "sheet_sha256": "ea89f1898703a73adbe2a467f0dae32d2fedf0c24d505e70f0c38b98226d0e07",
+  "visual_score": 82,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/momonga/hunt_context_v1/",
+  "temporary_source": "Generated same-character hunting keypose; game reconstruction",
+  "weapon_in_art": true,
+  "body_height": 67,
+  "display_scale": 0.91807692,
+  "scale_normalization": {
+    "reference": "momonga_startup_idle_S",
+    "source_head_width": 65.0,
+    "target_head_width": 59.675,
+    "source_sheet_sha256": "ea89f1898703a73adbe2a467f0dae32d2fedf0c24d505e70f0c38b98226d0e07",
+    "note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+  }
+}

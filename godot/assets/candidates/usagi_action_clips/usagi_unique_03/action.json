@@ -1,0 +1,41 @@
+{
+  "action_id": "usagi_unique_03",
+  "behavior": "usagi_unique_03",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 5.303,
+  "frame_size": 128.0,
+  "frames_per_direction": 7.0,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "celebrating/action.json",
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/usagi_unique_03_action.png",
+  "sheet_sha256": "f2e3682846ae8fee51a0fc7b840bf170a48287e00ba063aeff7363e7de37d859",
+  "temporary_source": "Same-character temporary picture reused from celebrating/action.json (agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2))",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 72,
+    "target_head_width": 55,
+    "uniform_scale": 0.7638888888888888,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "../celebrating/sheet.png",
+      "sheet_sha256": "6b1f9f774a2d8bab004750be7bd02777d234b77c476cc4b4152b21f0cff0a32d",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

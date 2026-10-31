@@ -1,0 +1,1358 @@
+{
+	"approved_asset": false,
+	"distribution_allowed": false,
+	"files": [
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "chiikawa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "cheer",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "chiikawa/cheer.png",
+			"source_sha256": "91f76dbe6c028dbe38318c9e331b7af427a81150ede882c03b831694c6448420",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "chiikawa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "dance",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "chiikawa/dance.png",
+			"source_sha256": "e0948d4652719d014581c2373ca0ce9efa5207866a2ea617eb44c54e33fb8f45",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "chiikawa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "dance2",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "chiikawa/dance2.png",
+			"source_sha256": "cfb9c3c55528851c07a0d86f1a9a6e024e0d1eee2f5ef8ff19f6d1e5068fdd49",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.7562,
+			"character_id": "chiikawa",
+			"normalized_alpha_bounds": [
+				28,
+				33,
+				72,
+				81
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "chiikawa/eyes_closed.png",
+			"normalized_sha256": "f361d93ea61358d9eab7a7e2cde6457f0b58938d4a9ef29716585710866457c1",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				46,
+				18,
+				420,
+				472
+			],
+			"source_path": "chiikawa/eyes_closed.png",
+			"source_sha256": "851d7d7f1883ef5470e4d46ababfc54f944dc591dfe33cde14eba98cc3d9c6e4",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.7482,
+			"character_id": "chiikawa",
+			"normalized_alpha_bounds": [
+				28,
+				33,
+				73,
+				81
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "chiikawa/eyes_open.png",
+			"normalized_sha256": "7b387e728ba6e88a7b50484c6e49ae2178645b0ed59d710b8182b1341bc25e6c",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				45,
+				25,
+				420,
+				467
+			],
+			"source_path": "chiikawa/eyes_open.png",
+			"source_sha256": "6a9ae6297ec07d4719c257ca39339a19a70ea73ec2e1f50331c079bfbf9fffa8",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "chiikawa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "chiikawa/lunch.png",
+			"source_sha256": "7d97eb5b38780ad876f971fe4cfbfe76603418be1515adc084f69533863bff89",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "chiikawa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "plan",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "chiikawa/plan.png",
+			"source_sha256": "a9e102a993be1850a69390d26a5f106d1c270bc6d9e99141c008226c5e884da2",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "chiikawa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "plan2",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "chiikawa/plan2.png",
+			"source_sha256": "4defe23b79a1fb55dc34f38ce57e2f9179cc86401b313e62fad193f0dd1039fc",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.8678,
+			"character_id": "chiikawa",
+			"normalized_alpha_bounds": [
+				21,
+				29,
+				87,
+				85
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "chiikawa/study.png",
+			"normalized_sha256": "b78f35471b5e9fcd16ff2de924834a2206d542466137db8cf0bca52b1062da05",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "study",
+			"source_alpha_bounds": [
+				12,
+				22,
+				484,
+				470
+			],
+			"source_path": "chiikawa/study.png",
+			"source_sha256": "1ad5526ac3d734a0e6a28f844b038dc96c8160b331f4ff22f1a704182ecbab56",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "hachiware",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "cheer",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "hachiware/cheer.png",
+			"source_sha256": "db6397b32bd8a4c2599469d0ec91c45f9227d5ba94e61a0c62a8c34643447dc3",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.7163,
+			"character_id": "hachiware",
+			"normalized_alpha_bounds": [
+				28,
+				29,
+				72,
+				85
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "hachiware/eyes_closed.png",
+			"normalized_sha256": "ee0e6cafdb47a44aa845938839cce51dccd20bfa06611a51b5c85d0166b31023",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				56,
+				20,
+				397,
+				473
+			],
+			"source_path": "hachiware/eyes_closed.png",
+			"source_sha256": "381cf69101677f8d6d0ae1df90d14ee99a607d8365021185bd2b561ba02e99c2",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.716,
+			"character_id": "hachiware",
+			"normalized_alpha_bounds": [
+				29,
+				29,
+				71,
+				85
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "hachiware/eyes_open.png",
+			"normalized_sha256": "d46885f7485f1e01cef9ceaeafea8ff6928ac0c2e776f2e89d39cb84ae68197b",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				57,
+				19,
+				396,
+				474
+			],
+			"source_path": "hachiware/eyes_open.png",
+			"source_sha256": "da4f0ae5c3f6ac1915be4102fd95190c0a1b8796c4c2004c0c5895b11d26eba7",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "hachiware",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "hachiware/lunch.png",
+			"source_sha256": "a99fea9a621d4952b34da2ad0057fcd5c6248b74c57be393a8c6e9120996f600",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.6293,
+			"character_id": "hachiware",
+			"normalized_alpha_bounds": [
+				29,
+				28,
+				70,
+				86
+			],
+			"normalized_body_height": 76,
+			"normalized_path": "hachiware/plan.png",
+			"normalized_sha256": "101957bec11cf70ee6df055721bb0b206b2caa6dd46a003690e7ed28285e086e",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "plan",
+			"source_alpha_bounds": [
+				80,
+				40,
+				365,
+				452
+			],
+			"source_path": "hachiware/plan.png",
+			"source_sha256": "50ac3046e83d9d6642642da6e1166de8324a9ed3583620c93d1a41721e90db92",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.7635,
+			"character_id": "hachiware",
+			"normalized_alpha_bounds": [
+				29,
+				33,
+				70,
+				81
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "hachiware/study.png",
+			"normalized_sha256": "25f5253bf85ee98b37dc8671b820decd180cfa2e8f5072f51fcf60b06862244a",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "study",
+			"source_alpha_bounds": [
+				47,
+				16,
+				417,
+				480
+			],
+			"source_path": "hachiware/study.png",
+			"source_sha256": "bb1261b65d57ce9a08b3c0caa3ee4560a416f2565f7a6f58d24b318537ad0e51",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.9346,
+			"character_id": "usagi",
+			"normalized_alpha_bounds": [
+				8,
+				4,
+				113,
+				110
+			],
+			"normalized_body_height": 62,
+			"normalized_path": "usagi/cheer.png",
+			"normalized_sha256": "2f0aa9cac2e97ce6db88046ea7e565ed23f050627bcc65a9ee11af94fb8aa454",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": true,
+			"slot": "cheer",
+			"source_alpha_bounds": [
+				0,
+				15,
+				501,
+				489
+			],
+			"source_path": "usagi/cheer.png",
+			"source_sha256": "04687bae5cfb67e249757a9223a17b6a5f18e2246f8d67d5f52272216338e292",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.6462,
+			"character_id": "usagi",
+			"normalized_alpha_bounds": [
+				18,
+				8,
+				93,
+				106
+			],
+			"normalized_body_height": 75,
+			"normalized_path": "usagi/dance.png",
+			"normalized_sha256": "c6c144898f19f371e68259da294554b4b93fe4e2d9abaf454d866d9ff4095012",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "dance",
+			"source_alpha_bounds": [
+				87,
+				43,
+				385,
+				440
+			],
+			"source_path": "usagi/dance.png",
+			"source_sha256": "0eff0f5ffe99334292a95b67908edb2a32d85b7b71f2dbf29b786861a8436f6a",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.5678,
+			"character_id": "usagi",
+			"normalized_alpha_bounds": [
+				28,
+				4,
+				73,
+				110
+			],
+			"normalized_body_height": 75,
+			"normalized_path": "usagi/eyes_open.png",
+			"normalized_sha256": "8120a38dd446c156327769b589facf4f1fcbb53730731862e1894a8e9ab8ffc6",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": true,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				99,
+				17,
+				314,
+				474
+			],
+			"source_path": "usagi/eyes_open.png",
+			"source_sha256": "b7eea49f3ff83980a5086b9afe63e7454cfa75059b92c643f21f57d4844fd16d",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.6843,
+			"character_id": "usagi",
+			"normalized_alpha_bounds": [
+				23,
+				20,
+				82,
+				94
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "usagi/lunch.png",
+			"normalized_sha256": "200a2eee2dbac72d66ae7320ed2e725870a7a55a0c728d7d9317023d4a5160f1",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				64,
+				44,
+				396,
+				453
+			],
+			"source_path": "usagi/lunch.png",
+			"source_sha256": "15f261c20db52c5e88abfeea811bec818ba292a82940f6454192a5084e7ecd4f",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.9346,
+			"character_id": "usagi",
+			"normalized_alpha_bounds": [
+				8,
+				4,
+				113,
+				110
+			],
+			"normalized_body_height": 62,
+			"normalized_path": "usagi/plan.png",
+			"normalized_sha256": "2f0aa9cac2e97ce6db88046ea7e565ed23f050627bcc65a9ee11af94fb8aa454",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": true,
+			"slot": "plan",
+			"source_alpha_bounds": [
+				0,
+				15,
+				501,
+				489
+			],
+			"source_path": "usagi/plan.png",
+			"source_sha256": "04687bae5cfb67e249757a9223a17b6a5f18e2246f8d67d5f52272216338e292",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.4291,
+			"character_id": "usagi",
+			"normalized_alpha_bounds": [
+				28,
+				4,
+				73,
+				110
+			],
+			"normalized_body_height": 75,
+			"normalized_path": "usagi/study.png",
+			"normalized_sha256": "fc64e61ec2d2dc94b2cf3b8a8e0ba8104952caf334055ab2250cb1f00922e6d5",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": true,
+			"slot": "study",
+			"source_alpha_bounds": [
+				123,
+				52,
+				273,
+				412
+			],
+			"source_path": "usagi/study.png",
+			"source_sha256": "f02156824d443fe3bbc73c9f0dfb8fe1d3c8c00150ad10ec72566a2966d735b8",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "momonga",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "dance",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "momonga/dance.png",
+			"source_sha256": "0ea6fcce3cc9abbdf0b6dafa3a096ccb1772cd4cc1bcdc08d0dd4ee39280cdce",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.8075,
+			"character_id": "momonga",
+			"normalized_alpha_bounds": [
+				23,
+				25,
+				82,
+				89
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "momonga/eyes_closed.png",
+			"normalized_sha256": "ac8c0e25581404c8dafd92107262b1759ccf66c8a99a9cb547fba5c2995e0001",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				35,
+				16,
+				441,
+				480
+			],
+			"source_path": "momonga/eyes_closed.png",
+			"source_sha256": "3023efbf96c6553ef2d7321c37dd0c247f3b10d9e2c09ecf74a8bfd5fe2cf696",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.8075,
+			"character_id": "momonga",
+			"normalized_alpha_bounds": [
+				23,
+				25,
+				82,
+				89
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "momonga/eyes_open.png",
+			"normalized_sha256": "b70b24479f8ed0f269f4ef374060fee789181158bcc4e02455c56c3d9cef4523",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				35,
+				16,
+				441,
+				480
+			],
+			"source_path": "momonga/eyes_open.png",
+			"source_sha256": "2e3715fb50bae7b6c6e28ffa5144c989d8fbaf42d6f39c7bce7502cb2c6e1751",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "momonga",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "plan",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "momonga/plan.png",
+			"source_sha256": "27daa4398d1b34514277787ec32c0b348e2dfe1478223ded2af8a577db7aca69",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "momonga",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "study",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "momonga/study.png",
+			"source_sha256": "aa28995acfc7b23454a81cf6ae05f17b3c1e7c4488b0cded943579c5f5cc2329",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kurimanju",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "cheer",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kurimanju/cheer.png",
+			"source_sha256": "37c819515d01be6d283e16997988b0eac476c0ca2be6aa818f7303193825e9f6",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.7486,
+			"character_id": "kurimanju",
+			"normalized_alpha_bounds": [
+				29,
+				32,
+				71,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "kurimanju/eyes_closed.png",
+			"normalized_sha256": "8eafaad9bd3eaa2c640a583c10259df1832d9f413f537e8878ddeb984b46cc37",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				49,
+				18,
+				414,
+				474
+			],
+			"source_path": "kurimanju/eyes_closed.png",
+			"source_sha256": "615764e056602c985f030024306d30616df00d6cd813cc6fb872ea4ee1edef7d",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.7452,
+			"character_id": "kurimanju",
+			"normalized_alpha_bounds": [
+				29,
+				32,
+				71,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "kurimanju/eyes_open.png",
+			"normalized_sha256": "3bf5c6ad3e006aa01b854becc9d9b70e58813f9187bd5651a83ca4f35a034592",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				50,
+				19,
+				413,
+				473
+			],
+			"source_path": "kurimanju/eyes_open.png",
+			"source_sha256": "851afb434d8d061c26ed1b730ab9e223e01b6840cbb5486328a2726822bf8900",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kurimanju",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kurimanju/lunch.png",
+			"source_sha256": "f5bb82deff85a3602a7ffd18286c9b471800076fdb35c554a53fafcb978ea9ef",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kurimanju",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "study",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kurimanju/study.png",
+			"source_sha256": "93b8f7c0001aa0e2db726ddd6af0e562431c5858395cd230c2d8f9271f172781",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "rakko",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "dance",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "rakko/dance.png",
+			"source_sha256": "80f9965f64427e4e9a483cc0571c048efc4bb7f5dc413eef574dc1d54979c29f",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.8405,
+			"character_id": "rakko",
+			"normalized_alpha_bounds": [
+				25,
+				31,
+				79,
+				83
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "rakko/eyes_closed.png",
+			"normalized_sha256": "74d813d91e9fc535e20edef275aba17ec8c6b5de6b4557ac66df3b315c63ca51",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				26,
+				16,
+				459,
+				480
+			],
+			"source_path": "rakko/eyes_closed.png",
+			"source_sha256": "8b7ceb25329308d06134d94f661b617a1cfcde3d6b53e3fcadaf96a6165d09f6",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.8423,
+			"character_id": "rakko",
+			"normalized_alpha_bounds": [
+				25,
+				31,
+				79,
+				83
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "rakko/eyes_open.png",
+			"normalized_sha256": "9c5770bd8c7fa446af24b0d1f68601045cb44c26a86a9dddbbb62c951fa9d75e",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				25,
+				16,
+				460,
+				480
+			],
+			"source_path": "rakko/eyes_open.png",
+			"source_sha256": "827964f33e89b2080bc2e4a846232b8c8b8839b676d2b01aca3810a2deed3b2c",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "rakko",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "rakko/lunch.png",
+			"source_sha256": "b884814c89f3e312c9384e2fdcaf53f0fd58c541fb3b818f2439f5d321a83866",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "rakko",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "plan",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "rakko/plan.png",
+			"source_sha256": "94d63878f422d71819451ab5fddd53da70954da3d41fdcbcd823994b437b214b",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "rakko",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "study",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "rakko/study.png",
+			"source_sha256": "f2599b1bf698facab8a231a815e5a2df199d32c3e061ddea4dce063c6d7901f6",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kani",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "cheer",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kani/cheer.png",
+			"source_sha256": "8b7a38062742359cd4f38c01cc4ee793c4c32ef0473b946b6bff0df66d73bcd0",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kani",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "dance",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kani/dance.png",
+			"source_sha256": "cc55ff0d9fc40b84cd8a984c53b90a5e5ccfe8d976855f25164bc7c41d03670c",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.6824,
+			"character_id": "kani",
+			"normalized_alpha_bounds": [
+				30,
+				28,
+				69,
+				86
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "kani/eyes_closed.png",
+			"normalized_sha256": "4c52f12e55cbcddeb202da6933bb6f3f3c9fb08fb3a1e88e3433c24c7599631a",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				66,
+				21,
+				379,
+				472
+			],
+			"source_path": "kani/eyes_closed.png",
+			"source_sha256": "f49dade182e5e0552f8b1e79cd2e8e53297dd5fea4e27067d102f8ff5caa0520",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.6824,
+			"character_id": "kani",
+			"normalized_alpha_bounds": [
+				30,
+				28,
+				69,
+				86
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "kani/eyes_open.png",
+			"normalized_sha256": "606687f907a06e55d763bc77ffb872b6caa526d7354a66f72702a32505a68b43",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				66,
+				21,
+				379,
+				472
+			],
+			"source_path": "kani/eyes_open.png",
+			"source_sha256": "657a2c798c2f0db3bd9e1d3fccc67d94881238bb93da0bb8d82605b43413ca23",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kani",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kani/lunch.png",
+			"source_sha256": "7c8a65658ad7c25be91b3c3e0f6bf30d15eab02b413536d189907a1d33efb6c2",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "kani",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "plan",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "kani/plan.png",
+			"source_sha256": "9571e9f02f679fd18cad8ffebcd3bea0c53318c04ab4ba301712204519e67d01",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.697,
+			"character_id": "kani",
+			"excluded_reason": "embedded_opaque_scene_background",
+			"slot": "study",
+			"source_alpha_bounds": [
+				79,
+				82,
+				433,
+				422
+			],
+			"source_path": "kani/study.png",
+			"source_sha256": "bcbec253a32096cd99fde724c3ebf0a7271a54b3e6bf848f4def3bbba58783ea",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.8353,
+			"character_id": "shisa",
+			"normalized_alpha_bounds": [
+				19,
+				26,
+				91,
+				88
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "shisa/dance.png",
+			"normalized_sha256": "843cf60bd02e7e27f18a33b2430f921af3a9dbd8ed9b9d60d21838c275329aeb",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "dance",
+			"source_alpha_bounds": [
+				16,
+				24,
+				476,
+				460
+			],
+			"source_path": "shisa/dance.png",
+			"source_sha256": "4d7fe54eee6f81715cab10c8c1c231b10fb47621aa7ccfa719cfc4ffe48c0ff0",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "shisa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "dance2",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "shisa/dance2.png",
+			"source_sha256": "341cc28b98a2e4e85bc2ec6f285ddc48cd76aac45b8a1114ded4d2fdd648db4a",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.7437,
+			"character_id": "shisa",
+			"normalized_alpha_bounds": [
+				16,
+				32,
+				97,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "shisa/eyes_closed.png",
+			"normalized_sha256": "2d3c6c8330ae97d9915928baa6e7f7bab798caf4190efb6ad7df7481fb3d1a97",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed",
+			"source_alpha_bounds": [
+				16,
+				52,
+				479,
+				407
+			],
+			"source_path": "shisa/eyes_closed.png",
+			"source_sha256": "ffa8c173b803db5ad040f950e270532094be29b674ba590eb23d9642c0c4e7b2",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.7327,
+			"character_id": "shisa",
+			"normalized_alpha_bounds": [
+				16,
+				32,
+				96,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "shisa/eyes_closed@2x.png",
+			"normalized_sha256": "865c7af72c25d1fbe84cf3b18e1607a788e665641e86482dedd78624ca4a190e",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_closed@2x",
+			"source_alpha_bounds": [
+				35,
+				107,
+				952,
+				807
+			],
+			"source_path": "shisa/eyes_closed@2x.png",
+			"source_sha256": "3968ade175ca0062e220fd2b6658fe07a2b679173ab96842e8917407ab7801cd",
+			"source_size": [
+				1024,
+				1024
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.7403,
+			"character_id": "shisa",
+			"normalized_alpha_bounds": [
+				16,
+				32,
+				96,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "shisa/eyes_open.png",
+			"normalized_sha256": "40ab8fcd2677b728aff2d6856d6085f6f89073ab11c96ea1c99b4f33541f9519",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open",
+			"source_alpha_bounds": [
+				17,
+				53,
+				478,
+				406
+			],
+			"source_path": "shisa/eyes_open.png",
+			"source_sha256": "9671fa7d7822cfe66774ddd99f54de9d49313d4b0afd39c9648d7f3ac5a20feb",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 0.7519,
+			"character_id": "shisa",
+			"normalized_alpha_bounds": [
+				15,
+				32,
+				99,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "shisa/eyes_open@2x.png",
+			"normalized_sha256": "15551df75f4af8c3f1ea1a8c7e89c6ee0e1913793bcc4529f17b217be9bc1136",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "eyes_open@2x",
+			"source_alpha_bounds": [
+				10,
+				109,
+				977,
+				807
+			],
+			"source_path": "shisa/eyes_open@2x.png",
+			"source_sha256": "ce2e355b889607ee3361a41121cddf0df0b03eb7b4a37a0b5a7fb73e1f4092b3",
+			"source_size": [
+				1024,
+				1024
+			],
+			"transparent_corners": 4
+		},
+		{
+			"bounds_fraction": 1.0,
+			"character_id": "shisa",
+			"excluded_reason": "opaque_scene_or_background",
+			"slot": "lunch",
+			"source_alpha_bounds": [
+				0,
+				0,
+				512,
+				512
+			],
+			"source_path": "shisa/lunch.png",
+			"source_sha256": "2409732b6a40b2aa4c4db94e947da63ab16cee03247d3da6d77f6898aabf6f42",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 0
+		},
+		{
+			"bounds_fraction": 0.8404,
+			"character_id": "shisa",
+			"normalized_alpha_bounds": [
+				25,
+				32,
+				78,
+				82
+			],
+			"normalized_body_height": 77,
+			"normalized_path": "shisa/studying.png",
+			"normalized_sha256": "9e40dd0ad4179e78bed906b775ce6b6754dfaaa90d9343af569281f16bc7f957",
+			"normalized_size": [
+				128,
+				128
+			],
+			"scale_limited": false,
+			"slot": "studying",
+			"source_alpha_bounds": [
+				27,
+				16,
+				458,
+				481
+			],
+			"source_path": "shisa/studying.png",
+			"source_sha256": "5234913bf27c12c98887723b4181dca1e55c8313c4b8fcc898647e39ab7473ec",
+			"source_size": [
+				512,
+				512
+			],
+			"transparent_corners": 4
+		}
+	],
+	"foot_pivot": [
+		64,
+		114
+	],
+	"frame_size": [
+		128,
+		128
+	],
+	"official_art": false,
+	"runtime_registered": false,
+	"source_manifest": "../manifest.json",
+	"target_body_height": 77.0,
+	"version": 1
+}

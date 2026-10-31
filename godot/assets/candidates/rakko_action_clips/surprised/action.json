@@ -1,0 +1,26 @@
+{
+  "action_id": "surprised",
+  "behavior": "surprised",
+  "canon_status": "inspired",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 3.75,
+  "frame_size": 128.0,
+  "frames_per_direction": 6.0,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "rakko_v1_signature_reaction/action.json",
+  "sheet_path": "../rakko_v1_signature_reaction/sheet.png",
+  "sheet_sha256": "24a79b61e1ffe591e25fe6915aeeea8733ab67ed3c2c57c047fbd82349f3deb9",
+  "temporary_source": "Same-character temporary picture reused from rakko_v1_signature_reaction/action.json (agent-office-next v1 clip rakko/signature-reaction (personality-neighbors row 1))",
+  "version": 1,
+  "display_scale": 0.950617
+}

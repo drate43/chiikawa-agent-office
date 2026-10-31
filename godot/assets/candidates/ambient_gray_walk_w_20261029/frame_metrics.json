@@ -1,0 +1,101 @@
+{
+  "character_id": "gray",
+  "action_id": "ambient_gray_walk_w",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "source_path": "art/characters/residents/ambient_gray_walk_e_20261029/walk_e_source_v2.png",
+  "source_sha256": "a1b7799c7e509aed41724cb3790f75c0860a51eea37f80c30b3b4a6af2407730",
+  "source_grid": [
+    2,
+    2
+  ],
+  "source_cell_size": 627,
+  "sheet_path": "res://assets/candidates/ambient_gray_walk_w_20261029/sheet.png",
+  "sheet_sha256": "1fd8f0fbef1ed598b0af3b020bb1abab0d4e26a4081145f1d435d68b4d33cb91",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 5.0,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.19518377693282637,
+  "face_roi": null,
+  "target_runtime_face_color_run_px": null,
+  "reference": null,
+  "alpha_cleanup": "Keep alpha>16 main connected component; no painted pixels or RGB edits",
+  "frame_scale_policy": "One uniform scalar per clip; independent crop/pivot translation only",
+  "gui_review": "pending_root",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "726707858f13576d8bc5b88e0276d848c42cdbe21bb98da6de2256856c4b6bce",
+      "mirrored_input_path": "godot/assets/candidates/ambient_gray_walk_e_20261029/frame_00.png",
+      "mirrored_input_sha256": "0d65c4344b6de75ca0e7195944a381cc2c27a53e254109553e63b33a745ee947",
+      "normalized_bbox": [
+        53,
+        54,
+        110,
+        131
+      ],
+      "uniform_scale": 0.19518377693282637
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "54c30f740c5fc2cabd1532c40f4233d5645396ddf069101c2b9413f169d7f82d",
+      "mirrored_input_path": "godot/assets/candidates/ambient_gray_walk_e_20261029/frame_01.png",
+      "mirrored_input_sha256": "5781c1039923f3fdca3e4c9c62752904ca91994d52ae5198fdcba589b83353f1",
+      "normalized_bbox": [
+        52,
+        53,
+        109,
+        131
+      ],
+      "uniform_scale": 0.19518377693282637
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "30f87b84eb77d46670579594c761f998f78adc0e8ecd89707a3c775e7f61cabc",
+      "mirrored_input_path": "godot/assets/candidates/ambient_gray_walk_e_20261029/frame_02.png",
+      "mirrored_input_sha256": "2dd3851336887ed2597c682765cecc2f46a3f69d2a4bd0fb49e6b167132f3cd4",
+      "normalized_bbox": [
+        52,
+        56,
+        110,
+        131
+      ],
+      "uniform_scale": 0.19518377693282637
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "35be4f5cd2e597ec6bc1009731372525febae566706edc7124fa9450552e38ca",
+      "mirrored_input_path": "godot/assets/candidates/ambient_gray_walk_e_20261029/frame_03.png",
+      "mirrored_input_sha256": "1bab3074130980392a99bb33f94f5289ecd671e5f6fde0c21e108aca23ff25d9",
+      "normalized_bbox": [
+        52,
+        54,
+        110,
+        131
+      ],
+      "uniform_scale": 0.19518377693282637
+    }
+  ],
+  "derivatives": {
+    "contact.png": "5cb9d49daf6e13fd429a288665264baed905a57b33c31c5aa060908daec7c13e",
+    "loop.gif": "1054a0505fc47f59d4d856900981f4cd86c9d2158dbbec265d8ce78e622a8771"
+  },
+  "directions": [
+    "W"
+  ],
+  "mirrored_from": "E",
+  "independent_direction_art": false,
+  "mirror_transform": "horizontal flip plus x+1 translation preserving pivot (80,130)"
+}

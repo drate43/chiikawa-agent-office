@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "character_id": "chiikawa",
+  "action_id": "sticker_work",
+  "behavior": "sticker_work",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 6,
+  "fps": 5.0,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "9ce5be96e6b66b91fa5ba640c4460932044329c8e2982b3096bf4190112d6c07",
+  "representative_picture": true,
+  "temporary_source": "Codex local custom pet chiikawa spriteVersionNumber=2, review row 8; inspection without sticker prop",
+  "distribution_allowed": false,
+  "scale_normalization": {
+    "source_head_width_px": 79.5,
+    "target_runtime_head_width_px": 74,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "9ce5be96e6b66b91fa5ba640c4460932044329c8e2982b3096bf4190112d6c07"
+  },
+  "display_scale": 0.930817
+}

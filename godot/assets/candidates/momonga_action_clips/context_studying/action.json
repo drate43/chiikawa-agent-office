@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "character_id": "momonga",
+  "action_id": "context_studying",
+  "animation_id": "context_studying",
+  "behavior": "studying",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/momonga_study_context_v1/studying.png",
+  "sheet_sha256": "41ab22ab798deb34610b21fc89ae89f07c8f355fbe944c4a783862a2cd128efc",
+  "visual_score": 82,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/momonga/study_context_v1/",
+  "temporary_source": "Generated same-character book and pencil study keypose; game reconstruction",
+  "body_height": 80,
+  "display_scale": 0.90416667,
+  "scale_normalization": {
+    "reference": "momonga_startup_idle_S",
+    "source_head_width": 66.0,
+    "target_head_width": 59.675,
+    "source_sheet_sha256": "41ab22ab798deb34610b21fc89ae89f07c8f355fbe944c4a783862a2cd128efc",
+    "note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+  }
+}

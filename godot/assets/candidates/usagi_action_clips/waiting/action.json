@@ -1,30 +1,46 @@
 {
-	"action_id": "waiting",
-	"behavior": "waiting",
-	"canon_status": "inspired",
-	"character_id": "usagi",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 1.159,
-	"frame_durations_ms": [
-		900.0,
-		1000.0,
-		650.0,
-		900.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 4,
-	"loop_policy": "loop",
-	"original_reference_url": "https://www.anime-chiikawa.jp/info.html?k=%2Fentry%2F20220728",
-	"representative_picture": true,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "5334ffad2d9f8b4706c6ec5974d1d6f84e4cb6d63050e163a4c650dc14774748",
-	"temporary_source": "agent-office-next v1 clip usagi/look-around (field-playful row 1)",
-	"version": 1
+  "action_id": "waiting",
+  "behavior": "waiting",
+  "canon_status": "inspired",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.159,
+  "frame_durations_ms": [
+    900.0,
+    1000.0,
+    650.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "https://www.anime-chiikawa.jp/info.html?k=%2Fentry%2F20220728",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/waiting_action.png",
+  "sheet_sha256": "8e49585076c285e6abb3e4881d73d43ce03a180448a62a120c13f0772551a703",
+  "temporary_source": "agent-office-next v1 clip usagi/look-around (field-playful row 1)",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 70.0,
+    "target_head_width": 55,
+    "uniform_scale": 0.7857142857142857,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "sheet.png",
+      "sheet_sha256": "5334ffad2d9f8b4706c6ec5974d1d6f84e4cb6d63050e163a4c650dc14774748",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
 }

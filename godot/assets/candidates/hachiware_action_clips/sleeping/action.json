@@ -1,0 +1,25 @@
+{
+	"action_id": "sleeping",
+	"behavior": "sleeping",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 1.471,
+	"frame_size": 128.0,
+	"frames_per_direction": 5.0,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"reused_from_manifest": "resting/action.json",
+	"sheet_path": "../resting/sheet.png",
+	"sheet_sha256": "44dfecc596fb1863e45a2a6feb3a4489e78a6bf2e8fb085d3698b0a20671d5f9",
+	"temporary_source": "Same-character temporary picture reused from resting/action.json (agent-office-next v1 clip hachi/guitar (daily row 1))",
+	"version": 1
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "character_id": "usagi",
+  "action_id": "context_qualification_exam",
+  "animation_id": "context_qualification_exam",
+  "behavior": "qualification_exam",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/context_studying_exam.png",
+  "sheet_sha256": "30d4337bfa0a4c2bc9d1f1b7735079bc451b9b78376da3ff4152f5462c6f37e6",
+  "weapon_in_art": false,
+  "visual_score": 81,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/usagi/study_context_v1/",
+  "temporary_source": "Generated Usagi studying keypose; game reconstruction reused as temporary writing pose",
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 59,
+    "target_head_width": 55,
+    "uniform_scale": 0.9322033898305084,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "res://assets/candidates/usagi_study_context_v1/studying_S_0.png",
+      "sheet_sha256": "f8303334d9e200b281743d94f16c4189edaddc0f3f834b3f9e66f9494d61df6b",
+      "body_height": 72
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

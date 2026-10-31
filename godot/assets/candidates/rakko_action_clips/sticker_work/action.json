@@ -1,0 +1,26 @@
+{
+  "action_id": "sticker_work",
+  "behavior": "sticker_work",
+  "canon_status": "invented",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 1.176,
+  "frame_size": 128.0,
+  "frames_per_direction": 3.0,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "rakko_v1_mentor/action.json",
+  "sheet_path": "../rakko_v1_mentor/sheet.png",
+  "sheet_sha256": "ff7efdde03a499238e7da98e6885f292fbf28bb4b4aefbbdcd2dd15b25a22a0f",
+  "temporary_source": "Same-character temporary picture reused from rakko_v1_mentor/action.json (agent-office-next v1 clip rakko/mentor (seniors row 3))",
+  "version": 1,
+  "display_scale": 0.950617
+}

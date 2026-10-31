@@ -1,0 +1,76 @@
+{
+  "rgba_size_alpha_hash": "pass",
+  "walk_frames": 32,
+  "idle_frames": 8,
+  "foot_y": 130,
+  "foot_metrics": {
+    "S": [
+      {
+        "frame": 0,
+        "left_window_x": [
+          60,
+          80
+        ],
+        "right_window_x": [
+          80,
+          100
+        ],
+        "left_bottom": 130,
+        "right_bottom": 125,
+        "left_minus_right": 5
+      },
+      {
+        "frame": 2,
+        "left_window_x": [
+          60,
+          80
+        ],
+        "right_window_x": [
+          80,
+          100
+        ],
+        "left_bottom": 125,
+        "right_bottom": 130,
+        "left_minus_right": -5
+      }
+    ],
+    "SE": [
+      {
+        "frame": 0,
+        "left_window_x": [
+          70,
+          80
+        ],
+        "right_window_x": [
+          85,
+          95
+        ],
+        "left_bottom": 130,
+        "right_bottom": 122,
+        "left_minus_right": 8
+      },
+      {
+        "frame": 2,
+        "left_window_x": [
+          70,
+          80
+        ],
+        "right_window_x": [
+          85,
+          95
+        ],
+        "left_bottom": 123,
+        "right_bottom": 130,
+        "left_minus_right": -7
+      }
+    ],
+    "E_lower_silhouette_widths": [
+      38,
+      25,
+      39,
+      25
+    ]
+  },
+  "visual_contact_review": "reviewed at native scale",
+  "actual_engine_playback": "not performed"
+}

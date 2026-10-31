@@ -1,0 +1,35 @@
+{
+  "asset_id": "village_ground_unified_canon_20261029",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "style-inspired game map reconstruction; no verified village geography",
+  "tool": "builtin image_gen",
+  "generations": 1,
+  "raw_file": "art/environments/village_ground_unified_canon_20261029/source_scene.png",
+  "raw_size": [
+    1672,
+    941
+  ],
+  "raw_sha256": "4cb13a81c1c3e5469a31c51f6129ce0efbf1b67d30b9b87b6397935babdb1841",
+  "candidate_file": "godot/assets/candidates/village_ground_unified_canon_20261029/scene.png",
+  "candidate_size": [
+    2048,
+    1152
+  ],
+  "mode": "RGB",
+  "opaque": true,
+  "normalization": "single full image resize1672x941to2048x1152; no painting/compositing/color edits",
+  "sha256": "8b9e882eed84abbb68b731c5eb877f07e2a1ea89950c9f85c52b5d61dc7d827b",
+  "references": [
+    {
+      "path": "references/local/chiikawa/grass_pull_user_scene.png",
+      "sha256": "70cbfe0e126560e10d01c3e0139c049b1e09526acfe23e72d63b1486525405e0",
+      "role": "primary simpleanimecolorwash/sparsegrass/thinbrownline style only"
+    },
+    {
+      "path": "docs/images/captures/world/district_identity_20261029/overview.png",
+      "sha256": "0a89995ccbe69966f4750ad4d49cd5eaf38199a5112f7d2e3271fd660952114d",
+      "role": "positions only; reject collage boundaries and all functional props"
+    }
+  ],
+  "runtime_modified": false
+}

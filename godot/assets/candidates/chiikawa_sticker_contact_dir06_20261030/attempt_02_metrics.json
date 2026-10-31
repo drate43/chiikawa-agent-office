@@ -1,0 +1,90 @@
+{
+  "attempt": 2,
+  "sha256": "12ea464af4521e154cd34204e82a513baefb4226a07c8a1841e90c47f3ca1c90",
+  "size": [
+    1312,
+    1199
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    255
+  ],
+  "transparent_ratio": 0.661552945544051,
+  "low_alpha_1_16_pixels": 5695,
+  "bbox_by_alpha": {
+    "0": [
+      49,
+      19,
+      1260,
+      1199
+    ],
+    "16": [
+      281,
+      178,
+      1032,
+      1034
+    ],
+    "128": [
+      281,
+      179,
+      1032,
+      1033
+    ]
+  },
+  "visual_status": "visual_rejected_third_arm",
+  "visible_feet": 2,
+  "visible_contact_paws": 2,
+  "anatomy_caution": "small white protrusion and inner line at viewer-left torso near raw(420,760) could read as an additional arm",
+  "manual_review_annotations": {
+    "raw_character_foot_pivot": [
+      656.5,
+      1034
+    ],
+    "raw_press_contact": [
+      686,
+      829
+    ],
+    "raw_support_contact": [
+      880,
+      808
+    ],
+    "normalized_128_press_contact": [
+      67.625,
+      88.375
+    ],
+    "normalized_128_support_contact": [
+      91.875,
+      85.75
+    ],
+    "normalized_128_table_surface_bounds": [
+      17,
+      83,
+      111,
+      107
+    ]
+  },
+  "annotations_are": "manual approximate visual review only, not a new runtime contact contract",
+  "processing": {
+    "alpha_noise_floor": 16,
+    "crop_bbox": [
+      281,
+      178,
+      1032,
+      1034
+    ],
+    "uniform_scale": 0.125,
+    "paste_offset": [
+      17,
+      7
+    ],
+    "source_contract_foot_pivot": [
+      64,
+      114
+    ],
+    "runtime_padded_foot_pivot": [
+      80,
+      130
+    ]
+  }
+}

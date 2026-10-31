@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "character_id": "chiikawa_gray_mob_candidate",
+  "runtime_enabled": false,
+  "frame_size": [128, 128],
+  "foot_pivot": [64, 112],
+  "master": {"S": "master/front.png"},
+  "animations": {
+    "idle_S": {
+      "frames": ["animations/idle/idle_s_00.png"],
+      "fps": 1,
+      "loop": true,
+      "validation_status": "provisional_canon"
+    },
+    "walk_S_candidate": {
+      "frames": ["animations/walk/walk_s_00.png"],
+      "fps": 1,
+      "loop": false,
+      "validation_status": "rejected_motion_not_readable"
+    }
+  },
+  "unsupported_directions": ["N", "E", "W", "NE", "NW", "SE", "SW"],
+  "source_reference": "https://mezamashi.media/articles/gallery/14095"
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "character_id": "shisa",
+  "action_id": "context_sleeping",
+  "animation_id": "context_sleeping",
+  "behavior": "sleeping",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/shisa_sleep_context_v1/sleeping.png",
+  "sheet_sha256": "bf8200ef44735abb8907e34a366f15aad636d090066ff1b4f98595909abf1e14",
+  "visual_score": 84,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/shisa/sleep_context_v1/",
+  "temporary_source": "Generated same-character sleeping keypose; game reconstruction",
+  "display_scale": 1.305652
+}

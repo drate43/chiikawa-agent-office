@@ -1,0 +1,14 @@
+{
+  "character_id": "chiikawa_gray_mob_candidate",
+  "status": "reconstruction_required",
+  "reference": "https://mezamashi.media/articles/gallery/14095",
+  "reference_limit": "The published still shows gray crowd silhouettes, mainly from behind. It does not verify this individual's front face, side, or walking pose.",
+  "shape": "single round head/body, one pair of small round ears, two short arms, two short feet",
+  "face": "featureless in this candidate; not verified from a front view",
+  "palette": "muted blue-gray fill, dark warm-gray outline",
+  "camera": "front-facing body on a 2D top-down game plane",
+  "foot_pivot": [64, 112],
+  "frame_size": [128, 128],
+  "supported_master_views": ["S"],
+  "unsupported_master_views": ["N", "E", "W", "NE", "NW", "SE", "SW"]
+}

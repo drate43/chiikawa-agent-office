@@ -1,0 +1,97 @@
+{
+	"candidate_cell": [
+		128,
+		128
+	],
+	"candidate_foot_pivot": [
+		64,
+		114
+	],
+	"canon_status": "invented",
+	"distribution_allowed": false,
+	"rows": [
+		{
+			"candidate": "idle.png",
+			"frames": 6,
+			"name": "idle",
+			"sha256": "e27e36bc7733c6805cc2b94d11fdfe41abce7265c3e082a941fe8b939bb41d29",
+			"source_row": 0
+		},
+		{
+			"candidate": "running_right.png",
+			"frames": 8,
+			"name": "running_right",
+			"sha256": "ea73beb8c33004af03e91b8ad81ac95ecb0cf5c9b1d21767fab25256f44ebef4",
+			"source_row": 1
+		},
+		{
+			"candidate": "running_left.png",
+			"frames": 8,
+			"name": "running_left",
+			"sha256": "61d28cdf8ec0b9f8e5895c77207a645fe6cc6eb0c46e4b101ac2879603db05e2",
+			"source_row": 2
+		},
+		{
+			"candidate": "waving.png",
+			"frames": 4,
+			"name": "waving",
+			"sha256": "febc91e40a4ab8dd5113318af75d9fede00f71b66065dd015fc24a84ef6785ce",
+			"source_row": 3
+		},
+		{
+			"candidate": "jumping.png",
+			"frames": 5,
+			"name": "jumping",
+			"sha256": "51d4cd93276fd49584b1111aa635bdad4b8258c60d802f5e364fad4792b01721",
+			"source_row": 4
+		},
+		{
+			"candidate": "failed.png",
+			"frames": 8,
+			"name": "failed",
+			"sha256": "2d494eb39ca2239b90fe41034f891691959e2dd9143217f1fe97f65764d1039c",
+			"source_row": 5
+		},
+		{
+			"candidate": "waiting.png",
+			"frames": 6,
+			"name": "waiting",
+			"sha256": "12bdabaa4a18f66f25149b558df375f4e1999f21c716d3447d31e75694a8b037",
+			"source_row": 6
+		},
+		{
+			"candidate": "working.png",
+			"frames": 6,
+			"name": "working",
+			"sha256": "14a69dca451d364ed9de04d1b4a5fa3114533701ab8e4e0e5ce2a1351d76dbd2",
+			"source_row": 7
+		},
+		{
+			"candidate": "review.png",
+			"frames": 6,
+			"name": "review",
+			"sha256": "9ce5be96e6b66b91fa5ba640c4460932044329c8e2982b3096bf4190112d6c07",
+			"source_row": 8
+		},
+		{
+			"candidate": "look_first_half.png",
+			"frames": 8,
+			"name": "look_first_half",
+			"sha256": "9d13f77291c2906334d16a1d09a332c0af3a881b42bcfc4f8dd03b97f077bcf5",
+			"source_row": 9
+		},
+		{
+			"candidate": "look_second_half.png",
+			"frames": 8,
+			"name": "look_second_half",
+			"sha256": "dd8e1768b626932752f5acc503ea8f64d3594201c459c67374bf8cef2a3f3ac1",
+			"source_row": 10
+		}
+	],
+	"source": "Codex local custom pet chiikawa spriteVersionNumber=2",
+	"source_cell": [
+		192,
+		208
+	],
+	"source_sha256": "811dc97aaef56ed7bb8685800ca2194aed85ea80ae001208e428d1b3e4d3f870"
+}

@@ -1,0 +1,773 @@
+{
+  "kind": "candidate_source_overview_not_live_capture",
+  "cells": [
+    {
+      "character": "chiikawa",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/chiikawa/idle.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "coding",
+      "animation_id": "grass_pull",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/grass_pull/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/grass_pull/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/gathering/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "study",
+      "animation_id": "studying",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/studying/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/studying/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/qualification_exam/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "E",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/hunting/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "approval",
+      "animation_id": "waiting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/waiting/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/waiting/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "reward",
+      "animation_id": "receive_reward",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/receive_reward/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/receive_reward/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "rest",
+      "animation_id": "resting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/resting/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/resting/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "success",
+      "animation_id": "celebrating",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/celebrating/action.json",
+      "source": "godot/assets/candidates/chiikawa_action_clips/celebrating/sheet.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/chiikawa/failed.png"
+    },
+    {
+      "character": "chiikawa",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/chiikawa_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/chiikawa_sleep_context_v1/sleep_S_0.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/hachiware/idle.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "coding",
+      "animation_id": "grass_pull",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/grass_pull/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/grass_pull/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/gathering/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "study",
+      "animation_id": "studying",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/studying/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/studying/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/qualification_exam/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "E",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/hunting/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "approval",
+      "animation_id": "waiting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/waiting/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/waiting/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "reward",
+      "animation_id": "receive_reward",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/receive_reward/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/receive_reward/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "rest",
+      "animation_id": "resting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/resting/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/resting/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "success",
+      "animation_id": "celebrating",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/celebrating/action.json",
+      "source": "godot/assets/candidates/hachiware_action_clips/celebrating/sheet.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/hachiware/failed.png"
+    },
+    {
+      "character": "hachiware",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/hachiware_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/hachiware_sleep_context_v1/sleeping.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/usagi/idle.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "coding",
+      "animation_id": "grass_pull",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/grass_pull/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/grass_pull/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/gathering/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "study",
+      "animation_id": "studying",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/studying/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/studying/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/qualification_exam/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "E",
+      "manifest": "godot/assets/candidates/usagi_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/hunting/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "approval",
+      "animation_id": "waiting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/waiting/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/waiting/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "reward",
+      "animation_id": "receive_reward",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/receive_reward/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/receive_reward/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "rest",
+      "animation_id": "resting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/resting/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/resting/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "success",
+      "animation_id": "celebrating",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/celebrating/action.json",
+      "source": "godot/assets/candidates/usagi_action_clips/celebrating/sheet.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/usagi/failed.png"
+    },
+    {
+      "character": "usagi",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/usagi_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/usagi_sleep_context_v1/sleeping_S_0.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/momonga/idle.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "coding",
+      "animation_id": "momonga_v1_field_work",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/momonga_v1_field_work/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/momonga_v1_field_work/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/gathering/../momonga_v1_field_work/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "study",
+      "animation_id": "studying",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/studying/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/studying/../momonga_v1_look_around/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/qualification_exam/../momonga_v1_look_around/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/hunting/../momonga_v1_field_work/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "approval",
+      "animation_id": "momonga_v1_look_around",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/momonga_v1_look_around/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/momonga_v1_look_around/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "reward",
+      "animation_id": "momonga_v1_grass_inspection",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/momonga_v1_grass_inspection/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/momonga_v1_grass_inspection/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "rest",
+      "animation_id": "momonga_v1_tail",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/momonga_v1_tail/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/momonga_v1_tail/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "success",
+      "animation_id": "momonga_v1_cute_pose",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/momonga_v1_cute_pose/action.json",
+      "source": "godot/assets/candidates/momonga_action_clips/momonga_v1_cute_pose/sheet.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/momonga/failed.png"
+    },
+    {
+      "character": "momonga",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/momonga_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/momonga_sleep_context_v1/sleeping.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/kurimanju/idle.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "coding",
+      "animation_id": "kurimanju_v1_field_work",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_field_work/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_field_work/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/gathering/../kurimanju_v1_field_work/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "study",
+      "animation_id": "kurimanju_v1_lesson",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_lesson/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_lesson/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/qualification_exam/../kurimanju_v1_lesson/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/hunting/../kurimanju_v1_field_work/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "approval",
+      "animation_id": "kurimanju_v1_look_around",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_look_around/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_look_around/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "reward",
+      "animation_id": "kurimanju_v1_grass_inspection",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_grass_inspection/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_grass_inspection/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "rest",
+      "animation_id": "resting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/resting/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/resting/../kurimanju_v1_look_around/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "success",
+      "animation_id": "kurimanju_v1_signature_reaction",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_signature_reaction/action.json",
+      "source": "godot/assets/candidates/kurimanju_action_clips/kurimanju_v1_signature_reaction/sheet.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/kurimanju/failed.png"
+    },
+    {
+      "character": "kurimanju",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kurimanju_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/kurimanju_sleep_context_v1/sleeping_S_0.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/rakko/idle.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "coding",
+      "animation_id": "rakko_v1_field_work",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/rakko_v1_field_work/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/rakko_v1_field_work/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/gathering/../rakko_v1_field_work/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "study",
+      "animation_id": "rakko_v1_mentor",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/rakko_v1_mentor/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/rakko_v1_mentor/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/qualification_exam/../rakko_v1_mentor/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/hunting/../rakko_v1_field_work/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "approval",
+      "animation_id": "rakko_v1_look_around",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/rakko_v1_look_around/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/rakko_v1_look_around/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "reward",
+      "animation_id": "rakko_v1_grass_inspection",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/rakko_v1_grass_inspection/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/rakko_v1_grass_inspection/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "rest",
+      "animation_id": "resting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/resting/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/resting/../rakko_v1_look_around/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "success",
+      "animation_id": "rakko_v1_signature_reaction",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/rakko_v1_signature_reaction/action.json",
+      "source": "godot/assets/candidates/rakko_action_clips/rakko_v1_signature_reaction/sheet.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/rakko/failed.png"
+    },
+    {
+      "character": "rakko",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/rakko_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/rakko_sleep_context_v1/sleep_S_0.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/shisa/idle.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "coding",
+      "animation_id": "shisa_v1_field_work",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/shisa_v1_field_work/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/shisa_v1_field_work/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/gathering/../shisa_v1_field_work/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "study",
+      "animation_id": "shisa_v1_study",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/shisa_v1_study/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/shisa_v1_study/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/qualification_exam/../shisa_v1_study/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/hunting/../shisa_v1_field_work/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "approval",
+      "animation_id": "shisa_v1_look_around",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/shisa_v1_look_around/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/shisa_v1_look_around/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "reward",
+      "animation_id": "shisa_v1_serve",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/shisa_v1_serve/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/shisa_v1_serve/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "rest",
+      "animation_id": "resting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/resting/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/resting/../shisa_v1_look_around/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "success",
+      "animation_id": "shisa_v1_signature_reaction",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/shisa_v1_signature_reaction/action.json",
+      "source": "godot/assets/candidates/shisa_action_clips/shisa_v1_signature_reaction/sheet.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/shisa/failed.png"
+    },
+    {
+      "character": "shisa",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/shisa_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/shisa_sleep_context_v1/sleeping.png"
+    },
+    {
+      "character": "kani",
+      "stage": "idle",
+      "animation_id": "codex_idle",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/codex_idle/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/kani/idle.png"
+    },
+    {
+      "character": "kani",
+      "stage": "coding",
+      "animation_id": "kani_v1_field_work",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/kani_v1_field_work/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/kani_v1_field_work/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "gather",
+      "animation_id": "gathering",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/gathering/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/gathering/../kani_v1_field_work/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "study",
+      "animation_id": "kani_v1_book",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/kani_v1_book/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/kani_v1_book/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "exam",
+      "animation_id": "qualification_exam",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/qualification_exam/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/qualification_exam/../kani_v1_book/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "hunt",
+      "animation_id": "hunting",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/hunting/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/hunting/../kani_v1_field_work/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "approval",
+      "animation_id": "kani_v1_look_around",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/kani_v1_look_around/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/kani_v1_look_around/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "reward",
+      "animation_id": "kani_v1_gift",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/kani_v1_gift/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/kani_v1_gift/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "rest",
+      "animation_id": "kani_v1_rice_ball",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/kani_v1_rice_ball/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/kani_v1_rice_ball/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "success",
+      "animation_id": "kani_v1_signature_reaction",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/kani_v1_signature_reaction/action.json",
+      "source": "godot/assets/candidates/kani_action_clips/kani_v1_signature_reaction/sheet.png"
+    },
+    {
+      "character": "kani",
+      "stage": "failed",
+      "animation_id": "codex_disappointed",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/codex_disappointed/action.json",
+      "source": "godot/assets/candidates/codex_minipet_pack/kani/failed.png"
+    },
+    {
+      "character": "kani",
+      "stage": "sleep",
+      "animation_id": "context_sleeping",
+      "direction": "S",
+      "manifest": "godot/assets/candidates/kani_action_clips/context_sleeping/action.json",
+      "source": "godot/assets/candidates/kani_sleep_context_v1/sleeping_S_0.png"
+    }
+  ]
+}

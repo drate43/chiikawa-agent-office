@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "action_id": "codex_idle",
+  "behavior": "idle",
+  "canon_status": "invented",
+  "character_id": "chiikawa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 6,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/codex_minipet_pack/chiikawa/idle.png",
+  "sheet_sha256": "a742b1f4e453d8144cd34080538ab682cf24d18351aab3092b61bad7c6043baa",
+  "temporary_source": "Codex minipet candidate, same character: idle",
+  "scale_normalization": {
+    "source_head_width_px": 80.0,
+    "target_runtime_head_width_px": 74,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "a742b1f4e453d8144cd34080538ab682cf24d18351aab3092b61bad7c6043baa"
+  },
+  "display_scale": 0.925
+}

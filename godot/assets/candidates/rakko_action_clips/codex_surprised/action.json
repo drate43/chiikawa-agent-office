@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "action_id": "codex_surprised",
+  "behavior": "surprised",
+  "canon_status": "invented",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 8,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/codex_minipet_pack/rakko/failed.png",
+  "sheet_sha256": "ca6700b7306b2d3cdc027d2ffd68beaf93b7032ab3a1bcc038f0a432d40e49e5",
+  "temporary_source": "Codex minipet candidate, same character: failed",
+  "display_scale": 0.964429
+}

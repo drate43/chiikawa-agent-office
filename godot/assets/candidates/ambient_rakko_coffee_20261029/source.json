@@ -1,0 +1,216 @@
+{
+  "character_id": "rakko",
+  "action_id": "ambient_rakko_coffee",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "source_path": "art/characters/rakko/ambient_coffee_20261029/raw/coffee_2x2_source.png",
+  "source_sha256": "2784be027dc67782c1673e415c565616f586dfb011349907edec01450430cc50",
+  "source_grid": [
+    2,
+    2
+  ],
+  "source_cell_size": 627,
+  "sheet_path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+  "sheet_sha256": "2b828cb9261937867f9ebb50395bb7436a77ae21af29f4c59e3262e1c227e5e0",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 2.5,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.16573261858349572,
+  "face_roi": [
+    100,
+    170,
+    550,
+    330
+  ],
+  "target_runtime_face_color_run_px": 50.3827160493827,
+  "reference": {
+    "path": "art/runtime_references/20261029/rakko-idle-S.png",
+    "sha256": "f03e3d08668730a9eb587cc6695bddd21d13a4aaae89bc93849fe98376578961",
+    "display_scale": 0.950617283950617,
+    "face_roi": [
+      35,
+      55,
+      125,
+      100
+    ],
+    "face_color_run_px": 53,
+    "runtime_face_color_run_px": 50.3827160493827
+  },
+  "alpha_cleanup": "Keep alpha>16 main connected component; no painted pixels or RGB edits",
+  "frame_scale_policy": "One uniform scalar per clip; independent crop/pivot translation only",
+  "gui_review": "pending_root",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "e737c30e3c70fcb07aa2d8b9a5d22970705bbfc8a16e0e614a38017424cc04c1",
+      "source_cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "source_alpha_crop": [
+        107,
+        126,
+        527,
+        590
+      ],
+      "source_face_color_run_px": 307,
+      "source_anchor_x": 332.5,
+      "normalized_bbox": [
+        43,
+        54,
+        113,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        43,
+        54,
+        113,
+        131
+      ],
+      "resized_size": [
+        70,
+        77
+      ],
+      "paste_xy": [
+        43,
+        54
+      ],
+      "uniform_scale": 0.16573261858349572
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "e167342f0259a5c8f5cc364e8e41145cabe758d0a5cefa66f909f2d92d49d8a8",
+      "source_cell": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "source_alpha_crop": [
+        72,
+        126,
+        492,
+        590
+      ],
+      "source_face_color_run_px": 309,
+      "source_anchor_x": 298.5,
+      "normalized_bbox": [
+        42,
+        54,
+        112,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        42,
+        54,
+        112,
+        131
+      ],
+      "resized_size": [
+        70,
+        77
+      ],
+      "paste_xy": [
+        42,
+        54
+      ],
+      "uniform_scale": 0.16573261858349572
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "6a661b0ff5c1c8736eeb2576066db2ff8f98c496c402061c350988491505347d",
+      "source_cell": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "source_alpha_crop": [
+        106,
+        59,
+        528,
+        524
+      ],
+      "source_face_color_run_px": 271,
+      "source_anchor_x": 330.5,
+      "normalized_bbox": [
+        43,
+        54,
+        113,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        43,
+        54,
+        113,
+        131
+      ],
+      "resized_size": [
+        70,
+        77
+      ],
+      "paste_xy": [
+        43,
+        54
+      ],
+      "uniform_scale": 0.16573261858349572
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "009a5d14bd7ea9e99257f305279760674890cb8b084a008807b1a404ce0e10a3",
+      "source_cell": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "source_alpha_crop": [
+        73,
+        59,
+        495,
+        523
+      ],
+      "source_face_color_run_px": 301,
+      "source_anchor_x": 287.0,
+      "normalized_bbox": [
+        45,
+        54,
+        115,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        45,
+        54,
+        115,
+        131
+      ],
+      "resized_size": [
+        70,
+        77
+      ],
+      "paste_xy": [
+        45,
+        54
+      ],
+      "uniform_scale": 0.16573261858349572
+    }
+  ],
+  "derivatives": {
+    "contact.png": "af3eca29538ef7a9ba33aa2bd0eb3388b80cf073cbd887f05277bce953493665",
+    "loop.gif": "3e4707796f5e47db31f37c58ecc1ac76e15f869150205fdfafdccca6891d6379"
+  }
+}

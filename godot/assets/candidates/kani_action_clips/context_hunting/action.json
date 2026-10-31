@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "character_id": "kani",
+  "action_id": "context_hunting",
+  "animation_id": "context_hunting",
+  "behavior": "hunting",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/kani_hunt_context_v1/hunting_S_0.png",
+  "sheet_sha256": "181b2042f7e8966b919d4ddaa032ee1bc2ff52a1e66bb56468e9c908eabe42ba",
+  "visual_score": 82,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/kani/hunt_context_v1/",
+  "temporary_source": "Generated same-character hunting keypose; game reconstruction",
+  "weapon_in_art": true,
+  "display_scale": 0.749976,
+  "body_height": 84
+}

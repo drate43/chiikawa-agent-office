@@ -1,0 +1,33 @@
+{
+	"action_id": "grass_pull_hard",
+	"behavior": "grass_pull_hard",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 1.481,
+	"frame_size": 128.0,
+	"frames_per_direction": 4.0,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"reused_from_manifest": "kurimanju_v1_field_work/action.json",
+	"sheet_path": "../kurimanju_v1_field_work/sheet.png",
+	"sheet_sha256": "2b3c2849fb6cb196cbd5ee50522bcb832326d12e0fda183e8fea7117e58233d3",
+	"temporary_source": "Same-character temporary picture reused from kurimanju_v1_field_work/action.json (agent-office-next v1 clip kuri/field-work (field-seniors row 0))",
+	"version": 1,
+	"display_scale": 0.93902778,
+	"scale_normalization": {
+		"reference": "kurimanju_startup_idle_S",
+		"source_head_width": 72.0,
+		"target_head_width": 67.61,
+		"source_sheet_sha256": "2b3c2849fb6cb196cbd5ee50522bcb832326d12e0fda183e8fea7117e58233d3",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

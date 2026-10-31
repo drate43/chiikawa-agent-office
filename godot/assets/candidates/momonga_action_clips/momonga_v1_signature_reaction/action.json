@@ -1,0 +1,41 @@
+{
+	"action_id": "momonga_v1_signature_reaction",
+	"animation_id": "momonga_v1_signature_reaction",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.875,
+	"frame_durations_ms": [
+		550.0,
+		500.0,
+		550.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 3,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4e18d8315f8955b077b70badc6a6ae20749f24bf3c3df0d38054197d9136a051",
+	"source_sheet_path": "public/assets/character-actions/personality-friends.png",
+	"source_sheet_sha256": "19acabc6941a3f40bf7ebfd257bef12fe00d3f00ea225220e5c80565090de733",
+	"temporary_source": "agent-office-next v1 clip momonga/signature-reaction (personality-friends row 3)",
+	"v1_clip_id": "signature-reaction",
+	"version": 1,
+	"display_scale": 0.9625,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 40.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "4e18d8315f8955b077b70badc6a6ae20749f24bf3c3df0d38054197d9136a051",
+		"note": "Fixed startup display scale; compressed or side pose retains its proportions."
+	}
+}

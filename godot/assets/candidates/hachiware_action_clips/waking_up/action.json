@@ -1,0 +1,25 @@
+{
+	"action_id": "waking_up",
+	"behavior": "waking_up",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 4.545,
+	"frame_size": 128.0,
+	"frames_per_direction": 1.0,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"reused_from_manifest": "idle/action.json",
+	"sheet_path": "../idle/sheet.png",
+	"sheet_sha256": "ce6c035e1c7c81133f641e006dacad8863541e92b1cb4d0d7a2a666b301f1f6d",
+	"temporary_source": "Same-character temporary picture reused from idle/action.json (agent-office-next v1 clip hachi/signature-reaction (personality-friends row 1))",
+	"version": 1
+}

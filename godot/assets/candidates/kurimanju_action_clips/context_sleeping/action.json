@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "character_id": "kurimanju",
+  "action_id": "context_sleeping",
+  "animation_id": "context_sleeping",
+  "behavior": "sleeping",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/kurimanju_sleep_context_v1/sleeping_S_0.png",
+  "sheet_sha256": "a8e46c4c01f685c0097bf311e36514a1f3e4386daf2ce8204c2e941a739a3837",
+  "visual_score": 81,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/kurimanju/sleep_context_v1/",
+  "temporary_source": "Generated same-character sleeping keypose; game reconstruction",
+  "display_scale": 0.93902439,
+  "scale_normalization": {
+    "reference": "kurimanju_startup_idle_S",
+    "source_head_width": 85.0,
+    "target_head_width": 67.61,
+    "source_sheet_sha256": "a8e46c4c01f685c0097bf311e36514a1f3e4386daf2ce8204c2e941a739a3837",
+    "note": "Fixed startup display scale; compressed or side pose retains its proportions."
+  }
+}

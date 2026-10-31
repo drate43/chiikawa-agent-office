@@ -1,0 +1,60 @@
+{
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "raw_mode": "RGBA",
+  "raw_alpha_extrema": [
+    0,
+    255
+  ],
+  "raw_alpha_bbox_any": [
+    0,
+    71,
+    1200,
+    1220
+  ],
+  "raw_alpha_bbox_above_1": [
+    311,
+    426,
+    1072,
+    1033
+  ],
+  "raw_alpha_bbox_above_128": [
+    314,
+    429,
+    1069,
+    1030
+  ],
+  "raw_transparent_ratio": 0.8142588056337742,
+  "files": {
+    "comparison_1x.png": {
+      "sha256": "e0b89635e7ab50e97db59fb68742537ee87a457d09242db5d973f865af16359a",
+      "size": [
+        400,
+        200
+      ]
+    },
+    "comparison_2x.png": {
+      "sha256": "ee50148d67e6ae8719b423766aff5bd0cb543758774b785fef5959247eb9a316",
+      "size": [
+        800,
+        400
+      ]
+    },
+    "gathering_S_preview_160.png": {
+      "sha256": "9ca157edbb41a225cca613a82aaeb0c370095a192e0affe2fb8fe8a7b6df32f1",
+      "size": [
+        160,
+        160
+      ]
+    },
+    "gathering_S_raw.png": {
+      "sha256": "0e101a07e01c511bc25a5d59c992cc548352e23a6a3af9c6e216fe0f2ef82091",
+      "size": [
+        1254,
+        1254
+      ]
+    }
+  }
+}

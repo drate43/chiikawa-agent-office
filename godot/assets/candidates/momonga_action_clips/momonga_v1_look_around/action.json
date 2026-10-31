@@ -1,0 +1,42 @@
+{
+	"action_id": "momonga_v1_look_around",
+	"animation_id": "momonga_v1_look_around",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.159,
+	"frame_durations_ms": [
+		900.0,
+		1000.0,
+		650.0,
+		900.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
+	"source_sheet_path": "public/assets/character-actions/field-playful.png",
+	"source_sheet_sha256": "40a3507ea5f0b1629bb6f007a56fc17684894b98a0ee742a225f3b5fdf619431",
+	"temporary_source": "agent-office-next v1 clip momonga/look-around (field-playful row 3)",
+	"v1_clip_id": "look-around",
+	"version": 1,
+	"display_scale": 1.10509259,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 54.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

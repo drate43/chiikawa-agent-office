@@ -1,0 +1,44 @@
+{
+	"animation_id": "walk",
+	"character_id": "momonga",
+	"directions": [
+		"N",
+		"NE",
+		"E",
+		"SE",
+		"S",
+		"SW",
+		"W",
+		"NW"
+	],
+	"distribution_allowed": false,
+	"estimated_directions": [
+		"NE",
+		"SE",
+		"SW",
+		"NW"
+	],
+	"estimated_from": {
+		"NE": "E",
+		"NW": "W",
+		"SE": "E",
+		"SW": "W"
+	},
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8.0,
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"layout": "direction_rows_frame_columns",
+	"manual_approved": false,
+	"note": "V1 has four cardinal views. Diagonal animation rows copy the v1 side frames. Temporary local runtime candidate only.",
+	"sheet_path": "res://assets/candidates/momonga_v1_walk_runtime/walk.png",
+	"sheet_sha256": "39bcec69a8ae6ab3eed085a7a052d8d11ffe9080e66d03c86c9d30f8ea0166fc",
+	"source_candidate": "res://assets/candidates/momonga_v1_walk_candidate/walk_4dir.png",
+	"source_candidate_sha256": "d19acd8872b87dda65a9146d27896679d11f900cd11b1158c2e6ff98448cce7e",
+	"source_sheet_path": "public/assets/shisa/momonga/walk.webp",
+	"source_sheet_sha256": "f47b486d4fe52651f76877ee067712bc3b4b3ab38c780505476785341d28c6fd",
+	"version": 1
+}

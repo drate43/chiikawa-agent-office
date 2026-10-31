@@ -1,0 +1,26 @@
+{
+  "action_id": "qualification_exam",
+  "behavior": "qualification_exam",
+  "canon_status": "verified",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 1.176,
+  "frame_size": 128.0,
+  "frames_per_direction": 3.0,
+  "loop_policy": "loop",
+  "original_reference_url": "https://tv.apple.com/jp/episode/%E5%A4%9C%E9%A3%9F%E8%A9%A6%E9%A8%93%E5%BD%93%E6%97%A5/umc.cmc.ok9s14d5dpbi67n1t0futuvt?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
+  "representative_picture": true,
+  "reused_from_manifest": "rakko_v1_mentor/action.json",
+  "sheet_path": "../rakko_v1_mentor/sheet.png",
+  "sheet_sha256": "ff7efdde03a499238e7da98e6885f292fbf28bb4b4aefbbdcd2dd15b25a22a0f",
+  "temporary_source": "Same-character temporary picture reused from rakko_v1_mentor/action.json (agent-office-next v1 clip rakko/mentor (seniors row 3))",
+  "version": 1,
+  "display_scale": 0.950617
+}

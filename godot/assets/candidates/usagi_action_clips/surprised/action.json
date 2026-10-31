@@ -1,28 +1,44 @@
 {
-	"action_id": "surprised",
-	"behavior": "surprised",
-	"canon_status": "inspired",
-	"character_id": "usagi",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 6.667,
-	"frame_durations_ms": [
-		120.0,
-		180.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 2,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "19c7e3fdf58d13f15a2bc5fd61029ea742bbb872ea1dff0a3d6063b108cf9f08",
-	"temporary_source": "agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2)",
-	"version": 1
+  "action_id": "surprised",
+  "behavior": "surprised",
+  "canon_status": "inspired",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6.667,
+  "frame_durations_ms": [
+    120.0,
+    180.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 2,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/surprised_action.png",
+  "sheet_sha256": "77f0dcb5fc726ebac4a7bfa343fa708433cab178ca94952a3211e3c697099ea7",
+  "temporary_source": "agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2)",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 74.0,
+    "target_head_width": 55,
+    "uniform_scale": 0.7432432432432432,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "sheet.png",
+      "sheet_sha256": "19c7e3fdf58d13f15a2bc5fd61029ea742bbb872ea1dff0a3d6063b108cf9f08",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
 }

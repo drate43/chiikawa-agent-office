@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "action_id": "codex_idle",
+  "behavior": "idle",
+  "canon_status": "invented",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 6,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/codex_minipet_pack/rakko/idle.png",
+  "sheet_sha256": "bd1de974fc6ece59d83f1e5451b1c3322e5b994717736442d123717086124622",
+  "temporary_source": "Codex minipet candidate, same character: idle",
+  "display_scale": 0.950617
+}

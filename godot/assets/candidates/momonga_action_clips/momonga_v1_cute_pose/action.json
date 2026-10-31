@@ -1,0 +1,42 @@
+{
+	"action_id": "momonga_v1_cute_pose",
+	"animation_id": "momonga_v1_cute_pose",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.25,
+	"frame_durations_ms": [
+		700.0,
+		1100.0,
+		400.0,
+		1000.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0a0bab748cda8628215fccba11d83f17e7f801fcf222bcabae30172709b0c9ac",
+	"source_sheet_path": "public/assets/character-actions/playful.png",
+	"source_sheet_sha256": "c4c6db9f372899d9fa8bfc40d437a0320ec563df4bee70b232a2cb11b0e9872e",
+	"temporary_source": "agent-office-next v1 clip momonga/cute-pose (playful row 3)",
+	"v1_clip_id": "cute-pose",
+	"version": 1,
+	"display_scale": 0.91807692,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 65.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "0a0bab748cda8628215fccba11d83f17e7f801fcf222bcabae30172709b0c9ac",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

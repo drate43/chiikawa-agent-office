@@ -1,0 +1,35 @@
+{
+  "action_id": "rakko_v1_look_around",
+  "animation_id": "rakko_v1_look_around",
+  "behavior": "waiting",
+  "canon_status": "invented",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.159,
+  "frame_durations_ms": [
+    900.0,
+    1000.0,
+    650.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "9f012badf658114c410f08debbe84fa144c2b9d68f0efb9eb050ff8969ff556c",
+  "source_sheet_path": "public/assets/character-actions/field-seniors.png",
+  "source_sheet_sha256": "cb3e668f20627be84e52dd2bb825b29a7f556779f345185abcbc88d92bf166a3",
+  "temporary_source": "agent-office-next v1 clip rakko/look-around (field-seniors row 3)",
+  "v1_clip_id": "look-around",
+  "version": 1,
+  "display_scale": 0.924259
+}

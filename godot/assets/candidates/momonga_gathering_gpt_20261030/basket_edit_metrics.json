@@ -1,0 +1,22 @@
+{
+  "size": [
+    1254,
+    1254
+  ],
+  "mode": "RGBA",
+  "alpha_bbox": [
+    73,
+    304,
+    1208,
+    1254
+  ],
+  "alpha_ge8_bbox": [
+    77,
+    307,
+    1159,
+    1136
+  ],
+  "raw_sha256": "9b465c0ff0a8a6ee0522076ad786b1845ebe6c0ed2a0f56e910a0f3d2d926a02",
+  "normalized_sha256": "2c8430fe9e54e00e252317b691afcbb52695b19b1cbbbcbf319c28ca1a5b0113",
+  "input_sha256": "1b2b6638ba50989c6c73aeab4d53272b22f615f3b8115fc722aac2ff4ce85c90"
+}

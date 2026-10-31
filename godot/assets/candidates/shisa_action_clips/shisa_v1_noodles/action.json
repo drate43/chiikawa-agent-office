@@ -1,0 +1,35 @@
+{
+  "action_id": "shisa_v1_noodles",
+  "animation_id": "shisa_v1_noodles",
+  "behavior": "eating",
+  "canon_status": "invented",
+  "character_id": "shisa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.27,
+  "frame_durations_ms": [
+    900.0,
+    500.0,
+    750.0,
+    1000.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "be4e2142007519d9bd9172fe8b99e621b068abff8438cacadba07deae5834859",
+  "source_sheet_path": "public/assets/character-actions/helpers.png",
+  "source_sheet_sha256": "490d91dda8c663ba844b9d8c3b8a75c6651799b47264e4ed0dc0919572074fc2",
+  "temporary_source": "agent-office-next v1 clip shisa/noodles (helpers row 2)",
+  "v1_clip_id": "noodles",
+  "version": 1,
+  "display_scale": 0.981642
+}

@@ -1,0 +1,40 @@
+{
+  "animation_id": "walk",
+  "character_id": "chiikawa",
+  "directions": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "distribution_allowed": false,
+  "fallback_directions": {
+    "E": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res",
+    "N": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res",
+    "NE": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res",
+    "SE": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"
+  },
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 8.0,
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "layout": "direction_rows_frame_columns",
+  "manual_approved": false,
+  "mirrored_from": {
+    "NW": "NE",
+    "SW": "SE",
+    "W": "E"
+  },
+  "official_reference_exists": false,
+  "sheet_path": "res://assets/candidates/chiikawa_walk_s_round_v3/walk.png",
+  "sheet_sha256": "6fae5d97cc83e07ba8ee9279851be302bb9162d5a423ba47d38e23dd66a75f8d",
+  "source_dir": "res://assets/candidates/chiikawa_walk_s_round_v3",
+  "version": 1
+}

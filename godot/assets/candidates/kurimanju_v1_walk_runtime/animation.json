@@ -1,0 +1,44 @@
+{
+	"animation_id": "walk",
+	"character_id": "kurimanju",
+	"directions": [
+		"N",
+		"NE",
+		"E",
+		"SE",
+		"S",
+		"SW",
+		"W",
+		"NW"
+	],
+	"distribution_allowed": false,
+	"estimated_directions": [
+		"NE",
+		"SE",
+		"SW",
+		"NW"
+	],
+	"estimated_from": {
+		"NE": "E",
+		"NW": "W",
+		"SE": "E",
+		"SW": "W"
+	},
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8.0,
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"layout": "direction_rows_frame_columns",
+	"manual_approved": false,
+	"note": "V1 has four cardinal views. Diagonal animation rows copy the v1 side frames. Temporary local runtime candidate only.",
+	"sheet_path": "res://assets/candidates/kurimanju_v1_walk_runtime/walk.png",
+	"sheet_sha256": "db4e364b2ca538350a56c3148a86f117ffc305f3ebb330e368493908082ef59e",
+	"source_candidate": "res://assets/candidates/kurimanju_v1_walk_candidate/walk_4dir.png",
+	"source_candidate_sha256": "0cb33d446ed3991a8875565bbb531273df37742d50c8af751954d65262f2bd0a",
+	"source_sheet_path": "public/assets/shisa/kuri/walk.webp",
+	"source_sheet_sha256": "9c67e565a7eade7dbfe625f8526894b96bf6730e81b5e6f2e379802da602d2f6",
+	"version": 1
+}

@@ -1,0 +1,33 @@
+{
+	"action_id": "hunting",
+	"behavior": "hunting",
+	"canon_status": "verified",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 1.481,
+	"frame_size": 128.0,
+	"frames_per_direction": 4.0,
+	"loop_policy": "loop",
+	"original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+	"representative_picture": true,
+	"reused_from_manifest": "momonga_v1_field_work/action.json",
+	"sheet_path": "../momonga_v1_field_work/sheet.png",
+	"sheet_sha256": "e780af0971a6747619f9c0722df15379f348069fa7769a8cae84cd11ce67d4a0",
+	"temporary_source": "Same-character temporary picture reused from momonga_v1_field_work/action.json (agent-office-next v1 clip momonga/field-work (field-playful row 2))",
+	"version": 1,
+	"display_scale": 1.01144068,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 59.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "e780af0971a6747619f9c0722df15379f348069fa7769a8cae84cd11ce67d4a0",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

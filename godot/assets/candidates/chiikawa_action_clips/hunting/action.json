@@ -1,32 +1,39 @@
 {
-	"action_id": "hunting",
-	"behavior": "hunting",
-	"canon_status": "verified",
-	"character_id": "chiikawa",
-	"directions": [
-		"E",
-		"W"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 1.29,
-	"frame_durations_ms": [
-		650.0,
-		900.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 2,
-	"loop_policy": "loop",
-	"mirrored_from": {
-		"W": "E"
-	},
-	"original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
-	"representative_picture": true,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "24fbe5b7fbbbfc60e3d868d14e655e8ba840074c7180278766c3ec32ebd5052b",
-	"temporary_source": "agent-office-next v1 clip chiikawa/look-around (field-friends row 1)",
-	"version": 1
+  "action_id": "hunting",
+  "behavior": "hunting",
+  "canon_status": "verified",
+  "character_id": "chiikawa",
+  "directions": [
+    "E",
+    "W"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.29,
+  "frame_durations_ms": [
+    650.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 2,
+  "loop_policy": "loop",
+  "mirrored_from": {
+    "W": "E"
+  },
+  "original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "24fbe5b7fbbbfc60e3d868d14e655e8ba840074c7180278766c3ec32ebd5052b",
+  "temporary_source": "agent-office-next v1 clip chiikawa/look-around (field-friends row 1)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 94.5,
+    "target_runtime_head_width_px": 74,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "24fbe5b7fbbbfc60e3d868d14e655e8ba840074c7180278766c3ec32ebd5052b"
+  },
+  "display_scale": 0.783069
 }

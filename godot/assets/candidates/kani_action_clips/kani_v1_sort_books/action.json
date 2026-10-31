@@ -1,0 +1,36 @@
+{
+  "action_id": "kani_v1_sort_books",
+  "animation_id": "kani_v1_sort_books",
+  "behavior": "studying",
+  "canon_status": "invented",
+  "character_id": "kani",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.471,
+  "frame_durations_ms": [
+    900.0,
+    450.0,
+    1000.0,
+    600.0,
+    450.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 5,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "42afde89f8718f8427f76f0d46f510890a1242d1ccbf83221e0caece0c5e6b5c",
+  "source_sheet_path": "public/assets/character-actions/daily.png",
+  "source_sheet_sha256": "cbd4e8f163af569999259caaa3fecb25ca4c6a11ffa0743ca6473abda63e91e0",
+  "temporary_source": "agent-office-next v1 clip kani/sort-books (daily row 3)",
+  "v1_clip_id": "sort-books",
+  "version": 1,
+  "display_scale": 0.888427
+}

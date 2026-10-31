@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "character_id": "shisa",
+  "action_id": "context_hunting",
+  "animation_id": "context_hunting",
+  "behavior": "hunting",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/shisa_hunt_context_v1/hunting.png",
+  "sheet_sha256": "74f100878b69f02f5fe7267792d6a30d16183d9361ca88e30f18c995948c0262",
+  "visual_score": 83,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/shisa/hunt_context_v1/",
+  "temporary_source": "Generated same-character hunting keypose; game reconstruction",
+  "weapon_in_art": true,
+  "display_scale": 1.145322,
+  "body_height": 74
+}

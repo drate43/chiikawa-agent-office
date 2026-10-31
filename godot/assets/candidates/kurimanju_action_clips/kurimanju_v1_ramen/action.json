@@ -1,0 +1,44 @@
+{
+	"action_id": "kurimanju_v1_ramen",
+	"animation_id": "kurimanju_v1_ramen",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.622,
+	"frame_durations_ms": [
+		700.0,
+		300.0,
+		600.0,
+		600.0,
+		1000.0,
+		500.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 6,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "d9a88e100aac243e1c8980683c83e7337822dbd2ef0e06a9f053be86eb1d36ca",
+	"source_sheet_path": "public/assets/character-actions/ramen.png",
+	"source_sheet_sha256": "3234b9f294bce3aad378fd6a144538c41b3fcd99d981904ebf6bec524c01f0e0",
+	"temporary_source": "agent-office-next v1 clip kuri/ramen (ramen row 4)",
+	"v1_clip_id": "ramen",
+	"version": 1,
+	"display_scale": 0.95225352,
+	"scale_normalization": {
+		"reference": "kurimanju_startup_idle_S",
+		"source_head_width": 71.0,
+		"target_head_width": 67.61,
+		"source_sheet_sha256": "d9a88e100aac243e1c8980683c83e7337822dbd2ef0e06a9f053be86eb1d36ca",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

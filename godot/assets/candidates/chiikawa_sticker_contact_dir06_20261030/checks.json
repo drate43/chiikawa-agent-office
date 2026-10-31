@@ -1,0 +1,203 @@
+{
+  "canon_status": "invented",
+  "distribution_allowed": false,
+  "status": "attempt_02_visual_rejected_attempt_01_held",
+  "attempts": 2,
+  "frames": [
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/sticker_contact_s_00.png",
+      "sha256": "803c9e2a107d97067f855be9af7ce01ec57d59de7f093d3e21b27c8149feef90",
+      "frame_index": 0,
+      "duration": 1.0
+    }
+  ],
+  "positions": [
+    {
+      "frame_index": 0,
+      "bbox": [
+        17,
+        7,
+        111,
+        114
+      ],
+      "anchor": [
+        64,
+        114
+      ]
+    }
+  ],
+  "proposed_display_scale": 0.7857142857142857,
+  "files": {
+    "attempt01_s_00.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/attempt01_s_00.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 414,
+      "bbox": [
+        6,
+        10,
+        122,
+        119
+      ],
+      "sha256": "82a19bdf3adbe475e6ea4f6baef6490823288fc55ffe866f09151852cef08dc1"
+    },
+    "attempt_01_preview_160.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/attempt_01_preview_160.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 414,
+      "bbox": [
+        22,
+        26,
+        138,
+        135
+      ],
+      "sha256": "58d099d5d3da728adc31202d45a21edefdb86044c208c35107f44ae4a569431c"
+    },
+    "attempt_01_comparison_1x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        400,
+        180
+      ],
+      "sha256": "0ff180576d7ff6c12bbab7f091c133205b9f4ffbe1bcbfc0c60635408429a409"
+    },
+    "comparison_2x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        1200,
+        360
+      ],
+      "sha256": "390f7971d542a3f9acf00b01ec51fef5874a5ea7571e125d131b9d34462a76a7"
+    },
+    "attempt_02_raw.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/attempt_02_raw.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 5695,
+      "bbox": [
+        281,
+        178,
+        1032,
+        1034
+      ],
+      "sha256": "12ea464af4521e154cd34204e82a513baefb4226a07c8a1841e90c47f3ca1c90"
+    },
+    "comparison_1x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        600,
+        180
+      ],
+      "sha256": "b39b2cf93ee16cd901f7834759866cdc0765a5344ce7a15e9b7979316aae3a97"
+    },
+    "sticker_contact_S_preview_160.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/sticker_contact_S_preview_160.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 334,
+      "bbox": [
+        33,
+        23,
+        127,
+        130
+      ],
+      "sha256": "8eaabc629c2ceb5477f7aa23bd30460acea99f223a894102bfdd52c81feccdc7"
+    },
+    "attempt_01_comparison_2x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        800,
+        360
+      ],
+      "sha256": "7e999e4e5084b507842c4289c763c9ddee874754e7c1ca9ea41c8acbd727db66"
+    },
+    "attempt_01_raw.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/attempt_01_raw.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1312,
+        1199
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 7476,
+      "bbox": [
+        128,
+        122,
+        1184,
+        1115
+      ],
+      "sha256": "783242005183969e0929755746a41ebc8707a89f931eac915f79e66b340fdc21"
+    },
+    "sticker_contact_s_00.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/chiikawa_sticker_contact_dir06_20261030/sticker_contact_s_00.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 334,
+      "bbox": [
+        17,
+        7,
+        111,
+        114
+      ],
+      "sha256": "803c9e2a107d97067f855be9af7ce01ec57d59de7f093d3e21b27c8149feef90"
+    }
+  },
+  "runtime_connected": false
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "character_id": "kurimanju",
+  "action_id": "context_hunting",
+  "animation_id": "context_hunting",
+  "behavior": "hunting",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/kurimanju_hunt_context_v1/hunting_S_0.png",
+  "sheet_sha256": "815632bc0f5e5bb9ea070131b04b3d87ac51dcfc95d38702853fc7f75ad44393",
+  "visual_score": 80,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/kurimanju/hunt_context_v1/",
+  "temporary_source": "Generated same-character hunting keypose; game reconstruction",
+  "weapon_in_art": true,
+  "body_height": 68,
+  "display_scale": 1.16568966,
+  "scale_normalization": {
+    "reference": "kurimanju_startup_idle_S",
+    "source_head_width": 58.0,
+    "target_head_width": 67.61,
+    "source_sheet_sha256": "815632bc0f5e5bb9ea070131b04b3d87ac51dcfc95d38702853fc7f75ad44393",
+    "note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+  }
+}

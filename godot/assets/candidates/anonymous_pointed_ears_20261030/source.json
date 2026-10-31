@@ -1,0 +1,122 @@
+{
+  "character_id": "anonymous_pointed_ears",
+  "status": "unapproved_direction_baseline",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "cell_size": 160,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "directions": [
+    "S",
+    "E",
+    "N"
+  ],
+  "walk_complete": false,
+  "walk_frame_count": 0,
+  "source": {
+    "path": "source.png",
+    "sha256": "98094f8e8f5174e72df29f01c6872a69feb727731879f1d561674260915cf375",
+    "generator": "GPT image_gen__imagegen",
+    "official_art": false
+  },
+  "style_reference": {
+    "path": "godot/assets/candidates/ambient_gray_walk_s_20261029/frame_00.png",
+    "sha256": "2848546b6f7b3e3bbd7c5d44654fbfef8258577edb8bff9d7c82a274f9315f0e",
+    "official_art": false
+  },
+  "frames": [
+    {
+      "direction": "S",
+      "path": "idle_S.png",
+      "sha256": "475ea51d675c7cc078d4f56be7029e58cdebafa3c2733fb8d3d5a4bfad709a8a",
+      "source_region": [
+        400,
+        0,
+        770,
+        724
+      ],
+      "crop_in_region": [
+        8,
+        126,
+        359,
+        584
+      ],
+      "uniform_scale": 0.17094017094017094,
+      "paste_xy": [
+        50,
+        53
+      ],
+      "bbox": [
+        50,
+        53,
+        110,
+        131
+      ]
+    },
+    {
+      "direction": "E",
+      "path": "idle_E.png",
+      "sha256": "ae526377a5ec1f923a7c9cce2ac0c093ac5885b9128ce64d1fde58f6ebf59b50",
+      "source_region": [
+        920,
+        0,
+        1245,
+        724
+      ],
+      "crop_in_region": [
+        9,
+        119,
+        317,
+        589
+      ],
+      "uniform_scale": 0.17094017094017094,
+      "paste_xy": [
+        54,
+        51
+      ],
+      "bbox": [
+        54,
+        51,
+        107,
+        131
+      ]
+    },
+    {
+      "direction": "N",
+      "path": "idle_N.png",
+      "sha256": "cef920542f3328f2dfdbd8ea182c2786c4dc8bf8492abebcea1e3a0bbfde42a9",
+      "source_region": [
+        1400,
+        0,
+        1775,
+        724
+      ],
+      "crop_in_region": [
+        13,
+        124,
+        364,
+        584
+      ],
+      "uniform_scale": 0.17094017094017094,
+      "paste_xy": [
+        50,
+        52
+      ],
+      "bbox": [
+        50,
+        52,
+        110,
+        131
+      ]
+    }
+  ],
+  "derivatives": {
+    "baseline_sheet.png": "a4b9b47e6fb3418906657c182a493afbfcaece2bc39d1df21e98dfcee9b50f0d",
+    "comparison_1x.png": "85d16e9550308219b84dde67a6ac2fb661f031aa94247c96938fbb3e48ef397b"
+  },
+  "note": "This file describes the initial static baseline only. Current walking candidate: animation_paths.json"
+}

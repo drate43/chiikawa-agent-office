@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "action_id": "codex_idle",
+  "behavior": "idle",
+  "canon_status": "invented",
+  "character_id": "kani",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 6,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/codex_minipet_pack/kani/idle.png",
+  "sheet_sha256": "a2d4be2f5fe62a6d89375c731743c43acffe4e98a43832ccd7b5409bb99f0ee1",
+  "temporary_source": "Codex minipet candidate, same character: idle",
+  "display_scale": 0.916667
+}

@@ -1,0 +1,313 @@
+{
+  "character": "usagi",
+  "reference_head_width": 55,
+  "runtime_reference_scale": 1.1323529411764706,
+  "clips": [
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/context_studying/action.json",
+      "factor": 0.9322033898305084,
+      "source_head_width": 59,
+      "measured_frames": [
+        59
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/context_studying_action.png",
+      "source": "godot/assets/candidates/usagi_study_context_v1/studying_S_0.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/context_studying/exam.json",
+      "factor": 0.9322033898305084,
+      "source_head_width": 59,
+      "measured_frames": [
+        59
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/context_studying_exam.png",
+      "source": "godot/assets/candidates/usagi_study_context_v1/studying_S_0.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/context_studying/sticker.json",
+      "factor": 0.9322033898305084,
+      "source_head_width": 59,
+      "measured_frames": [
+        59
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/context_studying_sticker.png",
+      "source": "godot/assets/candidates/usagi_study_context_v1/studying_S_0.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/codex_surprised/action.json",
+      "factor": 0.9243697478991597,
+      "source_head_width": 59.5,
+      "measured_frames": [
+        52,
+        59,
+        60,
+        60,
+        60,
+        60,
+        59,
+        52
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/codex_surprised_action.png",
+      "source": "godot/assets/candidates/codex_minipet_pack/usagi/failed.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/codex_disappointed/action.json",
+      "factor": 0.9243697478991597,
+      "source_head_width": 59.5,
+      "measured_frames": [
+        52,
+        59,
+        60,
+        60,
+        60,
+        60,
+        59,
+        52
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/codex_disappointed_action.png",
+      "source": "godot/assets/candidates/codex_minipet_pack/usagi/failed.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/codex_idle/action.json",
+      "factor": 1.0,
+      "source_head_width": 55.0,
+      "measured_frames": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/codex_idle_action.png",
+      "source": "godot/assets/candidates/codex_minipet_pack/usagi/idle.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/grass_pull/action.json",
+      "factor": 0.8208955223880597,
+      "source_head_width": 67.0,
+      "measured_frames": [
+        70,
+        69,
+        65,
+        64
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/grass_pull_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/grass_pull/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/eating/action.json",
+      "factor": 0.7971014492753623,
+      "source_head_width": 69.0,
+      "measured_frames": [
+        69,
+        69,
+        69,
+        69,
+        69,
+        69
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/eating_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/eating/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/receive_reward/action.json",
+      "factor": 0.7971014492753623,
+      "source_head_width": 69.0,
+      "measured_frames": [
+        69,
+        69,
+        69,
+        69
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/receive_reward_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/receive_reward/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/celebrating/action.json",
+      "factor": 0.7638888888888888,
+      "source_head_width": 72,
+      "measured_frames": [
+        71,
+        72,
+        77,
+        72,
+        77,
+        72,
+        71
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/celebrating_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/celebrating/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/resting/action.json",
+      "factor": 0.8088235294117647,
+      "source_head_width": 68.0,
+      "measured_frames": [
+        67,
+        68,
+        68,
+        68,
+        68,
+        68
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/resting_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/resting/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/hunting/action.json",
+      "factor": 0.7913669064748201,
+      "source_head_width": 69.5,
+      "measured_frames": [
+        70,
+        69
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/hunting_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/hunting/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/idle/action.json",
+      "factor": 0.7746478873239436,
+      "source_head_width": 71,
+      "measured_frames": [
+        71
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/idle_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/idle/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/gathering/action.json",
+      "factor": 0.873015873015873,
+      "source_head_width": 63.0,
+      "measured_frames": [
+        63,
+        63
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/gathering_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/gathering/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/studying/action.json",
+      "factor": 0.7692307692307693,
+      "source_head_width": 71.5,
+      "measured_frames": [
+        69,
+        74
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/studying_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/studying/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/qualification_exam/action.json",
+      "factor": 0.7857142857142857,
+      "source_head_width": 70.0,
+      "measured_frames": [
+        73,
+        67
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/qualification_exam_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/qualification_exam/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/waiting/action.json",
+      "factor": 0.7857142857142857,
+      "source_head_width": 70.0,
+      "measured_frames": [
+        69,
+        74,
+        71,
+        69
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/waiting_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/waiting/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/surprised/action.json",
+      "factor": 0.7432432432432432,
+      "source_head_width": 74.0,
+      "measured_frames": [
+        72,
+        76
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/surprised_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/surprised/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/disappointed/action.json",
+      "factor": 0.7432432432432432,
+      "source_head_width": 74.0,
+      "measured_frames": [
+        71,
+        77
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/disappointed_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/disappointed/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/usagi_unique_01/action.json",
+      "factor": 0.8088235294117647,
+      "source_head_width": 68,
+      "measured_frames": [
+        67,
+        72,
+        68,
+        70,
+        68
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/usagi_unique_01_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/usagi_unique_01/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/usagi_unique_02/action.json",
+      "factor": 0.7971014492753623,
+      "source_head_width": 69,
+      "measured_frames": [
+        70,
+        69,
+        69
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/usagi_unique_02_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/usagi_unique_02/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/sticker_work/action.json",
+      "factor": 0.7692307692307693,
+      "source_head_width": 71.5,
+      "measured_frames": [
+        69,
+        74
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/sticker_work_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/sticker_work/../studying/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/grass_pull_hard/action.json",
+      "factor": 0.8208955223880597,
+      "source_head_width": 67.0,
+      "measured_frames": [
+        70,
+        69,
+        65,
+        64
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/grass_pull_hard_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/grass_pull_hard/../grass_pull/sheet.png"
+    },
+    {
+      "manifest": "godot/assets/candidates/usagi_action_clips/usagi_unique_03/action.json",
+      "factor": 0.7638888888888888,
+      "source_head_width": 72,
+      "measured_frames": [
+        71,
+        72,
+        77,
+        72,
+        77,
+        72,
+        71
+      ],
+      "output": "godot/assets/candidates/usagi_scale_consistency_v2/usagi_unique_03_action.png",
+      "source": "godot/assets/candidates/usagi_action_clips/usagi_unique_03/../celebrating/sheet.png"
+    }
+  ]
+}

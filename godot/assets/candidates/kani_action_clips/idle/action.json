@@ -1,0 +1,26 @@
+{
+  "action_id": "idle",
+  "behavior": "idle",
+  "canon_status": "inspired",
+  "character_id": "kani",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 1.379,
+  "frame_size": 128.0,
+  "frames_per_direction": 4.0,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "kani_v1_rice_ball/action.json",
+  "sheet_path": "../kani_v1_rice_ball/sheet.png",
+  "sheet_sha256": "4701848e16e81d347dcd2243eac059034c3d2ee9ef040876c424f30e9214d569",
+  "temporary_source": "Same-character temporary picture reused from kani_v1_rice_ball/action.json (agent-office-next v1 clip kani/rice-ball (helpers row 5))",
+  "version": 1,
+  "display_scale": 0.875
+}

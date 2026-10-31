@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "action_id": "codex_disappointed",
+  "behavior": "disappointed",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 8,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/codex_disappointed_action.png",
+  "sheet_sha256": "30ec2323764266b096825f112be49cb91fe6d63b6d13cd252344089e039e5bca",
+  "temporary_source": "Codex minipet candidate, same character: failed",
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 59.5,
+    "target_head_width": 55,
+    "uniform_scale": 0.9243697478991597,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "res://assets/candidates/codex_minipet_pack/usagi/failed.png",
+      "sheet_sha256": "b50da688809fdfada9c5334ca65d3af6782a9bb222c30c7849577e6bc7856444",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

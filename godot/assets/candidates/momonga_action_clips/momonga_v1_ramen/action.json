@@ -1,0 +1,44 @@
+{
+	"action_id": "momonga_v1_ramen",
+	"animation_id": "momonga_v1_ramen",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.622,
+	"frame_durations_ms": [
+		700.0,
+		300.0,
+		600.0,
+		600.0,
+		1000.0,
+		500.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 6,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "ef053b1b923c91d1efbd7069ab5f9704fc56614006afa40ef6b09d372ae1b71f",
+	"source_sheet_path": "public/assets/character-actions/ramen.png",
+	"source_sheet_sha256": "3234b9f294bce3aad378fd6a144538c41b3fcd99d981904ebf6bec524c01f0e0",
+	"temporary_source": "agent-office-next v1 clip momonga/ramen (ramen row 3)",
+	"v1_clip_id": "ramen",
+	"version": 1,
+	"display_scale": 1.01144068,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 59.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "ef053b1b923c91d1efbd7069ab5f9704fc56614006afa40ef6b09d372ae1b71f",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

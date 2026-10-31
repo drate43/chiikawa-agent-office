@@ -1,19 +1,31 @@
 {
-	"character_id": "usagi",
-	"clips": [
-		"grass_pull/action.json",
-		"eating/action.json",
-		"receive_reward/action.json",
-		"celebrating/action.json",
-		"resting/action.json",
-		"hunting/action.json",
-		"idle/action.json",
-		"gathering/action.json",
-		"studying/action.json",
-		"qualification_exam/action.json",
-		"waiting/action.json",
-		"surprised/action.json",
-		"disappointed/action.json"
-	],
-	"version": 1
+  "character_id": "usagi",
+  "clips": [
+    "context_studying/action.json",
+    "context_studying/exam.json",
+    "context_studying/sticker.json",
+    "context_sleeping/action.json",
+    "codex_surprised/action.json",
+    "codex_disappointed/action.json",
+    "codex_idle/action.json",
+    "grass_pull/action.json",
+    "eating/action.json",
+    "receive_reward/action.json",
+    "celebrating/action.json",
+    "resting/action.json",
+    "hunting/action.json",
+    "idle/action.json",
+    "gathering/action.json",
+    "studying/action.json",
+    "qualification_exam/action.json",
+    "waiting/action.json",
+    "surprised/action.json",
+    "disappointed/action.json",
+    "usagi_unique_01/action.json",
+    "usagi_unique_02/action.json",
+    "sticker_work/action.json",
+    "grass_pull_hard/action.json",
+    "usagi_unique_03/action.json"
+  ],
+  "version": 1.0
 }

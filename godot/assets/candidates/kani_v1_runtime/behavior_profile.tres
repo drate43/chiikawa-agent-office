@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterBehaviorProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_behavior_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+character_id = "kani"
+display_name = "카니"
+personality = "cautious"
+canon_status = "invented"

@@ -1,0 +1,216 @@
+{
+  "character_id": "chiikawa",
+  "action_id": "ambient_chiikawa_sing",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "source_path": "art/characters/chiikawa/ambient_sing_20261029/raw/sing_2x2_source.png",
+  "source_sha256": "a5a4824499a6e564f3dc86e47552b86bd9fcc492aa45e05c037c14fd623c6d02",
+  "source_grid": [
+    2,
+    2
+  ],
+  "source_cell_size": 627,
+  "sheet_path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+  "sheet_sha256": "0f4b857be2a4978a403dde90b1d8798f72b87fe44a54b9bd95cf80cb5a10e3f3",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 3.0,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.17861975642760494,
+  "face_roi": [
+    80,
+    170,
+    560,
+    370
+  ],
+  "target_runtime_face_color_run_px": 66.00000000000003,
+  "reference": {
+    "path": "art/runtime_references/20261029/chiikawa-idle-S.png",
+    "sha256": "1b1773993b58379c2c91f7a4b8e5cfb842dc565d8794c15f38ab960b664ff6df",
+    "display_scale": 0.785714285714286,
+    "face_roi": [
+      0,
+      45,
+      160,
+      100
+    ],
+    "face_color_run_px": 84,
+    "runtime_face_color_run_px": 66.00000000000003
+  },
+  "alpha_cleanup": "Keep alpha>16 main connected component; no painted pixels or RGB edits",
+  "frame_scale_policy": "One uniform scalar per clip; independent crop/pivot translation only",
+  "gui_review": "pending_root",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "45cb534a6785c63a645677a3d4e928a59315dc5dd75cc58eecd142890c6f16e2",
+      "source_cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "source_alpha_crop": [
+        136,
+        102,
+        540,
+        572
+      ],
+      "source_face_color_run_px": 369,
+      "source_anchor_x": 338.5,
+      "normalized_bbox": [
+        44,
+        47,
+        116,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        44,
+        47,
+        116,
+        131
+      ],
+      "resized_size": [
+        72,
+        84
+      ],
+      "paste_xy": [
+        44,
+        47
+      ],
+      "uniform_scale": 0.17861975642760494
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "cc1a6ddb666c056720b5ab6367244fbd16ff43a174e0036c9d79fe756cb433f0",
+      "source_cell": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "source_alpha_crop": [
+        81,
+        101,
+        487,
+        572
+      ],
+      "source_face_color_run_px": 370,
+      "source_anchor_x": 285.0,
+      "normalized_bbox": [
+        44,
+        47,
+        117,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        44,
+        47,
+        117,
+        131
+      ],
+      "resized_size": [
+        73,
+        84
+      ],
+      "paste_xy": [
+        44,
+        47
+      ],
+      "uniform_scale": 0.17861975642760494
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "ab8b3ce99a5fe74966ed437aac25a3ad43fbb87ac58cd48ad6d796ff3cba3e9b",
+      "source_cell": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "source_alpha_crop": [
+        135,
+        53,
+        540,
+        521
+      ],
+      "source_face_color_run_px": 384,
+      "source_anchor_x": 337.0,
+      "normalized_bbox": [
+        44,
+        47,
+        116,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        44,
+        47,
+        116,
+        131
+      ],
+      "resized_size": [
+        72,
+        84
+      ],
+      "paste_xy": [
+        44,
+        47
+      ],
+      "uniform_scale": 0.17861975642760494
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "9348edb601ffd22fc9e4669f27a231a16a6bfcbcef0c66cf1507f780837c5795",
+      "source_cell": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "source_alpha_crop": [
+        82,
+        52,
+        487,
+        520
+      ],
+      "source_face_color_run_px": 369,
+      "source_anchor_x": 285.5,
+      "normalized_bbox": [
+        44,
+        47,
+        116,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        44,
+        47,
+        116,
+        131
+      ],
+      "resized_size": [
+        72,
+        84
+      ],
+      "paste_xy": [
+        44,
+        47
+      ],
+      "uniform_scale": 0.17861975642760494
+    }
+  ],
+  "derivatives": {
+    "contact.png": "732f6deb72a739b7bb20d96aa60ef2ff85cb6d64e156005b4b3a748ba1857c49",
+    "loop.gif": "b6ccc97e8731d89aaa3d73a2a96745d42869df639332fa1af069c6c770cdd9f0"
+  }
+}

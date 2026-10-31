@@ -1,0 +1,41 @@
+{
+  "character_id": "labor_armor",
+  "canon_status": "inspired",
+  "distribution_allowed": false,
+  "frame_size": [
+    128,
+    128
+  ],
+  "body_height": 118,
+  "feet_y": 126,
+  "poses": {
+    "idle": {
+      "file": "idle.png",
+      "sha256": "d06ee32002dd4be27cf28da95b8a39306b362961a9ed2203f980a9e81efceca9",
+      "source": "references/local/armor/labor_armor_official_front.png",
+      "source_sha256": "2c7120e2e8fa272bb4093cd7161c9a9605d34da1f330e277e52678e61989087a"
+    },
+    "paper": {
+      "file": "paper.png",
+      "sha256": "7b1920c97d903679aa5ea18d186a541842f359abdba4cb5d23287068f7c24496",
+      "source": "art/characters/labor_armor/paper_gpt_v1/source.png",
+      "source_sha256": "ed15c44daebd88651f6681793a30254dc467615d95a9c3e49574689b24be05e9"
+    },
+    "point": {
+      "file": "point.png",
+      "sha256": "926b37067e5be19e4d760c262188989ac475f9ae2b3f91deb20834fff0e66f59",
+      "source": "art/characters/labor_armor/point_gpt_v1/source.png",
+      "source_sha256": "8bfa387dd48afd91fabd78bc2bb25c8fa3e3acbd6d98a149f23ebbcc82b22d94"
+    },
+    "reward": {
+      "file": "reward.png",
+      "sha256": "63a73c81e7d6beb87286414947ebbbed1eb3b70314939c67f06e505cafc7da09",
+      "source": "art/characters/labor_armor/reward_gpt_v1/source.png",
+      "source_sha256": "7b9132d769a50ffcf0f426ae20fd75422f4d7f71f446881ebe0e53aef93863e4"
+    }
+  },
+  "reference": "references/local/armor/labor_armor_official_front.png",
+  "reference_sha256": "2c7120e2e8fa272bb4093cd7161c9a9605d34da1f330e277e52678e61989087a",
+  "generator": "built-in image_gen",
+  "alpha_cleanup": "alpha below64 removed; source preserved"
+}

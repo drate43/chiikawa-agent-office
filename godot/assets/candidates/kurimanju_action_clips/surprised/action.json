@@ -1,0 +1,33 @@
+{
+	"action_id": "surprised",
+	"behavior": "surprised",
+	"canon_status": "inspired",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 3.0,
+	"frame_size": 128.0,
+	"frames_per_direction": 6.0,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"reused_from_manifest": "kurimanju_v1_signature_reaction/action.json",
+	"sheet_path": "../kurimanju_v1_signature_reaction/sheet.png",
+	"sheet_sha256": "a798dc35016edf7016c9c9e29e48824aea78409cb70cf8d90d0e11adce80d690",
+	"temporary_source": "Same-character temporary picture reused from kurimanju_v1_signature_reaction/action.json (agent-office-next v1 clip kuri/signature-reaction (personality-neighbors row 0))",
+	"version": 1,
+	"display_scale": 0.95225352,
+	"scale_normalization": {
+		"reference": "kurimanju_startup_idle_S",
+		"source_head_width": 71.0,
+		"target_head_width": 67.61,
+		"source_sheet_sha256": "a798dc35016edf7016c9c9e29e48824aea78409cb70cf8d90d0e11adce80d690",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

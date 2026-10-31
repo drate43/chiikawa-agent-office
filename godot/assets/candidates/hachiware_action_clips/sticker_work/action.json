@@ -1,0 +1,32 @@
+{
+  "action_id": "sticker_work",
+  "behavior": "sticker_work",
+  "canon_status": "invented",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 1.325,
+  "frame_size": 128.0,
+  "frames_per_direction": 4.0,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "studying/action.json",
+  "sheet_path": "../studying/sheet.png",
+  "sheet_sha256": "d7875c9398b6fd15e605090edf0d8bb91ebc1916a9790e3a1a67f9ca45bcd870",
+  "temporary_source": "Same-character temporary picture reused from studying/action.json (agent-office-next v1 clip hachi/study (friends row 4))",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 76.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "d7875c9398b6fd15e605090edf0d8bb91ebc1916a9790e3a1a67f9ca45bcd870"
+  },
+  "display_scale": 1.013158
+}

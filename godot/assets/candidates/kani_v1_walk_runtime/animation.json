@@ -1,0 +1,44 @@
+{
+	"animation_id": "walk",
+	"character_id": "kani",
+	"directions": [
+		"N",
+		"NE",
+		"E",
+		"SE",
+		"S",
+		"SW",
+		"W",
+		"NW"
+	],
+	"distribution_allowed": false,
+	"estimated_directions": [
+		"NE",
+		"SE",
+		"SW",
+		"NW"
+	],
+	"estimated_from": {
+		"NE": "E",
+		"NW": "W",
+		"SE": "E",
+		"SW": "W"
+	},
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8.0,
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"layout": "direction_rows_frame_columns",
+	"manual_approved": false,
+	"note": "V1 has four cardinal views. Diagonal animation rows copy the v1 side frames. Temporary local runtime candidate only.",
+	"sheet_path": "res://assets/candidates/kani_v1_walk_runtime/walk.png",
+	"sheet_sha256": "cec7c19818831500e7f4f5a1c22bdc2c12bb71f898a822d3983f2a71a6f85572",
+	"source_candidate": "res://assets/candidates/kani_v1_walk_candidate/walk_4dir.png",
+	"source_candidate_sha256": "cc24462647fedcfedb5a2c78720432a651c43a03487385b1f1d512009bb9c755",
+	"source_sheet_path": "public/assets/shisa/kani/walk.webp",
+	"source_sheet_sha256": "b794c09878c983e7e1c61f64f493d3cb00784b763901c66d9f98f80cb8698d0d",
+	"version": 1
+}

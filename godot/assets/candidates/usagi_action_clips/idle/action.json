@@ -1,27 +1,43 @@
 {
-	"action_id": "idle",
-	"behavior": "idle",
-	"canon_status": "inspired",
-	"character_id": "usagi",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 3.125,
-	"frame_durations_ms": [
-		320.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 1,
-	"loop_policy": "loop",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "fb4b2d70ae24cb896a3da934950c8d1c31d817a507d7a23490645bebc0f9ab16",
-	"temporary_source": "agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2)",
-	"version": 1
+  "action_id": "idle",
+  "behavior": "idle",
+  "canon_status": "inspired",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 3.125,
+  "frame_durations_ms": [
+    320.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 1,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/idle_action.png",
+  "sheet_sha256": "7c3ccb47cecb08764722b7f45e476a96bc36a7df47bc89b8a04ac085ad3556fa",
+  "temporary_source": "agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2)",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 71,
+    "target_head_width": 55,
+    "uniform_scale": 0.7746478873239436,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "sheet.png",
+      "sheet_sha256": "fb4b2d70ae24cb896a3da934950c8d1c31d817a507d7a23490645bebc0f9ab16",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
 }

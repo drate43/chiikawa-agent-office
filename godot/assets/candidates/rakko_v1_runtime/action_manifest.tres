@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="CharacterActionManifest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_action_manifest.gd" id="1_manifest"]
+
+[resource]
+script = ExtResource("1_manifest")
+character_id = "rakko"

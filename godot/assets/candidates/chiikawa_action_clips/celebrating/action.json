@@ -1,31 +1,38 @@
 {
-	"action_id": "celebrating",
-	"behavior": "celebrating",
-	"canon_status": "inspired",
-	"character_id": "chiikawa",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 3.049,
-	"frame_durations_ms": [
-		450.0,
-		280.0,
-		260.0,
-		450.0,
-		200.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 5,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": false,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "d08295ebd91f0f85a6ff5bb4ab7d66b292e557adcf7449207ea89f587cc50962",
-	"temporary_source": "agent-office-next v1 clip chiikawa/signature-reaction (personality-friends row 0)",
-	"version": 1
+  "action_id": "celebrating",
+  "behavior": "celebrating",
+  "canon_status": "inspired",
+  "character_id": "chiikawa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 3.049,
+  "frame_durations_ms": [
+    450.0,
+    280.0,
+    260.0,
+    450.0,
+    200.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 5,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "d08295ebd91f0f85a6ff5bb4ab7d66b292e557adcf7449207ea89f587cc50962",
+  "temporary_source": "agent-office-next v1 clip chiikawa/signature-reaction (personality-friends row 0)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 99,
+    "target_runtime_head_width_px": 74,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "d08295ebd91f0f85a6ff5bb4ab7d66b292e557adcf7449207ea89f587cc50962"
+  },
+  "display_scale": 0.747475
 }

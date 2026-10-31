@@ -1,0 +1,896 @@
+{
+	"candidate_cell": [
+		128,
+		128
+	],
+	"candidate_foot_pivot": [
+		64,
+		114
+	],
+	"canon_status": "invented",
+	"characters": {
+		"anoko": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "anoko/failed.png",
+					"frames": 8,
+					"sha256": "6dfaf518739ba1f8584e187a4080e81ed70591094db1d96def5733316b1a5f3f",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "anoko/idle.png",
+					"frames": 6,
+					"sha256": "fd22f3836676d407bdbba5f333bdc072216e950213a238811ced953bc2ba78a8",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "anoko/jumping.png",
+					"frames": 5,
+					"sha256": "325fbe1ee9da8121e6d233b52c63235a87c7c0c29084b58be12156722144fd42",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "anoko/look_first_half.png",
+					"frames": 8,
+					"sha256": "552eaa50e6e8ae2bae6d4463896b450baa77014ff6f4651d7f2b6db7f75c7db6",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "anoko/look_second_half.png",
+					"frames": 8,
+					"sha256": "b719dd3dbbb47d0bc026b954f2f405ec05346d1c3bd5711561e31cafe4d3eac8",
+					"source_row": 10
+				},
+				"review": {
+					"file": "anoko/review.png",
+					"frames": 6,
+					"sha256": "6822bc128637276e1698f585d1655231a1474fb6674d7b358e2ae69faa6b4e24",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "anoko/running_left.png",
+					"frames": 8,
+					"sha256": "0ada9d478550a3a197b8a78a9447b7e794a34673598e2fd1344fef97b4899eb0",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "anoko/running_right.png",
+					"frames": 8,
+					"sha256": "7ab38721f5f4849d1fc16a19b47defd09d597eb51af3c23bf4d654e6f29fee5b",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "anoko/waiting.png",
+					"frames": 6,
+					"sha256": "359c83a9cb9b723e213dd2c371a0380977fc612d74ba9172346c649534dd0fca",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "anoko/waving.png",
+					"frames": 4,
+					"sha256": "48ac0725a570ee6d10b041c030e5b5e43686bab01b7ca8efc34ef6dbb2d6c4dc",
+					"source_row": 3
+				},
+				"working": {
+					"file": "anoko/working.png",
+					"frames": 6,
+					"sha256": "fa46f6582422551f5efb652f6171c429570df16cf1950e37c35ef33e82a5d206",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": false,
+			"source_character_id": "anoko",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/anoko",
+			"source_pet": "anoko/source_pet.json",
+			"source_pet_sha256": "ee3876f24b64864b467ad2475279a0bc496c44277c94e2cd9a4c4a8cae2dc4d1",
+			"source_spritesheet": "anoko/source_spritesheet.png",
+			"source_spritesheet_sha256": "5ded74805471741603853b14063d93b4c605ed2157a313675e4e6363f51e4f87",
+			"visual_scale": 1.21167883211679
+		},
+		"chiikawa": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "chiikawa/failed.png",
+					"frames": 8,
+					"sha256": "4df7ecdc3840c35914a8d58f7fab97daddc9c55b140fb51b0ba7d08c7fcf7901",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "chiikawa/idle.png",
+					"frames": 6,
+					"sha256": "a742b1f4e453d8144cd34080538ab682cf24d18351aab3092b61bad7c6043baa",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "chiikawa/jumping.png",
+					"frames": 5,
+					"sha256": "8560821fc4f68931b5afcc6552b467a065ac12235cfc72a35f9bdaaefb994dbc",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "chiikawa/look_first_half.png",
+					"frames": 8,
+					"sha256": "a800b565691292aab8c398ddaec395a2352263bff1adc50cfc34d80336a946e4",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "chiikawa/look_second_half.png",
+					"frames": 8,
+					"sha256": "3735f8633502e25798431440a80e1e9388e8c5dfc3b8497398f973a7de35ba1d",
+					"source_row": 10
+				},
+				"review": {
+					"file": "chiikawa/review.png",
+					"frames": 6,
+					"sha256": "bc524ae1f29c1ebf44a93ad1c585a5af8005759ac068d0f1f15d0bdda162aec7",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "chiikawa/running_left.png",
+					"frames": 8,
+					"sha256": "45c381d55dade1fe2c4891886a2d2bb3330065167880d2cbb02265c442f0f734",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "chiikawa/running_right.png",
+					"frames": 8,
+					"sha256": "8d5fbe1d5d4c306f8dfcef7e06e56928d4df80ab1a6c807d2b0e73f4fa916324",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "chiikawa/waiting.png",
+					"frames": 6,
+					"sha256": "b38ce6edc5865d21e4a488afc1ab484a73c380a896ebc2c456ece3d391b87430",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "chiikawa/waving.png",
+					"frames": 4,
+					"sha256": "6cfba0d3efb913d051c641cb45d8fd625639bc7a98b2893d7369f8932ffd61cd",
+					"source_row": 3
+				},
+				"working": {
+					"file": "chiikawa/working.png",
+					"frames": 6,
+					"sha256": "57536e6559d7f02ddbb27dec5368027f11c987af22bc738c446f46acf43dd620",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "chiikawa",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/chiikawa",
+			"source_pet": "chiikawa/source_pet.json",
+			"source_pet_sha256": "f57c335b66dd21d78b8f25810eef15690ca54ed6deeb91a62215ceca926a55c0",
+			"source_spritesheet": "chiikawa/source_spritesheet.png",
+			"source_spritesheet_sha256": "811dc97aaef56ed7bb8685800ca2194aed85ea80ae001208e428d1b3e4d3f870",
+			"visual_scale": 1.0
+		},
+		"dekatsuyo": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "dekatsuyo/failed.png",
+					"frames": 8,
+					"sha256": "d03292e43681d0ad8968c9048e86eafb8e0ce2cc9c8ea49ea01494aa56ba9545",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "dekatsuyo/idle.png",
+					"frames": 6,
+					"sha256": "fb74015810139baefb2c939bd7f01c13cee0a59cc5739e0dd96db8c7a097ce67",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "dekatsuyo/jumping.png",
+					"frames": 5,
+					"sha256": "e02251e3789fb68c0e87a25e91c3100fa9185925a862d23a991a0c87c5b97702",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "dekatsuyo/look_first_half.png",
+					"frames": 8,
+					"sha256": "026516e3ed1d8d3715bf3b8cbc6b54e7be2d2e3235cc08e90e1b27e2783fbab0",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "dekatsuyo/look_second_half.png",
+					"frames": 8,
+					"sha256": "d0384490a147de483d1c9125a6a81168df28d9ac5675e4651ae7c2be42ce2350",
+					"source_row": 10
+				},
+				"review": {
+					"file": "dekatsuyo/review.png",
+					"frames": 6,
+					"sha256": "fb7a81a82a1e67ce818768b0f02f8a47983268230f56fd76a01c684cf162537e",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "dekatsuyo/running_left.png",
+					"frames": 8,
+					"sha256": "8950778f3d2ab1c1dff9555665489cea683fedbef70e32bb3611ba179f19212a",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "dekatsuyo/running_right.png",
+					"frames": 8,
+					"sha256": "f3b76523a0b2a75a774949ffeef48a4689e396f3f9bcedc7fffdbfd4cecb5ba4",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "dekatsuyo/waiting.png",
+					"frames": 6,
+					"sha256": "b05d4605f2a1bf777264a268747d618e401b4e7d4f92f95a718ffe72226fd6e2",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "dekatsuyo/waving.png",
+					"frames": 4,
+					"sha256": "aa87aeb68a4fddc56175dde2543b12fb80761ee9670b3751a4e671889be051fb",
+					"source_row": 3
+				},
+				"working": {
+					"file": "dekatsuyo/working.png",
+					"frames": 6,
+					"sha256": "37df99e04070613db9b40bfec43b6f6df18bd2e89c57dceeb1c997ef17a4d7a9",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": false,
+			"source_character_id": "dekatsuyo",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/dekatsuyo",
+			"source_pet": "dekatsuyo/source_pet.json",
+			"source_pet_sha256": "b72f8195e4b86cd0663d602c2eccce7ffaba78418190547c0df7787570affff9",
+			"source_spritesheet": "dekatsuyo/source_spritesheet.png",
+			"source_spritesheet_sha256": "04e5d988880cebc2dd29e71e8e756c52bef64cc5c807a9cfc7dfd9c4ecaca597",
+			"visual_scale": 1.48214285714286
+		},
+		"hachiware": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "hachiware/failed.png",
+					"frames": 8,
+					"sha256": "87e2dd9f8383b2fe03e9562dd46d215bbf83be2712513e2864f6fd64e0f02261",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "hachiware/idle.png",
+					"frames": 6,
+					"sha256": "e65c4b86b14584d9b9329563ec52b2546ca234ad85e64956d9d756ed21b0a85d",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "hachiware/jumping.png",
+					"frames": 5,
+					"sha256": "73e8e422563cc61e709237bfcb29a0b0fb4a9de7c5df4ab51e4724167fe363f1",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "hachiware/look_first_half.png",
+					"frames": 8,
+					"sha256": "700a7e24ff80d4a98dc74a15c11dcc9dfaf29ae4a0ab28e11d3fba8b8a34268e",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "hachiware/look_second_half.png",
+					"frames": 8,
+					"sha256": "4123b535dad9042f629d83dd25edb3fcbe072d36a80ec8270f3f98d644012d36",
+					"source_row": 10
+				},
+				"review": {
+					"file": "hachiware/review.png",
+					"frames": 6,
+					"sha256": "3c1a5673d63db81a20d5e6a970b85a66c476443979fe1108d36d1ed559ca6a5c",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "hachiware/running_left.png",
+					"frames": 8,
+					"sha256": "821bd21b1e4319ec429219a80c5237b81f03c55b9b0c6b779ad4dccf213c32b9",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "hachiware/running_right.png",
+					"frames": 8,
+					"sha256": "a451f4dae0f4933bbd8e2fc375e1c29365ab87e9f8945b67277ad1e320bffcf6",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "hachiware/waiting.png",
+					"frames": 6,
+					"sha256": "8f55d15cbd29eea1d5dcbfda4cdd3785d53c742bd1bffa4452a261f0a621a263",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "hachiware/waving.png",
+					"frames": 4,
+					"sha256": "9dcef638fe12710d8814afafd1787f31391748d000307e42f0b61f7339d479a1",
+					"source_row": 3
+				},
+				"working": {
+					"file": "hachiware/working.png",
+					"frames": 6,
+					"sha256": "cb82d839206356a65fa733f3d626157e04da4deb13434d25fdfb2665d4fd489c",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "hachiware",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/hachiware",
+			"source_pet": "hachiware/source_pet.json",
+			"source_pet_sha256": "a71718eb2921300c93c9c4837e555c08e161b013a520889476046cae9132438d",
+			"source_spritesheet": "hachiware/source_spritesheet.png",
+			"source_spritesheet_sha256": "6c44e400306ff9844a126ed1ddc9ceec4e188e9d5ab7971453646d2b945adbac",
+			"visual_scale": 1.05063291139241
+		},
+		"kani": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "kani/failed.png",
+					"frames": 8,
+					"sha256": "86f3ccd7417453deb4cf0a4c48168b236d0ea6b907574c39469386224d990fd2",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "kani/idle.png",
+					"frames": 6,
+					"sha256": "a2d4be2f5fe62a6d89375c731743c43acffe4e98a43832ccd7b5409bb99f0ee1",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "kani/jumping.png",
+					"frames": 5,
+					"sha256": "ef38638d8eb623fda2bc483f57298639cc784a17087daf52cdf443abfa99b0d1",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "kani/look_first_half.png",
+					"frames": 8,
+					"sha256": "fb8ac507b866cbd87b63b0db20c1420f64b836148e7a50d82740bfce9ada6522",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "kani/look_second_half.png",
+					"frames": 8,
+					"sha256": "7f3840c8217022c4506d9407bd8fdd61e3d4c8ffbac09080716e64cc8aaa6082",
+					"source_row": 10
+				},
+				"review": {
+					"file": "kani/review.png",
+					"frames": 6,
+					"sha256": "514457e78db9e6cda52823002510fea7610ff830908d3066423bbefa878f2ee9",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "kani/running_left.png",
+					"frames": 8,
+					"sha256": "a09f0b709a0ba93fe76ec543bfb145b0a8b842dbb7cd0d5a520c9bb50b6fa8a4",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "kani/running_right.png",
+					"frames": 8,
+					"sha256": "d2018acb0d5449142e7c0891b9ad558d9eb3fd856146fe3cb157ddd236038b7d",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "kani/waiting.png",
+					"frames": 6,
+					"sha256": "d24d5228f35e27e1d77836a5da7d446422d8d92d40a1f475e64d2b4b40db387f",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "kani/waving.png",
+					"frames": 4,
+					"sha256": "551ac9fb9a6f72443c849da006004864a920a1e31c88f4f693007a966ab75ac2",
+					"source_row": 3
+				},
+				"working": {
+					"file": "kani/working.png",
+					"frames": 6,
+					"sha256": "ba58c77f404879a9539b644f28014899c37fdacf325c7188b586a54a484e8c7f",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "furuhonya",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/furuhonya",
+			"source_pet": "kani/source_pet.json",
+			"source_pet_sha256": "dcb852ca8127bca80ee2769b867539804d4e2f36e0960446f4801a6b6b2ac2e7",
+			"source_spritesheet": "kani/source_spritesheet.png",
+			"source_spritesheet_sha256": "f02da30e8c43cd1d926339cbcd42d8f03f8471ece642f6c6cc6de83b722a5451",
+			"visual_scale": 0.864583333333333
+		},
+		"kurimanju": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "kurimanju/failed.png",
+					"frames": 8,
+					"sha256": "aa9c36ada8f7cee92426d967c9c09af606d27925afb944643a3fbd6f23b40385",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "kurimanju/idle.png",
+					"frames": 6,
+					"sha256": "576b5b86e7b961ad5e442456a12aab0cb87c2cd6a32e07ecf2fc3bbde3416428",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "kurimanju/jumping.png",
+					"frames": 5,
+					"sha256": "4069aa81799618380fb755eaf77180cffd99441c5e0ce829020c8b2245a22abd",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "kurimanju/look_first_half.png",
+					"frames": 8,
+					"sha256": "e237d9d81569201cd4ab8a8747bbe34d8c84f0266fe28a8bae86c0271ed3ac51",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "kurimanju/look_second_half.png",
+					"frames": 8,
+					"sha256": "59323719e70b7d660c7c6e6db62b1c2cdffaf0b87987848e236613b246d2a4d8",
+					"source_row": 10
+				},
+				"review": {
+					"file": "kurimanju/review.png",
+					"frames": 6,
+					"sha256": "f078fe5214e34febb07681f9f85d60ee4040380256d254a27a3bc40a2cfda6df",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "kurimanju/running_left.png",
+					"frames": 8,
+					"sha256": "5fe8edbf0008a7620286ed43a3b39fbff2463c6f522fbde70ea21922349cc901",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "kurimanju/running_right.png",
+					"frames": 8,
+					"sha256": "80e1f2d942e05d979a8bb1e79e6a86954565556ce2e378e60be8ba695b019d7a",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "kurimanju/waiting.png",
+					"frames": 6,
+					"sha256": "1d1535c95522e74f45f88e75023c3e54dae9a417b4e5273642fc92b7ca535b56",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "kurimanju/waving.png",
+					"frames": 4,
+					"sha256": "d7c931f0b3ed30cccde3013d5cd5816dd863e25a146aa646c839d9f78335740f",
+					"source_row": 3
+				},
+				"working": {
+					"file": "kurimanju/working.png",
+					"frames": 6,
+					"sha256": "4d400b70c7101aa054c4b52baadeb96d4e165e0367525874f160315aef2d8dcf",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "kurimanju",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/kurimanju",
+			"source_pet": "kurimanju/source_pet.json",
+			"source_pet_sha256": "64ba009d1448b21981129b3f5c956cbe884f8f088fd2929374d5d661db37f0ec",
+			"source_spritesheet": "kurimanju/source_spritesheet.png",
+			"source_spritesheet_sha256": "0fefa6bb33bdd494dda218d5ef93533892ba0c72de7acdfba772d0a4250b5953",
+			"visual_scale": 0.855670103092783
+		},
+		"momonga": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "momonga/failed.png",
+					"frames": 8,
+					"sha256": "f9df8fce3d6a941657284810d878e0e9f646085b0f6452f0aba14be9ce694020",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "momonga/idle.png",
+					"frames": 6,
+					"sha256": "88c091877b93c6c2f90127760ecd3aab5ef0b65b9059f61249fbf1ef0c645a81",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "momonga/jumping.png",
+					"frames": 5,
+					"sha256": "4459928806810e395309b1e197fe1ce9692fceaddd78230f7e254ff202a9edc8",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "momonga/look_first_half.png",
+					"frames": 8,
+					"sha256": "7d6c53ec70582340c8579338ed8a20f1578fe94533d6451daf60ad21561dd02f",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "momonga/look_second_half.png",
+					"frames": 8,
+					"sha256": "90eb64f07884190d64dd5526fcb978f0bd905ee0436ae58c77f51fb74b4d4aa3",
+					"source_row": 10
+				},
+				"review": {
+					"file": "momonga/review.png",
+					"frames": 6,
+					"sha256": "8da612dec33c645c1f8fdf634fa80fee500626cbb627d9ab5f3d8a06e1c1e3da",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "momonga/running_left.png",
+					"frames": 8,
+					"sha256": "9cf2c758d0dc5aa09e8b660a170f612c147c5cddd0cb3beabd5a64a42f5123a5",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "momonga/running_right.png",
+					"frames": 8,
+					"sha256": "da7153e00fa368a6c94480152ce5e34b35e1f2cd8596bcf35eb4c727afe7db90",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "momonga/waiting.png",
+					"frames": 6,
+					"sha256": "d13c3018b76303fbd1635b31e64b19d6777cf14f4da6ad3204223f3e1183ca21",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "momonga/waving.png",
+					"frames": 4,
+					"sha256": "17eeca4678d6906102b1627697dc6fb84a995ec17be25e79e67a962df1db6509",
+					"source_row": 3
+				},
+				"working": {
+					"file": "momonga/working.png",
+					"frames": 6,
+					"sha256": "92ac6bcf8fc940b863d7958c3d9a59d6b8a0ca4f1febced311dd0375e3ce5a95",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "momonga",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/momonga",
+			"source_pet": "momonga/source_pet.json",
+			"source_pet_sha256": "5aa3027e4ea2d80ca115a5e6d5006b7ed6dfd9527d3f82d2a3015db4c9597965",
+			"source_spritesheet": "momonga/source_spritesheet.png",
+			"source_spritesheet_sha256": "bd5a3616354bbbb54bdb891aa125d5fd773eb6ffe3c683a3f698d1113449a5f6",
+			"visual_scale": 1.12162162162162
+		},
+		"rakko": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "rakko/failed.png",
+					"frames": 8,
+					"sha256": "ca6700b7306b2d3cdc027d2ffd68beaf93b7032ab3a1bcc038f0a432d40e49e5",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "rakko/idle.png",
+					"frames": 6,
+					"sha256": "bd1de974fc6ece59d83f1e5451b1c3322e5b994717736442d123717086124622",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "rakko/jumping.png",
+					"frames": 5,
+					"sha256": "9697706b97f32b35b2724b167c4eb2922a7b69f4d3628887e7e1c31062e7b10b",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "rakko/look_first_half.png",
+					"frames": 8,
+					"sha256": "c21fa2d9705265d1e4c23812ecbf6d4e9e250323e5aad8c9607d8159c2bc84de",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "rakko/look_second_half.png",
+					"frames": 8,
+					"sha256": "2abd609347a5cac9c63dcf61ef4187abdecae89f631e80d8404585007bb9b73b",
+					"source_row": 10
+				},
+				"review": {
+					"file": "rakko/review.png",
+					"frames": 6,
+					"sha256": "dee515e5370ff7c684162f899729e2f57bceee28044e606aa1bf974b32472e93",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "rakko/running_left.png",
+					"frames": 8,
+					"sha256": "53532e539cd751b446810eab1fd878b16430ba50bc26629f4ebe8dae712f5c94",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "rakko/running_right.png",
+					"frames": 8,
+					"sha256": "f8d8f6957314bc0f614ce042a4f3ff84f0eacfe870a448dd166bb205b9b5ce37",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "rakko/waiting.png",
+					"frames": 6,
+					"sha256": "d65d25b9f01647ac27f7e146000dc4be9fc782e2aaada44b126ae8928a6bb1ac",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "rakko/waving.png",
+					"frames": 4,
+					"sha256": "4dad07e59e516df30afcc2ae7c8b972af8ea162ab1e814e0fc185a5380c357b0",
+					"source_row": 3
+				},
+				"working": {
+					"file": "rakko/working.png",
+					"frames": 6,
+					"sha256": "fee735a0aaa2c1eb116d6886608a921fc591b0304e3254315f96c514d53e7552",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "rakko",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/rakko",
+			"source_pet": "rakko/source_pet.json",
+			"source_pet_sha256": "e3b9510059e9468e1d6df25d20fb6d299aadadc48ab3fbe500075b98b62949a8",
+			"source_spritesheet": "rakko/source_spritesheet.png",
+			"source_spritesheet_sha256": "3c1141a5086709254438df8ee73f0045f3dcf5a6ec6f11c08fe54a676183f4db",
+			"visual_scale": 0.846938775510204
+		},
+		"shisa": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "shisa/failed.png",
+					"frames": 8,
+					"sha256": "914eea50f2d6b749b4d61a279980ec38c25da6fab7456e1883cf9874ab2e7e6b",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "shisa/idle.png",
+					"frames": 6,
+					"sha256": "5fc372567d3b528b08e709744cdac14ad9454416d7e4c5b0ba879ed311511be7",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "shisa/jumping.png",
+					"frames": 5,
+					"sha256": "d83b050d8979784e0bae3aeeb789a22f530b0975620ba992d5486eab3aef8ff1",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "shisa/look_first_half.png",
+					"frames": 8,
+					"sha256": "12c3a11caff3e977dc95ff43cc5b7ed46e313a4fd9afb2d352149d8e5e3c4d86",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "shisa/look_second_half.png",
+					"frames": 8,
+					"sha256": "f752691c3a812a64fb26f422cc9a38126193cd0c73f3d6b6d7d0e71c6d4d018a",
+					"source_row": 10
+				},
+				"review": {
+					"file": "shisa/review.png",
+					"frames": 6,
+					"sha256": "e98dea2f8ed4cf13a2cedc0c0e8d624707e6632e0b913405e736f206379cbc3e",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "shisa/running_left.png",
+					"frames": 8,
+					"sha256": "2a4f1455189b4c0364ffc3f63cb6a048c4bdd4f7a2964bca90d6782fe8f4c367",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "shisa/running_right.png",
+					"frames": 8,
+					"sha256": "b8789e380596d3e6d098a80e7e2961855aeee53a5d8255682a3cea7335dd9862",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "shisa/waiting.png",
+					"frames": 6,
+					"sha256": "4816083eac4d1d317f5c158d530d0850162c88458a247455e4a890baaffd6f26",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "shisa/waving.png",
+					"frames": 4,
+					"sha256": "fca9c218f2e1740af7fa60e5634a19a9d0bfacbd1228ad3048889d59aa226f22",
+					"source_row": 3
+				},
+				"working": {
+					"file": "shisa/working.png",
+					"frames": 6,
+					"sha256": "691922adf8dac1c353fdaa0f4ef10c9bcd78578005bdd96aefb4356f2280222b",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "shisa",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/shisa",
+			"source_pet": "shisa/source_pet.json",
+			"source_pet_sha256": "2927d4c3b37c924e7c307495719fe8db4480daad360b46da6973ef1b57bd05bd",
+			"source_spritesheet": "shisa/source_spritesheet.png",
+			"source_spritesheet_sha256": "81dfdd39fd1620df4b7cdde553852c6d9cd14c66bfcea4d02218955bec04273e",
+			"visual_scale": 1.15277777777778
+		},
+		"siren": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "siren/failed.png",
+					"frames": 8,
+					"sha256": "5087b2dddc716d4c6f7321a3de13837c14a474bef9a59028a9ffde58dc562d4e",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "siren/idle.png",
+					"frames": 6,
+					"sha256": "e22aec8af4fe0941fb6c7def10c75cbe04433f3978fc60cab4e5a4b9ad67bbc4",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "siren/jumping.png",
+					"frames": 5,
+					"sha256": "faa8f4d45d1a7fb3b01ca4eb5db7752323f898e8a2e467ae2112dc6385ad75c7",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "siren/look_first_half.png",
+					"frames": 8,
+					"sha256": "67b90fe6fd0f595729ff5dc55655c93c8e490a00d31307468b80bd682e4e851e",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "siren/look_second_half.png",
+					"frames": 8,
+					"sha256": "4feb1245b821f68797f088a5188913503feab4a3c99229bbfd9b6b289db6a169",
+					"source_row": 10
+				},
+				"review": {
+					"file": "siren/review.png",
+					"frames": 6,
+					"sha256": "d72a8f7dbb373775fb026ed0694710c388659d2466f55f1688ab37d13243a7ca",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "siren/running_left.png",
+					"frames": 8,
+					"sha256": "ee91a6fc69534371fe4e89514cc561e1c2dcca6392a98d9d50d824c3553bb722",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "siren/running_right.png",
+					"frames": 8,
+					"sha256": "1742919375f5166b134770a896d2a804da5c0e2f22e28f86b4c020c2a73fc3cc",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "siren/waiting.png",
+					"frames": 6,
+					"sha256": "40c679a10cdd73223478c8ec854430fba7b3dd3532109a62b13d930b48bd9dc4",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "siren/waving.png",
+					"frames": 4,
+					"sha256": "e53fed878d8c9ddcb2f7095e27f3f0c4a3ab6ee1c76c4b3591974fab1a62ed99",
+					"source_row": 3
+				},
+				"working": {
+					"file": "siren/working.png",
+					"frames": 6,
+					"sha256": "54598336d6ee50370bc1fd5d7549b5afbb5a01142e9ec431342b7f2a0eafc5ce",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": false,
+			"source_character_id": "siren",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/siren",
+			"source_pet": "siren/source_pet.json",
+			"source_pet_sha256": "0e8378fef1f8d7a9cf60da354f84772a1143d0491f083594ac7db9be928c5321",
+			"source_spritesheet": "siren/source_spritesheet.png",
+			"source_spritesheet_sha256": "38bf4fff71f68c4215214a4846bb48ad74032551b8e946bbdf162108f7f1b862",
+			"visual_scale": 0.932584269662921
+		},
+		"usagi": {
+			"reference_run_body_height": 83.0,
+			"rows": {
+				"failed": {
+					"file": "usagi/failed.png",
+					"frames": 8,
+					"sha256": "b50da688809fdfada9c5334ca65d3af6782a9bb222c30c7849577e6bc7856444",
+					"source_row": 5
+				},
+				"idle": {
+					"file": "usagi/idle.png",
+					"frames": 6,
+					"sha256": "f3bef2da041c51f6e6fd20e410f4a97e297fdf75b8d6a5c15ab4283d7a14bd2d",
+					"source_row": 0
+				},
+				"jumping": {
+					"file": "usagi/jumping.png",
+					"frames": 5,
+					"sha256": "e534efde5ecce9d55dd5ccd2fe0c7369da802070914a38811527df23f534154e",
+					"source_row": 4
+				},
+				"look_first_half": {
+					"file": "usagi/look_first_half.png",
+					"frames": 8,
+					"sha256": "52d304415bf58e2cbd6dc918d8808d4f3e6f2d7c3320cb8cdf7943c3b80c8203",
+					"source_row": 9
+				},
+				"look_second_half": {
+					"file": "usagi/look_second_half.png",
+					"frames": 8,
+					"sha256": "6214a722eba93190099f2c03885bbd70a2ed28d4e971e37b7996567bc33ce6a4",
+					"source_row": 10
+				},
+				"review": {
+					"file": "usagi/review.png",
+					"frames": 6,
+					"sha256": "d4920b92ea2ed2a35521ee96a3f456adad648e45c409a2384f4eddbd769025d5",
+					"source_row": 8
+				},
+				"running_left": {
+					"file": "usagi/running_left.png",
+					"frames": 8,
+					"sha256": "8b2b8c98b062cc0e14b910002d064a523bf1bc4523bdb98b968aa4f2e4333439",
+					"source_row": 2
+				},
+				"running_right": {
+					"file": "usagi/running_right.png",
+					"frames": 8,
+					"sha256": "4ab4207dfd124f4449a06287ce9d61b3d6c3d47434025cf2a44402621913e4bd",
+					"source_row": 1
+				},
+				"waiting": {
+					"file": "usagi/waiting.png",
+					"frames": 6,
+					"sha256": "67b166ca1f6a3d7f8417fb6092091c481997256677744ec7a8dbf5176ae322a0",
+					"source_row": 6
+				},
+				"waving": {
+					"file": "usagi/waving.png",
+					"frames": 4,
+					"sha256": "52226d299a1a508ac153a3cd332459954b6b963e713ce1d041fb8dc77f55b9a7",
+					"source_row": 3
+				},
+				"working": {
+					"file": "usagi/working.png",
+					"frames": 6,
+					"sha256": "453c82ff0f454a7eeec7f66d71ddee7fb1874f8a2a1405a505f3c772b583b0b9",
+					"source_row": 7
+				}
+			},
+			"runtime_cast": true,
+			"source_character_id": "usagi",
+			"source_path": "/Users/ymkim/Desktop/chiikawa-dots-pets-all/usagi",
+			"source_pet": "usagi/source_pet.json",
+			"source_pet_sha256": "28cc765df29d1bfb7a9ab3c60910938915b267693ba033f66cceb871256ebdef",
+			"source_spritesheet": "usagi/source_spritesheet.png",
+			"source_spritesheet_sha256": "d165247d14422d9ce1a5e01748b2b4b3d4a3915fea8320f3de0bef27b1d8e946",
+			"visual_scale": 0.982248520710059
+		}
+	},
+	"distribution_allowed": false,
+	"draw_offset": [
+		9,
+		0
+	],
+	"draw_size": [
+		109,
+		118
+	],
+	"source_cell": [
+		192,
+		208
+	],
+	"source_root": "/Users/ymkim/Desktop/chiikawa-dots-pets-all"
+}

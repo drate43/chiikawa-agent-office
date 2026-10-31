@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "character_id": "hachiware",
+  "action_id": "context_sleeping",
+  "animation_id": "context_sleeping",
+  "behavior": "sleeping",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/hachiware_sleep_context_v1/sleeping.png",
+  "sheet_sha256": "7e687c000b3311d6a0a1175617345cf4f6f4424655083e888186a616f607c3ce",
+  "visual_score": 83,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/hachiware/sleep_context_v1/",
+  "temporary_source": "Generated same-character sleeping keypose; game reconstruction"
+}

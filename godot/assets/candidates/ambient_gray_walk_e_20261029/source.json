@@ -1,0 +1,208 @@
+{
+  "character_id": "gray",
+  "action_id": "ambient_gray_walk_e",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "source_path": "art/characters/residents/ambient_gray_walk_e_20261029/walk_e_source_v2.png",
+  "source_sha256": "a1b7799c7e509aed41724cb3790f75c0860a51eea37f80c30b3b4a6af2407730",
+  "source_grid": [
+    2,
+    2
+  ],
+  "source_cell_size": 627,
+  "sheet_path": "res://assets/candidates/ambient_gray_walk_e_20261029/sheet.png",
+  "sheet_sha256": "7c581ec50894a3159db3d09fa3ced472af55e36e4533b391278abbbff0ca8e40",
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "fps": 5.0,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "source_to_frame_uniform_scale": 0.19518377693282637,
+  "face_roi": null,
+  "target_runtime_face_color_run_px": null,
+  "reference": null,
+  "alpha_cleanup": "Keep alpha>16 main connected component; no painted pixels or RGB edits",
+  "frame_scale_policy": "One uniform scalar per clip; independent crop/pivot translation only",
+  "gui_review": "pending_root",
+  "frames": [
+    {
+      "index": 0,
+      "path": "frame_00.png",
+      "sha256": "0d65c4344b6de75ca0e7195944a381cc2c27a53e254109553e63b33a745ee947",
+      "source_cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "source_alpha_crop": [
+        221,
+        170,
+        514,
+        567
+      ],
+      "source_face_color_run_px": null,
+      "source_anchor_x": 367.5,
+      "normalized_bbox": [
+        51,
+        54,
+        108,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        51,
+        54,
+        108,
+        131
+      ],
+      "resized_size": [
+        57,
+        77
+      ],
+      "paste_xy": [
+        51,
+        54
+      ],
+      "uniform_scale": 0.19518377693282637
+    },
+    {
+      "index": 1,
+      "path": "frame_01.png",
+      "sha256": "5781c1039923f3fdca3e4c9c62752904ca91994d52ae5198fdcba589b83353f1",
+      "source_cell": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "source_alpha_crop": [
+        142,
+        170,
+        434,
+        568
+      ],
+      "source_face_color_run_px": null,
+      "source_anchor_x": 288.0,
+      "normalized_bbox": [
+        52,
+        53,
+        109,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        52,
+        53,
+        109,
+        131
+      ],
+      "resized_size": [
+        57,
+        78
+      ],
+      "paste_xy": [
+        52,
+        53
+      ],
+      "uniform_scale": 0.19518377693282637
+    },
+    {
+      "index": 2,
+      "path": "frame_02.png",
+      "sha256": "2dd3851336887ed2597c682765cecc2f46a3f69d2a4bd0fb49e6b167132f3cd4",
+      "source_cell": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "source_alpha_crop": [
+        221,
+        87,
+        516,
+        472
+      ],
+      "source_face_color_run_px": null,
+      "source_anchor_x": 368.5,
+      "normalized_bbox": [
+        51,
+        56,
+        109,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        51,
+        56,
+        109,
+        131
+      ],
+      "resized_size": [
+        58,
+        75
+      ],
+      "paste_xy": [
+        51,
+        56
+      ],
+      "uniform_scale": 0.19518377693282637
+    },
+    {
+      "index": 3,
+      "path": "frame_03.png",
+      "sha256": "1bab3074130980392a99bb33f94f5289ecd671e5f6fde0c21e108aca23ff25d9",
+      "source_cell": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "source_alpha_crop": [
+        143,
+        84,
+        438,
+        476
+      ],
+      "source_face_color_run_px": null,
+      "source_anchor_x": 290.5,
+      "normalized_bbox": [
+        51,
+        54,
+        109,
+        131
+      ],
+      "normalized_alpha128_bbox": [
+        51,
+        54,
+        109,
+        131
+      ],
+      "resized_size": [
+        58,
+        77
+      ],
+      "paste_xy": [
+        51,
+        54
+      ],
+      "uniform_scale": 0.19518377693282637
+    }
+  ],
+  "derivatives": {
+    "contact.png": "1df8be1aa7a6fb7f71489ab329b0b27949ed98025b849f31a02956296ed44731",
+    "loop.gif": "597ba882674096bbbb5966afc6d019949b24764f6c3019059c079e549f7e7b4a"
+  },
+  "contact_reference": {
+    "path": "godot/assets/candidates/ambient_gray_walk_e_20261029/frame_00.png",
+    "sha256": "0d65c4344b6de75ca0e7195944a381cc2c27a53e254109553e63b33a745ee947",
+    "display_scale": 1.0
+  },
+  "directions": [
+    "E"
+  ],
+  "independent_direction_art": true
+}

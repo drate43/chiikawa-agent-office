@@ -1,0 +1,35 @@
+{
+  "action_id": "rakko_v1_job_ticket",
+  "animation_id": "rakko_v1_job_ticket",
+  "behavior": "waiting",
+  "canon_status": "invented",
+  "character_id": "rakko",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.509,
+  "frame_durations_ms": [
+    850.0,
+    400.0,
+    950.0,
+    450.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "c1a31fd296af1390b844756bb133b9147e1e2621f782bf6c4821affe9efeb9c8",
+  "source_sheet_path": "public/assets/character-actions/counter-actions.png",
+  "source_sheet_sha256": "22e7a83c7ada700544841c89abd49973353a9730ac47a480017486ff711dfe06",
+  "temporary_source": "agent-office-next v1 clip rakko/job-ticket (counter-actions row 5)",
+  "v1_clip_id": "job-ticket",
+  "version": 1,
+  "display_scale": 0.937196
+}

@@ -1,0 +1,35 @@
+{
+  "action_id": "shisa_v1_serve",
+  "animation_id": "shisa_v1_serve",
+  "behavior": "receive_reward",
+  "canon_status": "invented",
+  "character_id": "shisa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.27,
+  "frame_durations_ms": [
+    800.0,
+    900.0,
+    550.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "cf8d58b0555648c4c0aac98fd653ba9cf1540e86c84d1f84c6d92f27102410fb",
+  "source_sheet_path": "public/assets/character-actions/helpers.png",
+  "source_sheet_sha256": "490d91dda8c663ba844b9d8c3b8a75c6651799b47264e4ed0dc0919572074fc2",
+  "temporary_source": "agent-office-next v1 clip shisa/serve (helpers row 1)",
+  "v1_clip_id": "serve",
+  "version": 1,
+  "display_scale": 0.95998
+}

@@ -1,0 +1,45 @@
+{
+  "action_id": "usagi_unique_02",
+  "behavior": "usagi_unique_02",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.935,
+  "frame_durations_ms": [
+    800.0,
+    450.0,
+    300.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 3,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/usagi_unique_02_action.png",
+  "sheet_sha256": "36a41c8a4d4a076458d89470436b78a1131a2d397402fdef489259ddc62e6e29",
+  "temporary_source": "agent-office-next v1 clip usagi/pole (playful row 0)",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 69,
+    "target_head_width": 55,
+    "uniform_scale": 0.7971014492753623,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "sheet.png",
+      "sheet_sha256": "04a85c5b1b4280c169aed159974144e771e932cc00e344caa36c96690ddda760",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

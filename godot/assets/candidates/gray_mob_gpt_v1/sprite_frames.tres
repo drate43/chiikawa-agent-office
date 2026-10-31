@@ -1,0 +1,23 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/candidates/gray_mob_gpt_v1/animations/idle/idle_s_00.png" id="1_j0xvg"]
+[ext_resource type="Texture2D" path="res://assets/candidates/gray_mob_gpt_v1/animations/walk/walk_s_00.png" id="2_vqbe6"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_j0xvg")
+}],
+"loop": 1,
+"name": &"idle_S",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_vqbe6")
+}],
+"loop": 0,
+"name": &"walk_S_candidate",
+"speed": 1.0
+}]

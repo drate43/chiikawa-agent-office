@@ -1,0 +1,244 @@
+{
+  "status": "director_static_two_keyposes_accepted_runtime_pending",
+  "canon_status": "invented",
+  "distribution_allowed": false,
+  "reference": {
+    "path": "godot/assets/candidates/rakko_front_back_walk_context_v1/walk_S_0.png",
+    "sha256": "d3d7cf452b4c90d026ba17da8f79ad40034f51336f2d3570935132b8b119894e"
+  },
+  "suggested_display_scale": 0.9506172839506173,
+  "normalization": "Sprite Studio normalize_batch; alpha<=16 ignored, uniform scale, foot pivot",
+  "positions": [
+    {
+      "frame_index": 0,
+      "bbox": [
+        28,
+        35,
+        101,
+        114
+      ],
+      "anchor": [
+        64,
+        114
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/grass_pull_s_00.png",
+      "sha256": "0428445cc62669395b50c62f1b407fb8afea0bc0517342f9efa5a8b3d1ab4cca",
+      "frame_index": 0,
+      "duration": 1.0
+    }
+  ],
+  "files": {
+    "attempt_01_raw.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/attempt_01_raw.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 5856,
+      "bbox": [
+        292,
+        362,
+        930,
+        1054
+      ],
+      "sha256": "21cf8e0e30885d80ec1ba59daadfe5e6518767c3e6db59e9e5fb50c6fb06287e"
+    },
+    "comparison_1x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        640,
+        180
+      ],
+      "sha256": "2f4f417749f0cd4d9a26d07091a76fcd7a6de9473f9355921a62ed5f79197256"
+    },
+    "comparison_2x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        1280,
+        360
+      ],
+      "sha256": "605ce0a407912b68e5c6dfa8a767284906fbd400532fba0f39b3f0b31a83aa0e"
+    },
+    "grass_pull_S_preview_160.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/grass_pull_S_preview_160.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 263,
+      "bbox": [
+        44,
+        51,
+        117,
+        130
+      ],
+      "sha256": "8e75eabc7dad2414ee040b2377c763e7cad7aaa87a1a509b4286d81551559a8d"
+    },
+    "grass_pull_s_00.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/grass_pull_s_00.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 263,
+      "bbox": [
+        28,
+        35,
+        101,
+        114
+      ],
+      "sha256": "0428445cc62669395b50c62f1b407fb8afea0bc0517342f9efa5a8b3d1ab4cca"
+    },
+    "low_grip_S_preview_160.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/low_grip_S_preview_160.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 264,
+      "bbox": [
+        42,
+        50,
+        119,
+        130
+      ],
+      "sha256": "cc41c0884be3422a97bf537284ead1ea9d78b3da855c8e3c0bc30dea1b0f2727"
+    },
+    "two_pose_comparison_2x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        1280,
+        360
+      ],
+      "sha256": "501c0b2e3216c97eb1411dd633428e8cc1c91ef2116c0c9168c42852aca7d76a"
+    },
+    "sheet.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/sheet.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        512,
+        128
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 1054,
+      "bbox": [
+        26,
+        34,
+        485,
+        114
+      ],
+      "sha256": "432155393ba705f6d1d6ac26826bcad03765be6de49b6724d69f2cdc9a0ad503"
+    },
+    "attempt_02_low_grip_raw.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/attempt_02_low_grip_raw.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 6439,
+      "bbox": [
+        283,
+        363,
+        961,
+        1066
+      ],
+      "sha256": "c03bbf0514f0feeaf6de85dce5dc4511ee034bbd37af44a16f0cfa5a43123748"
+    },
+    "low_grip_s_00.png": {
+      "path": "/Users/ymkim/Desktop/playground/chiikawa_agent_office/godot/assets/candidates/rakko_grass_pull_dir05_20261030/low_grip_s_00.png",
+      "errors": [],
+      "warnings": [],
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "has_alpha": true,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "ignored_low_alpha_pixels": 264,
+      "bbox": [
+        26,
+        34,
+        103,
+        114
+      ],
+      "sha256": "b774c20ff1503a89f6d58632fe80aa8de08b3892f740e96624ee78613546006b"
+    },
+    "two_pose_comparison_1x.png": {
+      "role": "opaque comparison, not runtime sprite",
+      "size": [
+        640,
+        180
+      ],
+      "sha256": "79e0e260d06266cb17a3a6dad35087fb8ee9a48aeabe371e815617da615c3a0f"
+    }
+  },
+  "independent_keypose_count": 2,
+  "sheet_cells": 4,
+  "runtime_connected": false,
+  "godot_validation": {
+    "command": "godot --headless --path godot --log-file /private/tmp/rakko_dir05_action_validate.log --script res://assets/candidates/rakko_grass_pull_dir05_20261030/validate_action.gd",
+    "exit_code": 0,
+    "result": "DIR05_ACTION PASS: two keyposes in four cells, grass_pull behavior, uniform scale; no index/runtime connection",
+    "note": "macOS certificate lookup warning occurred; action load succeeded"
+  },
+  "gui_preview_check": {
+    "script": "res://tests/preview_dir05_rakko_grass.gd",
+    "mode": "--headless --check-only",
+    "exit_code": 0,
+    "gui_executed": false
+  }
+}

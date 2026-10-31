@@ -1,0 +1,169 @@
+{
+  "character": "hachiware",
+  "status": "canon_review_pending",
+  "source": "art/characters/hachiware/gpt_actions_v1/raw/everyday_atlas_source.png",
+  "source_sha256": "1ecab388669e6cf74cfb7a78e11282e7bc02b0c8437525b56618bc04d666fa98",
+  "frame_size": [
+    128,
+    128
+  ],
+  "foot_y": 114,
+  "frames": [
+    {
+      "action": "idle",
+      "direction": "S",
+      "frame": 0,
+      "path": "idle_S_0.png",
+      "sha256": "7e80c3f15f148e68a0a8d1b1a012175360410cfcef2ab3453e459f9a3fdeb58e",
+      "bbox": [
+        18,
+        18,
+        109,
+        114
+      ]
+    },
+    {
+      "action": "idle",
+      "direction": "S",
+      "frame": 1,
+      "path": "idle_S_1.png",
+      "sha256": "fb9752704aa3d708cc4c510c97234b41294066b0f809fea0645ccc4ed7895a33",
+      "bbox": [
+        12,
+        19,
+        116,
+        114
+      ]
+    },
+    {
+      "action": "gathering",
+      "direction": "S",
+      "frame": 0,
+      "path": "gathering_S_0.png",
+      "sha256": "41da99bb275bf27de88151effc056e609bc1390968a5ee8ac5ff42170950e0da",
+      "bbox": [
+        12,
+        28,
+        116,
+        114
+      ]
+    },
+    {
+      "action": "gathering",
+      "direction": "S",
+      "frame": 1,
+      "path": "gathering_S_1.png",
+      "sha256": "439eaf5e6ceeb3457071cb844e796e6865097b65fa292e75af716a239e1f94a6",
+      "bbox": [
+        14,
+        22,
+        113,
+        114
+      ]
+    },
+    {
+      "action": "studying",
+      "direction": "S",
+      "frame": 0,
+      "path": "studying_S_0.png",
+      "sha256": "5fa198d026d3bbcfddf065310cfca975649e46b3af63728c5831a6d43ad7f4e3",
+      "bbox": [
+        18,
+        22,
+        110,
+        114
+      ]
+    },
+    {
+      "action": "studying",
+      "direction": "S",
+      "frame": 1,
+      "path": "studying_S_1.png",
+      "sha256": "fc459c6c7aa8a15d15e5acfab1dc17eaf84174b6019fdfcea55c1b97e5760272",
+      "bbox": [
+        12,
+        19,
+        116,
+        114
+      ]
+    },
+    {
+      "action": "waiting",
+      "direction": "S",
+      "frame": 0,
+      "path": "waiting_S_0.png",
+      "sha256": "7036c915de433803f690a2c6a19f62169b7da2b908155156de0b929dc89bae01",
+      "bbox": [
+        16,
+        12,
+        111,
+        114
+      ]
+    },
+    {
+      "action": "waiting",
+      "direction": "S",
+      "frame": 1,
+      "path": "waiting_S_1.png",
+      "sha256": "f0e8cdad8feb22078144a8e121bbd9249cdc27ce21f26392880aafd8ac123d78",
+      "bbox": [
+        12,
+        10,
+        116,
+        114
+      ]
+    },
+    {
+      "action": "eating",
+      "direction": "S",
+      "frame": 0,
+      "path": "eating_S_0.png",
+      "sha256": "1df3073d8e8b9b3f70f0d0ccb99635a3723680e9ae1e29d4acf87911a0604b22",
+      "bbox": [
+        19,
+        14,
+        109,
+        114
+      ]
+    },
+    {
+      "action": "eating",
+      "direction": "S",
+      "frame": 1,
+      "path": "eating_S_1.png",
+      "sha256": "1ab2599b7beff114499868c0b620d9759ca0f168f97d93a9062bf1f81879ebef",
+      "bbox": [
+        12,
+        15,
+        116,
+        114
+      ]
+    },
+    {
+      "action": "resting",
+      "direction": "S",
+      "frame": 0,
+      "path": "resting_S_0.png",
+      "sha256": "a13d6b848a68fde35519d18365aef83cb1ec585010a36b0c1828f377015035d3",
+      "bbox": [
+        26,
+        39,
+        103,
+        114
+      ]
+    },
+    {
+      "action": "resting",
+      "direction": "S",
+      "frame": 1,
+      "path": "resting_S_1.png",
+      "sha256": "3a887848b0c922c28bb976d060b87853e1e6a3a8c25c4f727c8597ce92b98202",
+      "bbox": [
+        12,
+        43,
+        116,
+        114
+      ]
+    }
+  ]
+}

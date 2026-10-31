@@ -1,0 +1,115 @@
+{
+  "character": "shisa",
+  "status": "temporary_local_candidate_unapproved",
+  "canon_status": "inspired game profile gait; no verified official side reference available",
+  "revision_reason": "user observed narrow profile in actual GUI; broadened redraw rather than XY distortion",
+  "raw_sha256": "1a6786fd20241469d9226828bf5d67c8ab785e21ba22cc9d3114324836f830e6",
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "cell_size": [
+    160,
+    160
+  ],
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale_all_four": 0.1986754966887417,
+  "target_total_visual_height": 90,
+  "frames": [
+    {
+      "name": "walk_E_0",
+      "raw_bbox": [
+        124,
+        141,
+        567,
+        594
+      ],
+      "raw_width": 443,
+      "raw_height": 453,
+      "raw_aspect": 0.977924944812362,
+      "normalized_bbox": [
+        36,
+        40,
+        124,
+        130
+      ],
+      "sha256": "8335efb1e0e9596d2a850eabe62020ceeb7b95809768b888f5c4c34909b19310"
+    },
+    {
+      "name": "walk_E_1",
+      "raw_bbox": [
+        83,
+        141,
+        526,
+        594
+      ],
+      "raw_width": 443,
+      "raw_height": 453,
+      "raw_aspect": 0.977924944812362,
+      "normalized_bbox": [
+        36,
+        40,
+        124,
+        130
+      ],
+      "sha256": "86989943f0b6ddadd6852b5bdb7b7a96de420190fd84d1ac4de04b3a400aa1e5"
+    },
+    {
+      "name": "walk_E_2",
+      "raw_bbox": [
+        124,
+        62,
+        563,
+        507
+      ],
+      "raw_width": 439,
+      "raw_height": 445,
+      "raw_aspect": 0.9865168539325843,
+      "normalized_bbox": [
+        37,
+        42,
+        124,
+        130
+      ],
+      "sha256": "d6169a3b3fc063144276a407b9499ad1d2909d62c61ca7c5122785fcf5d56bce"
+    },
+    {
+      "name": "walk_E_3",
+      "raw_bbox": [
+        83,
+        61,
+        527,
+        511
+      ],
+      "raw_width": 444,
+      "raw_height": 450,
+      "raw_aspect": 0.9866666666666667,
+      "normalized_bbox": [
+        36,
+        41,
+        124,
+        130
+      ],
+      "sha256": "7ed276c2ef1a1290b836de09b7519d94a219e9e937a9f6cfe4990c8d9296c40d"
+    }
+  ],
+  "v1_raw_aspects": [
+    0.8108695652173913,
+    0.8130434782608695,
+    0.8303571428571429,
+    0.8197802197802198
+  ],
+  "references": [
+    {
+      "path": "art/characters/shisa/side_walk_context_v1/front_reference.png",
+      "sha256": "0c3a460a141604cc6747be115c02945388ac93d7d5d93124fb7af6a5b433b4bd"
+    },
+    {
+      "path": "art/characters/shisa/side_walk_context_v1/source_walk.png",
+      "sha256": "e13bc804f68ed4df4d25323af70285d69311868721e549c5269ab0fc93d5ebc1"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "handoff_type": "visual_candidate_only",
+  "character_id": "rakko",
+  "action": "grass_pull",
+  "direction": "S",
+  "keypose_count": 2,
+  "canon_status": "invented",
+  "approval_status": "unapproved",
+  "distribution_allowed": false,
+  "runtime_connected": false,
+  "raw_file": "attempt_01_raw.png",
+  "raw_sha256": "21cf8e0e30885d80ec1ba59daadfe5e6518767c3e6db59e9e5fb50c6fb06287e",
+  "source_metrics": "source_metrics.json",
+  "frame_128": {
+    "path": "grass_pull_s_00.png",
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "sha256": "0428445cc62669395b50c62f1b407fb8afea0bc0517342f9efa5a8b3d1ab4cca"
+  },
+  "frame_160": {
+    "path": "grass_pull_S_preview_160.png",
+    "foot_pivot": [
+      80,
+      130
+    ],
+    "sha256": "8e75eabc7dad2414ee040b2377c763e7cad7aaa87a1a509b4286d81551559a8d"
+  },
+  "suggested_display_scale": 0.9506172839506173,
+  "reference_identity": "godot/assets/candidates/rakko_front_back_walk_context_v1/walk_S_0.png",
+  "reference_is_official": false,
+  "generation_attempts": 2,
+  "visual_review_status": "director_static_two_keyposes_accepted",
+  "limitations": [
+    "two independent keyposes repeated into four cells, not four independent animation phases",
+    "no separate extraction/apex drawing",
+    "Godot world playback and prop-contact timing pending"
+  ],
+  "motion_review_status": "pending",
+  "pose_semantics": [
+    "low_grip_preparation",
+    "inspect_already_pulled_weed_bundle"
+  ],
+  "godot_compatible_action": "action.json",
+  "sheet": "sheet.png",
+  "new_action_id": "rakko_dir05_grass_pull",
+  "proposed_behavior": "grass_pull",
+  "existing_index_changed": false,
+  "sheet_cells": 4,
+  "sheet_order": [
+    "low_grip",
+    "low_grip",
+    "inspect",
+    "inspect"
+  ],
+  "sheet_sha256": "432155393ba705f6d1d6ac26826bcad03765be6de49b6724d69f2cdc9a0ad503",
+  "frame_low_grip_128": {
+    "path": "low_grip_s_00.png",
+    "sha256": "b774c20ff1503a89f6d58632fe80aa8de08b3892f740e96624ee78613546006b",
+    "foot_pivot": [
+      64,
+      114
+    ]
+  },
+  "gui_preview_script": "res://tests/preview_dir05_rakko_grass.gd",
+  "gui_preview_syntax_check": "passed",
+  "gui_preview_executed": false
+}

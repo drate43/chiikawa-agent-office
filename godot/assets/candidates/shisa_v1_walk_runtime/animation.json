@@ -1,0 +1,44 @@
+{
+	"animation_id": "walk",
+	"character_id": "shisa",
+	"directions": [
+		"N",
+		"NE",
+		"E",
+		"SE",
+		"S",
+		"SW",
+		"W",
+		"NW"
+	],
+	"distribution_allowed": false,
+	"estimated_directions": [
+		"NE",
+		"SE",
+		"SW",
+		"NW"
+	],
+	"estimated_from": {
+		"NE": "E",
+		"NW": "W",
+		"SE": "E",
+		"SW": "W"
+	},
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8.0,
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"layout": "direction_rows_frame_columns",
+	"manual_approved": false,
+	"note": "V1 has four cardinal views. Diagonal animation rows copy the v1 side frames. Temporary local runtime candidate only.",
+	"sheet_path": "res://assets/candidates/shisa_v1_walk_runtime/walk.png",
+	"sheet_sha256": "57e6666573be52e2da1d6d064108e1572aed53fdbec06737fb221caf0840e6a3",
+	"source_candidate": "res://assets/candidates/shisa_v1_walk_candidate/walk_4dir.png",
+	"source_candidate_sha256": "02a05a364001bf06004781f8a3b68c4c29710d086efd9c7829a935e665154b73",
+	"source_sheet_path": "public/assets/shisa/shisa/walk.webp",
+	"source_sheet_sha256": "ed75ee53ca82759a1c242d89c0c3e511997a1275dfbf8fd8a3a11244468c5b58",
+	"version": 1
+}

@@ -1,0 +1,42 @@
+{
+	"action_id": "kurimanju_v1_grass_inspection",
+	"animation_id": "kurimanju_v1_grass_inspection",
+	"behavior": "receive_reward",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 1.509,
+	"frame_durations_ms": [
+		850.0,
+		400.0,
+		950.0,
+		450.0
+	],
+	"frame_size": 128,
+	"frames_per_direction": 4,
+	"loop_policy": "once",
+	"original_reference_url": "",
+	"representative_picture": false,
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "fe27a327125da3eac45dfbd7abf99c2b092938c8a94a8514c7c304e0bbc10ef4",
+	"source_sheet_path": "public/assets/character-actions/counter-actions.png",
+	"source_sheet_sha256": "22e7a83c7ada700544841c89abd49973353a9730ac47a480017486ff711dfe06",
+	"temporary_source": "agent-office-next v1 clip kuri/grass-inspection (counter-actions row 4)",
+	"v1_clip_id": "grass-inspection",
+	"version": 1,
+	"display_scale": 0.9870073,
+	"scale_normalization": {
+		"reference": "kurimanju_startup_idle_S",
+		"source_head_width": 68.5,
+		"target_head_width": 67.61,
+		"source_sheet_sha256": "fe27a327125da3eac45dfbd7abf99c2b092938c8a94a8514c7c304e0bbc10ef4",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}

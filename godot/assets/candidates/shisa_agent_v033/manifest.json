@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "source_repository": "https://github.com/cheo0y/shisa-agent",
+  "source_tag": "v0.3.3",
+  "source_commit": "8513c430667eac3f1de54386a606d60dcc36c07f",
+  "source_license": "https://github.com/cheo0y/shisa-agent/blob/v0.3.3/LICENSE",
+  "source_asset_notice": "Fan art of Chiikawa. Character art is not covered by the repository MIT source-code license; non-commercial local PoC only.",
+  "official_art": false,
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "runtime_registered": false,
+  "files": [
+    {
+      "character_id": "chiikawa",
+      "slot": "cheer",
+      "source_path": "assets/characters/chiikawa/cheer.png",
+      "candidate_path": "chiikawa/cheer.png",
+      "source_sha256": "91f76dbe6c028dbe38318c9e331b7af427a81150ede882c03b831694c6448420",
+      "candidate_sha256": "91f76dbe6c028dbe38318c9e331b7af427a81150ede882c03b831694c6448420"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "dance",
+      "source_path": "assets/characters/chiikawa/dance.png",
+      "candidate_path": "chiikawa/dance.png",
+      "source_sha256": "e0948d4652719d014581c2373ca0ce9efa5207866a2ea617eb44c54e33fb8f45",
+      "candidate_sha256": "e0948d4652719d014581c2373ca0ce9efa5207866a2ea617eb44c54e33fb8f45"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "dance2",
+      "source_path": "assets/characters/chiikawa/dance2.png",
+      "candidate_path": "chiikawa/dance2.png",
+      "source_sha256": "cfb9c3c55528851c07a0d86f1a9a6e024e0d1eee2f5ef8ff19f6d1e5068fdd49",
+      "candidate_sha256": "cfb9c3c55528851c07a0d86f1a9a6e024e0d1eee2f5ef8ff19f6d1e5068fdd49"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "eyes_closed",
+      "source_path": "assets/characters/chiikawa/eyes_closed.png",
+      "candidate_path": "chiikawa/eyes_closed.png",
+      "source_sha256": "851d7d7f1883ef5470e4d46ababfc54f944dc591dfe33cde14eba98cc3d9c6e4",
+      "candidate_sha256": "851d7d7f1883ef5470e4d46ababfc54f944dc591dfe33cde14eba98cc3d9c6e4"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/chiikawa/eyes_open.png",
+      "candidate_path": "chiikawa/eyes_open.png",
+      "source_sha256": "6a9ae6297ec07d4719c257ca39339a19a70ea73ec2e1f50331c079bfbf9fffa8",
+      "candidate_sha256": "6a9ae6297ec07d4719c257ca39339a19a70ea73ec2e1f50331c079bfbf9fffa8"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "lunch",
+      "source_path": "assets/characters/chiikawa/lunch.png",
+      "candidate_path": "chiikawa/lunch.png",
+      "source_sha256": "7d97eb5b38780ad876f971fe4cfbfe76603418be1515adc084f69533863bff89",
+      "candidate_sha256": "7d97eb5b38780ad876f971fe4cfbfe76603418be1515adc084f69533863bff89"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "plan",
+      "source_path": "assets/characters/chiikawa/plan.png",
+      "candidate_path": "chiikawa/plan.png",
+      "source_sha256": "a9e102a993be1850a69390d26a5f106d1c270bc6d9e99141c008226c5e884da2",
+      "candidate_sha256": "a9e102a993be1850a69390d26a5f106d1c270bc6d9e99141c008226c5e884da2"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "plan2",
+      "source_path": "assets/characters/chiikawa/plan2.png",
+      "candidate_path": "chiikawa/plan2.png",
+      "source_sha256": "4defe23b79a1fb55dc34f38ce57e2f9179cc86401b313e62fad193f0dd1039fc",
+      "candidate_sha256": "4defe23b79a1fb55dc34f38ce57e2f9179cc86401b313e62fad193f0dd1039fc"
+    },
+    {
+      "character_id": "chiikawa",
+      "slot": "study",
+      "source_path": "assets/characters/chiikawa/study.png",
+      "candidate_path": "chiikawa/study.png",
+      "source_sha256": "1ad5526ac3d734a0e6a28f844b038dc96c8160b331f4ff22f1a704182ecbab56",
+      "candidate_sha256": "1ad5526ac3d734a0e6a28f844b038dc96c8160b331f4ff22f1a704182ecbab56"
+    },
+    {
+      "character_id": "hachiware",
+      "slot": "cheer",
+      "source_path": "assets/characters/hachi/cheer.png",
+      "candidate_path": "hachiware/cheer.png",
+      "source_sha256": "db6397b32bd8a4c2599469d0ec91c45f9227d5ba94e61a0c62a8c34643447dc3",
+      "candidate_sha256": "db6397b32bd8a4c2599469d0ec91c45f9227d5ba94e61a0c62a8c34643447dc3"
+    },
+    {
+      "character_id": "hachiware",
+      "slot": "eyes_closed",
+      "source_path": "assets/characters/hachi/eyes_closed.png",
+      "candidate_path": "hachiware/eyes_closed.png",
+      "source_sha256": "381cf69101677f8d6d0ae1df90d14ee99a607d8365021185bd2b561ba02e99c2",
+      "candidate_sha256": "381cf69101677f8d6d0ae1df90d14ee99a607d8365021185bd2b561ba02e99c2"
+    },
+    {
+      "character_id": "hachiware",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/hachi/eyes_open.png",
+      "candidate_path": "hachiware/eyes_open.png",
+      "source_sha256": "da4f0ae5c3f6ac1915be4102fd95190c0a1b8796c4c2004c0c5895b11d26eba7",
+      "candidate_sha256": "da4f0ae5c3f6ac1915be4102fd95190c0a1b8796c4c2004c0c5895b11d26eba7"
+    },
+    {
+      "character_id": "hachiware",
+      "slot": "lunch",
+      "source_path": "assets/characters/hachi/lunch.png",
+      "candidate_path": "hachiware/lunch.png",
+      "source_sha256": "a99fea9a621d4952b34da2ad0057fcd5c6248b74c57be393a8c6e9120996f600",
+      "candidate_sha256": "a99fea9a621d4952b34da2ad0057fcd5c6248b74c57be393a8c6e9120996f600"
+    },
+    {
+      "character_id": "hachiware",
+      "slot": "plan",
+      "source_path": "assets/characters/hachi/plan.png",
+      "candidate_path": "hachiware/plan.png",
+      "source_sha256": "50ac3046e83d9d6642642da6e1166de8324a9ed3583620c93d1a41721e90db92",
+      "candidate_sha256": "50ac3046e83d9d6642642da6e1166de8324a9ed3583620c93d1a41721e90db92"
+    },
+    {
+      "character_id": "hachiware",
+      "slot": "study",
+      "source_path": "assets/characters/hachi/study.png",
+      "candidate_path": "hachiware/study.png",
+      "source_sha256": "bb1261b65d57ce9a08b3c0caa3ee4560a416f2565f7a6f58d24b318537ad0e51",
+      "candidate_sha256": "bb1261b65d57ce9a08b3c0caa3ee4560a416f2565f7a6f58d24b318537ad0e51"
+    },
+    {
+      "character_id": "usagi",
+      "slot": "cheer",
+      "source_path": "assets/characters/usagi/cheer.png",
+      "candidate_path": "usagi/cheer.png",
+      "source_sha256": "04687bae5cfb67e249757a9223a17b6a5f18e2246f8d67d5f52272216338e292",
+      "candidate_sha256": "04687bae5cfb67e249757a9223a17b6a5f18e2246f8d67d5f52272216338e292"
+    },
+    {
+      "character_id": "usagi",
+      "slot": "dance",
+      "source_path": "assets/characters/usagi/dance.png",
+      "candidate_path": "usagi/dance.png",
+      "source_sha256": "0eff0f5ffe99334292a95b67908edb2a32d85b7b71f2dbf29b786861a8436f6a",
+      "candidate_sha256": "0eff0f5ffe99334292a95b67908edb2a32d85b7b71f2dbf29b786861a8436f6a"
+    },
+    {
+      "character_id": "usagi",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/usagi/eyes_open.png",
+      "candidate_path": "usagi/eyes_open.png",
+      "source_sha256": "b7eea49f3ff83980a5086b9afe63e7454cfa75059b92c643f21f57d4844fd16d",
+      "candidate_sha256": "b7eea49f3ff83980a5086b9afe63e7454cfa75059b92c643f21f57d4844fd16d"
+    },
+    {
+      "character_id": "usagi",
+      "slot": "lunch",
+      "source_path": "assets/characters/usagi/lunch.png",
+      "candidate_path": "usagi/lunch.png",
+      "source_sha256": "15f261c20db52c5e88abfeea811bec818ba292a82940f6454192a5084e7ecd4f",
+      "candidate_sha256": "15f261c20db52c5e88abfeea811bec818ba292a82940f6454192a5084e7ecd4f"
+    },
+    {
+      "character_id": "usagi",
+      "slot": "plan",
+      "source_path": "assets/characters/usagi/plan.png",
+      "candidate_path": "usagi/plan.png",
+      "source_sha256": "04687bae5cfb67e249757a9223a17b6a5f18e2246f8d67d5f52272216338e292",
+      "candidate_sha256": "04687bae5cfb67e249757a9223a17b6a5f18e2246f8d67d5f52272216338e292"
+    },
+    {
+      "character_id": "usagi",
+      "slot": "study",
+      "source_path": "assets/characters/usagi/study.png",
+      "candidate_path": "usagi/study.png",
+      "source_sha256": "f02156824d443fe3bbc73c9f0dfb8fe1d3c8c00150ad10ec72566a2966d735b8",
+      "candidate_sha256": "f02156824d443fe3bbc73c9f0dfb8fe1d3c8c00150ad10ec72566a2966d735b8"
+    },
+    {
+      "character_id": "momonga",
+      "slot": "dance",
+      "source_path": "assets/characters/momonga/dance.png",
+      "candidate_path": "momonga/dance.png",
+      "source_sha256": "0ea6fcce3cc9abbdf0b6dafa3a096ccb1772cd4cc1bcdc08d0dd4ee39280cdce",
+      "candidate_sha256": "0ea6fcce3cc9abbdf0b6dafa3a096ccb1772cd4cc1bcdc08d0dd4ee39280cdce"
+    },
+    {
+      "character_id": "momonga",
+      "slot": "eyes_closed",
+      "source_path": "assets/characters/momonga/eyes_closed.png",
+      "candidate_path": "momonga/eyes_closed.png",
+      "source_sha256": "3023efbf96c6553ef2d7321c37dd0c247f3b10d9e2c09ecf74a8bfd5fe2cf696",
+      "candidate_sha256": "3023efbf96c6553ef2d7321c37dd0c247f3b10d9e2c09ecf74a8bfd5fe2cf696"
+    },
+    {
+      "character_id": "momonga",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/momonga/eyes_open.png",
+      "candidate_path": "momonga/eyes_open.png",
+      "source_sha256": "2e3715fb50bae7b6c6e28ffa5144c989d8fbaf42d6f39c7bce7502cb2c6e1751",
+      "candidate_sha256": "2e3715fb50bae7b6c6e28ffa5144c989d8fbaf42d6f39c7bce7502cb2c6e1751"
+    },
+    {
+      "character_id": "momonga",
+      "slot": "plan",
+      "source_path": "assets/characters/momonga/plan.png",
+      "candidate_path": "momonga/plan.png",
+      "source_sha256": "27daa4398d1b34514277787ec32c0b348e2dfe1478223ded2af8a577db7aca69",
+      "candidate_sha256": "27daa4398d1b34514277787ec32c0b348e2dfe1478223ded2af8a577db7aca69"
+    },
+    {
+      "character_id": "momonga",
+      "slot": "study",
+      "source_path": "assets/characters/momonga/study.png",
+      "candidate_path": "momonga/study.png",
+      "source_sha256": "aa28995acfc7b23454a81cf6ae05f17b3c1e7c4488b0cded943579c5f5cc2329",
+      "candidate_sha256": "aa28995acfc7b23454a81cf6ae05f17b3c1e7c4488b0cded943579c5f5cc2329"
+    },
+    {
+      "character_id": "kurimanju",
+      "slot": "cheer",
+      "source_path": "assets/characters/kuri/cheer.png",
+      "candidate_path": "kurimanju/cheer.png",
+      "source_sha256": "37c819515d01be6d283e16997988b0eac476c0ca2be6aa818f7303193825e9f6",
+      "candidate_sha256": "37c819515d01be6d283e16997988b0eac476c0ca2be6aa818f7303193825e9f6"
+    },
+    {
+      "character_id": "kurimanju",
+      "slot": "eyes_closed",
+      "source_path": "assets/characters/kuri/eyes_closed.png",
+      "candidate_path": "kurimanju/eyes_closed.png",
+      "source_sha256": "615764e056602c985f030024306d30616df00d6cd813cc6fb872ea4ee1edef7d",
+      "candidate_sha256": "615764e056602c985f030024306d30616df00d6cd813cc6fb872ea4ee1edef7d"
+    },
+    {
+      "character_id": "kurimanju",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/kuri/eyes_open.png",
+      "candidate_path": "kurimanju/eyes_open.png",
+      "source_sha256": "851afb434d8d061c26ed1b730ab9e223e01b6840cbb5486328a2726822bf8900",
+      "candidate_sha256": "851afb434d8d061c26ed1b730ab9e223e01b6840cbb5486328a2726822bf8900"
+    },
+    {
+      "character_id": "kurimanju",
+      "slot": "lunch",
+      "source_path": "assets/characters/kuri/lunch.png",
+      "candidate_path": "kurimanju/lunch.png",
+      "source_sha256": "f5bb82deff85a3602a7ffd18286c9b471800076fdb35c554a53fafcb978ea9ef",
+      "candidate_sha256": "f5bb82deff85a3602a7ffd18286c9b471800076fdb35c554a53fafcb978ea9ef"
+    },
+    {
+      "character_id": "kurimanju",
+      "slot": "study",
+      "source_path": "assets/characters/kuri/study.png",
+      "candidate_path": "kurimanju/study.png",
+      "source_sha256": "93b8f7c0001aa0e2db726ddd6af0e562431c5858395cd230c2d8f9271f172781",
+      "candidate_sha256": "93b8f7c0001aa0e2db726ddd6af0e562431c5858395cd230c2d8f9271f172781"
+    },
+    {
+      "character_id": "rakko",
+      "slot": "dance",
+      "source_path": "assets/characters/rakko/dance.png",
+      "candidate_path": "rakko/dance.png",
+      "source_sha256": "80f9965f64427e4e9a483cc0571c048efc4bb7f5dc413eef574dc1d54979c29f",
+      "candidate_sha256": "80f9965f64427e4e9a483cc0571c048efc4bb7f5dc413eef574dc1d54979c29f"
+    },
+    {
+      "character_id": "rakko",
+      "slot": "eyes_closed",
+      "source_path": "assets/characters/rakko/eyes_closed.png",
+      "candidate_path": "rakko/eyes_closed.png",
+      "source_sha256": "8b7ceb25329308d06134d94f661b617a1cfcde3d6b53e3fcadaf96a6165d09f6",
+      "candidate_sha256": "8b7ceb25329308d06134d94f661b617a1cfcde3d6b53e3fcadaf96a6165d09f6"
+    },
+    {
+      "character_id": "rakko",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/rakko/eyes_open.png",
+      "candidate_path": "rakko/eyes_open.png",
+      "source_sha256": "827964f33e89b2080bc2e4a846232b8c8b8839b676d2b01aca3810a2deed3b2c",
+      "candidate_sha256": "827964f33e89b2080bc2e4a846232b8c8b8839b676d2b01aca3810a2deed3b2c"
+    },
+    {
+      "character_id": "rakko",
+      "slot": "lunch",
+      "source_path": "assets/characters/rakko/lunch.png",
+      "candidate_path": "rakko/lunch.png",
+      "source_sha256": "b884814c89f3e312c9384e2fdcaf53f0fd58c541fb3b818f2439f5d321a83866",
+      "candidate_sha256": "b884814c89f3e312c9384e2fdcaf53f0fd58c541fb3b818f2439f5d321a83866"
+    },
+    {
+      "character_id": "rakko",
+      "slot": "plan",
+      "source_path": "assets/characters/rakko/plan.png",
+      "candidate_path": "rakko/plan.png",
+      "source_sha256": "94d63878f422d71819451ab5fddd53da70954da3d41fdcbcd823994b437b214b",
+      "candidate_sha256": "94d63878f422d71819451ab5fddd53da70954da3d41fdcbcd823994b437b214b"
+    },
+    {
+      "character_id": "rakko",
+      "slot": "study",
+      "source_path": "assets/characters/rakko/study.png",
+      "candidate_path": "rakko/study.png",
+      "source_sha256": "f2599b1bf698facab8a231a815e5a2df199d32c3e061ddea4dce063c6d7901f6",
+      "candidate_sha256": "f2599b1bf698facab8a231a815e5a2df199d32c3e061ddea4dce063c6d7901f6"
+    },
+    {
+      "character_id": "kani",
+      "slot": "cheer",
+      "source_path": "assets/characters/kani/cheer.png",
+      "candidate_path": "kani/cheer.png",
+      "source_sha256": "8b7a38062742359cd4f38c01cc4ee793c4c32ef0473b946b6bff0df66d73bcd0",
+      "candidate_sha256": "8b7a38062742359cd4f38c01cc4ee793c4c32ef0473b946b6bff0df66d73bcd0"
+    },
+    {
+      "character_id": "kani",
+      "slot": "dance",
+      "source_path": "assets/characters/kani/dance.png",
+      "candidate_path": "kani/dance.png",
+      "source_sha256": "cc55ff0d9fc40b84cd8a984c53b90a5e5ccfe8d976855f25164bc7c41d03670c",
+      "candidate_sha256": "cc55ff0d9fc40b84cd8a984c53b90a5e5ccfe8d976855f25164bc7c41d03670c"
+    },
+    {
+      "character_id": "kani",
+      "slot": "eyes_closed",
+      "source_path": "assets/characters/kani/eyes_closed.png",
+      "candidate_path": "kani/eyes_closed.png",
+      "source_sha256": "f49dade182e5e0552f8b1e79cd2e8e53297dd5fea4e27067d102f8ff5caa0520",
+      "candidate_sha256": "f49dade182e5e0552f8b1e79cd2e8e53297dd5fea4e27067d102f8ff5caa0520"
+    },
+    {
+      "character_id": "kani",
+      "slot": "eyes_open",
+      "source_path": "assets/characters/kani/eyes_open.png",
+      "candidate_path": "kani/eyes_open.png",
+      "source_sha256": "657a2c798c2f0db3bd9e1d3fccc67d94881238bb93da0bb8d82605b43413ca23",
+      "candidate_sha256": "657a2c798c2f0db3bd9e1d3fccc67d94881238bb93da0bb8d82605b43413ca23"
+    },
+    {
+      "character_id": "kani",
+      "slot": "lunch",
+      "source_path": "assets/characters/kani/lunch.png",
+      "candidate_path": "kani/lunch.png",
+      "source_sha256": "7c8a65658ad7c25be91b3c3e0f6bf30d15eab02b413536d189907a1d33efb6c2",
+      "candidate_sha256": "7c8a65658ad7c25be91b3c3e0f6bf30d15eab02b413536d189907a1d33efb6c2"
+    },
+    {
+      "character_id": "kani",
+      "slot": "plan",
+      "source_path": "assets/characters/kani/plan.png",
+      "candidate_path": "kani/plan.png",
+      "source_sha256": "9571e9f02f679fd18cad8ffebcd3bea0c53318c04ab4ba301712204519e67d01",
+      "candidate_sha256": "9571e9f02f679fd18cad8ffebcd3bea0c53318c04ab4ba301712204519e67d01"
+    },
+    {
+      "character_id": "kani",
+      "slot": "study",
+      "source_path": "assets/characters/kani/study.png",
+      "candidate_path": "kani/study.png",
+      "source_sha256": "bcbec253a32096cd99fde724c3ebf0a7271a54b3e6bf848f4def3bbba58783ea",
+      "candidate_sha256": "bcbec253a32096cd99fde724c3ebf0a7271a54b3e6bf848f4def3bbba58783ea"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "dance",
+      "source_path": "assets/character/dance.png",
+      "candidate_path": "shisa/dance.png",
+      "source_sha256": "4d7fe54eee6f81715cab10c8c1c231b10fb47621aa7ccfa719cfc4ffe48c0ff0",
+      "candidate_sha256": "4d7fe54eee6f81715cab10c8c1c231b10fb47621aa7ccfa719cfc4ffe48c0ff0"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "dance2",
+      "source_path": "assets/character/dance2.png",
+      "candidate_path": "shisa/dance2.png",
+      "source_sha256": "341cc28b98a2e4e85bc2ec6f285ddc48cd76aac45b8a1114ded4d2fdd648db4a",
+      "candidate_sha256": "341cc28b98a2e4e85bc2ec6f285ddc48cd76aac45b8a1114ded4d2fdd648db4a"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "eyes_closed",
+      "source_path": "assets/character/eyes_closed.png",
+      "candidate_path": "shisa/eyes_closed.png",
+      "source_sha256": "ffa8c173b803db5ad040f950e270532094be29b674ba590eb23d9642c0c4e7b2",
+      "candidate_sha256": "ffa8c173b803db5ad040f950e270532094be29b674ba590eb23d9642c0c4e7b2"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "eyes_closed@2x",
+      "source_path": "assets/character/eyes_closed@2x.png",
+      "candidate_path": "shisa/eyes_closed@2x.png",
+      "source_sha256": "3968ade175ca0062e220fd2b6658fe07a2b679173ab96842e8917407ab7801cd",
+      "candidate_sha256": "3968ade175ca0062e220fd2b6658fe07a2b679173ab96842e8917407ab7801cd"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "eyes_open",
+      "source_path": "assets/character/eyes_open.png",
+      "candidate_path": "shisa/eyes_open.png",
+      "source_sha256": "9671fa7d7822cfe66774ddd99f54de9d49313d4b0afd39c9648d7f3ac5a20feb",
+      "candidate_sha256": "9671fa7d7822cfe66774ddd99f54de9d49313d4b0afd39c9648d7f3ac5a20feb"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "eyes_open@2x",
+      "source_path": "assets/character/eyes_open@2x.png",
+      "candidate_path": "shisa/eyes_open@2x.png",
+      "source_sha256": "ce2e355b889607ee3361a41121cddf0df0b03eb7b4a37a0b5a7fb73e1f4092b3",
+      "candidate_sha256": "ce2e355b889607ee3361a41121cddf0df0b03eb7b4a37a0b5a7fb73e1f4092b3"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "lunch",
+      "source_path": "assets/character/lunch.png",
+      "candidate_path": "shisa/lunch.png",
+      "source_sha256": "2409732b6a40b2aa4c4db94e947da63ab16cee03247d3da6d77f6898aabf6f42",
+      "candidate_sha256": "2409732b6a40b2aa4c4db94e947da63ab16cee03247d3da6d77f6898aabf6f42"
+    },
+    {
+      "character_id": "shisa",
+      "slot": "studying",
+      "source_path": "assets/character/studying.png",
+      "candidate_path": "shisa/studying.png",
+      "source_sha256": "5234913bf27c12c98887723b4181dca1e55c8313c4b8fcc898647e39ab7473ec",
+      "candidate_sha256": "5234913bf27c12c98887723b4181dca1e55c8313c4b8fcc898647e39ab7473ec"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "action_id": "grass_pull_hard",
+  "behavior": "grass_pull_hard",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 2.797,
+  "frame_size": 128.0,
+  "frames_per_direction": 4.0,
+  "loop_policy": "once",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "grass_pull/action.json",
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/grass_pull_hard_action.png",
+  "sheet_sha256": "8b2783be5d968bc434d86499bec9012dd3a70fed74a23cf93376637d4d032cbe",
+  "temporary_source": "Same-character temporary picture reused from grass_pull/action.json (agent-office-next v1 clip usagi/field-work (field-playful row 0))",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 67.0,
+    "target_head_width": 55,
+    "uniform_scale": 0.8208955223880597,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "../grass_pull/sheet.png",
+      "sheet_sha256": "c4e8f58670107fc3ced1ace9306b492a898689474a3260db75370d168734ad5d",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

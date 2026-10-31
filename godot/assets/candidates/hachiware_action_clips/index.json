@@ -1,19 +1,28 @@
 {
-	"character_id": "hachiware",
-	"clips": [
-		"grass_pull/action.json",
-		"studying/action.json",
-		"eating/action.json",
-		"resting/action.json",
-		"receive_reward/action.json",
-		"idle/action.json",
-		"gathering/action.json",
-		"qualification_exam/action.json",
-		"waiting/action.json",
-		"celebrating/action.json",
-		"surprised/action.json",
-		"disappointed/action.json",
-		"hunting/action.json"
-	],
-	"version": 1
+  "character_id": "hachiware",
+  "clips": [
+    "context_sleeping/action.json",
+    "codex_surprised/action.json",
+    "codex_disappointed/action.json",
+    "codex_idle/action.json",
+    "grass_pull/action.json",
+    "studying/action.json",
+    "eating/action.json",
+    "resting/action.json",
+    "receive_reward/action.json",
+    "idle/action.json",
+    "gathering/action.json",
+    "qualification_exam/action.json",
+    "waiting/action.json",
+    "celebrating/action.json",
+    "surprised/action.json",
+    "disappointed/action.json",
+    "hunting/action.json",
+    "hachiware_unique_02/action.json",
+    "hachiware_unique_03/action.json",
+    "sticker_work/action.json",
+    "grass_pull_hard/action.json",
+    "hachiware_unique_01/action.json"
+  ],
+  "version": 1.0
 }

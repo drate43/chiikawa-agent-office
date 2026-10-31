@@ -1,0 +1,16 @@
+{
+  "source": "../../../../art/environments/village_ground_districts_20261029/source_scene.png",
+  "source_sha256": "259956c7aac5db9036c686ad2d1d9de191a1510f6f1c559f6ceb17b9967e763c",
+  "runtime_asset": "scene.png",
+  "runtime_sha256": "e22822d49f12f0657b8d0fdb700d667ecc47c40f9003f909e32accb80e7320d5",
+  "runtime_size_px": [
+    2048,
+    1152
+  ],
+  "source_size_px": [
+    1672,
+    941
+  ],
+  "transformation": "Lanczos resize to 2048x1152 only",
+  "status": "local_unapproved_candidate"
+}

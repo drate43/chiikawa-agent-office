@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "action_id": "codex_idle",
+  "behavior": "idle",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 6,
+  "frame_size": 128,
+  "frames_per_direction": 6,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/codex_idle_action.png",
+  "sheet_sha256": "83e0307e302f0517479d63b8a8b257e9e53bed197b3f027a23ded8c85b78ebbd",
+  "temporary_source": "Codex minipet candidate, same character: idle",
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 55.0,
+    "target_head_width": 55,
+    "uniform_scale": 1.0,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "res://assets/candidates/codex_minipet_pack/usagi/idle.png",
+      "sheet_sha256": "f3bef2da041c51f6e6fd20e410f4a97e297fdf75b8d6a5c15ab4283d7a14bd2d",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

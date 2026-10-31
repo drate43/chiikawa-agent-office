@@ -1,0 +1,583 @@
+{
+  "character_id": "anonymous_drooped_ears",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "cell_size": 160,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "directions": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "independent_directions": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+  ],
+  "mirrored_from": {
+    "SW": "SE",
+    "W": "E",
+    "NW": "NE"
+  },
+  "animations": {
+    "walk_N": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_N_00.png",
+        "walk_N_01.png",
+        "walk_N_02.png",
+        "walk_N_03.png"
+      ]
+    },
+    "idle_N": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_N.png"
+      ]
+    },
+    "walk_NE": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_NE_00.png",
+        "walk_NE_01.png",
+        "walk_NE_02.png",
+        "walk_NE_03.png"
+      ]
+    },
+    "idle_NE": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_NE.png"
+      ]
+    },
+    "walk_E": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_E_00.png",
+        "walk_E_01.png",
+        "walk_E_02.png",
+        "walk_E_03.png"
+      ]
+    },
+    "idle_E": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_E.png"
+      ]
+    },
+    "walk_SE": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_SE_00.png",
+        "walk_SE_01.png",
+        "walk_SE_02.png",
+        "walk_SE_03.png"
+      ]
+    },
+    "idle_SE": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_SE.png"
+      ]
+    },
+    "walk_S": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_S_00.png",
+        "walk_S_01.png",
+        "walk_S_02.png",
+        "walk_S_03.png"
+      ]
+    },
+    "idle_S": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_S.png"
+      ]
+    },
+    "walk_SW": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_SW_00.png",
+        "walk_SW_01.png",
+        "walk_SW_02.png",
+        "walk_SW_03.png"
+      ]
+    },
+    "idle_SW": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_SW.png"
+      ]
+    },
+    "walk_W": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_W_00.png",
+        "walk_W_01.png",
+        "walk_W_02.png",
+        "walk_W_03.png"
+      ]
+    },
+    "idle_W": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_W.png"
+      ]
+    },
+    "walk_NW": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        "walk_NW_00.png",
+        "walk_NW_01.png",
+        "walk_NW_02.png",
+        "walk_NW_03.png"
+      ]
+    },
+    "idle_NW": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        "idle_walk_NW.png"
+      ]
+    }
+  },
+  "provenance": {
+    "S": {
+      "source": "walk_S_source.png",
+      "source_sha256": "74c7cb99c987e03702d36422efae4106378e0d8957dc7cd4441e220bfca85927",
+      "scale": 0.22127659574468084,
+      "crops": [
+        {
+          "cell": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "bbox": [
+            197,
+            165,
+            521,
+            522
+          ]
+        },
+        {
+          "cell": [
+            627,
+            0,
+            1254,
+            627
+          ],
+          "bbox": [
+            101,
+            164,
+            425,
+            516
+          ]
+        },
+        {
+          "cell": [
+            0,
+            627,
+            627,
+            1254
+          ],
+          "bbox": [
+            197,
+            90,
+            520,
+            443
+          ]
+        },
+        {
+          "cell": [
+            627,
+            627,
+            1254,
+            1254
+          ],
+          "bbox": [
+            101,
+            90,
+            427,
+            438
+          ]
+        }
+      ]
+    },
+    "E": {
+      "source": "walk_E_source.png",
+      "source_sha256": "a6e209877abab3239cf8b90ba31af0516cd19c7916f45d2c94727ec71895169b",
+      "scale": 0.21138211382113822,
+      "crops": [
+        {
+          "cell": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "bbox": [
+            238,
+            173,
+            513,
+            544
+          ]
+        },
+        {
+          "cell": [
+            627,
+            0,
+            1254,
+            627
+          ],
+          "bbox": [
+            112,
+            171,
+            385,
+            545
+          ]
+        },
+        {
+          "cell": [
+            0,
+            627,
+            627,
+            1254
+          ],
+          "bbox": [
+            243,
+            115,
+            515,
+            480
+          ]
+        },
+        {
+          "cell": [
+            627,
+            627,
+            1254,
+            1254
+          ],
+          "bbox": [
+            110,
+            115,
+            386,
+            482
+          ]
+        }
+      ]
+    },
+    "N": {
+      "source": "walk_N_source.png",
+      "source_sha256": "6f60a9683c115934bbbb428b64d22f64d8ed381af0b0049a35f8d0d1b3593b97",
+      "scale": 0.2225392296718973,
+      "crops": [
+        {
+          "cell": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "bbox": [
+            209,
+            183,
+            540,
+            535
+          ]
+        },
+        {
+          "cell": [
+            627,
+            0,
+            1254,
+            627
+          ],
+          "bbox": [
+            85,
+            183,
+            415,
+            538
+          ]
+        },
+        {
+          "cell": [
+            0,
+            627,
+            627,
+            1254
+          ],
+          "bbox": [
+            210,
+            77,
+            540,
+            426
+          ]
+        },
+        {
+          "cell": [
+            627,
+            627,
+            1254,
+            1254
+          ],
+          "bbox": [
+            85,
+            77,
+            415,
+            425
+          ]
+        }
+      ]
+    },
+    "SE": {
+      "source": "walk_SE_source.png",
+      "source_sha256": "18b07d24ee66c67ceb138e1ebcb0c5ec73b2d576d4e72ed9d3816eadc8c6969e",
+      "scale": 0.22002820874471085,
+      "crops": [
+        {
+          "cell": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "bbox": [
+            245,
+            180,
+            547,
+            543
+          ]
+        },
+        {
+          "cell": [
+            627,
+            0,
+            1254,
+            627
+          ],
+          "bbox": [
+            93,
+            180,
+            394,
+            539
+          ]
+        },
+        {
+          "cell": [
+            0,
+            627,
+            627,
+            1254
+          ],
+          "bbox": [
+            249,
+            75,
+            549,
+            423
+          ]
+        },
+        {
+          "cell": [
+            627,
+            627,
+            1254,
+            1254
+          ],
+          "bbox": [
+            93,
+            75,
+            392,
+            425
+          ]
+        }
+      ]
+    },
+    "NE": {
+      "source": "walk_NE_source.png",
+      "source_sha256": "2a019eaa16cf674b563d1ef6e587639a50c296079829d7e15bc47d138bb24b07",
+      "scale": 0.21224489795918366,
+      "crops": [
+        {
+          "cell": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "bbox": [
+            200,
+            163,
+            526,
+            530
+          ]
+        },
+        {
+          "cell": [
+            627,
+            0,
+            1254,
+            627
+          ],
+          "bbox": [
+            103,
+            163,
+            428,
+            535
+          ]
+        },
+        {
+          "cell": [
+            0,
+            627,
+            627,
+            1254
+          ],
+          "bbox": [
+            199,
+            87,
+            525,
+            453
+          ]
+        },
+        {
+          "cell": [
+            627,
+            627,
+            1254,
+            1254
+          ],
+          "bbox": [
+            102,
+            87,
+            428,
+            455
+          ]
+        }
+      ]
+    },
+    "SW": {
+      "mirrored_from": "SE",
+      "mirror_axis_x": 79.5
+    },
+    "W": {
+      "mirrored_from": "E",
+      "mirror_axis_x": 79.5
+    },
+    "NW": {
+      "mirrored_from": "NE",
+      "mirror_axis_x": 79.5
+    }
+  },
+  "hashes": {
+    "walk_E_00.png": "1ab999df16af1753288afc9da1ca623a2c19072b5a4711f4ce9f500cd3aca4f6",
+    "walk_SW_02.png": "c320480ed8204808c20492a0bedfc33fe6e45986adbe93552de9e3c788744e89",
+    "walk_SW_03.png": "9faac47cab793f5806265062598df613f597fb82bc8b8c7b4de16943b5b4f7dc",
+    "idle_walk_SW.png": "5dae8c970e54eec45169f2618b35e3ad2ae7b38a9cc1d5d2c57aef316e90ca44",
+    "walk_E_01.png": "d07590ad934771474ce7acd9a83eca80aca0cfad86cef80995691b4d225ca700",
+    "walk_E_source.png": "a6e209877abab3239cf8b90ba31af0516cd19c7916f45d2c94727ec71895169b",
+    "walk_E_03.png": "4332b5222134280b4c6cf4491460590597e7f6376d394b2f11ee445ad331a3a9",
+    "walk_SW_01.png": "5dae8c970e54eec45169f2618b35e3ad2ae7b38a9cc1d5d2c57aef316e90ca44",
+    "walk_SW_00.png": "e39ff64e51b8d8e0a62a1fad5dd6e7cff01890e11bf68dd4680375966ea80d5f",
+    "walk_E_02.png": "149c4dad38fc373121d0b0e6379c0106b191777bf1580a5e2a639f62c5008cb1",
+    "walk_S_02.png": "789abebe6927952f81987019e0209699cc14b7915209ff550717377a7f3b86c4",
+    "walk_NW_02.png": "6320b4bc747e18dd8dcc5ad9db7d3dc6493db33c57a86484c8b11d80c2f0c3e6",
+    "walk_NW_03.png": "1be6740e08c97625b146e4ee46a60e45dc84a6efdb5c4225375e7172136ae2bc",
+    "walk_S_03.png": "d49eeb233e7d40f5c5d42dfd7544bed7a36d6444d95ef48c79f64d36a179ee1b",
+    "walk_S_01.png": "3b8532294ebdc60d11dbc08efedd42adb90aad24e377bfab3c05c8ba2906eb04",
+    "walk_NW_01.png": "355aeb710dbde7c8ee0652de57a6ced7d19bb1890c98ceaa766e746c4c4a07f3",
+    "idle_walk_SE.png": "90981161ada818345e23282f2d9e11230e73de736212e3100644f7791ba5286f",
+    "walk_S_source.png": "74c7cb99c987e03702d36422efae4106378e0d8957dc7cd4441e220bfca85927",
+    "walk_NW_00.png": "1afe29ad47e98e9a4d1a9a2e8918536fbe18978064cdeba42ec88b0ddebe84d8",
+    "walk_S_00.png": "15eb2ae61e1d3ce4c624b90dcf69ab3dcd1963ca12384817b1221f38581459f4",
+    "walk_W_03.png": "8fc7dbc557742eafabd11c5dc232c5b6994c53c6d1ac8fda221878e12e150069",
+    "walk_SE_01.png": "90981161ada818345e23282f2d9e11230e73de736212e3100644f7791ba5286f",
+    "walk_SE_00.png": "10748b0499943d23e10fa01edf72ba3a0fb13c54e52603a8564992f548725b90",
+    "walk_W_02.png": "290f9f22b06e73e157e9907415d48fcdb47febf7601ec9c454ebb174e167e50f",
+    "walk_W_00.png": "06be8dda8fa26379107012edbdb8b40a3914fa72ede73a789af99e3e642254d4",
+    "walk_SE_02.png": "546a190f4ca90e6403b80922b324c2420cf9643942a383af1cbac6c2fad4b899",
+    "walk_SE_03.png": "8cdc6993fedf624e024634543a6a358d5aed09ba4a7ae324dbb87602c5e003b9",
+    "walk_W_01.png": "a8408df8c122705960420249ccb20896db1e906ca4510dbb03acff2aa9d0a004",
+    "walk_NE_01.png": "62fafbdbf988ca9d1ecb529e521b43f1e76cf4acca982bcb436578ece5052a4f",
+    "walk_NE_00.png": "afb0163b2e6e1ae43c912326f67fec31316b2b7f94491c8f01e95b8d5f43ccc4",
+    "walk_NE_02.png": "56efbd21dda6045673361349dc6cfc006dc1df6a6d32d42bc10f101c1ba6262f",
+    "walk_NE_source.png": "2a019eaa16cf674b563d1ef6e587639a50c296079829d7e15bc47d138bb24b07",
+    "idle_walk_N.png": "148e8a1b3c3f85eaf29602fb499c61de01106d197bf9561b56634721694ed479",
+    "walk_NE_03.png": "974618645e5af54ff0ba9106377092af80d8352aea9f9e40877952929bd94396",
+    "idle_walk_NW.png": "355aeb710dbde7c8ee0652de57a6ced7d19bb1890c98ceaa766e746c4c4a07f3",
+    "idle_walk_W.png": "a8408df8c122705960420249ccb20896db1e906ca4510dbb03acff2aa9d0a004",
+    "idle_walk_E.png": "d07590ad934771474ce7acd9a83eca80aca0cfad86cef80995691b4d225ca700",
+    "walk_atlas.png": "a8056039fdb15415db2d2e083a52bdb340c742e7e33a8200895ec7136b673981",
+    "idle_walk_S.png": "3b8532294ebdc60d11dbc08efedd42adb90aad24e377bfab3c05c8ba2906eb04",
+    "walk_SE_source.png": "18b07d24ee66c67ceb138e1ebcb0c5ec73b2d576d4e72ed9d3816eadc8c6969e",
+    "idle_walk_NE.png": "62fafbdbf988ca9d1ecb529e521b43f1e76cf4acca982bcb436578ece5052a4f",
+    "walk_N_00.png": "05b23691a2e9657299537ff93f93c8eb1d3bd77ead903cbf91d9a190af40c911",
+    "walk_N_01.png": "148e8a1b3c3f85eaf29602fb499c61de01106d197bf9561b56634721694ed479",
+    "walk_N_03.png": "aed83b2dc2f2b89b47bdba592db17231925be12c57e7d2d7bbd99795afc0bd35",
+    "walk_N_source.png": "6f60a9683c115934bbbb428b64d22f64d8ed381af0b0049a35f8d0d1b3593b97",
+    "walk_N_02.png": "b8c7f62e0d1fa6873241a747497fb63dc94dc2d6726ac96707a965822a3ec61a",
+    "walk_comparison_1x.png": "122a4731bac44f1048d35331d52cc45c90225b73fde6ea26a6cf366e565ba513",
+    "three_types_1x.png": "31438debf29d73a656222919a74f0b5606c08186f2ebee19fb33da671207736a"
+  },
+  "validation": {
+    "gui_review": "pending_root",
+    "runtime_integrated": false
+  },
+  "references": {
+    "godot/assets/candidates/anonymous_pointed_ears_20261030/walk_S_source.png": {
+      "sha256": "cac3d35a4df025dd2af51e0e6fdd8c033fbad4c35d600de75b7925de59685fe6",
+      "role": "unapproved game pose guide",
+      "official_art": false
+    },
+    "godot/assets/candidates/anonymous_pointed_ears_20261030/walk_E_source.png": {
+      "sha256": "6160c932f627aef1a43a85b38f150927f4830447794472d2bad4dd6529ae1597",
+      "role": "unapproved game pose guide",
+      "official_art": false
+    },
+    "godot/assets/candidates/anonymous_pointed_ears_20261030/walk_N_source.png": {
+      "sha256": "63a09383dd963e142e1e2d9699e5f314d3e878817539076384c8a1f50e7bd644",
+      "role": "unapproved game pose guide",
+      "official_art": false
+    },
+    "godot/assets/candidates/anonymous_pointed_ears_20261030/walk_SE_v2_source.png": {
+      "sha256": "1fa9cef7dd2312c5361f2a15d92e9a7f87cc860f7f78d224b2e668210069bd6e",
+      "role": "unapproved game pose guide",
+      "official_art": false
+    },
+    "godot/assets/candidates/anonymous_pointed_ears_20261030/walk_NE_source.png": {
+      "sha256": "3585fbef9bb3985c5eaaeffb36d0d15a3b825c3b842d8e39efca59cb47e54d37",
+      "role": "unapproved game pose guide",
+      "official_art": false
+    }
+  }
+}

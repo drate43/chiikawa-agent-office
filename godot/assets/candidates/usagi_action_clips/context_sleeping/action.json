@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "character_id": "usagi",
+  "action_id": "context_sleeping",
+  "animation_id": "context_sleeping",
+  "behavior": "sleeping",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/usagi_sleep_context_v1/sleeping_S_0.png",
+  "sheet_sha256": "330ab361ac9a8ecf30439459231372b35ddd59a2dde36e3487e8e895647e49d1",
+  "visual_score": 83,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/usagi/sleep_context_v1/",
+  "temporary_source": "Generated same-character sleeping keypose; game reconstruction"
+}

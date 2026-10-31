@@ -1,30 +1,37 @@
 {
-	"action_id": "receive_reward",
-	"behavior": "receive_reward",
-	"canon_status": "verified",
-	"character_id": "hachiware",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 1.509,
-	"frame_durations_ms": [
-		850.0,
-		400.0,
-		950.0,
-		450.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 4,
-	"loop_policy": "once",
-	"original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
-	"representative_picture": false,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "8a84f7e32621c3a07da329787b72401bcc0ae8d18a064d388598d827ed6cdbe4",
-	"temporary_source": "agent-office-next v1 clip hachi/grass-inspection (counter-actions row 1)",
-	"version": 1
+  "action_id": "receive_reward",
+  "behavior": "receive_reward",
+  "canon_status": "verified",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.509,
+  "frame_durations_ms": [
+    850.0,
+    400.0,
+    950.0,
+    450.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "once",
+  "original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "8a84f7e32621c3a07da329787b72401bcc0ae8d18a064d388598d827ed6cdbe4",
+  "temporary_source": "agent-office-next v1 clip hachi/grass-inspection (counter-actions row 1)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 70.5,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "8a84f7e32621c3a07da329787b72401bcc0ae8d18a064d388598d827ed6cdbe4"
+  },
+  "display_scale": 1.092199
 }

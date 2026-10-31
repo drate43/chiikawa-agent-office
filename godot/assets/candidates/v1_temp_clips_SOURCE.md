@@ -73,3 +73,30 @@ hunting은 정면 그림을 E 방향 한 행으로 넣고 W는 `mirrored_from`(E
 ## 테스트
 
 `test_character_actions`, `test_character_actions_v12`, `test_grass_pull`은 Godot 소품·Tween 연출과 기존 후보 매니페스트를 검사하므로, 시작할 때 `ActionClips.set_roots(["res://assets/generated/"])`로 임시 클립을 찾지 않게 했습니다. 계약 클립 재생은 `test_action_clips`가 픽스처로 검사합니다.
+
+## 추가 고유 행동 임시 이미지
+
+2026-10-27에 v1 원본 시트를 육안으로 대조해 아래 여섯 클립만 추가했습니다. 모두 **정확한 고유 행동 원화가 아닌 임시 대표 그림**이며, 각 `action.json`의 `representative_picture: true`, `distribution_allowed: false`, `temporary_source`, `sheet_sha256`로 구분합니다. 행동 발동 조건과 게임 로직은 바꾸지 않았습니다.
+
+| 행동 ID | v1 그림 | 사용한 모습 |
+| --- | --- | --- |
+| `chiikawa_unique_02` | `chiikawa/signature-reaction` | 망설임에서 결심으로 바뀌는 앞 2컷 |
+| `chiikawa_unique_03` | `chiikawa/signature-reaction` | 작은 환호에 가까운 뒤 3컷 |
+| `hachiware_unique_02` | `hachi/signature-reaction` | 친구를 향해 손을 드는 앞 3컷 |
+| `hachiware_unique_03` | `hachi/signature-reaction` | 기뻐하며 팔을 드는 뒤 3컷 |
+| `usagi_unique_01` | `usagi/dance` | 발을 번갈아 움직이는 전체 동작 |
+| `usagi_unique_02` | `usagi/pole` | 토벌봉을 쥐고 자세를 바꾸는 0·1·3컷 |
+
+첫 반입 당시 `sticker_work`, `sleeping`, `waking_up`, `grass_pull_hard`, `chiikawa_unique_01`, `hachiware_unique_01`, `usagi_unique_03`은 의미에 맞는 별도 v1 그림이 없어 비워 두었습니다. 이후 사용자가 동일한 그림의 **임시 재사용**을 허용하여, 남아 있던 슬롯에 같은 캐릭터의 기존 후보 시트를 참조하는 매니페스트를 추가했습니다. `chiikawa/sticker_work`에는 그 사이 Codex 미니펫 후보가 별도로 들어와 있어 보존했습니다.
+
+새 클립만 다시 만드는 명령은 아래와 같습니다. `missing` 옵션은 이미 있는 `action.json`과 시트를 건너뛰고 인덱스에 없는 행동만 추가합니다.
+
+```sh
+godot --headless --path godot --script res://tests/build_v1_temp_clips.gd -- /path/to/agent-office-next '' clip missing
+```
+
+## 남은 행동 슬롯의 동일 이미지 재사용
+
+주인공 3명과 추가 캐릭터 5명의 기존 후보 클립은 원본 바이트를 유지했습니다. [`build_v1_placeholder_manifests.gd`](../../tests/build_v1_placeholder_manifests.gd)가 카탈로그에 있지만 캐릭터별 인덱스에 없는 행동에 같은 캐릭터의 그림을 할당하며, 새 PNG를 복사하지 않고 `sheet_path`로 기존 시트를 참조합니다. 어떤 행동에 어떤 그림을 먼저 쓸지는 스크립트의 `PREFER`가 원본입니다. 현재 공통 행동은 8명 모두, 고유 행동 3개는 주인공 3명에게만 채워져 있습니다.
+
+추가 매니페스트 66개는 `representative_picture: true`, `distribution_allowed: false`, `reused_from_manifest`, `temporary_source`, 기존 시트의 `sheet_sha256`을 기록합니다. 실제 잠든 모습이나 스티커 손동작처럼 **그림과 행동 의미가 다른 경우**도 있습니다. 이 그림은 기능 확인용 자리 채움이며 고증이나 새 에셋 승인으로 취급하지 않습니다. 추가 캐릭터 5명의 원본 목록은 [별도 출처 기록](v1_extra_cast_clips_SOURCE.md)을 확인하세요. `test_v1_placeholder_manifests.gd`가 전체 행동 조회와 재사용 시트 해시를 검사합니다.

@@ -1,0 +1,8 @@
+{
+  "character_id": "chiikawa",
+  "source_dir": "res://assets/candidates/chiikawa_walk_s_source_v1",
+  "fallback_frames": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res",
+  "fps": 8,
+  "idle_frame": 1,
+  "idle_frames": {"S": 0}
+}

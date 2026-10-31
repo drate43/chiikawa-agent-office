@@ -1,30 +1,37 @@
 {
-	"action_id": "grass_pull",
-	"behavior": "grass_pull",
-	"canon_status": "verified",
-	"character_id": "chiikawa",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64,
-		114
-	],
-	"fps": 2.222,
-	"frame_durations_ms": [
-		520.0,
-		300.0,
-		360.0,
-		620.0
-	],
-	"frame_size": 128,
-	"frames_per_direction": 4,
-	"loop_policy": "loop",
-	"original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
-	"representative_picture": false,
-	"sheet_path": "sheet.png",
-	"sheet_sha256": "2370805f3d5f7225051e26dd2d39ff84fc4549e5d0d3b8ba07f76d5a32c4bb6f",
-	"temporary_source": "agent-office-next v1 clip chiikawa/pull-grass (chiikawa-weeding row 0)",
-	"version": 1
+  "action_id": "grass_pull",
+  "behavior": "grass_pull",
+  "canon_status": "verified",
+  "character_id": "chiikawa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 2.222,
+  "frame_durations_ms": [
+    520.0,
+    300.0,
+    360.0,
+    620.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "https://www.anime-chiikawa.jp/chara.html",
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "2370805f3d5f7225051e26dd2d39ff84fc4549e5d0d3b8ba07f76d5a32c4bb6f",
+  "temporary_source": "agent-office-next v1 clip chiikawa/pull-grass (chiikawa-weeding row 0)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 109.5,
+    "target_runtime_head_width_px": 74,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "2370805f3d5f7225051e26dd2d39ff84fc4549e5d0d3b8ba07f76d5a32c4bb6f"
+  },
+  "display_scale": 0.675799
 }

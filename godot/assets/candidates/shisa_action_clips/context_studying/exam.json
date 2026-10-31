@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "character_id": "shisa",
+  "action_id": "context_qualification_exam",
+  "animation_id": "context_qualification_exam",
+  "behavior": "qualification_exam",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/shisa_study_context_v1/studying_S_0.png",
+  "sheet_sha256": "2ab3ca323e30162f4dfb3a6a7f91e9693c4a7f5902f283beeef2f9b78b52def0",
+  "weapon_in_art": false,
+  "visual_score": 84,
+  "visual_score_minimum": 75,
+  "production_record": "art/characters/shisa/study_context_v1/",
+  "temporary_source": "Generated Shisa studying/writing keypose; no furniture; game reconstruction reused as temporary writing pose",
+  "display_scale": 0.796112,
+  "body_height": 84
+}
