@@ -30,6 +30,10 @@ export function withConfidence(event: SafeEvent | null): SafeEvent | null {
   return event && confidence ? { ...event, confidence } : event;
 }
 
+export function isEditingTool(tool?: string): boolean {
+  return /^(Edit|Write|MultiEdit|NotebookEdit|apply_patch|fileChange)$/i.test(tool ?? "");
+}
+
 export function resolveActivity(event: SafeEvent): Activity | null {
   if (event.kind === "session_end") return "idle";
   if (event.kind === "turn_completed") return "completed";
@@ -44,8 +48,9 @@ export function resolveActivity(event: SafeEvent): Activity | null {
   if (event.commandKind === "debug") return "debugging";
   if (event.commandKind === "test") return "testing";
   if (event.commandKind === "read") return "researching";
+  if (event.tool === "commandExecution") return "coding";
   if (/^(Read|Glob|Grep|WebSearch|WebFetch|webSearch|imageView)$/i.test(event.tool ?? "")) return "researching";
-  if (/^(Edit|Write|MultiEdit|NotebookEdit|apply_patch|fileChange)$/i.test(event.tool ?? "")) return "coding";
+  if (isEditingTool(event.tool)) return "coding";
   if (/^(TodoWrite|EnterPlanMode|ExitPlanMode|plan)$/i.test(event.tool ?? "")) return "planning";
   if (/review/i.test(event.tool ?? "")) return "reviewing";
   return "unknown";

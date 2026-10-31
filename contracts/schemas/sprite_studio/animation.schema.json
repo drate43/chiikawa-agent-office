@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sprite Studio AnimationDefinition",
+  "type": "object",
+  "required": ["id", "directions", "frame_count", "key_poses", "fps", "loop_mode", "anchor_policy", "transition_rules", "character_overrides"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "directions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["S", "SW", "W", "NW", "N", "NE", "E", "SE"]}},
+    "frame_count": {"type": "integer", "minimum": 1},
+    "key_poses": {"type": "array", "items": {"type": "string"}},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "loop_mode": {"enum": ["loop", "once"]},
+    "anchor_policy": {"enum": ["foot", "center", "custom"]},
+    "transition_rules": {"type": "object"},
+    "character_overrides": {"type": "object"}
+  },
+  "additionalProperties": true
+}

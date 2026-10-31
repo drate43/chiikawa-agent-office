@@ -29,6 +29,11 @@
       "pattern": "^[a-z0-9][a-z0-9_]*$",
       "description": "Character clip ID, e.g. grass_pull or chiikawa_unique_01."
     },
+    "animation_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$",
+      "description": "Optional playable variant ID. Defaults to action_id; behavior_variants in the character profile may request it."
+    },
     "behavior": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9_]*$",
@@ -107,14 +112,16 @@
     },
     "interrupt_priority": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "description": "A higher-priority incoming clip may bypass the current work clip's minimum dwell. Equal priority keeps the dwell."
     },
     "required_props": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "uniqueItems": true
+      "uniqueItems": true,
+      "description": "All listed InteractionObject kinds must be present when choosing this clip. An empty list has no prop restriction."
     },
     "world_location": {
       "type": "string",
@@ -166,6 +173,25 @@
         ]
       },
       "description": "Directions drawn by horizontally flipping another direction, e.g. {\"W\": \"E\"}. Keys and values must both be in directions; a source is never itself mirrored."
+    },
+    "display_scale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "One explicit uniform runtime scale for all frames of the clip; takes precedence over body_height fitting."
+    },
+    "body_height": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 128,
+      "description": "Optional source-pixel standing body height excluding ears and held props. Uniform display scale uses the runtime target body height."
+    },
+    "weapon_in_art": {
+      "type": "boolean",
+      "description": "The clip already contains a hunting weapon, so the runtime weapon overlay is suppressed."
+    },
+    "furniture_in_art": {
+      "type": "boolean",
+      "description": "The clip contains its own work furniture; suppress only the occupied action point furniture while this clip is playing."
     }
   },
   "additionalProperties": true

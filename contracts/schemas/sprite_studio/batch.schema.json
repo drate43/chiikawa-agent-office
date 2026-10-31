@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sprite Studio AnimationBatch",
+  "type": "object",
+  "required": ["batch_id", "character_id", "canon_version", "action", "direction", "source_files", "frame_indices", "generation_metadata", "validation_results", "approval_status"],
+  "properties": {
+    "batch_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "character_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "canon_version": {"type": "string", "minLength": 1},
+    "action": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "direction": {"enum": ["S", "SW", "W", "NW", "N", "NE", "E", "SE"]},
+    "source_files": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "sha256", "frame_index"], "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "frame_index": {"type": "integer", "minimum": 0}}, "additionalProperties": true}},
+    "frame_indices": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+    "generation_metadata": {"type": "object"},
+    "validation_results": {"type": "object"},
+    "approval_status": {"enum": ["pending", "validated", "review_required", "approved", "rejected", "failed"]}
+  },
+  "additionalProperties": true
+}

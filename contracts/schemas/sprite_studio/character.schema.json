@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sprite Studio CharacterDefinition",
+  "type": "object",
+  "required": ["id", "name", "canon_version", "master_images", "appearance_rules", "color_palette", "expected_anatomy", "symmetry_rules", "default_frame_size", "anchor_config", "reference_sources"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "name": {"type": "string", "minLength": 1},
+    "canon_version": {"type": "string", "minLength": 1},
+    "master_images": {"type": "object", "additionalProperties": {"type": "string"}},
+    "appearance_rules": {"type": "array", "items": {"type": "string"}},
+    "color_palette": {"type": "array", "items": {"type": "string"}},
+    "expected_anatomy": {"type": "object", "additionalProperties": {"type": ["integer", "string", "boolean"]}},
+    "symmetry_rules": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "default_frame_size": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 1}], "minItems": 2, "maxItems": 2},
+    "anchor_config": {"type": "object", "required": ["x", "y", "max_width", "max_height"], "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}, "max_width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "max_height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}, "additionalProperties": true},
+    "reference_sources": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

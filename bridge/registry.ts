@@ -1,4 +1,4 @@
-import { eventConfidence, resolveActivity, type Activity, type Confidence, type Lifecycle, type SafeEvent } from "./activity.ts";
+import { eventConfidence, isEditingTool, resolveActivity, type Activity, type Confidence, type Lifecycle, type SafeEvent } from "./activity.ts";
 import { advanceTaskProgress, type TaskProgress } from "./task_progress.ts";
 
 export type Session = { key: string; provider: string; sessionId: string; threadId?: string; turnId?: string;
@@ -14,23 +14,25 @@ export class SessionRegistry {
   private pending = new Map<string, NodeJS.Timeout>();
   private seen = new Map<string, Set<string>>();
   private commands = new Map<string, Map<string, string>>();
+  private activeTurns = new Map<string, string>();
+  private failedTestTurns = new Map<string, string>();
   private emit: (session: Session) => void;
   private endGraceMs: number;
   constructor(emit: (session: Session) => void, endGraceMs = 15000) {
     this.emit = emit; this.endGraceMs = endGraceMs;
   }
 
-  apply(event: SafeEvent): void {
-    if (!/^[\w.:-]{1,160}$/.test(event.sessionId)) return;
+  apply(event: SafeEvent): Activity | null {
+    if (!/^[\w.:-]{1,160}$/.test(event.sessionId)) return null;
     const key = `${event.provider}:${event.sessionId}`;
     const previous = this.sessions.get(key);
-    if (event.kind === "session_end" && !previous) return;
+    if (event.kind === "session_end" && !previous) return null;
     const time = Number.isFinite(event.time) ? Number(event.time) : Date.now();
-    if (previous && time < previous.lastEventAt) return;
+    if (previous && time < previous.lastEventAt) return null;
     if (event.eventId) {
       const ids = this.seen.get(key) ?? new Set<string>();
       const marker = `${event.kind}:${event.eventId}`;
-      if (ids.has(marker)) return;
+      if (ids.has(marker)) return null;
       ids.add(marker);
       if (ids.size > 100) ids.delete(ids.values().next().value!);
       this.seen.set(key, ids);
@@ -47,9 +49,28 @@ export class SessionRegistry {
       ? (event.commandKind ?? startedKind) === "test" && typeof event.success === "boolean"
         ? event.success ? "passed" : "failed" : undefined
       : undefined;
+    if (event.provider === "codex") {
+      const activeTurn = this.activeTurns.get(key);
+      if (event.kind === "turn_started" || event.kind === "session_started") {
+        this.failedTestTurns.delete(key);
+        if (event.turnId) this.activeTurns.set(key, event.turnId);
+        else this.activeTurns.delete(key);
+      } else if (event.turnId && event.turnId !== activeTurn) {
+        this.failedTestTurns.delete(key);
+        this.activeTurns.set(key, event.turnId);
+      }
+    }
+    const currentTurn = event.turnId ?? this.activeTurns.get(key);
+    const contextualDebugging = event.provider === "codex" && event.kind === "tool_started"
+      && isEditingTool(event.tool) && !!currentTurn && this.failedTestTurns.get(key) === currentTurn;
+    if (testResult === "failed" && event.provider === "codex" && currentTurn) this.failedTestTurns.set(key, currentTurn);
+    else if (testResult === "passed" || ["turn_completed", "turn_failed", "turn_interrupted", "session_idle", "session_end"].includes(event.kind))
+      this.failedTestTurns.delete(key);
+    if (["turn_completed", "turn_failed", "turn_interrupted", "session_idle", "session_end"].includes(event.kind))
+      this.activeTurns.delete(key);
     const pending = this.pending.get(key);
     if (pending) { clearTimeout(pending); this.pending.delete(key); }
-    const observedActivity = resolveActivity(event);
+    const observedActivity = contextualDebugging ? "debugging" : resolveActivity(event);
     // Codex 0.163 emits the explicit idle status just BEFORE turn/completed.
     // Preserve only that same turn's observed runtime status, never infer idle.
     const preserveIdle = event.provider === "codex" && event.kind === "turn_completed"
@@ -59,7 +80,8 @@ export class SessionRegistry {
       : event.provider !== "mock" && !["unknown", "idle"].includes(observedActivity)
         ? { event: event.kind, provider: event.provider, sessionId: event.sessionId,
           ...(Number.isFinite(event.time) ? { observedAt: event.time } : {}),
-          ...(eventConfidence(event) ? { confidence: eventConfidence(event) } : {}) }
+          ...(contextualDebugging ? { confidence: "heuristic" as const }
+            : eventConfidence(event) ? { confidence: eventConfidence(event) } : {}) }
         : undefined;
     const lifecycle: Lifecycle = preserveIdle ? "waiting" : event.kind === "session_end" ? "disconnected"
       : event.kind === "turn_completed" ? "completed"
@@ -85,6 +107,7 @@ export class SessionRegistry {
     if (event.kind === "session_end" && previous?.lifecycle === "completed" && this.endGraceMs > 0)
       this.pending.set(key, setTimeout(commit, this.endGraceMs));
     else commit();
+    return observedActivity;
   }
 
   snapshot(): Session[] { return [...this.sessions.values()].filter(session => session.connected); }

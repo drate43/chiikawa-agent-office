@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { SessionRegistry } from "./registry.ts";
 import { CodexLogMonitor } from "./codex_logs.ts";
-import { resolveActivity, safeName, type SafeEvent } from "./activity.ts";
+import { ClaudeLogMonitor } from "./claude_logs.ts";
+import { safeName, type SafeEvent } from "./activity.ts";
 import { OrcaAdapter } from "./orca_adapter.ts";
 import { OrcaHistory } from "./orca_history.ts";
 
@@ -40,20 +41,23 @@ const received = { claude: 0, codex: 0, mock: 0 };
 const receivedKinds: Record<string, number> = {};
 const recentEvents: Array<{ provider: string; kind: string; activity: string | null }> = [];
 function accept(event: SafeEvent): void {
-  registry.apply(event);
+  const activity = registry.apply(event);
   received[event.provider] += 1;
   receivedKinds[event.kind] = (receivedKinds[event.kind] ?? 0) + 1;
-  recentEvents.push({ provider: event.provider, kind: event.kind, activity: resolveActivity(event) });
+  recentEvents.push({ provider: event.provider, kind: event.kind, activity });
   if (recentEvents.length > 20) recentEvents.shift();
 }
 const codexLogs = new CodexLogMonitor(accept);
+const claudeLogs = new ClaudeLogMonitor(accept);
 const observeCodexLogs = process.env.CHIIKAWA_CODEX_LOGS === "1";
+const observeClaudeLogs = process.env.CHIIKAWA_CLAUDE_LOGS === "1";
 if (observeCodexLogs) codexLogs.start();
+if (observeClaudeLogs) claudeLogs.start();
 const kinds = new Set(["session_started", "session_end", "session_idle", "turn_started", "turn_completed", "turn_failed", "turn_interrupted", "tool_started", "tool_completed", "tool_failed", "approval", "input_required", "plan", "review"]);
 const safeId = (value: unknown) => typeof value === "string" && /^[\w.:-]{1,160}$/.test(value);
 const server = createServer((req, res) => {
   if (req.method === "GET" && req.url === "/status" && authorized(req.headers.authorization)) {
-    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ received, receivedKinds, recentEvents, codexLogsEnabled: observeCodexLogs, sessions: registry.snapshot(), orcaRuns: orca.snapshot().runs, orcaConnection: orca.snapshot().connection, orcaHistory: history.snapshot() }));
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ received, receivedKinds, recentEvents, codexLogsEnabled: observeCodexLogs, claudeLogsEnabled: observeClaudeLogs, sessions: registry.snapshot(), orcaRuns: orca.snapshot().runs, orcaConnection: orca.snapshot().connection, orcaHistory: history.snapshot() }));
     return;
   }
   if (req.method !== "POST" || req.url !== "/event" || !authorized(req.headers.authorization)) {
@@ -102,6 +106,7 @@ server.listen(port, "127.0.0.1", () => console.log(`Agent bridge listening on 12
 function shutdown(): void {
   orca.close();
   codexLogs.close();
+  claudeLogs.close();
   registry.close();
   for (const client of clients) client.terminate();
   websocket.close();

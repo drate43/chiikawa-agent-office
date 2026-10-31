@@ -1,0 +1,178 @@
+import { closeSync, existsSync, openSync, readSync, readdirSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, join } from "node:path";
+import { StringDecoder } from "node:string_decoder";
+import type { SafeEvent } from "./activity.ts";
+import { commandKind, safeName } from "./activity.ts";
+
+type ClaudeRecord = { type?: string; timestamp?: string; sessionId?: string; session_id?: string; agentId?: string; cwd?: string;
+  message?: { role?: string; stop_reason?: string | null; content?: unknown } };
+const ACTIVE_MS = 5 * 60 * 1000;
+const MAX_READ = 1024 * 1024;
+const ID = /^[\w.:-]{1,160}$/;
+
+type WatchedFile = { path: string; sessionId: string; agentId?: string; parentAgentId?: string; projectName?: string;
+  offset: number; partial: string; decoder: StringDecoder; mtime: number; active: boolean };
+
+function toolEvent(record: ClaudeRecord, file: WatchedFile): SafeEvent[] {
+  const message = record.message;
+  if (!message || !Array.isArray(message.content)) return [];
+  const time = Date.now();
+  const base = { provider: "claude" as const, sessionId: file.sessionId, time, confidence: "heuristic" as const,
+    ...(file.agentId ? { agentId: file.agentId, parentAgentId: file.parentAgentId } : {}),
+    ...(file.projectName ? { projectName: file.projectName } : {}) };
+  const events: SafeEvent[] = [];
+  for (const block of message.content) {
+    if (!block || typeof block !== "object") continue;
+    const item = block as { type?: string; name?: string; id?: string; input?: Record<string, unknown> };
+    if (item.type !== "tool_use" || typeof item.name !== "string") continue;
+    const tool = item.name;
+    if (!safeName(tool)) continue;
+    if (["Agent", "Task", "SendMessage"].includes(tool)) {
+      events.push({ ...base, kind: "plan", tool: "plan", ...(item.id && ID.test(item.id) ? { eventId: item.id } : {}) });
+      continue;
+    }
+    if (tool === "SubagentHandback") {
+      events.push({ ...base, kind: "session_end" });
+      continue;
+    }
+    if (tool === "AskUserQuestion") {
+      events.push({ ...base, kind: "input_required", tool: "input_required", ...(item.id && ID.test(item.id) ? { eventId: item.id } : {}) });
+      continue;
+    }
+    const input = item.input ?? {};
+    const command = typeof input.command === "string" ? input.command : "";
+    const kind = tool === "Bash" ? commandKind(command) : undefined;
+    const suffix = tool.includes("__") ? tool.split("__").at(-1)!.toLowerCase() : "";
+    const normalizedTool = tool === "Bash" ? "commandExecution"
+      : /^(read|get|search|list|fetch|query)$/.test(suffix) ? "Read"
+      : /^(edit|update|write|create|apply|replace|delete)$/.test(suffix) ? "Edit" : tool;
+    events.push({ ...base, kind: "tool_started", tool: normalizedTool,
+      ...(item.id && ID.test(item.id) ? { eventId: item.id } : {}), ...(kind ? { commandKind: kind } : {}) });
+  }
+  if (!events.length && message.role === "assistant" && message.stop_reason === "end_turn")
+    events.push({ ...base, kind: "session_idle" });
+  return events;
+}
+
+function recordEvents(record: ClaudeRecord, file: WatchedFile): SafeEvent[] {
+  if (record.type === "assistant") return toolEvent(record, file);
+  if (record.type === "user" && record.message?.role === "user") {
+    const content = record.message.content;
+    const hasPrompt = typeof content === "string" || (Array.isArray(content) && content.some((item: any) => item?.type === "text"));
+    if (hasPrompt) return [{ provider: "claude", sessionId: file.sessionId, kind: "plan", tool: "plan", time: Date.now(), confidence: "heuristic",
+      ...(file.agentId ? { agentId: file.agentId, parentAgentId: file.parentAgentId } : {}), ...(file.projectName ? { projectName: file.projectName } : {}) }];
+  }
+  return [];
+}
+
+export class ClaudeLogMonitor {
+  private root: string;
+  private apply: (event: SafeEvent) => void;
+  private files = new Map<string, WatchedFile>();
+  private timer: NodeJS.Timeout | undefined;
+  private discoveryAt = 0;
+
+  constructor(apply: (event: SafeEvent) => void, root = join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "projects")) {
+    this.apply = apply;
+    this.root = root;
+  }
+
+  start(): void { this.poll(); this.timer = setInterval(() => this.poll(), 1000); }
+  close(): void { if (this.timer) clearInterval(this.timer); }
+
+  private discover(now: number): void {
+    if (now - this.discoveryAt < 5000) return;
+    this.discoveryAt = now;
+    const visit = (directory: string, depth: number): void => {
+      let entries;
+      try { entries = readdirSync(directory, { withFileTypes: true }); } catch { return; }
+      for (const entry of entries) {
+        const path = join(directory, entry.name);
+        if (entry.isDirectory()) { if (depth < 3) visit(path, depth + 1); continue; }
+        if (!entry.isFile() || !entry.name.endsWith(".jsonl") || this.files.has(path)) continue;
+        let stat;
+        try { stat = statSync(path); } catch { continue; }
+        if (now - stat.mtimeMs > ACTIVE_MS) continue;
+        this.openFile(path, stat.size, stat.mtimeMs);
+      }
+    };
+    if (existsSync(this.root)) visit(this.root, 0);
+  }
+
+  private openFile(path: string, size: number, mtime: number): void {
+    let fd;
+    try { fd = openSync(path, "r"); } catch { return; }
+    try {
+      const offset = Math.max(0, size - MAX_READ);
+      const bytes = Buffer.alloc(size - offset);
+      const count = readSync(fd, bytes, 0, bytes.length, offset);
+      const chunk = bytes.subarray(0, count).toString("utf8");
+      const lines = chunk.split("\n");
+      const hasTrailingNewline = chunk.endsWith("\n");
+      const partial = hasTrailingNewline ? "" : lines.pop() ?? "";
+      if (offset > 0) lines.shift();
+      const first = lines.find(line => line.trim());
+      if (!first) return;
+      let identity: ClaudeRecord;
+      try { identity = JSON.parse(first); } catch { return; }
+      const parentId = String(identity.sessionId ?? identity.session_id ?? "");
+      if (!ID.test(parentId)) return;
+      const agentId = typeof identity.agentId === "string" && ID.test(identity.agentId) ? identity.agentId : undefined;
+      const sessionId = agentId ? `${parentId}:${agentId}` : parentId;
+      const cwd = typeof identity.cwd === "string" ? basename(identity.cwd) : "";
+      const file: WatchedFile = { path, sessionId, agentId, parentAgentId: agentId ? parentId : undefined,
+        projectName: safeName(cwd) ? cwd : undefined, offset: offset + count, partial, decoder: new StringDecoder("utf8"), mtime, active: false };
+      this.files.set(path, file);
+      let latest: SafeEvent | undefined;
+      for (const line of lines) {
+        try {
+          const record = JSON.parse(line) as ClaudeRecord;
+          const events = recordEvents(record, file);
+          if (events.length) latest = events.at(-1);
+        } catch { /* ignore incomplete or non-JSON transcript lines */ }
+      }
+      if (latest) {
+        file.active = latest.kind !== "session_idle";
+        this.apply(latest);
+      } else {
+        file.active = true;
+        this.apply({ provider: "claude", sessionId, kind: "session_started", confidence: "heuristic", ...(agentId ? { agentId, parentAgentId: parentId } : {}), ...(file.projectName ? { projectName: file.projectName } : {}) });
+      }
+    } finally { closeSync(fd); }
+  }
+
+  poll(now = Date.now()): void {
+    this.discover(now);
+    for (const [path, file] of this.files) {
+      let stat;
+      try { stat = statSync(path); } catch { continue; }
+      file.mtime = stat.mtimeMs;
+      if (now - stat.mtimeMs > ACTIVE_MS) {
+        this.apply({ provider: "claude", sessionId: file.sessionId, kind: "session_end", confidence: "heuristic" });
+        this.files.delete(path);
+        continue;
+      }
+      if (stat.size <= file.offset) continue;
+      let fd;
+      try { fd = openSync(path, "r"); } catch { continue; }
+      try {
+        const size = Math.min(stat.size - file.offset, MAX_READ);
+        const bytes = Buffer.alloc(size);
+        const count = readSync(fd, bytes, 0, size, file.offset);
+        file.offset += count;
+        const lines = (file.partial + file.decoder.write(bytes.subarray(0, count))).split("\n");
+        file.partial = lines.pop() ?? "";
+        if (file.partial.length > MAX_READ) file.partial = "";
+        for (const line of lines) {
+          let record: ClaudeRecord;
+          try { record = JSON.parse(line); } catch { continue; }
+          for (const event of recordEvents(record, file)) {
+            file.active = event.kind !== "session_idle";
+            this.apply(event);
+          }
+        }
+      } finally { closeSync(fd); }
+    }
+  }
+}

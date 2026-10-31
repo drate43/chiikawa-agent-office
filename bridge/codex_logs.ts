@@ -3,12 +3,43 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import type { SafeEvent } from "./activity.ts";
-import { commandKind } from "./activity.ts";
+import { commandKind, safeName } from "./activity.ts";
 
 type RecordLine = { type?: string; timestamp?: string; payload?: Record<string, any> };
 const MAX_READ = 1024 * 1024;
+const MAX_META_LINE = 64 * 1024;
 const ACTIVE_MS = 5 * 60 * 1000;
 const SESSION_ID = /([0-9a-f]{8}-[0-9a-f-]{27,})\.jsonl$/i;
+const THREAD_ID = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i;
+
+type CodexIdentity = Pick<SafeEvent, "agentId" | "parentAgentId" | "agentType">;
+
+function codexLogIdentity(record: RecordLine, sessionId: string): CodexIdentity | null {
+  if (record.type !== "session_meta") return {};
+  const payload = record.payload ?? {};
+  if (payload.source?.subagent?.other === "guardian") return null;
+  const spawn = payload.source?.subagent?.thread_spawn;
+  if (!spawn || payload.id !== sessionId || !THREAD_ID.test(payload.parent_thread_id ?? "")
+    || spawn.parent_thread_id !== payload.parent_thread_id || spawn.agent_path !== payload.agent_path) return {};
+  return {
+    agentId: sessionId,
+    parentAgentId: payload.parent_thread_id,
+    ...(safeName(payload.agent_role) ? { agentType: payload.agent_role } : {}),
+  };
+}
+
+function readIdentity(path: string, sessionId: string): CodexIdentity | null | undefined {
+  let fd;
+  try { fd = openSync(path, "r"); } catch { return undefined; }
+  try {
+    const bytes = Buffer.alloc(MAX_META_LINE);
+    const count = readSync(fd, bytes, 0, bytes.length, 0);
+    const end = bytes.subarray(0, count).indexOf(10);
+    if (end < 0) return count === bytes.length ? {} : undefined;
+    return codexLogIdentity(JSON.parse(bytes.subarray(0, end).toString("utf8")), sessionId);
+  } catch { return {}; }
+  finally { closeSync(fd); }
+}
 
 // Rollout records can contain prompts and tool output. Return only coarse metadata.
 export function codexLogEvent(record: RecordLine, sessionId: string): SafeEvent | null {
@@ -37,8 +68,10 @@ export function codexLogEvent(record: RecordLine, sessionId: string): SafeEvent 
 export class CodexLogMonitor {
   private root: string;
   private apply: (event: SafeEvent) => void;
-  private files = new Map<string, { offset: number; partial: string; decoder: StringDecoder; skipFirst: boolean; sessionId: string; active: boolean; mtime: number }>();
+  private files = new Map<string, { offset: number; partial: string; decoder: StringDecoder; skipFirst: boolean; sessionId: string; identity: CodexIdentity; active: boolean; mtime: number }>();
   private timer: NodeJS.Timeout | undefined;
+  private olderPaths = new Set<string>();
+  private lastOlderScan = 0;
 
   constructor(apply: (event: SafeEvent) => void, root = process.env.CODEX_SESSIONS_DIR ?? resolve(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "sessions")) {
     this.apply = apply;
@@ -53,11 +86,35 @@ export class CodexLogMonitor {
   close(): void { if (this.timer) clearInterval(this.timer); }
 
   poll(now = Date.now()): void {
-    const paths: string[] = [];
+    const paths = new Set<string>();
+    // A Codex conversation can keep writing to a rollout created days ago.
+    // Discover older active files periodically, then poll only those paths each second.
+    if (!this.lastOlderScan || now - this.lastOlderScan >= 60_000) {
+      this.lastOlderScan = now;
+      this.olderPaths.clear();
+      if (existsSync(this.root)) for (const year of readdirSync(this.root)) {
+        const yearPath = join(this.root, year);
+        if (!/^\d{4}$/.test(year)) continue;
+        for (const month of readdirSync(yearPath)) {
+          const monthPath = join(yearPath, month);
+          if (!/^\d{2}$/.test(month)) continue;
+          for (const day of readdirSync(monthPath)) {
+            const dayPath = join(monthPath, day);
+            if (!/^\d{2}$/.test(day)) continue;
+            for (const file of readdirSync(dayPath)) {
+              if (!SESSION_ID.test(file)) continue;
+              const path = join(dayPath, file);
+              try { if (now - statSync(path).mtimeMs <= ACTIVE_MS) this.olderPaths.add(path); } catch { /* file disappeared */ }
+            }
+          }
+        }
+      }
+    }
+    for (const path of this.olderPaths) paths.add(path);
     for (let daysAgo = 0; daysAgo <= 1; daysAgo++) {
       const day = new Date(now - daysAgo * 86400000);
       const dir = join(this.root, String(day.getFullYear()), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0"));
-      if (existsSync(dir)) for (const file of readdirSync(dir)) if (SESSION_ID.test(file)) paths.push(join(dir, file));
+      if (existsSync(dir)) for (const file of readdirSync(dir)) if (SESSION_ID.test(file)) paths.add(join(dir, file));
     }
     for (const path of paths) {
       let stat;
@@ -67,8 +124,10 @@ export class CodexLogMonitor {
       let file = this.files.get(path);
       if (!file) {
         const offset = Math.max(0, stat.size - MAX_READ);
+        const identity = readIdentity(path, id);
+        if (identity == null) continue;
         file = { offset, partial: "", decoder: new StringDecoder("utf8"), skipFirst: offset > 0,
-          sessionId: id, active: false, mtime: stat.mtimeMs };
+          sessionId: id, identity, active: false, mtime: stat.mtimeMs };
         this.files.set(path, file);
       }
       if (stat.size < file.offset) { file.offset = 0; file.partial = ""; file.decoder = new StringDecoder("utf8"); file.skipFirst = false; }
@@ -91,7 +150,7 @@ export class CodexLogMonitor {
           const event = codexLogEvent(record, id);
           if (!event) continue;
           file.active = event.kind !== "turn_completed";
-          this.apply(event);
+          this.apply({ ...event, ...file.identity });
           if (event.kind === "turn_completed" || event.kind === "turn_interrupted")
             this.apply({ provider: "codex", sessionId: id, kind: "session_end", time: event.time });
         }

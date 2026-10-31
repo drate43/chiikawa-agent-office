@@ -59,6 +59,48 @@ assert.deepEqual(examUpdates.at(-1), { testResult: "passed", state: "testing" })
 exams.apply(codexAdapter({ method: "item/completed", params: { threadId: "exam", item: { id: "unknown", type: "commandExecution", status: "completed" } } })!);
 assert.equal(examUpdates.at(-1)?.testResult, undefined);
 exams.close();
+const debugUpdates: Array<any> = [];
+const debugRegistry = new SessionRegistry(session => debugUpdates.push(session), 0);
+const debugEvent = (sessionId: string, method: string, params: object) => {
+  const event = codexAdapter({ method, params: { threadId: sessionId, ...params } })!;
+  return debugRegistry.apply(event);
+};
+debugEvent("fix", "turn/started", { turn: { id: "turn-1" } });
+debugEvent("fix", "item/started", { turnId: "turn-1", item: { id: "test-a", type: "commandExecution", command: "npm test" } });
+debugEvent("fix", "item/completed", { turnId: "turn-1", item: { id: "test-a", type: "commandExecution", status: "failed", exitCode: 1 } });
+assert.equal(debugUpdates.at(-1).testResult, "failed");
+debugEvent("fix", "item/started", { turnId: "turn-1", item: { id: "read-a", type: "webSearch" } });
+assert.equal(debugUpdates.at(-1).state, "researching");
+assert.equal(debugEvent("fix", "item/started", { turnId: "turn-1", item: { id: "edit-a", type: "fileChange", changes: [{ path: "private.ts", diff: "private patch" }] } }), "debugging");
+assert.equal(debugUpdates.at(-1).state, "debugging");
+assert.equal(debugUpdates.at(-1).activitySource.confidence, "heuristic");
+assert.equal(JSON.stringify(debugUpdates.at(-1)).includes("private patch"), false);
+assert.equal(debugEvent("other", "item/started", { turnId: "turn-1", item: { type: "fileChange" } }), "coding", "failed tests are session-scoped");
+debugEvent("fix", "item/started", { turnId: "turn-1", item: { id: "test-b", type: "commandExecution", command: "npm test" } });
+debugEvent("fix", "item/completed", { turnId: "turn-1", item: { id: "test-b", type: "commandExecution", status: "completed", exitCode: 0 } });
+assert.equal(debugEvent("fix", "item/started", { turnId: "turn-1", item: { type: "fileChange" } }), "coding", "passed test clears debug context");
+debugEvent("fix", "item/started", { turnId: "turn-1", item: { id: "test-c", type: "commandExecution", command: "npm test" } });
+debugEvent("fix", "item/completed", { turnId: "turn-1", item: { id: "test-c", type: "commandExecution", status: "failed", exitCode: 1 } });
+debugEvent("fix", "turn/started", { turn: { id: "turn-2" } });
+assert.equal(debugEvent("fix", "item/started", { turnId: "turn-2", item: { type: "fileChange" } }), "coding", "new turn clears debug context");
+debugEvent("fix", "item/started", { turnId: "turn-2", item: { id: "test-d", type: "commandExecution", command: "npm test" } });
+debugEvent("fix", "item/completed", { turnId: "turn-2", item: { id: "test-d", type: "commandExecution", status: "failed" } });
+assert.equal(debugUpdates.at(-1).testResult, undefined);
+assert.equal(debugEvent("fix", "item/started", { turnId: "turn-2", item: { type: "fileChange" } }), "coding", "tool failure without an exit code does not count");
+debugEvent("fix", "item/started", { turnId: "turn-2", item: { id: "test-e", type: "commandExecution", command: "npm test" } });
+debugEvent("fix", "item/completed", { turnId: "turn-2", item: { id: "test-e", type: "commandExecution", status: "failed", exitCode: 1 } });
+debugEvent("fix", "turn/completed", { turn: { id: "turn-2", status: "completed" } });
+assert.equal(debugEvent("fix", "item/started", { turnId: "turn-2", item: { type: "fileChange" } }), "coding", "completed turn clears debug context");
+debugEvent("fix", "turn/started", { turn: { id: "turn-3" } });
+debugEvent("fix", "item/started", { turnId: "turn-3", item: { id: "test-f", type: "commandExecution", command: "npm test" } });
+debugEvent("fix", "item/completed", { turnId: "turn-3", item: { id: "test-f", type: "commandExecution", status: "failed", exitCode: 1 } });
+debugRegistry.apply({ provider: "codex", sessionId: "fix", kind: "session_idle", turnId: "turn-3" });
+assert.equal(debugEvent("fix", "item/started", { turnId: "turn-3", item: { type: "fileChange" } }), "coding", "idle clears debug context");
+debugRegistry.apply(claudeAdapter({ session_id: "claude-fix", hook_event_name: "PreToolUse", tool_name: "Bash", tool_use_id: "claude-test", tool_input: { command: "npm test" } })!);
+debugRegistry.apply(claudeAdapter({ session_id: "claude-fix", hook_event_name: "PostToolUseFailure", tool_name: "Bash", tool_use_id: "claude-test" })!);
+debugRegistry.apply(claudeAdapter({ session_id: "claude-fix", hook_event_name: "PreToolUse", tool_name: "Edit" })!);
+assert.equal(debugUpdates.at(-1).state, "coding", "Claude failure hook cannot confirm a failed test exit code");
+debugRegistry.close();
 const sources: Array<any> = [];
 const sourced = new SessionRegistry(session => sources.push(session), 0);
 sourced.apply({ provider: "codex", sessionId: "source", kind: "session_started", time: 10 });
@@ -176,5 +218,44 @@ try {
   monitor.poll(now);
   assert.deepEqual(seen.slice(-3), ["tool_started:testing", "turn_completed:completed", "session_end:idle"]);
   monitor.close();
+  const childId = "01a177f4-c1f5-7a51-bf20-f47366534bd1";
+  const parentId = "01a16b76-3e94-7343-97de-f81994651ea8";
+  const identityPath = join(dir, `rollout-child-${childId}.jsonl`);
+  const meta = { type: "session_meta", payload: { id: childId, parent_thread_id: parentId,
+    agent_path: "/root/usagi_wave", agent_role: "worker", privatePrompt: "secret",
+    source: { subagent: { thread_spawn: { parent_thread_id: parentId, agent_path: "/root/usagi_wave" } } },
+    padding: "x".repeat(20_000) } };
+  writeFileSync(identityPath, JSON.stringify(meta) + "\n" + "x".repeat(1024 * 1024) + "\n"
+    + JSON.stringify({ type: "event_msg", payload: { type: "task_started" } }) + "\n");
+  const childEvents: Array<Record<string, any>> = [];
+  const childMonitor = new CodexLogMonitor(e => childEvents.push(e), temp);
+  childMonitor.poll(now);
+  const childStart = childEvents.find(event => event.sessionId === childId && event.kind === "turn_started");
+  assert.equal(childStart?.agentId, childId, "child identity survives a tail read");
+  assert.equal(childStart?.parentAgentId, parentId);
+  assert.equal(childStart?.agentType, "worker");
+  assert.equal(JSON.stringify(childEvents).includes("secret"), false);
+  childMonitor.close();
+  const guardianId = "01a177f4-c1f5-7a51-bf20-f47366534bd2";
+  writeFileSync(join(dir, `rollout-guardian-${guardianId}.jsonl`), JSON.stringify({ type: "session_meta",
+    payload: { id: guardianId, parent_thread_id: parentId, agent_path: "/root/guardian",
+      source: { subagent: { other: "guardian" } } } }) + "\n"
+    + JSON.stringify({ type: "event_msg", payload: { type: "task_started" } }) + "\n");
+  const guardianEvents: Array<Record<string, any>> = [];
+  const guardianMonitor = new CodexLogMonitor(e => guardianEvents.push(e), temp);
+  guardianMonitor.poll(now);
+  assert.equal(guardianEvents.find(event => event.sessionId === guardianId), undefined, "guardian does not occupy a character slot");
+  guardianMonitor.close();
+  const oldDay = new Date(now - 3 * 86400000);
+  const oldDir = join(temp, String(oldDay.getFullYear()), String(oldDay.getMonth() + 1).padStart(2, "0"), String(oldDay.getDate()).padStart(2, "0"));
+  mkdirSync(oldDir, { recursive: true });
+  const oldId = "01a16b76-3e94-7343-97de-f81994651ea8";
+  writeFileSync(join(oldDir, `rollout-old-${oldId}.jsonl`), JSON.stringify({ type: "session_meta", payload: { id: oldId } }) + "\n"
+    + JSON.stringify({ type: "event_msg", payload: { type: "task_started" } }) + "\n");
+  const oldEvents: Array<Record<string, any>> = [];
+  const oldMonitor = new CodexLogMonitor(e => oldEvents.push(e), temp);
+  oldMonitor.poll(now);
+  assert.equal(oldEvents.find(event => event.sessionId === oldId)?.kind, "turn_started", "active session from an older day is discovered");
+  oldMonitor.close();
 } finally { rmSync(temp, { recursive: true, force: true }); }
 console.log("BRIDGE PASS: normalization, privacy, plan steps, event-only reset, independent sessions, ordering, lifecycle, hook merge, Codex log append/partial/complete");

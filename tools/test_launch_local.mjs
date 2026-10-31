@@ -55,7 +55,7 @@ test("local launch lifecycle", { timeout: 60000 }, async () => {
   await writeFile(fakeGodot, `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetTimeout(() => process.exit(0), process.env.CHIIKAWA_TEST_HOLD === '1' ? 30000 : 200);\n`);
   await chmod(fakeGodot, 0o755);
   const port = await freePort();
-  const env = { CHIIKAWA_BRIDGE_PORT: String(port), CHIIKAWA_GODOT_BIN: fakeGodot };
+  const env = { CHIIKAWA_BRIDGE_PORT: String(port), CHIIKAWA_GODOT_BIN: fakeGodot, CHIIKAWA_CODEX_LOGS: "0" };
   try {
     for (let iteration = 0; iteration < 2; iteration++) {
       const launch = run(launcher, [], env);
@@ -67,6 +67,17 @@ test("local launch lifecycle", { timeout: 60000 }, async () => {
       assert.equal(await readFile(tokenFile, "utf8"), originalToken, "token must survive relaunch");
     }
     console.log("Owned Bridge exit and relaunch passed");
+
+    const live = run(launcher, [], { ...env, CHIIKAWA_CODEX_LOGS: undefined, CODEX_SESSIONS_DIR: temporary, CHIIKAWA_TEST_HOLD: "1" });
+    try {
+      await waitFor(async () => (await status(port))?.status === 200, "Bridge with default Codex observation");
+      assert.equal((await (await status(port)).json()).codexLogsEnabled, true);
+    } finally {
+      live.child.kill("SIGTERM");
+      await live.finished;
+    }
+    await waitFor(async () => (await status(port)) === null, "Bridge after default observation test");
+    console.log("Default Codex observation passed");
 
     const existing = run(process.execPath, ["bridge/server.ts"], env);
     try {

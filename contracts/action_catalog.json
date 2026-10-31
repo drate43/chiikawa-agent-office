@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Release 1.0 behaviors every main character delivers (agreed 2026-10-25). Each character makes its own clip per behavior; per-clip manifests follow schemas/action.schema.json. Walking follows schemas/animation.schema.json with W, NW, SW mirrored from E, NE, SE.",
+  "description": "Shared behaviors and character-specific unique action slots. Each character makes its own clip per supported behavior; per-clip manifests follow schemas/action.schema.json. Walking follows schemas/animation.schema.json with W, NW, SW mirrored from E, NE, SE.",
   "characters": [
     "chiikawa",
     "hachiware",
@@ -85,12 +85,12 @@
         "S"
       ],
       "loop_policy": "loop",
-      "canon_status": "inspired",
-      "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+      "canon_status": "verified",
+      "original_reference_url": "https://tv.apple.com/jp/episode/%E5%A4%9C%E9%A3%9F%E8%A9%A6%E9%A8%93%E5%BD%93%E6%97%A5/umc.cmc.ok9s14d5dpbi67n1t0futuvt?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
       "references": [
         "https://kitan.jp/wp-content/uploads/2022/06/3524bdef8d0d240423b0a8cfab98616a.pdf"
       ],
-      "canon_note": "잡초 뽑기 검정은 원작 설정이나, 확인 자료가 비공식 리뷰와 라이선스 상품 문서뿐이라 공식 장면 확인 전까지 inspired."
+      "canon_note": "공식 배급의 애니메이션 59화에서 잡초 뽑기 검정 시험 당일을 확인. 시험 자세와 소품은 별도 화면 검증 전까지 게임용 재구성."
     },
     {
       "behavior": "hunting",
@@ -143,8 +143,11 @@
       ],
       "loop_policy": "loop",
       "canon_status": "verified",
-      "original_reference_url": "https://game.watch.impress.co.jp/docs/news/1471327.html",
-      "canon_note": "42화 郎 식사(치이카와·하치와레). 다른 음식·자세는 재작화."
+      "original_reference_url": "https://tv.apple.com/jp/episode/%E3%83%8B%E3%83%B3%E3%83%8B%E3%82%AF%E3%82%AB%E3%83%A9%E3%83%A1/umc.cmc.1xmdxbtz95k2dn3dv1kvai8r4?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
+      "references": [
+        "https://tv.apple.com/jp/episode/%E9%AC%BC%E3%82%AB%E3%83%AC%E3%83%BC%E2%91%A2/umc.cmc.594y8xqc21wyc2i9q3o79zamg?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f"
+      ],
+      "canon_note": "공식 배급의 애니메이션 42화에서 치이카와·하치와레의 郎 식사, 317화에서 하치와레·우사기의 카레 식사를 확인. 각 캐릭터 자세와 음식 소품은 별도 화면 검증 필요."
     },
     {
       "behavior": "resting",
@@ -155,7 +158,10 @@
       "loop_policy": "loop",
       "canon_status": "inspired",
       "original_reference_url": "",
-      "canon_note": "쉬는 장면은 원작 일상에 흔하나 특정 장면을 연결하지 못함. 근거 조사 필요."
+      "references": [
+        "https://tv.apple.com/jp/episode/%E3%83%8F%E3%83%81%E3%83%AF%E3%83%AC%E3%81%AE%E4%B8%80%E6%97%A5%E2%91%A1%E5%B8%BD%E5%AD%90/umc.cmc.q6cl07wi00bnvnnge8xha1d3?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f"
+      ],
+      "canon_note": "공식 배급의 애니메이션 239화에서 하치와레의 낮잠을 확인. 세 캐릭터 공통 휴식 자세의 근거로 일반화할 수는 없어 inspired 유지."
     },
     {
       "behavior": "surprised",
@@ -189,16 +195,110 @@
       "canon_status": "inspired",
       "original_reference_url": "",
       "canon_note": "테스트 실패 리액션. 애니메이션에 흔히 나오는 장면이라 inspired로 둡니다(사용자 판단 2026-10-25). 구체적인 회차 URL은 찾는 대로 original_reference_url에 채웁니다."
+    },
+    {
+      "behavior": "sticker_work",
+      "activity": "reviewing",
+      "directions": ["S"],
+      "loop_policy": "loop",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "canon_note": "실제 리뷰 활동을 스티커 붙이기 작업으로 표현한 게임 재구성."
+    },
+    {
+      "behavior": "sleeping",
+      "activity": "idle",
+      "directions": ["S"],
+      "loop_policy": "loop",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "trigger": "uninterrupted_idle_rest_10_seconds",
+      "canon_note": "음식 없이 휴식 지점에서 10초 이상 계속 대기한 경우에만 재생하는 게임용 수면 동작."
+    },
+    {
+      "behavior": "waking_up",
+      "activity": "idle",
+      "directions": ["S"],
+      "loop_policy": "once",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "trigger": "observed_activity_after_sleep",
+      "canon_note": "수면 중 다른 관찰 활동을 배정받아 휴식을 끝낼 때만 재생하는 게임용 기상 동작."
+    },
+    {
+      "behavior": "grass_pull_hard",
+      "activity": "coding",
+      "directions": ["S"],
+      "loop_policy": "once",
+      "canon_status": "invented",
+      "original_reference_url": "",
+      "trigger": "weed_contact_even_visit",
+      "canon_note": "잡초 접촉 주기 중 짝수 번째 방문마다 크게 당기는 게임용 변형. 실제 작업 난도를 뜻하지 않음."
+    },
+    {
+      "behavior": "chiikawa_unique_01",
+      "character_id": "chiikawa", "slot": "character_unique_01", "trigger": "weed_contact_odd_visit",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "잡초 작업 주기에 조심스럽게 움츠렸다가 당기는 게임 재구성."
+    },
+    {
+      "behavior": "chiikawa_unique_02",
+      "character_id": "chiikawa", "slot": "character_unique_02", "trigger": "debugging_cycle",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "토벌 작업 주기에 잠시 긴장하며 몸을 뒤로 빼는 게임 재구성."
+    },
+    {
+      "behavior": "chiikawa_unique_03",
+      "character_id": "chiikawa", "slot": "character_unique_03", "trigger": "verified_test_passed",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "확인된 시험 통과에만 작은 환호를 보이는 게임 재구성."
+    },
+    {
+      "behavior": "hachiware_unique_01",
+      "character_id": "hachiware", "slot": "character_unique_01", "trigger": "weed_contact_odd_visit",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "잡초 작업 주기에 크게 몸을 흔들며 당기는 게임 재구성."
+    },
+    {
+      "behavior": "hachiware_unique_02",
+      "character_id": "hachiware", "slot": "character_unique_02", "trigger": "nearby_friend_cheer",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "가까운 동료와 같은 상호작용을 할 때만 손을 흔들어 응원하는 게임 재구성."
+    },
+    {
+      "behavior": "hachiware_unique_03",
+      "character_id": "hachiware", "slot": "character_unique_03", "trigger": "verified_test_passed",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "확인된 시험 통과에만 크게 기뻐하는 게임 재구성."
+    },
+    {
+      "behavior": "usagi_unique_01",
+      "character_id": "usagi", "slot": "character_unique_01", "trigger": "weed_contact_odd_visit",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "잡초 작업 주기에 불규칙하게 튀어 오르는 게임 재구성."
+    },
+    {
+      "behavior": "usagi_unique_02",
+      "character_id": "usagi", "slot": "character_unique_02", "trigger": "debugging_cycle",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "토벌 작업 주기에 빠르게 몸을 내미는 게임 재구성."
+    },
+    {
+      "behavior": "usagi_unique_03",
+      "character_id": "usagi", "slot": "character_unique_03", "trigger": "verified_test_passed",
+      "activity": "character_unique", "directions": ["S"], "loop_policy": "once",
+      "canon_status": "invented", "original_reference_url": "",
+      "canon_note": "확인된 시험 통과에만 높이 뛰는 게임 재구성."
     }
   ],
-  "deferred": [
-    "sticker_work",
-    "sleeping",
-    "waking_up",
-    "grass_pull_hard",
-    "character_unique_01",
-    "character_unique_02",
-    "character_unique_03"
-  ],
-  "canon_checked": "2026-10-25 (출처는 ../agent-office-next/docs/visual-reference.md의 2026-10-21 조사와 원 기획 대화 [55]). 행동 단위 판정이며 클립 자세의 원화 일치를 뜻하지 않습니다."
+  "deferred": [],
+  "canon_checked": "2026-10-26. 공식 애니메이션 캐릭터 소개와 배급 회차 안내를 재확인했습니다. 행동 단위 판정이며 캐릭터별 클립 자세의 원화 일치를 뜻하지 않습니다."
 }
