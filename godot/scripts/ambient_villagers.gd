@@ -1,0 +1,269 @@
+extends Node2D
+
+const Actor := preload("res://scripts/ambient_villager_actor.gd")
+const DATA_PATH := "res://data/ambient_villagers.json"
+var world
+var actors: Array[Node2D] = []
+var data := {}
+var circuits := {}
+var destinations := {}
+var claimed: Node2D
+var map_ready_after_frame := 0
+var pending_spawns := {}
+var prop_targets := {}
+
+
+func configure(p_world) -> void:
+	world = p_world
+	set_process(false)
+	z_index = -1 # Background art stays behind core bodies and their important labels.
+	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	on_map_changed()
+
+
+func on_map_changed() -> void:
+	map_ready_after_frame = Engine.get_physics_frames() + 1
+	if is_instance_valid(claimed):
+		release_observer(claimed)
+	var count := 4 if world.expanded_map else 2
+	while actors.size() > count:
+		var actor: Node2D = actors.pop_back()
+		circuits.erase(actor)
+		destinations.erase(actor)
+		pending_spawns.erase(actor)
+		actor.queue_free()
+	# The navigation map synchronizes on the next physics frame. Spawn/routes wait for it.
+	for actor in actors:
+		actor.assign_route(PackedVector2Array())
+		actor.interaction_target = Vector2.INF
+		actor.interaction_prop = null
+		actor.interacting = false
+	circuits.clear()
+	prop_targets.clear()
+
+
+func _process(delta: float) -> void:
+	if world == null or Engine.get_physics_frames() <= map_ready_after_frame:
+		return
+	var map: RID = world.navigation_region.get_navigation_map()
+	if NavigationServer2D.map_get_iteration_id(map) == 0:
+		return
+	var count := 4 if world.expanded_map else 2
+	for index in range(count):
+		if index >= actors.size():
+			var actor := Actor.new()
+			actor.name = "AmbientVillager%d" % (index + 1)
+			add_child(actor)
+			var art: Dictionary = data.art.duplicate(true)
+			var manifest_path := String(data.residents[index].get("art_manifest", ""))
+			if not manifest_path.is_empty():
+				var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+				var animations := {}
+				for animation in manifest.animations:
+					var paths := []
+					for filename in manifest.animations[animation].frames:
+						paths.append(manifest_path.get_base_dir().path_join(filename))
+					animations[animation] = paths
+				art.animations = animations
+				art.status = manifest.status
+				art.foot_pivot = manifest.foot_pivot
+			actor.configure_art(art)
+			actor.configure_visual_variant(data.residents[index])
+			actors.append(actor)
+			pending_spawns[actor] = true
+		var actor = actors[index]
+		# Only our never-placed actors retry a blocked spawn. Existing hidden actors,
+		# event observers and externally assigned routes keep their current intent.
+		if pending_spawns.has(actor) and (actor.observing or actor.position != Vector2.ZERO or not actor.route.is_empty()):
+			pending_spawns.erase(actor)
+		if not circuits.has(actor) or (pending_spawns.has(actor) and circuits[actor].is_empty()):
+			var definition: Dictionary = data.residents[index]
+			var zone: String = definition.zone
+			var entry: Vector2 = world.ZONE_INFO[zone].get("roadEntry", world.ZONES[zone])
+			var points := PackedVector2Array()
+			for offset in definition.offsets:
+				var point := safe_point(entry + Vector2(offset[0], offset[1]))
+				if point != Vector2.INF:
+					points.append(point)
+			# Keep spawn eligibility local; additional destinations must not bypass it.
+			if not points.is_empty():
+				for visit_zone in definition.get("visit_zones", []):
+					if not world.zone_ids.has(visit_zone):
+						continue
+					var road: Vector2 = world.ZONE_INFO[visit_zone].get("roadEntry", world.ZONES[visit_zone])
+					for offset in [Vector2(65, 65), Vector2(-65, 65), Vector2(65, -65)]:
+						var visit := safe_point(road + offset)
+						if visit != Vector2.INF:
+							points.append(visit)
+							break
+				# Only instantiated props and occupied furniture tiles are real scene objects.
+				for prop in world.get_children():
+					if prop.get_script() == preload("res://scripts/village_prop.gd") and prop.kind in ["bush", "flower_bush", "tree", "rock", "log"]:
+						add_prop_destination(points, prop.global_position, prop.kind, prop)
+				var furniture: TileMapLayer = world.get_node("VillageTileBackground").furniture_layer
+				for cell in furniture.get_used_cells():
+					add_prop_destination(points, furniture.to_global(furniture.map_to_local(cell)), "bench")
+			circuits[actor] = points
+			destinations[actor] = 0
+			if points.is_empty():
+				if pending_spawns.has(actor):
+					actor.hide()
+				continue
+			if pending_spawns.has(actor):
+				var spawn := Vector2.INF
+				for point in points:
+					var occupied := false
+					for other in actors:
+						if other != actor and other.is_visible_in_tree() and other.position.distance_to(point) < 54.0:
+							occupied = true
+							break
+					if not occupied:
+						spawn = point
+						break
+				if spawn == Vector2.INF:
+					actor.hide()
+					continue
+				actor.position = spawn
+				actor.pause_remaining = 1.0 + index * 1.0
+				actor.show()
+				pending_spawns.erase(actor)
+		if not actor.is_visible_in_tree() or actor.observing:
+			actor.tick(delta)
+			continue
+		var nearby: Node2D
+		for core in world.agents + world.resident_manager.orca_residents.values():
+			var clearance := 156.0 if actor.yield_target != Vector2.INF else 112.0
+			if is_instance_valid(core) and core.is_visible_in_tree() and actor.global_position.distance_to(core.global_position) < clearance:
+				nearby = core
+				break
+		var other_mob: Node2D
+		if nearby == null:
+			for other in actors:
+				if other == actor or not other.is_visible_in_tree():
+					continue
+				var clearance := 116.0 if actor.yield_target != Vector2.INF else 78.0
+				if actor.global_position.distance_to(other.global_position) < clearance:
+					other_mob = other
+					break
+		# Higher-index background residents step aside; the other keeps its route.
+		# Only one side yields, so two walkers cannot mirror each other into a deadlock.
+		if nearby == null and other_mob != null and actors.find(actor) > actors.find(other_mob):
+			if actor.yield_target == Vector2.INF:
+				var forward: Vector2 = actor.velocity.normalized()
+				if forward == Vector2.ZERO and actor.route_index < actor.route.size():
+					forward = actor.global_position.direction_to(actor.route[actor.route_index])
+				if forward == Vector2.ZERO:
+					forward = actor.global_position.direction_to(other_mob.global_position)
+				var away: Vector2 = actor.global_position.direction_to(other_mob.global_position) * -1.0
+				for offset in [forward.rotated(PI * 0.5) * 72.0, forward.rotated(-PI * 0.5) * 72.0, away * 72.0]:
+					var requested: Vector2 = actor.global_position + offset
+					var point := safe_point(requested)
+					if point != Vector2.INF and point.distance_to(requested) < 12.0 and point.distance_to(other_mob.global_position) > 52.0:
+						actor.yield_target = point
+						break
+			if actor.yield_target == Vector2.INF:
+				actor.pause_remaining = maxf(actor.pause_remaining, 0.25)
+		elif nearby != null and actor.yield_target == Vector2.INF:
+			var away: Vector2 = (actor.global_position - nearby.global_position).normalized()
+			if away == Vector2.ZERO:
+				away = Vector2.RIGHT
+			for offset in [away * 90.0, away.rotated(PI * 0.5) * 90.0, away.rotated(-PI * 0.5) * 90.0]:
+				var point := safe_point(actor.global_position + offset)
+				if point != Vector2.INF and point.distance_to(nearby.global_position) > 100.0:
+					actor.yield_target = point
+					break
+			if actor.yield_target == Vector2.INF:
+				actor.pause_remaining = maxf(actor.pause_remaining, 0.25)
+		elif nearby == null and other_mob == null:
+			actor.yield_target = Vector2.INF
+		if actor.route.is_empty() and actor.pause_remaining <= 0.0 and not world.pending_existing_map:
+			var points: PackedVector2Array = circuits[actor]
+			if not points.is_empty():
+				destinations[actor] = (int(destinations[actor]) + 1) % points.size()
+				var destination: Vector2 = points[destinations[actor]]
+				var prop: Dictionary = prop_targets.get(destination, {})
+				actor.interaction_target = prop.get("position", Vector2.INF)
+				actor.interaction_kind = prop.get("kind", "")
+				actor.interaction_prop = prop.get("node")
+				var graph: AStar2D = world.path_graph
+				var route := graph.get_point_path(graph.get_closest_point(actor.global_position), graph.get_closest_point(destination))
+				route.append(destination)
+				actor.assign_route(route)
+		actor.tick(delta)
+
+
+func add_prop_destination(points: PackedVector2Array, position: Vector2, kind: String, node: Node2D = null) -> void:
+	var map: RID = world.navigation_region.get_navigation_map()
+	for offset in [Vector2(0, 90), Vector2(90, 0), Vector2(-90, 0), Vector2(0, -90)]:
+		var requested: Vector2 = position + offset
+		var approach := safe_point(requested)
+		if approach == Vector2.INF or approach.distance_to(requested) > 8.0:
+			continue
+		var blocked := false
+		for obstacle in world.blocking_props:
+			if approach.distance_to(obstacle) < 75.0:
+				blocked = true
+				break
+		if blocked or NavigationServer2D.map_get_path(map, approach, position + offset * 1.4, true).is_empty():
+			continue
+		points.append(approach)
+		prop_targets[approach] = {"position": position, "kind": kind, "node": node}
+		return
+
+
+func safe_point(point: Vector2) -> Vector2:
+	var map: RID = world.navigation_region.get_navigation_map()
+	var candidate := NavigationServer2D.map_get_closest_point(map, point)
+	if not Rect2(Vector2(24, 24), Vector2(world.world_size) - Vector2(48, 48)).has_point(candidate):
+		return Vector2.INF
+	for zone in ["central", "battle"]:
+		if world.ZONE_INFO[zone].bounds.grow(36.0).has_point(candidate):
+			return Vector2.INF
+	for objects in world.interactions.values():
+		for object in objects:
+			if candidate.distance_to(object.action_position) < 76.0:
+				return Vector2.INF
+	for staff in world.LAYOUT.staff:
+		if candidate.distance_to(staff.position) < 90.0:
+			return Vector2.INF
+	for info in world.ZONE_INFO.values():
+		for entrance in info.get("entryPoints", []):
+			if candidate.distance_to(entrance) < 54.0:
+				return Vector2.INF
+	for core in world.agents + world.resident_manager.orca_residents.values():
+		if is_instance_valid(core) and core.is_visible_in_tree() and candidate.distance_to(core.global_position) < 96.0:
+			return Vector2.INF
+	return candidate
+
+
+func has_actor(actor: Node2D) -> bool:
+	return is_instance_valid(actor) and actors.has(actor)
+
+
+func claim_observer(origin: Vector2, max_distance: float) -> Node2D:
+	if is_instance_valid(claimed):
+		return null
+	var nearest: Node2D
+	var distance := max_distance
+	for actor in actors:
+		var current_distance: float = actor.global_position.distance_to(origin)
+		if actor.is_visible_in_tree() and actor.yield_target == Vector2.INF and current_distance <= distance:
+			nearest = actor
+			distance = current_distance
+	if nearest != null:
+		claimed = nearest
+		claimed.observing = true
+		claimed.observer_origin = origin
+		claimed.velocity = Vector2.ZERO
+		claimed.face_toward(origin)
+		claimed.update_visual()
+	return nearest
+
+
+func release_observer(actor: Node2D) -> void:
+	if actor != claimed:
+		return
+	if is_instance_valid(claimed):
+		claimed.observing = false
+		claimed.update_visual()
+	claimed = null

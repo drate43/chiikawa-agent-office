@@ -1,5 +1,10 @@
 extends Node2D
 
+const WATER_TEXTURE := preload("res://assets/candidates/village_life_generated_v1/reed_pool.png")
+const WOOD_STEP_TEXTURE := preload("res://assets/candidates/village_bench_canon_style_v1/bench.png")
+const PANTRY_BASKET_TEXTURE := preload("res://assets/candidates/village_pantry_basket_20261030/basket.png")
+const WATER_PAIL_TEXTURE := preload("res://assets/candidates/village_water_pail_20261030/pail.png")
+
 # Each water/rest place owns one game-only visit; no observed activity/progress writes.
 var world
 var zone_name := "riverside"
@@ -27,7 +32,7 @@ func _ready() -> void:
 
 
 func owns(key: String) -> bool:
-	return visit.get("key", "") == key
+	return not key.is_empty() and visit.get("key", "") == key
 
 
 func eligible(key: String) -> bool:
@@ -67,7 +72,10 @@ func start(key: String) -> bool:
 			if is_rest_place:
 				rest_point.release(actor.get_instance_id())
 			return false
+		world.cast.stop_waiting_roam(index)
 		world.controllers[index].clear_assignment()
+		if is_rest_place and world.controllers[index].foraged_items > 0:
+			actor.set_carry_kind("berries")
 	else:
 		world.house_interior.exit(key)
 		actor.set_strolling(false)
@@ -173,12 +181,15 @@ func _transfer_item() -> void:
 		return
 	var controller = world.controllers[index]
 	if not pantry_item and controller.foraged_items == 1:
+		visit.actor.set_carry_kind("berries")
+		visit.actor.begin_carry_transfer()
 		controller.foraged_items = 0
 		pantry_item = true
 		pantry_donor = index
 		visit["sharing"] = "deposit"
 	elif pantry_item and controller.foraged_items == 0 and pantry_donor != index:
 		controller.foraged_items = 1
+		visit.actor.set_carry_kind("berries")
 		pantry_item = false
 		pantry_donor = -1
 		visit["sharing"] = "pickup"
@@ -300,39 +311,24 @@ func _draw() -> void:
 			for i in range(count + 1):
 				draw_line(center + Vector2(-35, i * 10), center + Vector2(35, i * 10 - 5), Color("#bd9168"), 7.0)
 		if opened:
-			var basket := center + Vector2(105, 12 + basket_bounce)
-			draw_arc(basket + Vector2(0, -10), 15, PI, TAU, 16, Color("#89684b"), 3.0)
-			draw_rect(Rect2(basket - Vector2(20, 8), Vector2(40, 24)), Color("#c69a61"))
-			for x in [-12, 0, 12]:
-				draw_line(basket + Vector2(x, -8), basket + Vector2(x, 16), Color("#89684b"), 2.0)
+			# Keep the shared basket beside the reserved rest spot, on the land side.
+			var basket := center + Vector2(-36, 18 + basket_bounce)
+			draw_texture_rect(PANTRY_BASKET_TEXTURE, Rect2(basket + Vector2(-24, -23), Vector2(48, 36)), false)
 			if pantry_item:
-				draw_circle(basket + Vector2(0, -7), 10, Color("#fff4da"))
-			draw_string(ThemeDB.fallback_font, center + Vector2(58, 54), "나눔 바구니 %d/1" % int(pantry_item), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#304e35"))
+				draw_circle(basket + Vector2(0, -3), 7, Color("#fff4da"))
+			draw_string(ThemeDB.fallback_font, center + Vector2(-82, 56), "나눔 바구니 %d/1" % int(pantry_item), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#304e35"))
 		var title := "공동 쉼터 · 개방" if opened else "공동 쉼터 · 수리 중 %d/2" % count
-		draw_string(ThemeDB.fallback_font, center + Vector2(-110, 80), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#304e35"))
-		draw_string(ThemeDB.fallback_font, center + Vector2(-170, 105), "가상 마을 복원 · 실제 업무 생산성 지표 아님", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#304e35"))
+		draw_string(ThemeDB.fallback_font, center + Vector2(-110, 80), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#304e35"))
+		draw_string(ThemeDB.fallback_font, center + Vector2(-170, 105), "가상 마을 복원 · 실제 업무 생산성 지표 아님", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#304e35"))
 		if visit.get("phase") == "resting":
-			draw_string(ThemeDB.fallback_font, center + Vector2(-55, -75), "잠깐 쉬기 (게임)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#304e35"))
+			draw_string(ThemeDB.fallback_font, center + Vector2(-55, -75), "잠깐 쉬기 (게임)", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#304e35"))
 		return
-	# A short river reach, bank, shared wooden step and a moving pail.
-	draw_style_box(_water_style(), Rect2(center + Vector2(-78, 35), Vector2(222, 65)))
-	for offset in [Vector2(-60, 54), Vector2(30, 77), Vector2(100, 55)]:
-		draw_line(center + offset, center + offset + Vector2(27, -2), Color("#d8f1e4"), 2.0, true)
-	for y in [14, 24, 34]:
-		draw_line(center + Vector2(-25, y), center + Vector2(24, y), Color("#aa815d"), 7.0, true)
+	# A short river reach, shared wooden step and a moving pail.
+	draw_texture_rect_region(WATER_TEXTURE, Rect2(center + Vector2(-91, 39), Vector2(182, 55)), Rect2(103, 124, 1962, 455))
+	draw_texture_rect_region(WOOD_STEP_TEXTURE, Rect2(center + Vector2(-35, 9), Vector2(70, 33)), Rect2(368, 324, 983, 356))
 	if visit.get("phase") == "drawing":
 		var pail := center + Vector2(25, 24 + sin(water_phase * 5.0) * 12.0)
-		draw_line(center + Vector2(10, -9), pail, Color("#705b44"), 2.0, true)
-		draw_rect(Rect2(pail - Vector2(6, 5), Vector2(12, 12)), Color("#d6c5a0"))
-		draw_line(pail - Vector2(5, 2), pail + Vector2(5, -2), Color("#72b9ce"), 3.0)
+		draw_line(center + Vector2(10, -9), pail + Vector2(0, -15), Color("#705b44"), 2.0, true)
+		draw_texture_rect(WATER_PAIL_TEXTURE, Rect2(pail + Vector2(-9, -16), Vector2(18, 23)), false)
 		draw_arc(center + Vector2(28, 49), 10 + fmod(water_phase * 15, 22), 0.0, TAU, 28, Color(0.85, 0.98, 1, 0.8), 2.0, true)
-		draw_string(ThemeDB.fallback_font, center + Vector2(-45, -63), "물 긷기 (게임)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#304e35"))
-
-
-func _water_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#78b9c5")
-	style.border_color = Color("#a7bd96")
-	style.set_border_width_all(6)
-	style.set_corner_radius_all(24)
-	return style
+		draw_string(ThemeDB.fallback_font, center + Vector2(-45, -63), "물 긷기 (게임)", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#304e35"))

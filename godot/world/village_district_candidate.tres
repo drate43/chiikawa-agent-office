@@ -5,16 +5,21 @@
 [resource]
 script = ExtResource("1")
 zones = {
-"outer_living": Vector2(2860, 530)
+"outer_living": Vector2(2070, 1040)
 }
 zone_info = {
 "outer_living": {
-"bounds": Rect2(2660, 330, 440, 360),
-"entryPoints": [Vector2(2660, 500), Vector2(2780, 690)],
+"roadEntry": Vector2(2070, 1170),
+"bounds": Rect2(1850, 875, 400, 350),
+"entryPoints": [Vector2(1870, 970), Vector2(2050, 900)],
 "environmentProps": ["homes", "bench"],
 "homeOffsets": [Vector2(-100, -100), Vector2(105, -95)],
 "interactionSlots": 1,
-"supportedActivities": ["idle"]
+"supportedActivities": ["idle"],
+"mapTitle": "외곽 주거지",
+"mapPurpose": "주거·공동 쉼터",
+"mapSessionWork": "유휴·대기",
+"mapSignPosition": Vector2(2160, 1270)
 }
 }
-links = [["east_trail", "outer_living", Vector2(2620, 400)], ["outer_living", "riverside", Vector2(2800, 830)]]
+links = [["east_trail", "outer_living", Vector2(2300, 450)], ["outer_living", "riverside", Vector2(2070, 1000)]]

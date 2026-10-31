@@ -4,11 +4,14 @@ extends RefCounted
 
 const FRAME_SIZE := 128
 const FOOT_PIVOT := Vector2(64, 114)
-# A centered Sprite's position that puts the foot pivot on the node origin.
-const SPRITE_OFFSET := Vector2(FRAME_SIZE / 2.0, FRAME_SIZE / 2.0) - FOOT_PIVOT
+# Runtime sprites use a padded 160px canvas so normalized poses do not clip. The source contract stays 128px.
+const RUNTIME_FRAME_SIZE := 160
+const RUNTIME_FOOT_PIVOT := Vector2(80, 130)
+# A centered Sprite's position that puts the runtime foot pivot on the node origin.
+const SPRITE_OFFSET := Vector2(RUNTIME_FRAME_SIZE / 2.0, RUNTIME_FRAME_SIZE / 2.0) - RUNTIME_FOOT_PIVOT
 # Agents stand this many pixels lower than the pivot (unchanged runtime look).
 const AGENT_GROUND_SINK := 2.0
-# Every character is shown at this front body height, ears excluded; art of any size is scaled to fit (agreed 2026-10-25).
+# Reference height for fallback fitting; cast profiles and explicit clip scales preserve each character's proportions.
 const TARGET_BODY_HEIGHT := 77.0
 
 
@@ -31,7 +34,7 @@ static func body_height(image: Image) -> int:
 	return used.size.y
 
 
-# Display scale that fits a character's standing front body to TARGET_BODY_HEIGHT.
+# Display scale that fits a character's standing front body height to TARGET_BODY_HEIGHT.
 static func fit_scale(frames: SpriteFrames) -> float:
 	if frames == null or not frames.has_animation("idle_S") or frames.get_frame_count("idle_S") == 0:
 		return 1.0

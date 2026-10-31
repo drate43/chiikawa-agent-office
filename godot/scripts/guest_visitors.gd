@@ -5,6 +5,8 @@ extends Node
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const FRAME_GEOMETRY := preload("res://scripts/frame_geometry.gd")
 var world: Node2D
+# Legacy still-image encounters are opt-in test fixtures once their characters join the cast.
+var allow_legacy_guest_demo := false
 @export_range(0.0, 1.0) var rest_guest_start_phase := 0.55
 @export_range(0.0, 1.0) var rest_guest_end_phase := 0.85
 @export_range(0.0, 30.0) var rest_guest_fade_seconds := 2.0
@@ -32,6 +34,8 @@ func _process(delta: float) -> void:
 
 
 func setup_rest_guest(candidate_path: String = "res://assets/candidates/kurimanju_front_poc/front_reference_S.png") -> void:
+	if not allow_legacy_guest_demo and _has_cast_character("kurimanju"):
+		return
 	if is_instance_valid(rest_guest):
 		update_rest_guest()
 		return
@@ -76,6 +80,9 @@ func create_rest_guest(candidate_path: String, guest_name: String, offset: Vecto
 
 
 func update_rest_guest() -> void:
+	for guest in [rest_guest, momonga_guest, shisa_guest]:
+		if is_instance_valid(guest) and not guest.is_queued_for_deletion():
+			layout_guest_label(guest)
 	if not is_instance_valid(rest_guest):
 		return
 	# A cyclic phase envelope avoids timers/tweens surviving phase jumps.
@@ -92,6 +99,26 @@ func update_rest_guest() -> void:
 	rest_guest.modulate.a = alpha
 	rest_guest.visible = alpha > 0.0
 	update_guest_bob(rest_guest, elapsed * VILLAGE_DAY_NIGHT.CYCLE_SECONDS)
+func layout_guest_label(guest: Node2D) -> void:
+	var label: Label = guest.get_node("GuestLabel")
+	label.position = Vector2(-label.size.x * 0.5, -126.0)
+	var transform := label.get_global_transform_with_canvas()
+	var bounds: Rect2 = transform * Rect2(Vector2.ZERO, label.size)
+	var viewport := world.get_viewport_rect().grow(-6.0)
+	for panel in [world.minimap, world.control_panel.controls_host]:
+		if not panel.is_visible_in_tree():
+			continue
+		var obstacle: Rect2 = panel.get_global_rect().grow(4.0)
+		if not bounds.intersects(obstacle):
+			continue
+		var offsets := [Vector2(0, obstacle.position.y - bounds.end.y), Vector2(0, obstacle.end.y - bounds.position.y), Vector2(obstacle.position.x - bounds.end.x, 0), Vector2(obstacle.end.x - bounds.position.x, 0)]
+		var best := Vector2.ZERO
+		for offset in offsets:
+			if viewport.encloses(Rect2(bounds.position + offset, bounds.size)):
+				best = offset
+				break
+		label.position += transform.affine_inverse().basis_xform(best)
+		bounds.position += best
 
 
 func update_guest_bob(guest: Node2D, elapsed_seconds: float) -> void:
@@ -103,7 +130,7 @@ func update_guest_bob(guest: Node2D, elapsed_seconds: float) -> void:
 
 
 func start_momonga_guest_demo() -> void:
-	if not OS.is_debug_build() or is_instance_valid(momonga_guest):
+	if not OS.is_debug_build() or is_instance_valid(momonga_guest) or (not allow_legacy_guest_demo and _has_cast_character("momonga")):
 		return
 	momonga_guest = create_rest_guest("res://assets/candidates/momonga_front_poc/front_reference_S.png", "MomongaGuest", Vector2(140, 105), "모몽가")
 	momonga_demo_elapsed = 0.0
@@ -121,7 +148,7 @@ func stop_momonga_guest_demo() -> void:
 
 # Both debug visitors share the existing encounter slot and its cancellation hooks.
 func start_shisa_guest_demo() -> void:
-	if not OS.is_debug_build() or is_instance_valid(shisa_guest):
+	if not OS.is_debug_build() or is_instance_valid(shisa_guest) or (not allow_legacy_guest_demo and _has_cast_character("shisa")):
 		return
 	shisa_guest = create_rest_guest("res://assets/candidates/shisa_front_poc/official_front_S.png", "ShisaGuest", world.ZONES["east_trail"] - world.ZONES["rest"] + Vector2(0, 40), "시사")
 	shisa_demo_elapsed = 0.0
@@ -133,6 +160,13 @@ func stop_shisa_guest_demo() -> void:
 	if is_instance_valid(shisa_guest):
 		shisa_guest.queue_free()
 	shisa_guest = null
+
+
+func _has_cast_character(character_id: String) -> bool:
+	for entry in world.CHARACTER_CAST:
+		if String(entry.profile.character_id) == character_id:
+			return true
+	return false
 
 
 func encounter_guest() -> Node2D:

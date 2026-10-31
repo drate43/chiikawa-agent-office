@@ -11,6 +11,8 @@ static func preferred_characters(agent_type: String, table: Dictionary) -> Array
 	if role.is_empty():
 		return []
 	for category in table:
+		if not table[category] is Dictionary:
+			continue
 		for keyword in table[category].get("keywords", []):
 			if role.contains(String(keyword)):
 				return table[category].get("characters", [])
@@ -18,9 +20,10 @@ static func preferred_characters(agent_type: String, table: Dictionary) -> Array
 
 
 # cast_ids[i] is slot i's character id; available[i] is true when it is free and has walk art.
-# Preferred characters first (ids not in the cast are skipped), then cast order. -1 when full.
-static func pick_index(cast_ids: Array, available: Array, preferred: Array = []) -> int:
-	for character_id in preferred:
+# Popularity order wins for appearance; role preference is the legacy fallback when no order is supplied.
+static func pick_index(cast_ids: Array, available: Array, preferred: Array = [], appearance_order: Array = []) -> int:
+	var order := appearance_order if not appearance_order.is_empty() else preferred
+	for character_id in order:
 		var index := cast_ids.find(character_id)
 		if index >= 0 and available[index]:
 			return index
@@ -29,9 +32,16 @@ static func pick_index(cast_ids: Array, available: Array, preferred: Array = [])
 
 # A main arriving to a full cast takes a sub's character. holders[i] is "main", "sub",
 # "sub_preferred" (a sub on its preferred character) or "". Non-preferred subs yield first,
-# from the back of the cast order; mains never yield. -1 when only mains hold the cast.
-static func yield_index(holders: Array) -> int:
+# choosing the least popular held character first; mains never yield. -1 when only mains hold the cast.
+static func yield_index(holders: Array, cast_ids: Array = [], appearance_order: Array = []) -> int:
 	for kind in ["sub", "sub_preferred"]:
+		if not appearance_order.is_empty():
+			var reverse_order := appearance_order.duplicate()
+			reverse_order.reverse()
+			for character_id in reverse_order:
+				var ranked_index := cast_ids.find(character_id)
+				if ranked_index >= 0 and ranked_index < holders.size() and holders[ranked_index] == kind:
+					return ranked_index
 		var index := holders.rfind(kind)
 		if index >= 0:
 			return index

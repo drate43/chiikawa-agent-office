@@ -10,6 +10,8 @@ var world: Node2D
 var orca_residents := {}
 var resident_greeting := {}
 var resident_greeting_seen := {}
+var resident_rewards := {}
+var attention_points := {}
 
 
 func resident_greeting_neutral(key: String) -> bool:
@@ -198,6 +200,8 @@ func resident_passage(position: Vector2, arriving: bool) -> PackedVector2Array:
 
 
 func remove_resident(key: String) -> void:
+	_release_reward(key)
+	_release_attention(key)
 	world.house_interior.exit(key)
 	world.riverside.cancel_key(key)
 	world.district_rest.cancel_key(key)
@@ -214,7 +218,12 @@ func remove_resident(key: String) -> void:
 func on_resident_passage_finished(phase: String, key: String) -> void:
 	if not orca_residents.has(key):
 		return
-	if phase == "departing":
+	if phase == "reward_approach" and resident_rewards.has(key):
+		resident_rewards[key].phase = "receiving"
+		resident_rewards[key].remaining = 1.5
+		orca_residents[key].status_label.text = "임시 주민 · 보수 수령 (게임)"
+		world.debug_overlay.log_staged(key, "확인된 성공 후 보수 수령 (게임 연출)")
+	elif phase == "departing":
 		remove_resident(key)
 	else:
 		var record: Dictionary = world.registry.records[key]
@@ -235,9 +244,30 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 			return
 		world.district_rest.cancel_key(key)
 	world.registry.records[key]["characterName"] = "임시 주민"
+	var record: Dictionary = world.registry.records[key]
+	if resident_rewards.has(key) and not ResidentRules.confirmed_success(record):
+		_release_reward(key)
+		if orca_residents.has(key) and orca_residents[key].passage_phase.begins_with("reward_"):
+			orca_residents[key].passage_phase = ""
+			orca_residents[key].passage_route.clear()
+	var requires_action: bool = bool(record.get("orcaRequiresAction", false)) and (record.get("orcaAttentionCategories", []).has("approval") or record.get("orcaAttentionCategories", []).has("question") or record.get("orcaAttentionCategories", []).has("input_required"))
+	if activity != "waiting_approval" and not requires_action:
+		_release_attention(key)
 	if lifecycle in ["completed", "failed", "interrupted"] or (world.registry.records[key].get("provider") in ["claude", "codex"] and world.registry.records[key].get("lastEvent") == "session_end"):
 		if orca_residents.has(key):
 			var resident = orca_residents[key]
+			if ResidentRules.confirmed_success(record) and resident.passage_phase != "departing":
+				if not resident_rewards.has(key):
+					if resident_greeting.get("child", "") == key:
+						end_resident_greeting()
+					resident.set_foraging(false)
+					resident.set_strolling(false)
+					resident.route.clear()
+					resident.passage_route.clear()
+					resident.passage_phase = ""
+					resident_rewards[key] = {"phase": "queue", "remaining": 90.0, "point": null}
+					resident.status_label.text = "임시 주민 · 보수 대기 (게임)"
+				return
 			if lifecycle not in ["failed", "interrupted"]:
 				if resident.passage_phase == "departing":
 					resident.passage_paused = false
@@ -290,7 +320,7 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 		resident.zone_name = resource_zone
 		resident.status_label.text = ResidentRules.resource_label(activity)
 		return
-	var zone_name := ResidentRules.target_zone(lifecycle, activity, world.STATE_ZONES)
+	var zone_name := ResidentRules.target_zone(lifecycle, activity, world.STATE_ZONES, requires_action)
 	resident.status_label.text = ResidentRules.status_text(lifecycle, activity, "" if activity == "unknown" or lifecycle == "waiting" else world.STATE_LABELS[world.STATES.find(activity)])
 	var neutral := ResidentRules.is_neutral(lifecycle, activity)
 	if resident.greeting_active and neutral:
@@ -307,6 +337,18 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 	if resident.strolling:
 		return
 	var destination: Vector2 = resident.stroll_anchor if zone_name == "hamlet" else world.ZONES[zone_name] + resident.placement_offset
+	if zone_name == "central" and (activity == "waiting_approval" or requires_action):
+		if not attention_points.has(key):
+			var preferred: Array = world.ZONE_INFO.central.requestBoard.get("waitSlots", []).duplicate()
+			for index in range(world.interactions.central.size()):
+				if not preferred.has(index) and not world.ZONE_INFO.central.rewardCounter.receiveSlots.has(index): preferred.append(index)
+			for index in preferred:
+				var point = world.interactions.central[index]
+				if point.reserve(resident.get_instance_id(), "waiting_approval"):
+					attention_points[key] = point
+					break
+		if not attention_points.has(key): return
+		destination = attention_points[key].action_position
 	if resident.zone_name == zone_name and (not resident.route.is_empty() or resident.position.distance_to(destination) < 1.0):
 		return
 	resident.zone_name = zone_name
@@ -318,6 +360,8 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 
 
 func disconnect_live_resident(key: String) -> void:
+	_release_reward(key)
+	_release_attention(key)
 	world.house_interior.exit(key)
 	world.riverside.cancel_key(key)
 	world.district_rest.cancel_key(key)
@@ -328,3 +372,54 @@ func disconnect_live_resident(key: String) -> void:
 	orca_residents[key].set_strolling(false)
 	orca_residents[key].route = PackedVector2Array()
 	orca_residents[key].status_label.text = "임시 주민 · 연결 끊김"
+
+
+func _release_attention(key: String) -> void:
+	if attention_points.has(key):
+		if is_instance_valid(attention_points[key]) and orca_residents.has(key):
+			attention_points[key].release(orca_residents[key].get_instance_id())
+		attention_points.erase(key)
+
+
+func _release_reward(key: String) -> void:
+	if resident_rewards.has(key):
+		var point = resident_rewards[key].point
+		if is_instance_valid(point) and orca_residents.has(key): point.release(orca_residents[key].get_instance_id())
+		resident_rewards.erase(key)
+
+
+func tick_resident_completion(delta: float) -> void:
+	for key in resident_rewards.keys():
+		if not orca_residents.has(key):
+			_release_reward(key)
+			continue
+		var record: Dictionary = world.registry.records.get(key, {})
+		if record.get("connectionStatus") != "connected" or not ResidentRules.confirmed_success(record):
+			_release_reward(key)
+			continue
+		var resident = orca_residents[key]
+		var state: Dictionary = resident_rewards[key]
+		state.remaining -= delta
+		if state.phase == "queue":
+			for index in world.ZONE_INFO.central.rewardCounter.receiveSlots:
+				var point = world.interactions.central[index]
+				if resident_passage(point.action_position, false).is_empty(): continue
+				if not point.reserve(resident.get_instance_id(), "completed"): continue
+				state.point = point
+				state.phase = "approach"
+				resident.passage_route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), world.zone_ids.central)
+				resident.passage_route.append(point.action_position)
+				resident.passage_phase = "reward_approach"
+				resident.passage_paused = false
+				resident.status_label.text = "임시 주민 · 보수 받으러 이동 (게임)"
+				break
+		if state.remaining <= 0.0:
+			_release_reward(key)
+			var departure := resident_passage(resident.position, false)
+			if departure.is_empty():
+				remove_resident(key)
+				continue
+			resident.passage_phase = "departing"
+			resident.passage_paused = false
+			resident.passage_route = departure
+			resident.status_label.text = "임시 주민 · 퇴장 (게임)"

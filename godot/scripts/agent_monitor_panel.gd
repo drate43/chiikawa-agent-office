@@ -42,6 +42,9 @@ func _ready() -> void:
 	size = Vector2(390, 680)
 	var layout := VBoxContainer.new()
 	add_child(layout)
+	var handle_space := Control.new()
+	handle_space.custom_minimum_size.y = 26.0
+	layout.add_child(handle_space)
 	var header := HBoxContainer.new()
 	layout.add_child(header)
 	var title := Label.new()
@@ -49,7 +52,7 @@ func _ready() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var close_button := Button.new()
-	close_button.text = "접기"
+	close_button.text = "조작 패널로"
 	close_button.pressed.connect(func() -> void: closed.emit())
 	header.add_child(close_button)
 	view_mode = OptionButton.new()

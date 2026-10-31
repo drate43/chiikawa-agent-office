@@ -5,6 +5,8 @@ extends Node
 var world
 var overview_signature := ""
 var attention_signature := ""
+var actor_label_layout := {}
+var empty_badge_style := StyleBoxEmpty.new()
 
 
 func refresh_overview() -> void:
@@ -18,25 +20,40 @@ func refresh_overview() -> void:
 		var record: Dictionary = world.registry.records.get(key, {})
 		if record.is_empty():
 			continue
+		if world.live_mode != 1 and record.get("provider") == "mock":
+			continue
 		var progress: Dictionary = record.get("taskProgress", {})
-		var title := "" if progress.get("taskTitle") == null else String(progress.get("taskTitle"))
+		var title_value = progress.get("taskTitle", record.get("taskTitle", ""))
+		if title_value == null or String(title_value).is_empty():
+			title_value = record.get("taskTitle", "")
+		var title := "" if title_value == null else String(title_value)
 		if title.is_empty():
 			title = "시뮬레이션" if record.get("provider") == "mock" else "작업명 미관측"
 		var activity := String(progress.get("currentActivity", record.get("currentActivity", "unknown")))
+		var waiting_roam: bool = world.cast.waiting_roam.has(index)
+		if world.registry.status(key) == "disconnected":
+			activity = "연결 끊김"
+		elif waiting_roam:
+			activity = "마을 산책 중"
+			title = "마을 산책"
 		var blocked := "" if progress.get("blockedReason") == null else String(progress.get("blockedReason"))
 		var icon := activity_icon(activity, world.registry.status(key), blocked, String(progress.get("lifecycle", "")))
 		var provider := String(record.get("provider", ""))
-		var row := "%s %s · %s\n%s · %s%s" % [icon, record.get("characterName", "Agent %d" % (index + 1)),
+		var child_role := " · 서브 에이전트" if record.get("worldRole") == "cast_child" else ""
+		var row := "%s %s%s · %s\n%s · %s%s" % [icon, record.get("characterName", "Agent %d" % (index + 1)), child_role,
 			provider.capitalize(), title, activity, " · 조치 필요" if not blocked.is_empty() else ""]
 		rows.append(row)
 		row_indices.append(index)
-		var state_label := worker_state_label(record, world.registry.status(key), activity, blocked)
-		var bubble := state_label
-		if provider == "orca" and not String(progress.get("taskTitle", "")).is_empty():
-			var short_title: String = String(progress.taskTitle)
-			bubble += "\n" + (short_title.substr(0, 11) + "…" if short_title.length() > 11 else short_title)
+		var bubble := _session_bubble(record, activity, world.registry.status(key), blocked, title, waiting_roam) if world.bubble_mode == 1 else _village_bubble(record, index, waiting_roam, world.registry.status(key), activity, blocked)
 		if world.agent_badges[index].text != bubble:
 			world.agent_badges[index].text = bubble
+	layout_actor_labels()
+	if rows.is_empty():
+		world.overview_panel.hide()
+	elif world.control_panel.panels_before_hide.is_empty() and world.get_viewport().get_visible_rect().size.x >= 1100.0:
+		var handle = world.control_panel.floating_handles.get(world.overview_panel)
+		if handle == null or not handle.collapsed:
+			world.overview_panel.show()
 	var signature := "|".join(rows)
 	if signature == overview_signature:
 		return
@@ -51,6 +68,149 @@ func refresh_overview() -> void:
 		button.custom_minimum_size.y = 52.0
 		button.pressed.connect(world.input_router.select_agent.bind(row_indices[index]))
 		world.overview_rows.add_child(button)
+
+
+func _village_bubble(record: Dictionary, index: int, waiting_roam: bool, status: String, activity: String, blocked: String) -> String:
+	var state_label := "마을 산책 중" if waiting_roam else worker_state_label(record, status, activity, blocked)
+	return "서브 에이전트 · " + state_label if record.get("worldRole") == "cast_child" else state_label
+
+
+func _session_bubble(record: Dictionary, activity: String, status: String, blocked: String, title: String, waiting_roam: bool) -> String:
+	if record.get("provider") == "mock":
+		return "Mock · 시뮬레이션\n가상 작업"
+	var state := ""
+	if waiting_roam and status != "disconnected":
+		state = "마을 산책 중"
+		title = "마을 산책"
+	elif status == "disconnected":
+		state = "연결 끊김"
+	elif status == "failed":
+		state = "작업 실패"
+	elif status == "interrupted":
+		state = "작업 중단"
+	elif not blocked.is_empty() or activity == "waiting_approval":
+		state = "사용자 승인 대기"
+	else:
+		match activity:
+			"coding": state = "코드 작성 중"
+			"researching": state = "조사 중"
+			"planning": state = "계획 중"
+			"testing": state = "테스트 중"
+			"debugging": state = "디버깅 중"
+			"reviewing": state = "코드 검토 중"
+			"completed": state = "세션 완료"
+			"idle", "unknown": state = "응답 대기 중" if record.get("lifecycle") == "waiting" else "작업 확인 중"
+			_: state = "작업 확인 중"
+	if record.get("worldRole") == "cast_child":
+		state = "서브 · " + state
+	var task_title := title.strip_edges()
+	if task_title.is_empty() or task_title == "작업명 미관측":
+		task_title = "제목 미관측"
+	elif task_title.length() > 16:
+		task_title = task_title.substr(0, 16) + "…"
+	return "AI %s\n%s" % [state, task_title]
+
+
+func layout_actor_labels() -> void:
+	# refresh_monitor runs every 0.2 s, including when the overview rows have not changed.
+	# Change content/placement only: guest encounters and actor_visibility own visibility.
+	var entries: Array[Dictionary] = []
+	var bodies: Array[Rect2] = []
+	for index in range(world.agents.size()):
+		var actor = world.agents[index]
+		var label: Label = world.agent_labels[index]
+		var badge: Label = world.agent_badges[index]
+		if not actor.is_visible_in_tree():
+			continue
+		# Reserve the body and head, including Usagi's ears, rather than only the collision disc.
+		var height := 120.0 if actor.behavior_profile.character_id == "usagi" else 96.0
+		bodies.append(actor.get_global_transform_with_canvas() * Rect2(-42, -height, 84, height))
+		if not label.visible or not badge.visible:
+			continue
+		if not actor_label_layout.has(index):
+			actor_label_layout[index] = {"name": label.text, "shown_name": label.text,
+				"badge": badge.text, "shown_badge": badge.text, "name_position": label.position,
+				"badge_position": badge.position, "name_size": label.size, "badge_size": badge.size,
+				"style": badge.get_theme_stylebox("normal")}
+		var saved: Dictionary = actor_label_layout[index]
+		if label.text != saved.shown_name:
+			saved.name = label.text
+		if badge.text != saved.shown_badge:
+			saved.badge = badge.text
+		label.text = saved.name
+		badge.text = saved.badge
+		label.position = saved.name_position
+		badge.position = saved.badge_position
+		label.size = saved.name_size
+		badge.add_theme_stylebox_override("normal", saved.style)
+		badge.size = saved.badge_size.max(badge.get_combined_minimum_size())
+		badge.self_modulate.a = 0.0 if badge.text.is_empty() else 1.0
+		var key: String = world.actor_keys[index]
+		var record: Dictionary = world.registry.records.get(key, {})
+		var progress: Dictionary = record.get("taskProgress", {})
+		var blocked = progress.get("blockedReason", "")
+		var critical: bool = world.registry.status(key) in ["waiting_approval", "disconnected", "failed", "interrupted", "completed"]
+		critical = critical or (blocked != null and not String(blocked).is_empty()) or bool(record.get("orcaRequiresAction", false))
+		critical = critical or not record.get("orcaAttentionCategories", []).is_empty() or record.get("lifecycle") == "waiting" or record.get("lastEvent") in ["approval", "input_required"]
+		var bounds := Rect2()
+		if label.is_visible_in_tree():
+			bounds = label.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, label.size)
+		if badge.is_visible_in_tree() and not badge.text.is_empty():
+			var badge_bounds := badge.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, badge.size)
+			bounds = bounds.merge(badge_bounds) if bounds.has_area() else badge_bounds
+		entries.append({"index": index, "bounds": bounds, "priority": 2 if index == world.selected_agent else 1 if critical else 0})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.priority > b.priority if a.priority != b.priority else a.index < b.index)
+	var occupied: Array[Rect2] = bodies.duplicate()
+	var viewport: Rect2 = world.get_viewport_rect().grow(-6.0)
+	for entry in entries:
+		var index: int = entry.index
+		var label: Label = world.agent_labels[index]
+		var badge: Label = world.agent_badges[index]
+		var crowded := false
+		for other in entries:
+			if other.index != index and entry.bounds.intersects(other.bounds):
+				crowded = true
+		for body in bodies:
+			if entry.bounds.intersects(body):
+				crowded = true
+		if crowded and entry.priority == 0:
+			# Repeated routine work bubbles add no information in a crowd. Keep the actual
+			# Label visible for other modules, but remove its text/background and footprint.
+			badge.text = ""
+			badge.add_theme_stylebox_override("normal", empty_badge_style)
+			badge.size = Vector2.ZERO
+			badge.self_modulate.a = 0.0
+			label.text = String(world.agents[index].behavior_profile.display_name)
+			label.size = label.get_combined_minimum_size()
+			label.size.x = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 4.0
+			label.position.x = -label.size.x * 0.5
+		var bounds := Rect2()
+		for item in [label, badge]:
+			if item.is_visible_in_tree() and not item.text.is_empty():
+				var rect: Rect2 = item.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, item.size)
+				bounds = bounds.merge(rect) if bounds.has_area() else rect
+		if bounds.has_area():
+			var best_offset := Vector2.ZERO
+			var best_score := INF
+			# A bounded local search prefers nearby side/below gaps to a tower above the cast.
+			for y in [0, 48, 96, 144, 192, -48]:
+				for x in [0, -72, 72, -144, 144]:
+					var offset: Vector2 = label.get_global_transform_with_canvas().basis_xform(Vector2(x, y))
+					var candidate := Rect2(bounds.position + offset, bounds.size)
+					var score := offset.length_squared()
+					if not viewport.encloses(candidate):
+						score += 10000000.0
+					for obstacle in occupied:
+						var overlap := candidate.grow(3.0).intersection(obstacle)
+						score += overlap.get_area() * 10000.0
+					if score < best_score:
+						best_score = score
+						best_offset = offset
+			for item in [label, badge]:
+				item.position += item.get_global_transform_with_canvas().basis_xform_inv(best_offset)
+			occupied.append(Rect2(bounds.position + best_offset, bounds.size))
+		actor_label_layout[index].shown_name = label.text
+		actor_label_layout[index].shown_badge = badge.text
 
 
 func refresh_attention_notice() -> void:
@@ -90,8 +250,9 @@ func refresh_attention_notice() -> void:
 		world.attention_rows.remove_child(child)
 		child.queue_free()
 	world.attention_panel.visible = not keys.is_empty()
-	world.attention_panel.size.y = minf(148.0, 12.0 + keys.size() * 52.0)
-	world.overview_panel.position.y = 96.0 + world.attention_panel.size.y if world.attention_panel.visible else 88.0
+	world.attention_panel.size.y = minf(174.0, 38.0 + keys.size() * 52.0)
+	if not world.control_panel.is_panel_moved(world.overview_panel):
+		world.overview_panel.position.y = 96.0 + world.attention_panel.size.y if world.attention_panel.visible else 88.0
 	for index in range(keys.size()):
 		var button := Button.new()
 		button.name = "Attention%d" % index
@@ -135,7 +296,7 @@ func activity_icon(activity: String, status: String, blocked: String, lifecycle:
 		"planning": return "📖"
 		"testing": return "📝"
 		"debugging": return "⚔️"
-		"reviewing": return "📖"
+		"reviewing": return "⭐"
 	return "·"
 
 
@@ -159,7 +320,8 @@ func worker_state_label(record: Dictionary, status: String, activity: String, bl
 	if record.get("provider") == "orca":
 		return "작업 중"
 	match activity:
-		"planning", "reviewing": return "공부 중"
+		"planning": return "공부 중"
+		"reviewing": return "스티커 작업 중"
 		"testing": return "시험 중"
 		"debugging": return "토벌 중"
 		"idle", "unknown": return "대기 중"

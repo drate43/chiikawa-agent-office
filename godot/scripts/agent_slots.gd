@@ -16,6 +16,7 @@ var orca_workers := {}
 var orca_completion_elapsed := {}
 # Ended Live sessions finishing their reward before the character becomes a free villager.
 var live_closing_elapsed := {}
+var reward_return_targets := {}
 var role_preferences := {}
 var status_before_bridge_disconnect := ""
 
@@ -29,7 +30,7 @@ func available_cast_index(agent_type: String = "") -> int:
 	for index in range(mini(world.CHARACTER_CAST.size(), world.agents.size())):
 		cast_ids.append(String(world.CHARACTER_CAST[index].profile.character_id))
 		available.append(cast_index_available(index))
-	return AssignmentRules.pick_index(cast_ids, available, AssignmentRules.preferred_characters(agent_type, role_preferences))
+	return AssignmentRules.pick_index(cast_ids, available, AssignmentRules.preferred_characters(agent_type, role_preferences), role_preferences.get("appearance_order", []))
 
 
 # Name label from the slot's current record: free villager, or project/task of the assigned session.
@@ -63,7 +64,10 @@ func make_room_for_main() -> int:
 				var role_type = record.get("agentType", "")
 				var preferred := AssignmentRules.preferred_characters(role_type if typeof(role_type) == TYPE_STRING else "", role_preferences)
 				holders[index] = "sub_preferred" if preferred.has(String(world.CHARACTER_CAST[index].profile.character_id)) else "sub"
-	var victim := AssignmentRules.yield_index(holders)
+	var cast_ids := []
+	for character in world.CHARACTER_CAST:
+		cast_ids.append(String(character.profile.character_id))
+	var victim := AssignmentRules.yield_index(holders, cast_ids, role_preferences.get("appearance_order", []))
 	if victim < 0:
 		return -1
 	var key: String = holder_keys[victim]
@@ -96,7 +100,11 @@ func tick_orca_completion(delta: float) -> void:
 			continue
 		var index: int = world.orca_slots[key]
 		var terminal_status: String = world.registry.status(key)
-		if (terminal_status == "completed" and world.controllers[index].behavior_state == "Working" and world.agents[index].task_state == "completed") or terminal_status in ["failed", "interrupted"]:
+		if terminal_status == "completed":
+			orca_completion_elapsed[key] += delta
+			if _reward_return_finished(key, index) or orca_completion_elapsed[key] >= 35.0:
+				release_orca_slot(key)
+		elif terminal_status in ["failed", "interrupted"]:
 			orca_completion_elapsed[key] += delta
 			if orca_completion_elapsed[key] >= 2.5:
 				release_orca_slot(key)
@@ -105,10 +113,19 @@ func tick_orca_completion(delta: float) -> void:
 			live_closing_elapsed.erase(key)
 			continue
 		var live_index: int = world.live_sessions[key]
-		if world.controllers[live_index].behavior_state == "Working" and world.agents[live_index].task_state == "completed":
-			live_closing_elapsed[key] += delta
-			if live_closing_elapsed[key] >= 2.5:
-				release_live_session(key)
+		live_closing_elapsed[key] += delta
+		if _reward_return_finished(key, live_index) or live_closing_elapsed[key] >= 35.0:
+			release_live_session(key)
+
+
+func _reward_return_finished(key: String, index: int) -> bool:
+	if not reward_return_targets.has(key):
+		var point = world.controllers[index].action_point
+		if point != null and point.animation_state == "reward_picked":
+			reward_return_targets[key] = world.cast.start_reward_return(index)
+		return false
+	var destination: Vector2 = reward_return_targets[key]
+	return destination != Vector2.INF and world.agents[index].route.is_empty() and world.agents[index].global_position.distance_to(destination) < 20.0
 
 
 func on_orca_history(history: Dictionary) -> void:
@@ -129,6 +146,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 			world.registry.mark_disconnected(key)
 		for key in world.orca_slots:
 			var index: int = world.orca_slots[key]
+			world.cast.stop_waiting_roam(index)
 			world.controllers[index].clear_assignment()
 			refresh_label(index)
 		for key in world.resident_manager.orca_residents:
@@ -249,6 +267,7 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 				elif lifecycle in ["failed", "interrupted"]:
 					if previous.get("lifecycle") != lifecycle:
 						orca_completion_elapsed[key] = 0.0
+						world.cast.stop_waiting_roam(index)
 						world.controllers[index].clear_assignment()
 						if lifecycle == "failed":
 							world.controllers[index].play_alert()
@@ -257,7 +276,13 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 					var wait_state := "waiting_approval" if needs_user else "idle"
 					if world.controllers[index].zone_name != world.STATE_ZONES[wait_state]:
 						world.controllers[index].clear_assignment()
-					world.cast.assign_agent_state(index, wait_state)
+					if wait_state == "idle":
+						world.cast.start_waiting_roam(index)
+					else:
+						world.cast.assign_agent_state(index, wait_state)
+				elif lifecycle == "running" and activity in ["unknown", "idle"]:
+					if not world.cast.waiting_roam.has(index):
+						world.cast.start_waiting_roam(index)
 				elif lifecycle == "running" and world.controllers[index].agent_activity != (activity if activity != "unknown" else "idle"):
 					world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
 				elif lifecycle == "running" and activity in ["unknown", "idle", "waiting_approval"] and world.controllers[index].zone_name != world.STATE_ZONES["idle" if activity == "unknown" else activity]:
@@ -265,14 +290,6 @@ func on_orca_snapshot(runs: Array, connection: String, live_input: bool = false)
 					world.cast.assign_agent_state(index, "idle" if activity == "unknown" else activity)
 				continue
 			if lifecycle != "running":
-				continue
-			# A matching provider name cannot prove a separate Orca/Bridge session.
-			var has_provider_actor := false
-			for live_key in world.live_sessions:
-				if live_records.get(live_key, {}).get("provider", "") == worker.get("agent", ""):
-					has_provider_actor = true
-					break
-			if has_provider_actor:
 				continue
 			var index := available_cast_index()
 			if index < 0:
@@ -312,12 +329,17 @@ func assign_orca_slot(key: String, index: int, activity: String) -> void:
 	world.actor_keys[index] = key
 	world.controllers[index].clear_assignment()
 	world.agents[index].controlled = false
+	world.cast.set_actor_presence(index, true)
 	world.registry.records[key]["characterName"] = String(world.agents[index].behavior_profile.display_name)
 	refresh_label(index)
-	world.cast.assign_agent_state(index, activity if activity != "unknown" else "idle")
+	if activity in ["unknown", "idle"]:
+		world.cast.start_waiting_roam(index)
+	else:
+		world.cast.assign_agent_state(index, activity, true)
 
 
 func release_orca_slot(key: String) -> void:
+	reward_return_targets.erase(key)
 	world.riverside.cancel_key(key)
 	world.district_rest.cancel_key(key)
 	if not world.orca_slots.has(key):
@@ -325,16 +347,22 @@ func release_orca_slot(key: String) -> void:
 	if world.resident_manager.resident_greeting.get("parent", "") == key:
 		world.resident_manager.end_resident_greeting()
 	var index: int = world.orca_slots[key]
+	world.cast.stop_waiting_roam(index)
 	if world.guest_visitors.momonga_encounter.get("index", -1) == index:
 		world.guest_visitors.end_momonga_encounter()
 	world.camera_director.forget_slot(key)
 	world.orca_slots.erase(key)
 	orca_completion_elapsed.erase(key)
 	world.controllers[index].clear_assignment()
-	world.actor_keys[index] = world.registry.upsert_mock(index)
+	if world.live_mode == 1:
+		world.actor_keys[index] = world.registry.upsert_mock(index)
+	else:
+		world.actor_keys[index] = ""
+		world.cast.set_actor_presence(index, false)
 	refresh_label(index)
-	world.agents[index].controlled = index == 0
-	world.cast.assign_agent_state(index, "idle")
+	world.agents[index].controlled = world.live_mode == 1 and index == 0
+	if world.live_mode == 1:
+		world.cast.assign_agent_state(index, "idle")
 
 
 func on_live_session(session: Dictionary) -> void:
@@ -412,6 +440,7 @@ func on_live_session(session: Dictionary) -> void:
 		live_records[key] = session
 		if world.live_sessions.has(key):
 			var ended_index: int = world.live_sessions[key]
+			world.cast.stop_waiting_roam(ended_index)
 			world.controllers[ended_index].clear_assignment()
 			refresh_label(ended_index, " · Live 연결 끊김")
 		refresh_live_list()
@@ -419,16 +448,12 @@ func on_live_session(session: Dictionary) -> void:
 		return
 	# Only an observed running/waiting -> failed change counts; a first sight or a repeated snapshot never does.
 	var failed_now: bool = live_records.has(key) and live_records[key].get("lifecycle", "running") != "failed" and session.get("lifecycle") == "failed"
+	var previous_activity: String = String(live_records.get(key, {}).get("state", "unknown"))
 	live_records[key] = session
 	refresh_live_list()
 	if world.live_mode == 1:
 		return
-	if not world.live_sessions.has(key):
-		for orca_key in world.orca_slots:
-			if orca_workers.get(orca_key, {}).get("agent", "") == session.get("provider", ""):
-				# Keep both records without assigning a second character to an unverified match.
-				world.overview.refresh_monitor()
-				return
+	var new_assignment: bool = not world.live_sessions.has(key)
 	var index: int
 	if world.live_sessions.has(key):
 		index = world.live_sessions[key]
@@ -448,15 +473,25 @@ func on_live_session(session: Dictionary) -> void:
 		world.actor_keys[index] = key
 		world.controllers[index].clear_assignment()
 		world.agents[index].controlled = false
+		world.cast.set_actor_presence(index, true)
 		world.registry.records[key]["characterName"] = "%s Agent %d" % [world.agents[index].behavior_profile.display_name, index + 1]
-		refresh_label(index)
+		refresh_label(index, " · 서브 에이전트" if is_child else " · Live")
 	var state := String(session.get("state", "idle"))
-	if not world.STATE_ZONES.has(state) or state == "unknown":
+	if String(session.get("lifecycle", "running")) != "failed" and (session.get("lastEvent") in ["session_idle", "turn_completed", "turn_interrupted"] or not world.STATE_ZONES.has(state) or state in ["idle", "unknown"]):
+		world.cast.start_waiting_roam(index)
+		refresh_label(index, " · 세션 대기 · 산책")
 		world.overview.refresh_monitor()
 		return
-	refresh_label(index, " · Live %s" % state)
+	world.cast.stop_waiting_roam(index)
+	if String(session.get("lifecycle", "running")) == "failed":
+		state = "idle"
+	refresh_label(index, " · 서브 에이전트 · %s" % state if is_child else " · Live %s" % state)
 	if failed_now:
+		if world.cast.active_manager_visits.has(index):
+			world.controllers[index].clear_assignment()
 		world.controllers[index].play_alert()
+	if String(session.get("lifecycle", "running")) == "running" and (new_assignment or previous_activity in ["idle", "unknown"]) and state in world.cast.MANAGER_VISIT_ACTIVITIES:
+		world.cast.request_manager_visit(index, state)
 	world.controllers[index].request_activity(state, not failed_now and world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
 	if String(session.get("testResult", "")) in ["passed", "failed"]:
 		world.controllers[index].apply_verified_test_result(String(session.testResult), int(session.get("eventSequence", 0)))
@@ -499,6 +534,7 @@ func on_bridge_connection(connected: bool) -> void:
 			release_live_session(key)
 		for key in world.live_sessions:
 			var index: int = world.live_sessions[key]
+			world.cast.stop_waiting_roam(index)
 			world.registry.mark_disconnected(key)
 			world.controllers[index].clear_assignment()
 			refresh_label(index, " · Live 연결 끊김")
@@ -515,6 +551,7 @@ func on_live_snapshot(active_keys: Array) -> void:
 	for key in world.live_sessions.keys():
 		if not active_keys.has(key) and not live_closing_elapsed.has(key):
 			var index: int = world.live_sessions[key]
+			world.cast.stop_waiting_roam(index)
 			world.controllers[index].clear_assignment()
 			refresh_label(index, " · Live 연결 끊김")
 	refresh_live_list()
@@ -535,18 +572,25 @@ func refresh_live_list() -> void:
 
 
 func release_live_session(key: String) -> void:
+	reward_return_targets.erase(key)
 	world.riverside.cancel_key(key)
 	world.district_rest.cancel_key(key)
 	if not world.live_sessions.has(key):
 		return
 	var index: int = world.live_sessions[key]
+	world.cast.stop_waiting_roam(index)
 	if world.guest_visitors.momonga_encounter.get("index", -1) == index:
 		world.guest_visitors.end_momonga_encounter()
 	world.live_sessions.erase(key)
 	world.controllers[index].clear_assignment()
 	if world.monitor_panel != null and world.monitor_panel.selected_key == key:
-		world.monitor_panel.selected_key = "mock:%d" % index
-	world.actor_keys[index] = world.registry.upsert_mock(index)
+		world.monitor_panel.selected_key = "mock:%d" % index if world.live_mode == 1 else ""
+	if world.live_mode == 1:
+		world.actor_keys[index] = world.registry.upsert_mock(index)
+	else:
+		world.actor_keys[index] = ""
+		world.cast.set_actor_presence(index, false)
 	refresh_label(index)
-	world.agents[index].controlled = index == 0
-	world.cast.assign_agent_state(index, "idle")
+	world.agents[index].controlled = world.live_mode == 1 and index == 0
+	if world.live_mode == 1:
+		world.cast.assign_agent_state(index, "idle")

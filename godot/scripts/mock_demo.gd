@@ -70,7 +70,7 @@ func start_mock_village_demo() -> void:
 		world.registry.upsert_mock(index, "idle")
 	mock_demo_elapsed = 0.0
 	for index in range(3):
-		world.cast.assign_agent_state(index, ["coding", "planning", "debugging"][index])
+		world.cast.assign_agent_state(index, ["coding", "planning", "debugging"][index], true)
 	world.status_label.text = "Mock 시연: 치이카와 잡초 뽑기 · 하치와레 공부 · 우사기 토벌 (Esc 중단)"
 
 

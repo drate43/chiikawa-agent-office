@@ -1,0 +1,187 @@
+{
+  "art": {
+    "status": "temporary8dirCandidate",
+    "approved_asset": false,
+    "distribution_allowed": false,
+    "sprites_resource": "",
+    "display_scale": 1.0,
+    "foot_pivot": [
+      80,
+      130
+    ],
+    "fps": 5,
+    "source_manifests": {
+      "S": "res://assets/candidates/ambient_gray_walk_s_20261029/source.json",
+      "E": "res://assets/candidates/ambient_gray_walk_e_20261029/source.json",
+      "N": "res://assets/candidates/ambient_gray_walk_n_20261029/source.json",
+      "SE": "res://assets/candidates/ambient_gray_walk_se_20261029/source.json",
+      "NE": "res://assets/candidates/ambient_gray_walk_ne_20261029/source.json",
+      "W": "res://assets/candidates/ambient_gray_walk_w_20261029/source.json",
+      "NW": "res://assets/candidates/ambient_gray_walk_nw_20261029/source.json",
+      "SW": "res://assets/candidates/ambient_gray_walk_sw_20261029/source.json"
+    },
+    "animations": {
+      "idle_S": [
+        "res://assets/candidates/ambient_gray_walk_s_20261029/frame_00.png"
+      ],
+      "walk_S": [
+        "res://assets/candidates/ambient_gray_walk_s_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_s_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_s_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_s_20261029/frame_03.png"
+      ],
+      "idle_E": [
+        "res://assets/candidates/ambient_gray_walk_e_20261029/frame_00.png"
+      ],
+      "walk_E": [
+        "res://assets/candidates/ambient_gray_walk_e_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_e_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_e_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_e_20261029/frame_03.png"
+      ],
+      "idle_N": [
+        "res://assets/candidates/ambient_gray_walk_n_20261029/frame_00.png"
+      ],
+      "walk_N": [
+        "res://assets/candidates/ambient_gray_walk_n_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_n_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_n_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_n_20261029/frame_03.png"
+      ],
+      "idle_SE": [
+        "res://assets/candidates/ambient_gray_walk_se_20261029/frame_00.png"
+      ],
+      "walk_SE": [
+        "res://assets/candidates/ambient_gray_walk_se_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_se_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_se_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_se_20261029/frame_03.png"
+      ],
+      "idle_NE": [
+        "res://assets/candidates/ambient_gray_walk_ne_20261029/frame_00.png"
+      ],
+      "walk_NE": [
+        "res://assets/candidates/ambient_gray_walk_ne_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_ne_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_ne_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_ne_20261029/frame_03.png"
+      ],
+      "idle_W": [
+        "res://assets/candidates/ambient_gray_walk_w_20261029/frame_00.png"
+      ],
+      "walk_W": [
+        "res://assets/candidates/ambient_gray_walk_w_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_w_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_w_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_w_20261029/frame_03.png"
+      ],
+      "idle_NW": [
+        "res://assets/candidates/ambient_gray_walk_nw_20261029/frame_00.png"
+      ],
+      "walk_NW": [
+        "res://assets/candidates/ambient_gray_walk_nw_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_nw_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_nw_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_nw_20261029/frame_03.png"
+      ],
+      "idle_SW": [
+        "res://assets/candidates/ambient_gray_walk_sw_20261029/frame_00.png"
+      ],
+      "walk_SW": [
+        "res://assets/candidates/ambient_gray_walk_sw_20261029/frame_00.png",
+        "res://assets/candidates/ambient_gray_walk_sw_20261029/frame_01.png",
+        "res://assets/candidates/ambient_gray_walk_sw_20261029/frame_02.png",
+        "res://assets/candidates/ambient_gray_walk_sw_20261029/frame_03.png"
+      ]
+    },
+    "wardrobe_status": "game_created_runtime_accents_unapproved"
+  },
+  "residents": [
+    {
+      "zone": "rest",
+      "offsets": [
+        [
+          48,
+          -76
+        ],
+        [
+          64,
+          -8
+        ]
+      ],
+      "visit_zones": [
+        "hamlet",
+        "forest",
+        "rest"
+      ],
+      "visual_variant": "plain",
+      "accent_color": "#aabac0",
+      "body_tint": "#ffffff"
+    },
+    {
+      "zone": "hamlet",
+      "offsets": [
+        [
+          -70,
+          -20
+        ],
+        [
+          10,
+          -70
+        ]
+      ],
+      "visit_zones": [
+        "rest",
+        "study",
+        "hamlet"
+      ],
+      "visual_variant": "scarf",
+      "accent_color": "#639b7e",
+      "body_tint": "#9fd4ab",
+      "art_manifest": "res://assets/candidates/anonymous_pointed_ears_20261030/animation_paths.json"
+    },
+    {
+      "zone": "east_trail",
+      "offsets": [
+        [
+          -60,
+          80
+        ],
+        [
+          -80,
+          20
+        ]
+      ],
+      "visit_zones": [
+        "rest",
+        "east_trail",
+        "hamlet"
+      ],
+      "visual_variant": "satchel",
+      "accent_color": "#d58b77",
+      "body_tint": "#efb6be",
+      "art_manifest": "res://assets/candidates/anonymous_drooped_ears_20261030/animation_paths.json"
+    },
+    {
+      "zone": "outer_living",
+      "offsets": [
+        [
+          170,
+          -50
+        ],
+        [
+          170,
+          -110
+        ]
+      ],
+      "visit_zones": [
+        "east_trail",
+        "rest",
+        "outer_living"
+      ],
+      "visual_variant": "hat",
+      "accent_color": "#dfc68a",
+      "body_tint": "#f5db9a"
+    }
+  ]
+}

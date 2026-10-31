@@ -7,8 +7,9 @@ signal resource_available(interaction_id: String)
 const ACTIONS := {
 	"Weed": ["coding"],
 	"GatheringBush": ["researching"],
-	"StudyBook": ["planning", "reviewing"],
+	"StudyBook": ["planning"],
 	"ExamDesk": ["testing"],
+	"StickerDesk": ["reviewing"],
 	"TrainingMonster": ["debugging"],
 	"RestSpot": ["idle", "waiting_approval", "unknown", "completed"],
 }
@@ -16,6 +17,14 @@ const SOURCE_KIND := "game_reinterpretation"
 const FORAGING_REGROW_SECONDS := 25.0
 const WEED_REGROW_SECONDS := 18.0
 const HUNTING_RESPAWN_SECONDS := 3.0
+const STUDY_BOOK_TEXTURE := preload("res://assets/candidates/chiikawa_study_book_original_ref_v2/book_runtime.png")
+const EXAM_DESK_TEXTURE := preload("res://assets/candidates/village_exam_desk_v1/exam_desk.png")
+const STICKER_DESK_TEXTURE := preload("res://assets/candidates/village_sticker_workbench_20261030/sticker_workbench.png")
+const TRAINING_TARGET_TEXTURE := preload("res://assets/candidates/village_training_target_20261030/training_target.png")
+const WORK_WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_20261030/work_weed.png")
+const GATHERING_BUSH_TEXTURE := preload("res://assets/candidates/village_berry_bush_20261030/bush.png")
+const GATHERING_EMPTY_BUSH_TEXTURE := preload("res://assets/candidates/village_berry_bush_20261030/empty.png")
+const REST_CUSHION_TEXTURE := preload("res://assets/candidates/village_rest_cushion_v1/cushion.png")
 
 var interaction_id := ""
 var kind := "Weed"
@@ -24,6 +33,7 @@ var facing_direction := "N"
 var reservation_state := "available"
 var animation_state := "idle"
 var reserved_by := -1
+var furniture_actor: Node2D
 var show_when_available := false
 var action_position := Vector2.ZERO
 var visual_offset := Vector2.ZERO
@@ -99,6 +109,7 @@ func release(agent_index: int) -> void:
 		return
 	stop_work()
 	reserved_by = -1
+	furniture_actor = null
 	if regrow_seconds <= 0.0 or reservation_state == "occupied":
 		reservation_state = "available"
 	if not hunting_points.is_empty():
@@ -166,8 +177,8 @@ func start_work(agent_index: int, speed: float = 1.0, eating: bool = false) -> v
 	animation_state = "working"
 	food_visible = kind == "RestSpot" and eating and not interaction_id.begins_with("central_")
 	work_tween = create_tween().set_loops().set_speed_scale(speed)
-	var first_marker := "contact" if kind == "Weed" else "prepare" if kind == "TrainingMonster" else "open_book" if kind == "StudyBook" else "exam_start" if kind == "ExamDesk" else "contact"
-	var second_marker := "pull" if kind == "Weed" else "attack" if kind == "TrainingMonster" else "page_turn" if kind == "StudyBook" else "writing" if kind == "ExamDesk" else "cycle"
+	var first_marker := "contact" if kind == "Weed" else "prepare" if kind == "TrainingMonster" else "open_book" if kind == "StudyBook" else "exam_start" if kind == "ExamDesk" else "check_sheet" if kind == "StickerDesk" else "contact"
+	var second_marker := "pull" if kind == "Weed" else "attack" if kind == "TrainingMonster" else "page_turn" if kind == "StudyBook" else "writing" if kind == "ExamDesk" else "place_sticker" if kind == "StickerDesk" else "cycle"
 	work_tween.tween_callback(func() -> void: _emit_work_marker(first_marker))
 	work_tween.tween_property(self, "motion_phase", 0.32, 0.25).set_trans(Tween.TRANS_SINE)
 	if kind != "Weed":
@@ -210,6 +221,7 @@ func _complete_cycle() -> void:
 	cycle_sequence += 1
 	# Cycles are game choreography, never evidence of tool or Worker success.
 	food_visible = false
+	queue_redraw()
 	if regrow_seconds > 0.0:
 		deplete()
 	cycle_completed.emit(interaction_id)
@@ -238,12 +250,15 @@ func stop_work() -> void:
 	motion_phase = 0.0
 
 
+func has_embedded_furniture() -> bool:
+	return kind in ["StudyBook", "ExamDesk", "StickerDesk"] and reserved_by != -1 and animation_state == "working" and is_instance_valid(furniture_actor) and furniture_actor.active_action_point == self and bool(furniture_actor.clips.furniture_animations.get(String(furniture_actor.sprite.animation), false))
+
+
 func _draw() -> void:
 	if hunting_target != null:
 		return
 	var active := reservation_state in ["reserved", "occupied"]
 	var ink := Color("#594b3b")
-	var green := Color("#43884a")
 	var sway := sin(motion_phase * TAU * 1.5) * 5.0
 	match kind:
 		"Weed":
@@ -254,43 +269,57 @@ func _draw() -> void:
 				growth = 1.0 - regrow_remaining / regrow_seconds
 			var lifted := motion_phase * 13.0 if active else 0.0
 			if growth > 0.01:
-				draw_line(Vector2(0, 4 - lifted) + visual_offset, Vector2(sway * growth, 4 - 23 * growth - lifted) + visual_offset, green, 3.0)
-				draw_line(Vector2(0, 4 - 9 * growth - lifted) + visual_offset, Vector2((-8 + sway) * growth, 4 - 19 * growth - lifted) + visual_offset, green, 2.5)
-				draw_line(Vector2(0, 4 - 10 * growth - lifted) + visual_offset, Vector2((8 + sway) * growth, 4 - 20 * growth - lifted) + visual_offset, green, 2.5)
+				var weed_size := Vector2(34, 31) * growth
+				var weed_position := Vector2(-weed_size.x * 0.5 + sway * growth * 0.5, 4 - weed_size.y - lifted) + visual_offset
+				draw_texture_rect(WORK_WEED_TEXTURE, Rect2(weed_position, weed_size), false)
 			elif regrow_seconds > 0.0:
 				draw_circle(Vector2(0, 5) + visual_offset, 3.0, Color("#bda477"))
 			if active:
 				draw_circle(Vector2(0, 6) + visual_offset, 3.0, Color("#bda477"))
 		"GatheringBush":
-			var growth := 1.0
-			if regrow_seconds > 0.0 and reservation_state == "depleted":
-				growth = 0.15
-			elif regrow_seconds > 0.0 and reservation_state == "regrowing":
-				growth = 0.15 + 0.85 * (1.0 - regrow_remaining / regrow_seconds)
-			draw_circle(Vector2(sway * 0.5, -12), 21.0 * growth, Color("#609e5e"))
-			draw_circle(Vector2(-8 + sway, -19), 14.0 * growth, Color("#79b36b"))
-			if active and motion_phase > 0.6:
-				draw_circle(Vector2(15, -18 - motion_phase * 9.0), 4.0, Color("#e3bf77"))
+			var picked := active and motion_phase > 0.6
+			var empty := reservation_state in ["depleted", "regrowing"] or picked
+			var texture: Texture2D = GATHERING_EMPTY_BUSH_TEXTURE if empty else GATHERING_BUSH_TEXTURE
+			# The low branch meets the worker's hand at tree-local (-9, -18).
+			# Draw the trunk first so the canopy covers its upper edge.
+			var trunk := PackedVector2Array([
+				Vector2(-4, -33), Vector2(3, -33), Vector2(4, -18), Vector2(6, -12),
+				Vector2(5, -4), Vector2(7, 0), Vector2(-7, 0), Vector2(-5, -5),
+				Vector2(-6, -14),
+			])
+			draw_colored_polygon(trunk, Color("#b8976c"))
+			draw_polyline(trunk + PackedVector2Array([trunk[0]]), Color("#74613e"), 1.5)
+			draw_line(Vector2(-5, -22), Vector2(-20, -36), Color("#74613e"), 1.5)
+			draw_line(Vector2(4, -23), Vector2(15, -36), Color("#74613e"), 1.5)
+			draw_texture_rect(texture, Rect2(sway * 0.35 - 47.0, -78.0, 94.0, 56.0), false)
+			if not empty:
+				draw_line(Vector2(-12, -28), Vector2(-9, -21), Color("#74613e"), 1.5)
+				draw_circle(Vector2(-9, -18), 3.0, Color("#75413a"))
+				draw_circle(Vector2(-9, -18), 2.2, Color("#d85e58"))
+				draw_circle(Vector2(-9.7, -18.8), 0.7, Color("#ffe8cc"))
 		"StudyBook":
-			draw_rect(Rect2(-19, -8, 38, 17), Color("#a77752"))
-			draw_colored_polygon(PackedVector2Array([Vector2(-16, -9), Vector2(0, -7), Vector2(0, 6), Vector2(-16, 4)]), Color("#f6eac6"))
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -7), Vector2(16, -9), Vector2(16, 4), Vector2(0, 6)]), Color("#fff1d5"))
-			if active:
-				var page_edge: float = 8.0 * (1.0 - absf(2.0 * motion_phase - 1.0))
-				draw_line(Vector2(0, -7), Vector2(page_edge, 4), ink, 1.0)
+			if not has_embedded_furniture():
+				draw_texture_rect(STUDY_BOOK_TEXTURE, Rect2(-26, -13, 52, 27), false)
+				if active:
+					var page_edge: float = 8.0 * (1.0 - absf(2.0 * motion_phase - 1.0))
+					draw_line(Vector2(0, -7), Vector2(page_edge, 4), ink, 1.0)
 		"ExamDesk":
-			draw_rect(Rect2(-23, -12, 46, 27), Color("#9c8b70"))
-			draw_rect(Rect2(-16, -10, 32, 20), Color("#f3ecd8"))
-			draw_line(Vector2(8 + sway, -5), Vector2(10 + sway, 3), ink, 2.0)
+			if not has_embedded_furniture():
+				draw_texture_rect(EXAM_DESK_TEXTURE, Rect2(-23, -12, 46, 21), false)
+				draw_line(Vector2(8 + sway, -5), Vector2(10 + sway, 3), ink, 2.0)
+		"StickerDesk":
+			if not has_embedded_furniture():
+				draw_texture_rect(STICKER_DESK_TEXTURE, Rect2(-36, -19, 72, 34), false)
+				if active and animation_state == "working":
+					# Move a loose sticker from the supply sheet to the label at contact.
+					var sticker_center := Vector2(18, -9).lerp(Vector2(-13, -9), clampf(motion_phase * 1.5, 0.0, 1.0))
+					sticker_center.y -= sin(motion_phase * PI) * 5.0
+					draw_circle(sticker_center, 2.8, Color("#eeb779"))
 		"TrainingMonster":
 			var recoil := 7.0 if hunting_hit_remaining > 0.0 or (active and motion_phase > 0.75) else 0.0
-			draw_circle(Vector2(sway + recoil, -8), 21.0, Color("#c78774"))
-			draw_circle(Vector2(-6 + sway + recoil, -12), 2.0, ink)
-			draw_circle(Vector2(6 + sway + recoil, -12), 2.0, ink)
-			draw_arc(Vector2(sway + recoil, -3), 6.0, 0.0, PI, 9, ink, 2.0)
+			draw_texture_rect(TRAINING_TARGET_TEXTURE, Rect2(sway + recoil - 20, -35, 40, 48), false)
 		"RestSpot":
-			draw_circle(Vector2.ZERO, 23.0, Color("#c5a878"))
-			draw_circle(Vector2.ZERO, 17.0, Color("#e5ce9b"))
+			draw_texture(REST_CUSHION_TEXTURE, Vector2(-24, -15))
 			if active and food_visible and animation_state == "working":
 				var bite := sin(motion_phase * TAU) * 3.0
 				var food_position := Vector2(62, 10 - bite)
@@ -313,5 +342,15 @@ func _draw() -> void:
 				draw_circle(reward_position + Vector2.ZERO, 3.0, Color(1.0, 0.95, 0.74, 1.0 - motion_phase))
 			elif active and animation_state == "working":
 				draw_circle(Vector2(0, -13 - motion_phase * 4.0), 3.0, Color("#fff7df", 0.6))
+	if kind in ["StudyBook", "ExamDesk", "StickerDesk"] and cycle_sequence > 0:
+		# A small stack records in-world activity; it does not claim a real plan, test result, or review decision.
+		var paper := Color("#fff8e9")
+		var mark := Color("#8c9d83") if kind == "StudyBook" else Color("#9ba8b2") if kind == "ExamDesk" else Color("#e3a66f")
+		for index in range(mini(cycle_sequence, 3)):
+			var offset := Vector2(24 + index * 4, 4 - index * 3)
+			draw_rect(Rect2(offset, Vector2(15, 12)), paper)
+			draw_rect(Rect2(offset, Vector2(15, 12)), ink, false, 1.0)
+			draw_line(offset + Vector2(3, 4), offset + Vector2(11, 4), mark, 1.2)
+			draw_line(offset + Vector2(3, 7), offset + Vector2(9, 7), mark, 1.2)
 	if active and visual_offset == Vector2.ZERO:
 		draw_arc(Vector2.ZERO, 28.0, 0.0, TAU, 24, Color("#f8efca", 0.6), 2.0)

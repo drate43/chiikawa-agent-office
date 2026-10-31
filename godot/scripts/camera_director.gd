@@ -7,6 +7,10 @@ const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const TOUR_DWELL_SECONDS := 10.0
 var world: Node2D
 var drag_camera := false
+var left_press_pending := false
+var left_dragging := false
+var left_click_ready := false
+var left_press_position := Vector2.ZERO
 var follow_selected := false
 var focus_tween: Tween
 var auto_camera_tour := false
@@ -22,8 +26,6 @@ var companion_indicators := {}
 var social_focus_remaining := 0.0
 var social_focus_indices: Array[int] = []
 var social_focus_returning := false
-
-
 # Called by the world at its original point in _process (set_process(false) on this node).
 func _process(delta: float) -> void:
 	var camera: Camera2D = world.camera
@@ -46,6 +48,7 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 		var focus_owner := get_viewport().gui_get_focus_owner()
 		if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
 			return true
+		world.explorer.follow_camera = false
 		if auto_camera_tour:
 			stop_auto_camera_tour(true)
 		else:
@@ -68,6 +71,7 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 		var focus_owner := get_viewport().gui_get_focus_owner()
 		if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
 			return true
+		world.explorer.follow_camera = false
 		stop_auto_camera_tour(false)
 		if not group_camera_run_id.is_empty():
 			exit_group_camera(true)
@@ -96,33 +100,83 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 		camera.zoom = Vector2.ONE
 		get_viewport().set_input_as_handled()
 		return true
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
+			return true
+		world.explorer.follow_camera = false
+		stop_auto_camera_tour(false)
+		exit_group_camera(false)
+		if focus_tween != null:
+			focus_tween.kill()
+		follow_selected = false
+		monitor_panel.follow_button.set_pressed_no_signal(false)
+		camera.position = Vector2(world.world_size) / 2.0
+		camera.zoom = Vector2.ONE * minf(world.get_viewport_rect().size.x / world.world_size.x, world.get_viewport_rect().size.y / world.world_size.y) * 0.96
+		camera.reset_smoothing()
+		camera.force_update_scroll()
+		get_viewport().set_input_as_handled()
+		return true
 	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				left_press_pending = true
+				left_dragging = false
+				left_click_ready = false
+				left_press_position = event.position
+				return true
+			var was_click := left_press_pending and not left_dragging
+			left_press_pending = false
+			left_click_ready = was_click
+			if left_dragging:
+				left_dragging = false
+				drag_camera = false
+				return true
+			return false
 		if event.button_index in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
 			drag_camera = event.pressed
 			if drag_camera:
-				stop_auto_camera_tour(false)
-				exit_group_camera(false)
-				if focus_tween != null:
-					focus_tween.kill()
-				follow_selected = false
-				if monitor_panel != null:
-					monitor_panel.follow_button.set_pressed_no_signal(false)
+				_begin_manual_drag()
 			return true
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			stop_auto_camera_tour(false)
 			exit_group_camera(false)
 			var step := 1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12
-			var scale_value := clampf(camera.zoom.x * step, 0.8, 1.55)
+			var fit_width_zoom := world.get_viewport_rect().size.x / float(world.world_size.x)
+			var scale_value := clampf(camera.zoom.x * step, minf(0.8, fit_width_zoom), 1.55)
 			camera.zoom = Vector2.ONE * scale_value
 			return true
-	elif event is InputEventMouseMotion and drag_camera:
-		camera.position -= event.relative / camera.zoom
-		return true
+	elif event is InputEventMouseMotion:
+		if left_press_pending:
+			if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+				left_press_pending = false
+				left_dragging = false
+				drag_camera = false
+				return false
+			if not left_dragging and event.position.distance_to(left_press_position) >= 6.0:
+				left_dragging = true
+				drag_camera = true
+				_begin_manual_drag()
+		if drag_camera:
+			camera.position -= event.relative / camera.zoom
+			return true
 	return false
+
+
+func _begin_manual_drag() -> void:
+	world.explorer.follow_camera = false
+	stop_auto_camera_tour(false)
+	exit_group_camera(false)
+	if focus_tween != null:
+		focus_tween.kill()
+	follow_selected = false
+	if world.monitor_panel != null:
+		world.monitor_panel.follow_button.set_pressed_no_signal(false)
 
 
 # Quick Focus from the monitor list (also used by [ / ] cycling through the same signal).
 func quick_focus(key: String) -> void:
+	world.explorer.follow_camera = false
 	stop_auto_camera_tour(false)
 	exit_group_camera(false)
 	# A hidden agent only opens its details; the camera stays where it is.
@@ -149,6 +203,7 @@ func quick_focus(key: String) -> void:
 
 
 func set_follow(enabled: bool) -> void:
+	world.explorer.follow_camera = false
 	stop_auto_camera_tour(false)
 	exit_group_camera(false)
 	follow_selected = enabled
@@ -163,6 +218,7 @@ func release_to_manual() -> void:
 
 
 func focus_map_point(target: Vector2) -> void:
+	world.explorer.follow_camera = false
 	release_to_manual()
 	drag_camera = false
 	follow_selected = false

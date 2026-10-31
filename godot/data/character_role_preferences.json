@@ -1,5 +1,6 @@
 {
-  "research": {"keywords": ["explore", "research", "investigat"], "characters": ["furuhonya", "hachiware"]},
+  "appearance_order": ["chiikawa", "hachiware", "usagi", "shisa", "kani", "rakko", "kurimanju", "momonga"],
+  "research": {"keywords": ["explore", "research", "investigat"], "characters": ["kani", "hachiware"]},
   "planning": {"keywords": ["plan"], "characters": ["shisa"]},
   "review": {"keywords": ["review"], "characters": ["kurimanju"]},
   "testing": {"keywords": ["test", "debug"], "characters": ["rakko"]},

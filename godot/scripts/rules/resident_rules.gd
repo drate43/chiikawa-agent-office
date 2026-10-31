@@ -24,10 +24,16 @@ static func resource_label(activity: String) -> String:
 
 
 # state_zones is the world's STATE_ZONES (activity -> zone).
-static func target_zone(lifecycle: String, activity: String, state_zones: Dictionary) -> String:
-	if lifecycle == "waiting" or activity in ["unknown", "idle", "waiting_approval"]:
+static func target_zone(lifecycle: String, activity: String, state_zones: Dictionary, requires_action: bool = false) -> String:
+	if activity == "waiting_approval" or requires_action:
+		return state_zones.get("waiting_approval", "central")
+	if lifecycle == "waiting" or activity in ["unknown", "idle"]:
 		return "hamlet"
 	return state_zones[activity]
+
+
+static func confirmed_success(record: Dictionary) -> bool:
+	return record.get("provider") == "orca" and record.get("lifecycle") == "completed" and record.get("orcaOutcome") == "succeeded" and record.get("lastEvent") == "worker_completed"
 
 
 static func status_text(lifecycle: String, activity: String, activity_label: String) -> String:

@@ -1,6 +1,6 @@
 extends Node
 
-# Developer-only comparison between the base map and the expanded district candidate (debug builds).
+# Base and expanded village map selection.
 # Shrinking waits until every actor walked back inside the base bounds (`tick_pending_shrink`).
 # The shared state (`expanded_map`, `pending_existing_map`, `world_size`, `map_settings_path`, `map_comparison` widget) stays on the world.
 var world
@@ -18,13 +18,15 @@ func actors_inside_existing() -> bool:
 
 
 func set_map_comparison(expanded: bool, persist_choice: bool = false) -> void:
-	if not OS.is_debug_build():
-		return
+	if world.world_events != null:
+		world.world_events.cancel_all("map_changed")
+	if not expanded and is_instance_valid(world.explorer.actor) and world.explorer.actor.position.x >= world.WORLD_SIZE.x - 16:
+		world.explorer.stop()
 	if persist_choice:
 		var settings := ConfigFile.new()
 		settings.set_value("village", "map", "expanded_candidate" if expanded else "base")
 		if settings.save(world.map_settings_path) != OK:
-			push_warning("개발 지도 선택을 로컬 설정에 저장하지 못했습니다.")
+			push_warning("지도 선택을 로컬 설정에 저장하지 못했습니다.")
 	world.pending_existing_map = false
 	if expanded == world.expanded_map:
 		if expanded:
@@ -38,7 +40,7 @@ func set_map_comparison(expanded: bool, persist_choice: bool = false) -> void:
 				world.district_rest.visit.origin = world.ZONES.east_trail
 			world.district_rest.return_home()
 		return_outside_actors()
-		world.status_label.text = "개발 비교: 기존 경계로 걸어 돌아온 뒤 전환합니다."
+		world.status_label.text = "기본 마을로 걸어 돌아온 뒤 지도를 전환합니다."
 		return
 	apply_map_comparison(expanded)
 
@@ -63,7 +65,9 @@ func return_outside_actors() -> void:
 			actor.route = route
 
 
-func apply_map_comparison(expanded: bool) -> void:
+func apply_map_comparison(expanded: bool, fit_camera: bool = true) -> void:
+	if world.world_events != null:
+		world.world_events.cancel_all("map_changed")
 	world.pending_existing_map = false
 	world.expanded_map = expanded
 	world.world_size = world.EXPANDED_SIZE if expanded else world.WORLD_SIZE
@@ -81,22 +85,31 @@ func apply_map_comparison(expanded: bool) -> void:
 	world.world_builder.setup_ground()
 	world.world_builder.setup_paths()
 	world.world_builder.setup_navigation()
+	if world.ambient_villagers != null:
+		world.ambient_villagers.on_map_changed()
 	if expanded:
 		world.resident_manager.relocate_resident_homes(true)
-	world.get_node("VillageArt").configure(world.ZONES, world.paths, world.world_size, world.ZONE_INFO.central.get("requestBoard", {}))
+	var scenery = world.get_node("DistrictScenery")
+	world.get_node("VillageArt").painted_zones = scenery.active_zones
+	world.get_node("VillageArt").painted_booths = scenery.active_booths
+	world.get_node("VillageArt").painted_rects = scenery.covered_rects
+	world.get_node("VillageArt").configure(world.ZONES, world.world_builder.visible_paths(), world.world_size, world.ZONE_INFO.central.get("requestBoard", {}), world.world_builder.visible_path_roles(), world.ZONE_INFO.central.get("rewardCounter", {}), world.ZONE_INFO)
+	world.get_node("VillageTileBackground").painted_zones = scenery.active_zones
+	world.get_node("VillageTileBackground").configure(world.ZONES, world.world_builder.visible_paths(), world.world_size, world.ZONE_INFO)
 	world.district_rest.visible = expanded
 	world.camera.limit_right = world.world_size.x
 	world.camera.limit_bottom = world.world_size.y
 	world.camera_director.follow_selected = false
 	world.camera_director.stop_auto_camera_tour(false)
 	world.camera_director.exit_group_camera(false)
-	world.camera.position = Vector2(world.world_size) / 2.0
-	world.camera.zoom = Vector2.ONE * minf(world.get_viewport_rect().size.x / world.world_size.x, world.get_viewport_rect().size.y / world.world_size.y)
-	world.camera.reset_smoothing()
-	world.camera.force_update_scroll()
+	if fit_camera:
+		world.camera.position = Vector2(world.world_size) / 2.0
+		world.camera.zoom = Vector2.ONE * minf(world.get_viewport_rect().size.x / world.world_size.x, world.get_viewport_rect().size.y / world.world_size.y)
+		world.camera.reset_smoothing()
+		world.camera.force_update_scroll()
 	world.minimap.queue_redraw()
 	world.map_comparison.select(1 if expanded else 0)
-	world.status_label.text = "개발 지도 비교 · %d×%d · 최종 크기 미확정" % [world.world_size.x, world.world_size.y]
+	world.status_label.text = "지도: %s · %d×%d" % ["확장 마을" if expanded else "기본 마을", world.world_size.x, world.world_size.y]
 
 
 func tick_pending_shrink() -> void:

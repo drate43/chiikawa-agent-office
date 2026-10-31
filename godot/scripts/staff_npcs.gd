@@ -3,10 +3,11 @@ extends Node2D
 # Non-agent staff NPCs (e.g. the labor armor at the request board). Entries come from
 # village_layout.tres `staff`: {id, zone, position, look, reacts_to, texture?}. They only
 # decorate the village: never in the registry, a slot, the monitor or any agent state.
-# Adding ramen/pochette/grass-collection armors is a data change plus a LOOKS entry.
-# `texture` (optional res:// path) swaps the shape placeholder for the approved sprite.
+# `texture` (optional res:// path) swaps the shape placeholder for a local candidate sprite.
 const LOOKS := {
 	"labor_armor": {"body": Color("#aeb4bc"), "dark": Color("#6d747d"), "light": Color("#d3d8de")},
+	"pochette_armor": {"body": Color("#b9bcc2"), "dark": Color("#6d747d"), "light": Color("#d9dade")},
+	"ramen_armor": {"body": Color("#ead84a"), "dark": Color("#73622e"), "light": Color("#fff078")},
 }
 const GESTURE_SECONDS := 1.0
 
@@ -17,16 +18,32 @@ var figures := {}
 class Figure extends Node2D:
 	var look := {}
 	var texture: Texture2D
+	var pose_textures := {}
+	var pose := "idle"
+	var idle_elapsed := 0.0
+	var display_size := Vector2.ZERO
 	var bob := 0.0
 	var gesture := 0.0
 	var gestures_played := 0
 	var idle_tween: Tween
 	var gesture_tween: Tween
 
+	func _process(delta: float) -> void:
+		idle_elapsed += delta
+		if gesture_tween != null and gesture_tween.is_running():
+			return
+		var next_pose := "paper" if fmod(idle_elapsed, 8.0) >= 6.0 and pose_textures.has("paper") else "idle"
+		if pose != next_pose:
+			pose = next_pose
+			queue_redraw()
+
 	func _draw() -> void:
-		# The only drawing entry point: replace this body with the sprite later.
 		if texture != null:
-			draw_texture(texture, -texture.get_size() * Vector2(0.5, 1.0))
+			var current_texture: Texture2D = pose_textures.get(pose, texture)
+			var size := display_size if display_size != Vector2.ZERO else current_texture.get_size()
+			draw_set_transform(Vector2(0, -bob), gesture * 0.07, Vector2.ONE)
+			draw_texture_rect(current_texture, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			return
 		var body: Color = look.body
 		var dark: Color = look.dark
@@ -51,6 +68,9 @@ func _ready() -> void:
 		figure.look = LOOKS[entry.look]
 		if entry.has("texture"):
 			figure.texture = load(String(entry.texture))
+			figure.display_size = entry.get("display_size", Vector2.ZERO)
+		for pose in entry.get("poses", {}):
+			figure.pose_textures[pose] = load(String(entry.poses[pose]))
 		add_child(figure)
 		figures[String(entry.id)] = {"node": figure, "entry": entry}
 		figure.idle_tween = figure.create_tween().set_loops()
@@ -63,19 +83,24 @@ func on_arrival(activity: String, zone: String, key: String = "") -> void:
 	for id in figures:
 		var entry: Dictionary = figures[id].entry
 		if entry.zone == zone and entry.reacts_to.has(activity):
-			gesture(id)
+			gesture(id, "reward" if activity == "completed" else "point")
 			if not key.is_empty():
 				world.debug_overlay.log_staged(key, "담당 NPC 손짓 (게임 연출): " + id)
 
 
-func gesture(id: String) -> void:
+func gesture(id: String, pose: String = "point") -> void:
 	var figure: Figure = figures[id].node
 	if figure.gesture_tween != null:
 		figure.gesture_tween.kill()
 	figure.gestures_played += 1
+	figure.pose = pose if figure.pose_textures.has(pose) else "idle"
 	figure.gesture_tween = figure.create_tween()
 	figure.gesture_tween.tween_method(func(value: float) -> void: _set_gesture(figure, value), 0.0, 1.0, GESTURE_SECONDS * 0.4)
 	figure.gesture_tween.tween_method(func(value: float) -> void: _set_gesture(figure, value), 1.0, 0.0, GESTURE_SECONDS * 0.6)
+	figure.gesture_tween.tween_callback(func() -> void:
+		figure.pose = "idle"
+		figure.idle_elapsed = 0.0
+		figure.queue_redraw())
 
 
 func _set_bob(figure: Figure, value: float) -> void:

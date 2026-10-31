@@ -18,12 +18,22 @@ const BEHAVIOR_ACTIVITY := {
 	"qualification_exam": "testing", "hunting": "debugging", "waiting": "waiting_approval",
 	"receive_reward": "completed", "eating": "idle", "resting": "idle", "surprised": "failed",
 	"celebrating": "test_passed", "disappointed": "test_failed",
+	"sticker_work": "reviewing",
+	"sleeping": "idle", "waking_up": "idle", "grass_pull_hard": "coding",
+	"chiikawa_unique_01": "character_unique", "chiikawa_unique_02": "character_unique", "chiikawa_unique_03": "character_unique",
+	"hachiware_unique_01": "character_unique", "hachiware_unique_02": "character_unique", "hachiware_unique_03": "character_unique",
+	"usagi_unique_01": "character_unique", "usagi_unique_02": "character_unique", "usagi_unique_03": "character_unique",
 }
 # Runtime copy of the catalog's canon_status per behavior (debug overlay). test_action_clips.gd compares it too.
 const BEHAVIOR_CANON := {
 	"idle": "inspired", "grass_pull": "verified", "gathering": "inspired", "studying": "verified",
-	"qualification_exam": "inspired", "hunting": "verified", "waiting": "inspired", "receive_reward": "verified",
+	"qualification_exam": "verified", "hunting": "verified", "waiting": "inspired", "receive_reward": "verified",
 	"eating": "verified", "resting": "inspired", "surprised": "inspired", "celebrating": "inspired", "disappointed": "inspired",
+	"sticker_work": "invented",
+	"sleeping": "invented", "waking_up": "invented", "grass_pull_hard": "invented",
+	"chiikawa_unique_01": "invented", "chiikawa_unique_02": "invented", "chiikawa_unique_03": "invented",
+	"hachiware_unique_01": "invented", "hachiware_unique_02": "invented", "hachiware_unique_03": "invented",
+	"usagi_unique_01": "invented", "usagi_unique_02": "invented", "usagi_unique_03": "invented",
 }
 # BehaviorController's action types that differ from the catalog behavior id.
 const ACTION_TYPE_BEHAVIOR := {"exam": "qualification_exam"}
@@ -31,11 +41,22 @@ const ACTION_TYPE_BEHAVIOR := {"exam": "qualification_exam"}
 const REACTION_ACTIVITY := {"approval_wait": "waiting_approval", "startled": "failed", "test_passed": "test_passed", "test_failed": "test_failed"}
 
 var frames := SpriteFrames.new()
+var character_id := ""
 var by_behavior := {} # behavior -> {direction: animation}
+var by_variant := {} # behavior -> ordered [{id, directions, required_props}]
 var minimum_durations := {} # animation -> seconds
+var interrupt_priorities := {} # animation -> priority
+var body_heights := {} # animation -> source body height, excluding ears/props
+var display_scales := {} # animation -> explicit uniform display scale for the whole clip
+var furniture_animations := {} # animation -> work furniture already drawn in the clip
+var weapon_animations := {} # animation -> weapon already drawn in the clip
+var animation_ids := {} # avoid name collisions across behaviors
+var animation_canons := {} # animation -> manifest canon_status
+var animation_approvals := {} # animation -> release gate result
 
 
 func _init(character_id: String) -> void:
+	self.character_id = character_id
 	frames.remove_animation(&"default")
 	for root in roots:
 		var index_path := String(root).path_join("%s_action_clips/index.json" % character_id)
@@ -58,16 +79,27 @@ func minimum_duration(animation: String) -> float:
 	return float(minimum_durations.get(animation, 0.0))
 
 
+func interrupt_priority(animation: String) -> int:
+	return int(interrupt_priorities.get(animation, 0))
+
+
+func clip_provenance(animation: String) -> Dictionary:
+	return {"canon_status": animation_canons.get(animation, "미확인"),
+		"approval_status": animation_approvals.get(animation, "미확인")}
+
+
 # Clip for a BehaviorController action type; same-activity behaviors (resting/eating) stand in for each other.
-func animation_for(action_type: String, direction: String) -> String:
+func animation_for(action_type: String, direction: String, variant_id: String = "", props: Array = []) -> String:
 	var behavior := String(ACTION_TYPE_BEHAVIOR.get(action_type, action_type))
 	if not BEHAVIOR_ACTIVITY.has(behavior):
 		return ""
 	var candidates := [behavior]
+	if BEHAVIOR_ACTIVITY[behavior] == "character_unique" or behavior in ["sleeping", "waking_up", "grass_pull_hard"]:
+		return _pick(candidates, direction, variant_id, props)
 	for other in BEHAVIOR_ACTIVITY:
-		if BEHAVIOR_ACTIVITY[other] == BEHAVIOR_ACTIVITY[behavior] and other != behavior:
+		if BEHAVIOR_ACTIVITY[other] == BEHAVIOR_ACTIVITY[behavior] and other != behavior and other not in ["sleeping", "waking_up", "grass_pull_hard"] and BEHAVIOR_ACTIVITY[other] != "character_unique":
 			candidates.append(other)
-	return _pick(candidates, direction)
+	return _pick(candidates, direction, variant_id, props)
 
 
 # Clip for an actor reaction kind (startled, test_passed, test_failed); "" for other kinds.
@@ -82,14 +114,30 @@ func reaction_animation(kind: String, direction: String) -> String:
 
 
 # Exact direction, otherwise a front (S) clip; other directions are never guessed.
-func _pick(candidates: Array, direction: String) -> String:
+func _pick(candidates: Array, direction: String, variant_id: String = "", props: Array = []) -> String:
 	for behavior in candidates:
-		var directions: Dictionary = by_behavior.get(behavior, {})
-		if directions.has(direction):
-			return directions[direction]
-		if directions.has("S"):
-			return directions["S"]
+		var entries: Array = by_variant.get(behavior, [])
+		if not variant_id.is_empty():
+			for entry in entries:
+				if entry.id == variant_id:
+					var selected := _pick_variant(entry, direction, props)
+					if not selected.is_empty():
+						return selected
+		for entry in entries:
+			var selected := _pick_variant(entry, direction, props)
+			if not selected.is_empty():
+				return selected
 	return ""
+
+
+func _pick_variant(entry: Dictionary, direction: String, props: Array) -> String:
+	for required in entry.required_props:
+		if not props.has(String(required)):
+			return ""
+	var directions: Dictionary = entry.directions
+	if directions.has(direction):
+		return String(directions[direction])
+	return String(directions.get("S", ""))
 
 
 func merge_into(target: SpriteFrames) -> void:
@@ -116,17 +164,20 @@ func _load_clip(folder: String, entry: String) -> void:
 		push_warning("Action clip skipped (%s): %s" % [manifest_path, problem])
 		return
 	var behavior := String(manifest.behavior)
-	if by_behavior.has(behavior):
-		return # several clips may share a behavior; the first indexed one plays
+	var animation_id := String(manifest.get("animation_id", manifest.action_id))
+	if animation_ids.has(animation_id):
+		push_warning("Action clip skipped (%s): duplicate animation_id %s" % [manifest_path, animation_id])
+		return
+	animation_ids[animation_id] = true
 	var mirrored: Dictionary = manifest.get("mirrored_from", {})
 	var drawn: Array = manifest.directions.filter(func(direction): return not mirrored.has(direction))
 	var count := int(manifest.frames_per_direction)
 	var size := FrameGeometry.FRAME_SIZE
-	by_behavior[behavior] = {}
+	var directions := {}
 	for direction in manifest.directions:
 		var source: String = mirrored.get(direction, direction)
 		var row := drawn.find(source)
-		var animation := "clip_%s_%s" % [behavior, direction]
+		var animation := "clip_%s_%s" % [animation_id, direction]
 		frames.add_animation(animation)
 		frames.set_animation_speed(animation, float(manifest.fps))
 		frames.set_animation_loop(animation, manifest.loop_policy == "loop")
@@ -135,8 +186,22 @@ func _load_clip(folder: String, entry: String) -> void:
 			if mirrored.has(direction):
 				image.flip_x()
 			frames.add_frame(animation, ImageTexture.create_from_image(image))
-		by_behavior[behavior][direction] = animation
+		directions[direction] = animation
 		minimum_durations[animation] = float(manifest.get("minimum_duration", 0.0))
+		interrupt_priorities[animation] = int(manifest.get("interrupt_priority", 0))
+		if manifest.has("body_height"):
+			body_heights[animation] = float(manifest.body_height)
+		if manifest.has("display_scale"):
+			display_scales[animation] = float(manifest.display_scale)
+		weapon_animations[animation] = bool(manifest.get("weapon_in_art", false))
+		furniture_animations[animation] = bool(manifest.get("furniture_in_art", false))
+		animation_canons[animation] = String(manifest.get("canon_status", "미확인"))
+		animation_approvals[animation] = "승인 결과" if manifest_path.begins_with("res://assets/generated/") else "미확인"
+	if not by_behavior.has(behavior):
+		by_behavior[behavior] = directions
+	if not by_variant.has(behavior):
+		by_variant[behavior] = []
+	by_variant[behavior].append({"id": animation_id, "directions": directions, "required_props": manifest.get("required_props", [])})
 
 
 func _validate(manifest) -> String:
@@ -147,6 +212,24 @@ func _validate(manifest) -> String:
 			return "missing " + key
 	if int(manifest.get("frame_size", 0)) != FrameGeometry.FRAME_SIZE:
 		return "frame_size differs from the contract"
+	if String(manifest.get("character_id", "")) != character_id:
+		return "character_id differs from the index"
+	if String(manifest.get("action_id", "")).is_empty() or String(manifest.get("animation_id", manifest.get("action_id", ""))).is_empty():
+		return "missing action_id or animation_id"
+	if not manifest.get("required_props", []) is Array:
+		return "required_props must be an array"
+	if manifest.has("display_scale"):
+		var scale_value = manifest.display_scale
+		if not (scale_value is float or scale_value is int) or not is_finite(float(scale_value)) or float(scale_value) <= 0.0:
+			return "display_scale must be a positive finite number"
+	if manifest.has("body_height"):
+		var height = manifest.body_height
+		if not (height is float or height is int) or float(height) <= 0.0 or float(height) > FrameGeometry.FRAME_SIZE:
+			return "body_height must be between 0 and frame_size"
+	if manifest.has("weapon_in_art") and not manifest.weapon_in_art is bool:
+		return "weapon_in_art must be a boolean"
+	if manifest.has("furniture_in_art") and not manifest.furniture_in_art is bool:
+		return "furniture_in_art must be a boolean"
 	var pivot = manifest.get("foot_pivot", [])
 	if not pivot is Array or pivot.size() != 2 or Vector2(pivot[0], pivot[1]) != FrameGeometry.FOOT_PIVOT:
 		return "foot_pivot differs from the contract"

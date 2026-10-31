@@ -8,12 +8,417 @@ const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
+const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
+const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
+const MOMONGA_GROUND_WALK_PACK := "res://assets/candidates/momonga_ground_walk_context_v1"
+const MANAGER_VISIT_ACTIVITIES := ["coding", "researching", "planning", "reviewing", "testing", "debugging"]
+const FIXED_PROTAGONIST_COUNT := 3
+const WALK_ANIMATIONS := ["walk_N", "walk_NE", "walk_E", "walk_SE", "walk_S", "walk_SW", "walk_W", "walk_NW"]
+const IDLE_ANIMATIONS := ["idle_N", "idle_NE", "idle_E", "idle_SE", "idle_S", "idle_SW", "idle_W", "idle_NW"]
 var world
+var requested_manager_visits := {}
+var active_manager_visits := {}
+var waiting_roam := {}
+var roam_random := RandomNumberGenerator.new()
+var codex_pet_manifest := {}
+
+
+func _ready() -> void:
+	roam_random.randomize()
+
+
+func _process(delta: float) -> void:
+	for index_value in waiting_roam.keys():
+		var index: int = index_value
+		if index < 0 or index >= world.agents.size() or (not _is_fixed_protagonist(index) and not world.live_sessions.values().has(index) and not world.orca_slots.values().has(index)):
+			stop_waiting_roam(index)
+			continue
+		var state: Dictionary = waiting_roam[index]
+		var actor: CharacterBody2D = world.agents[index]
+		if state.moving and actor.route.is_empty():
+			state.moving = false
+			# Free Live visitors pause briefly at the rest clearing; assigned rest/sleep
+			# never enters waiting_roam and keeps its controller-owned timing.
+			var short_rest: bool = world.live_mode == 0 and state.get("clearing", false) and not actor.sleeping and world.ZONE_INFO.rest.bounds.has_point(actor.position)
+			state.pause = roam_random.randf_range(4.0, 7.0) if short_rest else roam_random.randf_range(12.0, 22.0) if state.get("clearing", false) else roam_random.randf_range(1.5, 4.0)
+		elif not state.moving:
+			state.pause = maxf(0.0, float(state.pause) - delta)
+			if state.pause <= 0.0:
+				state.moving = _route_waiting_actor(index)
+				if not state.moving:
+					state.pause = 2.0
+		waiting_roam[index] = state
+
+
+func start_waiting_roam(index: int) -> void:
+	if world.world_events != null and index >= 0 and index < world.agents.size() and world.world_events.has_actor(world.agents[index]):
+		return
+	if index < 0 or index >= world.agents.size() or (not _is_fixed_protagonist(index) and not world.live_sessions.values().has(index) and not world.orca_slots.values().has(index)):
+		return
+	var key: String = world.actor_keys[index]
+	if waiting_roam.has(index) or world.riverside.owns(key) or world.district_rest.owns(key):
+		return
+	if world.live_mode == 0:
+		world.agents[index].controlled = false
+	world.controllers[index].clear_assignment()
+	world.controllers[index].agent_activity = "idle"
+	world.controllers[index].zone_name = "hamlet"
+	world.agents[index].task_state = "idle"
+	waiting_roam[index] = {"moving": false, "pause": 0.0}
+	waiting_roam[index].moving = _route_waiting_actor(index)
+
+
+func stop_waiting_roam(index: int) -> void:
+	if not waiting_roam.has(index):
+		return
+	waiting_roam.erase(index)
+	if index < 0 or index >= world.agents.size():
+		return
+	var actor: CharacterBody2D = world.agents[index]
+	actor.route.clear()
+	actor.route_index = 0
+	actor.social_destination = Vector2.INF
+	actor.velocity = Vector2.ZERO
+
+
+func _route_waiting_actor(index: int) -> bool:
+	var actor: CharacterBody2D = world.agents[index]
+	var origin_id: int = world.path_graph.get_closest_point(actor.global_position)
+	if roam_random.randf() < 0.65:
+		var clearings := PackedVector2Array()
+		for zone in ["hamlet", "east_trail", "riverside", "rest"]:
+			for point: Vector2 in world.ZONE_INFO[zone].get("leisurePoints", []):
+				if _roam_clearing_available(point, index):
+					clearings.append(point)
+		if not clearings.is_empty():
+			var destination: Vector2 = clearings[roam_random.randi_range(0, clearings.size() - 1)]
+			var route: PackedVector2Array = world.path_graph.get_point_path(origin_id, world.path_graph.get_closest_point(destination))
+			route.append(destination)
+			waiting_roam[index]["clearing"] = true
+			actor.assign_task("idle", route)
+			return true
+	waiting_roam[index]["clearing"] = false
+	var destinations: Array[int] = []
+	for zone_name in ["hamlet", "east_trail", "riverside", "rest"]:
+		var bounds: Rect2 = world.ZONE_INFO[zone_name]["bounds"].grow(-24.0)
+		for point_id in world.path_graph.get_point_ids():
+			var point: Vector2 = world.path_graph.get_point_position(point_id)
+			if bounds.has_point(point) and point.distance_to(actor.global_position) > 72.0:
+				destinations.append(point_id)
+	if destinations.is_empty():
+		return false
+	for _attempt in range(mini(8, destinations.size())):
+		var target_id: int = destinations[roam_random.randi_range(0, destinations.size() - 1)]
+		var destination: Vector2 = world.path_graph.get_point_position(target_id)
+		var route: PackedVector2Array = world.path_graph.get_point_path(origin_id, target_id)
+		if route.is_empty():
+			continue
+		var occupied := false
+		for other_index in range(world.agents.size()):
+			if other_index != index and world.agents[other_index].visible and world.agents[other_index].position.distance_to(destination) < 80.0:
+				occupied = true
+				break
+		if occupied:
+			continue
+		actor.assign_task("idle", route)
+		return true
+	return false
+
+
+func _roam_clearing_available(point: Vector2, index: int) -> bool:
+	if world.agents[index].position.distance_to(point) <= 96.0:
+		return false
+	var map: RID = world.navigation_region.get_navigation_map()
+	if NavigationServer2D.map_get_iteration_id(map) == 0 or NavigationServer2D.map_get_closest_point(map, point).distance_to(point) > 8.0:
+		return false
+	for info in world.ZONE_INFO.values():
+		for position: Vector2 in info.get("interactionPositions", []):
+			if position.distance_to(point) < 68.0: return false
+		for entry: Vector2 in info.get("entryPoints", []):
+			if entry.distance_to(point) < 68.0: return false
+	for staff in world.LAYOUT.staff:
+		if staff.position.distance_to(point) < 96.0: return false
+	for path in world.paths:
+		for segment in range(path.size() - 1):
+			if Geometry2D.get_closest_point_to_segment(point, path[segment], path[segment + 1]).distance_to(point) < 38.0: return false
+	for other in world.agents:
+		if other != world.agents[index] and other.visible and other.position.distance_to(point) < 96.0: return false
+	return true
 
 
 func setup_agents() -> void:
 	for index in range(world.CHARACTER_CAST.size()):
 		spawn_agent(index)
+		apply_codex_pet_walk_art(index)
+		set_actor_presence(index, world.live_mode == 1 or _is_fixed_protagonist(index))
+		if world.live_mode == 0 and _is_fixed_protagonist(index):
+			start_waiting_roam(index)
+
+
+func set_actor_presence(index: int, present: bool) -> void:
+	if index < 0 or index >= world.agents.size():
+		return
+	if world.live_mode == 1:
+		stop_waiting_roam(index)
+	var has_session: bool = world.live_sessions.values().has(index) or world.orca_slots.values().has(index)
+	var keep_protagonist: bool = world.live_mode == 0 and _is_fixed_protagonist(index)
+	world.agents[index].visible = present or keep_protagonist
+	world.agents[index].set_physics_process(world.agents[index].visible)
+	world.agents[index].get_node("CollisionShape2D").set_deferred("disabled", not world.agents[index].visible)
+	world.controllers[index].set_process(world.agents[index].visible)
+	if has_session:
+		apply_codex_pet_walk_art(index)
+	if not present and not keep_protagonist:
+		world.agents[index].controlled = false
+	elif keep_protagonist and not has_session:
+		start_waiting_roam(index)
+	elif present and world.live_mode == 1 and not has_session:
+		world.agents[index].controlled = index == 0
+
+
+func _is_fixed_protagonist(index: int) -> bool:
+	return index >= 0 and index < FIXED_PROTAGONIST_COUNT
+
+
+const WALK_SCALE_PROFILES := {
+	"chiikawa": [74.0, 77.0 / 98.0], "hachiware": [77.0, 1.0],
+	"momonga": [59.7, 77.0 / 80.0], "kurimanju": [67.6, 77.0 / 82.0],
+	"rakko": [66.5, 77.0 / 81.0], "shisa": [65.3, 77.0 / 92.0], "kani": [57.8, 77.0 / 84.0],
+}
+
+func _walk_head_width(image: Image, character_id: String) -> float:
+	var padding := 16 if image.get_width() == 160 else 0
+	var widest := 0
+	var x_start := 5 if character_id in ["rakko", "shisa", "kani"] else 14
+	var x_end := 123 if character_id in ["rakko", "shisa", "kani"] else 114
+	var y_start := 20 if character_id in ["rakko", "shisa", "kani"] else 32
+	var y_end := 75 if character_id == "rakko" else (85 if character_id in ["shisa", "kani"] else 89)
+	for y in range(y_start + padding, y_end + padding):
+		var left := image.get_width()
+		var right := -1
+		for x in range(x_start + padding, x_end + padding):
+			var c := image.get_pixel(x, y)
+			var valid := c.a > 0.5
+			if character_id == "momonga":
+				valid = valid and c.r8 > 225 and c.g8 > 225 and c.b8 > 225 and absi(c.r8 - c.b8) < 12
+			elif character_id == "kurimanju":
+				valid = valid and c.r8 > 185 and c.g8 > 125 and c.r8 > c.b8 + 15
+			elif character_id in ["rakko", "shisa", "kani"]:
+				valid = valid and c.r8 > 210 and c.g8 > 175 and c.b8 > 145 and maxi(c.r8, maxi(c.g8, c.b8)) - mini(c.r8, mini(c.g8, c.b8)) < 90
+			if valid:
+				left = mini(left, x); right = maxi(right, x)
+		widest = maxi(widest, right - left + 1)
+	return float(maxi(1, widest))
+
+func _normalize_walk_sizes(sprite_frames: SpriteFrames, target_body_height: float, usagi: bool = false, character_id: String = "", animations: Array = IDLE_ANIMATIONS + WALK_ANIMATIONS) -> void:
+	for animation in animations:
+		if not sprite_frames.has_animation(animation) or target_body_height <= 0.0:
+			continue
+		var head_widths: Array[float] = []
+		if usagi or WALK_SCALE_PROFILES.has(character_id):
+			for frame_index in range(sprite_frames.get_frame_count(animation)):
+				var frame_image := sprite_frames.get_frame_texture(animation, frame_index).get_image()
+				head_widths.append(_usagi_head_width(frame_image) if usagi else _walk_head_width(frame_image, character_id))
+			head_widths.sort()
+		for frame_index in range(sprite_frames.get_frame_count(animation)):
+			var texture: Texture2D = sprite_frames.get_frame_texture(animation, frame_index)
+			var source := texture.get_image()
+			var source_size := source.get_width()
+			var source_pivot := Vector2(FrameGeometry.FOOT_PIVOT) if source_size == FrameGeometry.FRAME_SIZE else FrameGeometry.RUNTIME_FOOT_PIVOT
+			var character_height := float(FrameGeometry.body_height(source))
+			if character_height <= 0.0:
+				continue
+			# Exclude ears, tails, manes and props; one head-based scale per animation avoids frame-to-frame pumping.
+			var factor := target_body_height / character_height
+			if usagi:
+				factor = 55.0 / head_widths[head_widths.size() / 2]
+			elif WALK_SCALE_PROFILES.has(character_id):
+				var profile: Array = WALK_SCALE_PROFILES[character_id]
+				factor = float(profile[0]) / float(profile[1]) / head_widths[head_widths.size() / 2]
+			if usagi and absf(head_widths[head_widths.size() / 2] - 55.0) <= 1.0 and source_size == FrameGeometry.RUNTIME_FRAME_SIZE:
+				continue
+			if absf(factor - 1.0) <= 0.001 and source_size == FrameGeometry.RUNTIME_FRAME_SIZE:
+				continue
+			var image := source.duplicate()
+			image.resize(roundi(source.get_width() * factor), roundi(source.get_height() * factor), Image.INTERPOLATE_LANCZOS)
+			var normalized := Image.create(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE, false, Image.FORMAT_RGBA8)
+			var offset := Vector2i(roundi(FrameGeometry.RUNTIME_FOOT_PIVOT.x - source_pivot.x * factor), roundi(FrameGeometry.RUNTIME_FOOT_PIVOT.y - source_pivot.y * factor))
+			if usagi:
+				offset.y = roundi(FrameGeometry.RUNTIME_FOOT_PIVOT.y - source.get_used_rect().end.y * factor)
+			normalized.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), offset)
+			if normalized.get_used_rect().end.y != int(FrameGeometry.RUNTIME_FOOT_PIVOT.y):
+				# Lanczos adds faint edge pixels beyond the mathematical resize bounds; anchor the actual rendered alpha baseline.
+				var grounded := Image.create(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE, false, Image.FORMAT_RGBA8)
+				grounded.blit_rect(normalized, Rect2i(Vector2i.ZERO, normalized.get_size()), Vector2i(0, int(FrameGeometry.RUNTIME_FOOT_PIVOT.y) - normalized.get_used_rect().end.y))
+				normalized = grounded
+			sprite_frames.set_frame(animation, frame_index, ImageTexture.create_from_image(normalized))
+
+
+func _usagi_head_width(image: Image) -> float:
+	var padding := 16 if image.get_width() == 160 else 0
+	var widest := 0
+	for y in range(48 + padding, 85 + padding):
+		var left := image.get_width()
+		var right := -1
+		for x in range(26 + padding, 103 + padding):
+			var color := image.get_pixel(x, y)
+			if color.a > 0.5 and color.r8 > 220 and color.g8 > 210 and color.b8 > 150 and color.b8 < 221:
+				left = mini(left, x)
+				right = maxi(right, x)
+		widest = maxi(widest, right - left + 1)
+	return float(maxi(1, widest))
+
+
+func _pad_all_sprite_frames(sprite_frames: SpriteFrames) -> void:
+	for animation in sprite_frames.get_animation_names():
+		for frame_index in range(sprite_frames.get_frame_count(animation)):
+			var texture: Texture2D = sprite_frames.get_frame_texture(animation, frame_index)
+			if texture.get_size() == Vector2(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE):
+				continue
+			if texture.get_size() != Vector2(FrameGeometry.FRAME_SIZE, FrameGeometry.FRAME_SIZE):
+				continue
+			var padded := Image.create(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE, false, Image.FORMAT_RGBA8)
+			padded.blit_rect(texture.get_image(), Rect2i(Vector2i.ZERO, Vector2i(FrameGeometry.FRAME_SIZE, FrameGeometry.FRAME_SIZE)), Vector2i(16, 16))
+			sprite_frames.set_frame(animation, frame_index, ImageTexture.create_from_image(padded))
+
+
+func apply_codex_pet_walk_art(index: int) -> void:
+	if codex_pet_manifest.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CODEX_PET_PACK.path_join("manifest.json")))
+		codex_pet_manifest = parsed.get("characters", {}) if parsed is Dictionary else {}
+	var character_id := String(world.agents[index].behavior_profile.character_id)
+	var character: Dictionary = codex_pet_manifest.get(character_id, {})
+	var rows: Dictionary = character.get("rows", {})
+	if rows.is_empty():
+		return
+	var usagi_side_manifest: Dictionary = {}
+	if character_id == "usagi":
+		var parsed_side = JSON.parse_string(FileAccess.get_file_as_string(USAGI_SIDE_SCALE_PACK.path_join("manifest.json")))
+		usagi_side_manifest = parsed_side.get("rows", {}) if parsed_side is Dictionary else {}
+	var strips := {}
+	for row_name in ["idle", "running_right", "running_left"]:
+		var row: Dictionary = rows.get(row_name, {})
+		if row.is_empty():
+			return
+		var source_row: Dictionary = row
+		var source_root := CODEX_PET_PACK
+		if character_id == "usagi" and usagi_side_manifest.has(row_name):
+			source_row = usagi_side_manifest[row_name]
+			source_root = USAGI_SIDE_SCALE_PACK
+		var frame_size := int(source_row.get("cell_size", 128))
+		var path := source_root.path_join(String(source_row.get("file", "")))
+		var sheet := Image.load_from_file(ProjectSettings.globalize_path(path))
+		var frame_count := int(source_row.get("frames", 0))
+		if sheet == null or frame_count <= 0 or sheet.get_size() != Vector2i(frame_count * frame_size, frame_size):
+			return
+		strips[row_name] = {"image": sheet, "frames": frame_count, "cell_size": frame_size}
+	var sprite_frames: SpriteFrames = world.agents[index].sprite.sprite_frames.duplicate(true)
+	world.agents[index].sprite.sprite_frames = sprite_frames
+	_replace_animation_from_strip(sprite_frames, "idle_S", strips.idle, 6.0)
+	for animation in ["walk_E", "walk_NE", "walk_SE"]:
+		_replace_animation_from_strip(sprite_frames, animation, strips.running_right, 8.0)
+	for animation in ["walk_W", "walk_NW", "walk_SW"]:
+		_replace_animation_from_strip(sprite_frames, animation, strips.running_left, 8.0)
+	for pair in [["idle_E", strips.running_right], ["idle_W", strips.running_left]]:
+		var image: Image = pair[1].image
+		if sprite_frames.has_animation(pair[0]) and sprite_frames.get_frame_count(pair[0]) > 0:
+			var cell_size: int = int(pair[1].cell_size)
+			sprite_frames.set_frame(pair[0], 0, ImageTexture.create_from_image(image.get_region(Rect2i(0, 0, cell_size, cell_size))))
+	var idle_front: Texture2D = sprite_frames.get_frame_texture("idle_S", 0)
+	if character_id == "momonga":
+		_apply_momonga_ground_walk(sprite_frames, 77.0)
+	var replaced := ["idle_S", "idle_E", "idle_W", "walk_E", "walk_NE", "walk_SE", "walk_W", "walk_NW", "walk_SW"]
+	_normalize_walk_sizes(sprite_frames, float(FrameGeometry.body_height(idle_front.get_image())), character_id == "usagi", character_id, replaced)
+	_apply_consistent_direction_art(sprite_frames, character_id)
+	_match_idle_to_walk(sprite_frames)
+	world.agents[index].display_scale = FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if character_id == "usagi" else float(WALK_SCALE_PROFILES[character_id][1])
+
+
+func _apply_consistent_direction_art(sprite_frames: SpriteFrames, character_id: String) -> void:
+	var files := {}
+	if character_id == "momonga":
+		for direction in ["N", "S"]:
+			var prefix := "back" if direction == "N" else "front"
+			files[direction] = ["res://assets/candidates/momonga_front_back_walk_context_v1/%s_0.png" % prefix, "res://assets/candidates/momonga_front_back_walk_context_v1/%s_1.png" % prefix]
+	elif character_id == "rakko":
+		for direction in ["N", "S"]:
+			files[direction] = ["res://assets/candidates/rakko_front_back_walk_context_v1/walk_%s_0.png" % direction, "res://assets/candidates/rakko_front_back_walk_context_v1/walk_%s_1.png" % direction]
+	elif character_id == "shisa":
+		var right: Array[String] = []
+		for frame in range(4):
+			right.append("res://assets/candidates/shisa_side_walk_context_v2/walk_E_%d.png" % frame)
+		for direction in ["NE", "E", "SE", "SW", "W", "NW"]:
+			files[direction] = right
+	for direction in files:
+		var sources: Array = files[direction]
+		var sheet := Image.create(sources.size() * 160, 160, false, Image.FORMAT_RGBA8)
+		for frame in range(sources.size()):
+			var texture: Texture2D = load(sources[frame]) if ResourceLoader.exists(sources[frame]) else null
+			var image: Image = texture.get_image() if texture != null else Image.load_from_file(ProjectSettings.globalize_path(sources[frame]))
+			if image == null or image.get_size() != Vector2i(160, 160):
+				return
+			if character_id == "shisa" and direction in ["SW", "W", "NW"]:
+				image.flip_x()
+			sheet.blit_rect(image, Rect2i(0, 0, 160, 160), Vector2i(frame * 160, 0))
+		_replace_animation_from_strip(sprite_frames, "walk_" + direction, {"image": sheet, "frames": sources.size(), "cell_size": 160}, 5.0)
+	# These sheets already use the same whole-clip body scale and foot pivot.
+	# In particular a real side face is narrower: do not widen it to a frontal face.
+
+
+func _match_idle_to_walk(sprite_frames: SpriteFrames) -> void:
+	# Matching the actual pose also matches height and width without stretching either axis.
+	for suffix in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
+		var idle: String = "idle_" + suffix
+		var walk: String = "walk_" + suffix
+		if not sprite_frames.has_animation(idle) or not sprite_frames.has_animation(walk) or sprite_frames.get_frame_count(walk) == 0:
+			continue
+		var neutral := sprite_frames.get_frame_texture(walk, 0)
+		for frame in range(sprite_frames.get_frame_count(idle)):
+			sprite_frames.set_frame(idle, frame, neutral)
+
+
+func _apply_momonga_ground_walk(sprite_frames: SpriteFrames, target_body_height: float) -> void:
+	# The pet's running row is a flying pose. Keep the dedicated grounded side gait in both Live and Mock.
+	var factor := target_body_height / 77.0
+	for direction in ["right", "left"]:
+		var sheet := Image.load_from_file(MOMONGA_GROUND_WALK_PACK.path_join(direction + ".png"))
+		if sheet == null or sheet.get_size() != Vector2i(640, 160):
+			return
+		var normalized := Image.create(640, 160, false, Image.FORMAT_RGBA8)
+		for frame in range(4):
+			var image := sheet.get_region(Rect2i(frame * 160, 0, 160, 160))
+			image.resize(roundi(160 * factor), roundi(160 * factor), Image.INTERPOLATE_LANCZOS)
+			var offset := Vector2i(roundi(80 - 80 * factor), roundi(130 - 130 * factor))
+			var cell := Image.create(160, 160, false, Image.FORMAT_RGBA8)
+			cell.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), offset)
+			normalized.blit_rect(cell, Rect2i(0, 0, 160, 160), Vector2i(frame * 160, 0))
+		var strip := {"image": normalized, "frames": 4, "cell_size": 160}
+		for suffix in (["E", "NE", "SE"] if direction == "right" else ["W", "NW", "SW"]):
+			_replace_animation_from_strip(sprite_frames, "walk_" + suffix, strip, 6.0)
+		var idle := "idle_E" if direction == "right" else "idle_W"
+		sprite_frames.set_frame(idle, 0, ImageTexture.create_from_image(normalized.get_region(Rect2i(0, 0, 160, 160))))
+
+
+func _replace_animation_from_strip(sprite_frames: SpriteFrames, animation: String, strip: Dictionary, fps: float) -> void:
+	if sprite_frames.has_animation(animation):
+		sprite_frames.remove_animation(animation)
+	sprite_frames.add_animation(animation)
+	sprite_frames.set_animation_speed(animation, fps)
+	sprite_frames.set_animation_loop(animation, true)
+	var image: Image = strip.image
+	var cell_size: int = int(strip.cell_size)
+	for frame in range(int(strip.frames)):
+		var region := image.get_region(Rect2i(frame * cell_size, 0, cell_size, cell_size))
+		sprite_frames.add_frame(animation, ImageTexture.create_from_image(region))
+
+
+func hide_unassigned_actors() -> void:
+	for index in range(world.agents.size()):
+		if not world.live_sessions.values().has(index) and not world.orca_slots.values().has(index):
+			if world.registry.records.get(world.actor_keys[index], {}).get("provider") == "mock":
+				world.registry.records.erase(world.actor_keys[index])
+			world.actor_keys[index] = ""
+			set_actor_presence(index, _is_fixed_protagonist(index))
 
 
 func spawn_agent(index: int) -> void:
@@ -21,22 +426,31 @@ func spawn_agent(index: int) -> void:
 	var character: Dictionary = world.CHARACTER_CAST[index % world.CHARACTER_CAST.size()]
 	agent.action_manifest = character.manifest
 	agent.behavior_profile = character.profile
-	agent.get_node("Sprite").sprite_frames = character.walk
-	agent.display_scale = float(character.display_scale) if character.has("display_scale") else FrameGeometry.fit_scale(character.walk)
+	var sprite_frames: SpriteFrames = character.walk.duplicate(true)
+	agent.get_node("Sprite").sprite_frames = sprite_frames
+	var idle_front: Texture2D = sprite_frames.get_frame_texture("idle_S", 0)
+	var character_id := String(character.profile.character_id)
+	if character_id == "momonga":
+		_apply_momonga_ground_walk(sprite_frames, 77.0)
+	_normalize_walk_sizes(sprite_frames, float(FrameGeometry.body_height(idle_front.get_image())), character_id == "usagi", character_id)
+	_apply_consistent_direction_art(sprite_frames, character_id)
+	_match_idle_to_walk(sprite_frames)
+	agent.display_scale = FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if character_id == "usagi" else float(WALK_SCALE_PROFILES[character_id][1])
 	agent.name = "Agent%d" % (index + 1)
 	agent.position = world.ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
 	agent.controlled = index == 0
 	world.add_child(agent)
+	_pad_all_sprite_frames(agent.sprite.sprite_frames)
 	agent.ground_motion.connect(world.movement_dust.record_motion)
 	var name_label := Label.new()
 	name_label.text = String(agent.behavior_profile.display_name)
-	name_label.position = Vector2(-64, -158 if agent.behavior_profile.character_id == "usagi" else -125)
-	name_label.size.x = 128.0
+	name_label.position = Vector2(-80, -158 if agent.behavior_profile.character_id == "usagi" else -125)
+	name_label.size.x = 160.0
 	# Project/task titles can be long; keep the label one centered line and trim the tail.
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 14)
+	name_label.add_theme_font_size_override("font_size", 16)
 	name_label.add_theme_color_override("font_color", Color("#2e4935"))
 	name_label.add_theme_color_override("font_shadow_color", Color("#fff9e6"))
 	name_label.add_theme_constant_override("shadow_offset_x", 1)
@@ -46,12 +460,12 @@ func spawn_agent(index: int) -> void:
 	world.agent_labels.append(name_label)
 	var badge := Label.new()
 	badge.name = "TaskBadge"
-	badge.position = name_label.position + Vector2(12, -49)
-	badge.size.x = 104.0
-	badge.size.y = 39.0
+	badge.position = name_label.position + Vector2(2, -55)
+	badge.size.x = 156.0
+	badge.size.y = 52.0
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_font_size_override("font_size", 13)
+	badge.add_theme_font_size_override("font_size", 17)
 	badge.add_theme_color_override("font_color", Color("#315940"))
 	var badge_style := StyleBoxFlat.new()
 	badge_style.bg_color = Color("#fff9e6", 0.94)
@@ -64,22 +478,27 @@ func spawn_agent(index: int) -> void:
 	world.agent_badges.append(badge)
 	var social_effect := Label.new()
 	social_effect.name = "SocialEffect"
-	social_effect.position = badge.position + Vector2(0, -29)
-	social_effect.size.x = 104.0
+	social_effect.position = badge.position + Vector2(0, -33)
+	social_effect.size.x = 156.0
 	social_effect.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	social_effect.add_theme_font_size_override("font_size", 15)
+	social_effect.add_theme_font_size_override("font_size", 18)
 	social_effect.add_theme_color_override("font_color", Color("#714d83"))
 	social_effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	agent.add_child(social_effect)
 	world.social_effects.append(social_effect)
 	world.agents.append(agent)
-	world.actor_keys.append(world.registry.upsert_mock(index))
-	world.registry.records[world.actor_keys[-1]]["characterName"] = "%s Agent %d" % [name_label.text, index + 1]
+	world.actor_keys.append(world.registry.upsert_mock(index) if world.live_mode == 1 else "")
+	if not world.actor_keys[-1].is_empty():
+		world.registry.records[world.actor_keys[-1]]["characterName"] = "%s Agent %d" % [name_label.text, index + 1]
 	name_label.text = AssignmentRules.label(name_label.text, {})
 	var controller = BEHAVIOR_CONTROLLER.new()
 	controller.name = "BehaviorController"
 	agent.add_child(controller)
 	controller.setup(index, agent)
+	controller.assignment_cleared.connect(func() -> void:
+		requested_manager_visits.erase(index)
+		active_manager_visits.erase(index))
+	agent.arrived.connect(func(_activity: String) -> void: _on_manager_arrived(index))
 	agent.behavior_style = controller.style
 	agent.move_speed = float(character.speed)
 	controller.transition_requested.connect(func(activity: String) -> void: route_agent_state(index, activity))
@@ -89,9 +508,14 @@ func spawn_agent(index: int) -> void:
 	world.controllers.append(controller)
 
 
-func assign_agent_state(agent_index: int, new_state: String) -> void:
+func assign_agent_state(agent_index: int, new_state: String, visit_manager: bool = false) -> void:
 	if agent_index < 0 or agent_index >= world.agents.size() or not world.STATE_ZONES.has(new_state):
 		return
+	if world.world_events != null:
+		world.world_events.cancel_actor(world.agents[agent_index], "activity_changed")
+	stop_waiting_roam(agent_index)
+	if visit_manager and new_state in MANAGER_VISIT_ACTIVITIES and (world.controllers[agent_index].agent_activity != new_state or world.agents[agent_index].task_state == "idle"):
+		requested_manager_visits[agent_index] = new_state
 	if new_state not in ["idle", "unknown"] and world.social_director.social_scene.get("indices", []).has(agent_index):
 		world.social_director.end_social()
 	if world.guest_visitors.momonga_encounter.get("index", -1) == agent_index and new_state not in ["idle", "unknown"]:
@@ -102,8 +526,20 @@ func assign_agent_state(agent_index: int, new_state: String) -> void:
 	world.controllers[agent_index].request_activity(new_state, true)
 
 
+func request_manager_visit(agent_index: int, activity: String) -> void:
+	if activity in MANAGER_VISIT_ACTIVITIES:
+		requested_manager_visits[agent_index] = activity
+
+
 func route_agent_state(agent_index: int, new_state: String, next_point: bool = false) -> void:
 	if agent_index < 0 or agent_index >= world.agents.size() or not world.STATE_ZONES.has(new_state):
+		return
+	if world.world_events != null:
+		world.world_events.cancel_actor(world.agents[agent_index], "activity_changed")
+	active_manager_visits.erase(agent_index)
+	var visit_requested: bool = requested_manager_visits.get(agent_index, "") == new_state
+	requested_manager_visits.erase(agent_index)
+	if visit_requested and not next_point and _begin_manager_visit(agent_index, new_state):
 		return
 	if new_state == "idle" and world.district_rest.owns(world.actor_keys[agent_index]) and world.district_rest.eligible(world.actor_keys[agent_index]):
 		return
@@ -142,23 +578,70 @@ func route_agent_state(agent_index: int, new_state: String, next_point: bool = f
 	var route: PackedVector2Array = world.path_graph.get_point_path(from_id, target_id)
 	while not route.is_empty() and route[-1].distance_to(world.ZONES[zone_name]) <= 80.0:
 		route.remove_at(route.size() - 1)
-	if zone_name == "meadow":
-		# Enter each work row from its outer edge so occupied slots do not block the shared center path.
-		var bounds: Rect2 = world.ZONE_INFO[zone_name]["bounds"]
-		var lane_y: float = bounds.position.y - 20.0 if action_point.action_position.y < world.ZONES[zone_name].y else bounds.end.y + 20.0
-		route = PackedVector2Array([Vector2(bounds.end.x - 15.0, lane_y), Vector2(action_point.action_position.x, lane_y)])
 	route.append(action_point.action_position)
+	var deliver_weeds: bool = next_point and new_state == "coding" and world.controllers[agent_index].weed_bundle_pending
+	var collection_stand: Vector2 = world.ZONES["meadow"] + Vector2(55, -35)
+	if deliver_weeds:
+		# The painted collection counter is a real stop between completed weeds and the next patch.
+		route = PackedVector2Array([collection_stand, action_point.action_position])
 	world.controllers[agent_index].begin_navigation(new_state, zone_name, action_point, route)
+	if deliver_weeds:
+		agent.delivery_waypoint = collection_stand
 	if world.mock_demo.mock_demo_phase.is_empty():
 		world.status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화\nAgent %d: %s → %s" % [agent_index + 1, new_state, world.ZONE_NAMES[zone_name]]
 
 
+func start_reward_return(agent_index: int) -> Vector2:
+	var controller = world.controllers[agent_index]
+	var actor: CharacterBody2D = world.agents[agent_index]
+	if controller.action_point == null or controller.action_point.animation_state != "reward_picked":
+		return Vector2.INF
+	var homes: Array = world.ZONE_INFO.hamlet.interactionPositions
+	var destination: Vector2 = homes[agent_index % homes.size()] + Vector2(0, -24)
+	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
+	route.append(destination)
+	controller.clear_assignment()
+	actor.assign_task("idle", route)
+	actor.set_carry_kind("reward")
+	return destination
+
+
+func _begin_manager_visit(agent_index: int, activity: String) -> bool:
+	if not world.staff_npcs.figures.has("labor_armor") or not world.ZONE_INFO.central.has("requestBoard"):
+		return false
+	var actor: CharacterBody2D = world.agents[agent_index]
+	var board: Vector2 = world.ZONE_INFO.central.requestBoard.position
+	var stand_at := board + Vector2((agent_index % 3 - 1) * 40, 40)
+	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.zone_ids.central)
+	while not route.is_empty() and route[-1].distance_to(world.ZONES.central) <= 80.0:
+		route.remove_at(route.size() - 1)
+	route.append(stand_at)
+	world.controllers[agent_index].begin_manager_visit(activity, route)
+	active_manager_visits[agent_index] = activity
+	world.debug_overlay.log_staged(world.actor_keys[agent_index], "노동 갑옷에게 가는 중 (게임 연출)")
+	return true
+
+
+func _on_manager_arrived(agent_index: int) -> void:
+	if not active_manager_visits.has(agent_index):
+		return
+	var activity: String = active_manager_visits[agent_index]
+	active_manager_visits.erase(agent_index)
+	if world.controllers[agent_index].agent_activity != activity or world.agents[agent_index].task_state != activity:
+		return
+	world.agents[agent_index].face_toward(world.staff_npcs.figures.labor_armor.node.global_position)
+	world.staff_npcs.gesture("labor_armor")
+	world.debug_overlay.log_staged(world.actor_keys[agent_index], "노동 갑옷에게 작업표 받음 (게임 연출)")
+	route_agent_state(agent_index, activity)
+
+
 func find_action_point(zone_name: String, agent_index: int, activity: String, exclude_current: bool = false):
 	var slots: Array = world.interactions[zone_name]
-	if activity == "waiting_approval":
-		# Request-board spots first (layout data), then any other slot of the zone.
+	if activity in ["waiting_approval", "completed"]:
+		# Use the actual board/counter positions before overflowing to other central slots.
 		var board_slots: Array = []
-		for slot_index in world.ZONE_INFO[zone_name].get("requestBoard", {}).get("waitSlots", []):
+		var priority_slots: Array = world.ZONE_INFO[zone_name].get("requestBoard", {}).get("waitSlots", []) if activity == "waiting_approval" else world.ZONE_INFO[zone_name].get("rewardCounter", {}).get("receiveSlots", [])
+		for slot_index in priority_slots:
 			board_slots.append(slots[slot_index])
 		for slot in slots:
 			if not board_slots.has(slot):
@@ -171,7 +654,7 @@ func find_action_point(zone_name: String, agent_index: int, activity: String, ex
 	if not exclude_current and current != null and slots.has(current) and current.supported_actions.has(activity) and current.reserved_by == agent_index and (current.regrow_seconds <= 0.0 or current.reservation_state == "occupied"):
 		return current
 	for offset in range(slots.size()):
-		var slot = slots[offset if (zone_name == "battle" and not exclude_current) or activity == "waiting_approval" else (agent_index + offset) % slots.size()]
+		var slot = slots[offset if (zone_name == "battle" and not exclude_current) or activity in ["waiting_approval", "completed"] else (agent_index + offset) % slots.size()]
 		if slot == current:
 			continue
 		if slot.reserve(agent_index, activity):

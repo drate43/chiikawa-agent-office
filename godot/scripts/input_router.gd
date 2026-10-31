@@ -24,6 +24,16 @@ func setup_input() -> void:
 func handle_unhandled_input(event: InputEvent) -> void:
 	if world.house_interior.room.visible:
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_P, KEY_C]:
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if not world.control_panel.controls_help.visible and (focus_owner == null or focus_owner == world.monitor_panel.agent_list):
+			if event.keycode == KEY_P:
+				world.explorer.toggle()
+			elif is_instance_valid(world.explorer.actor):
+				world.explorer.follow_camera = true
+				world.status_label.text = "체험 캐릭터 따라가기 · WASD/방향키: 걷기 · P: 종료"
+			get_viewport().set_input_as_handled()
+		return
 	if world.camera_director.handle_unhandled_input(event) or world.actor_visibility.handle_unhandled_input(event) or world.debug_overlay.handle_unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
@@ -53,9 +63,13 @@ func handle_unhandled_input(event: InputEvent) -> void:
 	if world.mock_demo.handle_unhandled_input(event):
 		return
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and world.camera_director.left_click_ready:
+			world.camera_director.left_click_ready = false
 			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
-			if world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked):
+			if world.get_node("VillageArt").chiikawa_home_rect().has_point(clicked):
+				world.house_interior.open_chiikawa()
+				get_viewport().set_input_as_handled()
+			elif world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked):
 				world.house_interior.open()
 				get_viewport().set_input_as_handled()
 			else:

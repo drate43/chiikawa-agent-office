@@ -1,7 +1,9 @@
 extends Node2D
 
-# One existing cottage only. The original resident stays logically at its doorstep;
-# the room renders that same resident, never creates or owns a second actor.
+const CHIIKAWA_ROOM_TEXTURE := preload("res://assets/candidates/village_chiikawa_interior_v1/room_shell.png")
+
+# Resident lodging still belongs to one existing cottage: its resident remains at the doorstep.
+# The Chiikawa home is a separate read-only room view with no invented occupant state.
 var world: Node2D
 var occupant_key := ""
 var rest_tween: Tween
@@ -11,6 +13,7 @@ var back_button: Button
 var camera_before := {}
 var previous_focus: WeakRef
 var manual_actors: Array = []
+var room_kind := "resident"
 
 func _ready() -> void:
 	var layer := CanvasLayer.new()
@@ -79,6 +82,18 @@ func exit(key: String) -> void:
 func open() -> void:
 	if not world.expanded_map or world.pending_existing_map or room.visible:
 		return
+	room_kind = "resident"
+	_open_room()
+
+
+func open_chiikawa() -> void:
+	if room.visible:
+		return
+	room_kind = "chiikawa"
+	_open_room()
+
+
+func _open_room() -> void:
 	camera_before = {"position": world.camera.position, "zoom": world.camera.zoom}
 	if world.camera_director.focus_tween != null and world.camera_director.focus_tween.is_running():
 		world.camera_director.focus_tween.pause()
@@ -90,6 +105,8 @@ func open() -> void:
 		if actor.controlled:
 			manual_actors.append(actor)
 			actor.controlled = false
+	if is_instance_valid(world.explorer.actor):
+		world.explorer.actor.manual_input_suspended = true
 	world.camera_director.drag_camera = false
 	room.show()
 	back_button.grab_focus()
@@ -106,6 +123,8 @@ func close() -> void:
 		if is_instance_valid(actor) and index >= 0 and not world.orca_slots.values().has(index) and not world.live_sessions.values().has(index):
 			actor.controlled = true
 	manual_actors.clear()
+	if is_instance_valid(world.explorer.actor):
+		world.explorer.actor.manual_input_suspended = false
 	world.camera.position = camera_before.position
 	world.camera.zoom = camera_before.zoom
 	world.camera.reset_smoothing()
@@ -117,11 +136,14 @@ func close() -> void:
 func _process(_delta: float) -> void:
 	if not occupant_key.is_empty() and (not world.resident_manager.orca_residents.has(occupant_key) or not eligible(occupant_key)):
 		exit(occupant_key)
-	if not world.expanded_map or world.pending_existing_map:
+	if room_kind == "resident" and (not world.expanded_map or world.pending_existing_map):
 		close()
 	queue_redraw()
 	if room.visible:
-		caption.text = "첫 번째 집 · 실내\n명시적 Idle · 휴식 (게임)" if not occupant_key.is_empty() else "첫 번째 집 · 실내\n지금은 빈집입니다."
+		if room_kind == "chiikawa":
+			caption.text = "치이카와 집 · 안쪽\n지금은 아무도 없어요."
+		else:
+			caption.text = "첫 번째 집 · 실내\n명시적 Idle · 휴식 (게임)" if not occupant_key.is_empty() else "첫 번째 집 · 실내\n지금은 빈집입니다."
 		room.queue_redraw()
 
 func _draw() -> void:
@@ -131,6 +153,9 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, door + Vector2(-32, 22), "집 보기", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#594333"))
 
 func _draw_room() -> void:
+	if room_kind == "chiikawa":
+		room.draw_texture_rect(CHIIKAWA_ROOM_TEXTURE, Rect2(Vector2.ZERO, room.size), false)
+		return
 	room.draw_rect(Rect2(Vector2.ZERO, room.size), Color("#efe5cc"))
 	room.draw_rect(Rect2(100, 115, 700, 365), Color("#c69c73"))
 	room.draw_rect(Rect2(112, 128, 676, 340), Color("#eed6ab"))

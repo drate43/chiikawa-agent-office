@@ -5,90 +5,181 @@
 [resource]
 script = ExtResource("1_gbtgc")
 zones = {
-"battle": Vector2(1265, 635),
-"central": Vector2(620, 515),
-"east_trail": Vector2(2330, 530),
-"riverside": Vector2(2350, 835),
-"exam": Vector2(1155, 285),
-"forest": Vector2(365, 235),
-"hamlet": Vector2(1780, 565),
-"meadow": Vector2(295, 650),
-"rest": Vector2(875, 765),
-"study": Vector2(765, 235)
+"battle": Vector2(1557, 831),
+"central": Vector2(883, 627),
+"east_trail": Vector2(1804, 560),
+"riverside": Vector2(1911, 1002),
+"exam": Vector2(1300, 180),
+"forest": Vector2(272, 185),
+"hamlet": Vector2(1038, 1007),
+"meadow": Vector2(272, 632),
+"rest": Vector2(340, 1002),
+"review": Vector2(1814, 280),
+"study": Vector2(786, 218)
+}
+activity_zones = {
+"coding": "meadow",
+"researching": "forest",
+"planning": "study",
+"testing": "exam",
+"debugging": "battle",
+"reviewing": "review",
+"waiting_approval": "central",
+"unknown": "rest",
+"idle": "rest",
+"completed": "central"
 }
 zone_info = {
 "riverside": {
-"bounds": Rect2(2240, 775, 280, 176),
-"entryPoints": [Vector2(2350, 790)],
+"leisurePoints": [Vector2(1830, 940), Vector2(1990, 930)],
+"roadEntry": Vector2(1892, 855),
+"bounds": Rect2(1804, 884, 223, 238),
+"entryPoints": [Vector2(1892, 855)],
 "environmentProps": ["water", "bucket"],
 "interactionSlots": 0,
-"supportedActivities": []
+"interactionPositions": [],
+"supportedActivities": [],
+"mapTitle": "강변 물터",
+"mapPurpose": "물가 공동 복원",
+"mapSessionWork": "세션 배정 없음",
+"mapSignPosition": Vector2(1800, 1020)
 },
 "battle": {
-"bounds": Rect2(1045, 515, 440, 240),
-"entryPoints": [Vector2(1180, 540), Vector2(1110, 710)],
+"roadEntry": Vector2(1310, 817),
+"bounds": Rect2(1329, 703, 456, 256),
+"entryPoints": [Vector2(1310, 817)],
 "environmentProps": ["trees", "target"],
 "interactionSlots": 10,
-"supportedActivities": ["debugging"]
+"interactionPositions": [Vector2(1374, 808), Vector2(1478, 808), Vector2(1568, 808), Vector2(1661, 808), Vector2(1754, 808), Vector2(1374, 893), Vector2(1467, 893), Vector2(1560, 893), Vector2(1653, 893), Vector2(1746, 893)],
+"supportedActivities": ["debugging"],
+"mapTitle": "토벌 숲",
+"mapPurpose": "표적 토벌",
+"mapSessionWork": "디버깅",
+"mapSignPosition": Vector2(1500, 1000)
 },
 "central": {
-"bounds": Rect2(400, 395, 440, 240),
-"entryPoints": [Vector2(530, 485), Vector2(720, 520)],
+"roadEntry": Vector2(582, 703),
+"bounds": Rect2(611, 446, 543, 380),
+"entryPoints": [Vector2(582, 703)],
 "environmentProps": ["sign", "flowers"],
 "interactionSlots": 10,
-"requestBoard": {"position": Vector2(482, 476), "waitSlots": [1, 0]},
-"supportedActivities": ["completed", "waiting_approval"]
+"interactionPositions": [Vector2(786, 665), Vector2(883, 646), Vector2(660, 712), Vector2(989, 646), Vector2(1086, 646), Vector2(757, 779), Vector2(863, 770), Vector2(970, 779), Vector2(1077, 779), Vector2(660, 798)],
+"requestBoard": {"position": Vector2(786, 580), "waitSlots": [0, 1]},
+"rewardCounter": {"position": Vector2(1028, 589), "receiveSlots": [3, 4]},
+"supportedActivities": ["completed", "waiting_approval"],
+"mapTitle": "생활 광장",
+"mapPurpose": "의뢰·보수",
+"mapSessionWork": "승인·완료",
+"mapSignPosition": Vector2(953, 555)
 },
 "east_trail": {
-"bounds": Rect2(2080, 320, 416, 384),
-"entryPoints": [Vector2(2100, 540)],
+"leisurePoints": [Vector2(1655, 545), Vector2(1735, 475)],
+"roadEntry": Vector2(1571, 618),
+"bounds": Rect2(1639, 475, 330, 171),
+"entryPoints": [Vector2(1571, 618)],
 "environmentProps": ["trees", "sign", "flowers"],
 "interactionSlots": 0,
-"supportedActivities": []
+"interactionPositions": [],
+"supportedActivities": [],
+"mapTitle": "산책길",
+"mapPurpose": "산책·만남",
+"mapSessionWork": "세션 배정 없음",
+"mapSignPosition": Vector2(1900, 384)
 },
 "exam": {
-"bounds": Rect2(935, 165, 440, 240),
-"entryPoints": [Vector2(1030, 300), Vector2(1200, 410)],
+"roadEntry": Vector2(1261, 399),
+"bounds": Rect2(1077, 19, 446, 323),
+"entryPoints": [Vector2(1261, 399)],
 "environmentProps": ["desks", "paper"],
 "interactionSlots": 10,
-"supportedActivities": ["testing"]
+"interactionPositions": [Vector2(1121, 171), Vector2(1211, 171), Vector2(1300, 171), Vector2(1389, 171), Vector2(1478, 171), Vector2(1121, 271), Vector2(1211, 271), Vector2(1300, 271), Vector2(1389, 271), Vector2(1478, 271)],
+"supportedActivities": ["testing"],
+"mapTitle": "시험장",
+"mapPurpose": "검정 시험",
+"mapSessionWork": "테스트",
+"mapSignPosition": Vector2(1300, 80)
 },
 "forest": {
-"bounds": Rect2(145, 115, 440, 240),
-"entryPoints": [Vector2(405, 350), Vector2(525, 230)],
+"roadEntry": Vector2(485, 380),
+"bounds": Rect2(58, 38, 427, 294),
+"entryPoints": [Vector2(485, 380)],
 "environmentProps": ["trees", "bushes"],
 "interactionSlots": 10,
-"supportedActivities": ["researching"]
+"interactionPositions": [Vector2(75, 170), Vector2(180, 170), Vector2(285, 170), Vector2(390, 170), Vector2(75, 250), Vector2(180, 250), Vector2(285, 250), Vector2(390, 250), Vector2(180, 330), Vector2(285, 330)],
+"supportedActivities": ["researching"],
+"mapTitle": "채집 숲",
+"mapPurpose": "열매·약초 채집",
+"mapSessionWork": "리서치",
+"mapSignPosition": Vector2(272, 74)
 },
 "hamlet": {
-"bounds": Rect2(1560, 445, 440, 240),
-"entryPoints": [Vector2(1600, 565), Vector2(1800, 445)],
+"leisurePoints": [Vector2(1000, 915), Vector2(1120, 915)],
+"roadEntry": Vector2(1183, 874),
+"bounds": Rect2(795, 893, 485, 228),
+"entryPoints": [Vector2(1183, 874)],
 "environmentProps": ["homes", "flowers"],
 "interactionSlots": 5,
-"supportedActivities": ["idle", "waiting_approval", "unknown"]
+"interactionPositions": [Vector2(844, 1118), Vector2(941, 1118), Vector2(1038, 1118), Vector2(1135, 1118), Vector2(1232, 1118)],
+"supportedActivities": ["idle", "waiting_approval", "unknown"],
+"mapTitle": "주거지",
+"mapPurpose": "주민 생활·귀가",
+"mapSessionWork": "대기·미확인",
+"mapSignPosition": Vector2(1000, 820)
 },
 "meadow": {
-"bounds": Rect2(75, 530, 440, 240),
-"entryPoints": [Vector2(425, 600), Vector2(330, 535)],
+"roadEntry": Vector2(504, 618),
+"bounds": Rect2(58, 484, 427, 294),
+"entryPoints": [Vector2(504, 618)],
 "environmentProps": ["weeds", "flowers"],
 "interactionSlots": 10,
-"supportedActivities": ["coding"]
+"interactionPositions": [Vector2(85, 655), Vector2(155, 655), Vector2(225, 655), Vector2(295, 655), Vector2(390, 655), Vector2(90, 745), Vector2(170, 745), Vector2(250, 745), Vector2(330, 745), Vector2(410, 745)],
+"supportedActivities": ["coding"],
+"mapTitle": "풀밭",
+"mapPurpose": "잡초 작업",
+"mapSessionWork": "코딩",
+"mapSignPosition": Vector2(205, 450)
 },
 "rest": {
-"bounds": Rect2(655, 645, 440, 240),
-"entryPoints": [Vector2(760, 710), Vector2(1000, 770)],
+"leisurePoints": [Vector2(220, 900), Vector2(450, 915), Vector2(340, 900)],
+"roadEntry": Vector2(582, 1016),
+"bounds": Rect2(116, 772, 446, 350),
+"entryPoints": [Vector2(582, 1016)],
 "environmentProps": ["bench", "flowers"],
 "interactionSlots": 10,
-"supportedActivities": ["idle", "unknown"]
+"interactionPositions": [Vector2(161, 988), Vector2(250, 988), Vector2(340, 988), Vector2(429, 988), Vector2(500, 1008), Vector2(161, 1074), Vector2(250, 1074), Vector2(340, 1074), Vector2(429, 1074), Vector2(518, 1074)],
+"supportedActivities": ["idle", "unknown"],
+"mapTitle": "휴식 공간",
+"mapPurpose": "휴식·수면",
+"mapSessionWork": "유휴",
+"mapSignPosition": Vector2(340, 790)
+},
+"review": {
+"roadEntry": Vector2(1610, 446),
+"bounds": Rect2(1649, 104, 330, 352),
+"entryPoints": [Vector2(1610, 446)],
+"environmentProps": ["sticker_table", "paper"],
+"interactionSlots": 10,
+"interactionPositions": [Vector2(1722, 180), Vector2(1814, 180), Vector2(1906, 180), Vector2(1688, 276), Vector2(1773, 276), Vector2(1859, 276), Vector2(1944, 276), Vector2(1722, 370), Vector2(1814, 370), Vector2(1906, 370)],
+"supportedActivities": ["reviewing"],
+"mapTitle": "스티커 작업",
+"mapPurpose": "자료 검토",
+"mapSessionWork": "코드 리뷰",
+"mapSignPosition": Vector2(1814, 90)
 },
 "study": {
-"bounds": Rect2(545, 115, 440, 240),
-"entryPoints": [Vector2(665, 260), Vector2(900, 255)],
+"roadEntry": Vector2(795, 408),
+"bounds": Rect2(563, 66, 446, 304),
+"entryPoints": [Vector2(795, 408)],
 "environmentProps": ["books", "table"],
 "interactionSlots": 10,
-"supportedActivities": ["planning", "reviewing"]
+"interactionPositions": [Vector2(611, 190), Vector2(708, 180), Vector2(660, 261), Vector2(611, 318), Vector2(708, 314), Vector2(854, 171), Vector2(951, 190), Vector2(902, 261), Vector2(854, 318), Vector2(951, 314)],
+"supportedActivities": ["planning"],
+"mapTitle": "공부 공간",
+"mapPurpose": "책 읽기·계획",
+"mapSessionWork": "계획",
+"mapSignPosition": Vector2(786, 75)
 }
 }
-links = [["central", "meadow", Vector2(450, 510)], ["meadow", "forest", Vector2(215, 430)], ["forest", "study", Vector2(565, 178)], ["study", "exam", Vector2(970, 190)], ["exam", "battle", Vector2(1305, 430)], ["battle", "rest", Vector2(1110, 795)], ["rest", "central", Vector2(680, 765)], ["central", "study", Vector2(685, 340)], ["meadow", "rest", Vector2(540, 830)], ["central", "exam", Vector2(950, 480)], ["forest", "central", Vector2(430, 355)], ["battle", "hamlet", Vector2(1510, 620)], ["hamlet", "exam", Vector2(1580, 330)], ["hamlet", "east_trail", Vector2(2090, 640)], ["east_trail", "riverside", Vector2(2340, 710)], ["hamlet", "rest", Vector2(1430, 910)]]
-props = [["tree", Vector2(92, 100)], ["tree", Vector2(95, 245)], ["tree", Vector2(86, 363)], ["tree", Vector2(170, 815)], ["tree", Vector2(410, 75)], ["tree", Vector2(566, 72)], ["tree", Vector2(930, 73)], ["tree", Vector2(1450, 116)], ["tree", Vector2(1500, 340)], ["tree", Vector2(1525, 520)], ["tree", Vector2(1500, 826)], ["tree", Vector2(1110, 880)], ["tree", Vector2(645, 880)], ["tree", Vector2(75, 755)], ["tree", Vector2(1070, 95)], ["tree", Vector2(1950, 170)], ["tree", Vector2(1955, 800)], ["tree", Vector2(1660, 850)], ["rock", Vector2(148, 453)], ["rock", Vector2(535, 830)], ["rock", Vector2(1430, 430)], ["rock", Vector2(1390, 865)], ["rock", Vector2(975, 875)], ["bush", Vector2(225, 108)], ["bush", Vector2(485, 100)], ["bush", Vector2(560, 330)], ["bush", Vector2(130, 500)], ["bush", Vector2(1070, 126)], ["bush", Vector2(1400, 246)], ["bush", Vector2(1420, 690)], ["bush", Vector2(1030, 830)], ["bush", Vector2(1860, 770)], ["tree", Vector2(2160, 340)], ["tree", Vector2(2290, 310)], ["tree", Vector2(2425, 365)], ["tree", Vector2(2450, 680)], ["tree", Vector2(2230, 740)], ["bush", Vector2(2140, 690)], ["bush", Vector2(2470, 495)]]
-staff = [{"id": "labor_armor", "zone": "central", "position": Vector2(482, 444), "look": "labor_armor", "texture": "res://assets/candidates/labor_armor_v1_temp/labor_armor.png", "reacts_to": ["waiting_approval", "completed"]}]
+links = [["central", "meadow", Vector2(534, 665)], ["meadow", "forest", Vector2(534, 437)], ["forest", "study", Vector2(611, 428)], ["study", "exam", Vector2(1028, 446)], ["exam", "review", Vector2(1436, 418)], ["review", "east_trail", Vector2(1533, 532)], ["east_trail", "hamlet", Vector2(1271, 627)], ["hamlet", "rest", Vector2(824, 855)], ["rest", "central", Vector2(529, 831)], ["hamlet", "battle", Vector2(1230, 820)], ["east_trail", "riverside", Vector2(1998, 712)]]
+props = [["tree", Vector2(44, 209)], ["tree", Vector2(534, 62)], ["tree", Vector2(1018, 62)], ["tree", Vector2(1591, 90)], ["tree", Vector2(1979, 76)], ["tree", Vector2(1984, 760)], ["tree", Vector2(73, 874)], ["tree", Vector2(58, 1083)], ["tree", Vector2(679, 1102)], ["tree", Vector2(1450, 1097)], ["rock", Vector2(73, 428)], ["rock", Vector2(1067, 399)], ["rock", Vector2(1285, 1054)], ["bush", Vector2(461, 76)], ["bush", Vector2(999, 104)], ["bush", Vector2(1533, 209)], ["bush", Vector2(1644, 646)], ["bush", Vector2(1809, 760)], ["bush", Vector2(1217, 674)], ["flower_bush", Vector2(610, 1108)], ["flower_bush", Vector2(800, 917)], ["flower_bush", Vector2(1203, 936)], ["flower_bush", Vector2(1586, 703)], ["flower_bush", Vector2(1717, 674)], ["log", Vector2(407, 71)]]
+staff = [{"id": "labor_armor", "zone": "central", "position": Vector2(786, 598), "look": "labor_armor", "texture": "res://assets/candidates/labor_armor_actions_gpt_v1/idle.png", "poses": {"paper": "res://assets/candidates/labor_armor_actions_gpt_v1/paper.png", "point": "res://assets/candidates/labor_armor_actions_gpt_v1/point.png", "reward": "res://assets/candidates/labor_armor_actions_gpt_v1/reward.png"}, "reacts_to": ["waiting_approval", "completed"]}, {"id": "pochette_armor", "zone": "hamlet", "position": Vector2(1310, 1102), "look": "pochette_armor", "texture": "res://assets/candidates/village_armor_staff_v1/pochette_armor.png", "display_size": Vector2(66, 100), "reacts_to": ["idle"]}, {"id": "ramen_armor", "zone": "east_trail", "position": Vector2(1843, 584), "look": "ramen_armor", "texture": "res://assets/candidates/village_armor_staff_v1/ramen_armor.png", "display_size": Vector2(66, 100), "reacts_to": []}]

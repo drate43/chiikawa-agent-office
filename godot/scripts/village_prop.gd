@@ -1,54 +1,98 @@
 extends Node2D
 
+const TREE_TEXTURES := [
+	preload("res://assets/candidates/village_tree_gpt_20261030/tree_source.png"),
+	preload("res://assets/candidates/village_tree_gpt_20261030/tree_source.png"),
+	preload("res://assets/candidates/village_tree_gpt_20261030/tree_source.png"),
+	preload("res://assets/candidates/village_tree_gpt_20261030/tree_source.png"),
+]
+const TREE_SOURCE_RECTS := [
+	Rect2(221, 194, 822, 858),
+	Rect2(221, 194, 822, 858),
+	Rect2(221, 194, 822, 858),
+	Rect2(221, 194, 822, 858),
+]
+const TREE_DISPLAY_SIZES := [Vector2(100, 104), Vector2(72, 116), Vector2(116, 82), Vector2(102, 108)]
+const BUSH_TEXTURE := preload("res://assets/candidates/village_bush_canon_style_v1/bush.png")
+const FLOWERING_BUSH_TEXTURE := preload("res://assets/candidates/village_flowering_bush_calendar_ref_v1/bush.png")
+const FLOWERING_BUSH_VARIANT_TEXTURE := preload("res://assets/candidates/village_life_generated_v1/flowering_bush.png")
+const ROCK_TEXTURE := preload("res://assets/candidates/village_rock_gpt_20261030/rock_source.png")
+const ROCK_SOURCE_RECT := Rect2(464, 380, 587, 331)
+const ROCK_DISPLAY_RECT := Rect2(-22, -22, 44, 25)
+const FOREST_LOG_TEXTURE := preload("res://assets/candidates/village_life_generated_v1/moss_log.png")
+
 var kind := "tree"
 var seed_value := 0
-var time := 0.0
+var reaction_remaining := 0.0
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+func react_to_ambient() -> void:
+	reaction_remaining = 0.7
+	set_process(true)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	reaction_remaining = maxf(0.0, reaction_remaining - delta)
+	queue_redraw()
+	if reaction_remaining == 0.0:
+		set_process(false)
 
 
 func configure(prop_kind: String, variant: int) -> void:
 	kind = prop_kind
 	seed_value = variant
-	if kind in ["tree", "rock"]:
+	if kind in ["tree", "rock", "log"]:
 		var body := StaticBody2D.new()
 		body.collision_layer = 4
 		body.collision_mask = 0
 		add_child(body)
 		var shape := CollisionShape2D.new()
-		var circle := CircleShape2D.new()
-		circle.radius = 20.0 if kind == "tree" else 15.0
-		shape.shape = circle
+		if kind == "log":
+			var rectangle := RectangleShape2D.new()
+			rectangle.size = Vector2(112, 26)
+			shape.shape = rectangle
+			shape.position = Vector2(0, -18)
+		else:
+			var circle := CircleShape2D.new()
+			circle.radius = 20.0 if kind == "tree" else 15.0
+			shape.shape = circle
 		body.add_child(shape)
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	time += delta
-	queue_redraw()
-
-
 func _draw() -> void:
-	var sway := sin(time * 1.05 + float(seed_value) * 0.82) * 2.2
+	if reaction_remaining > 0.0:
+		var phase := (0.7 - reaction_remaining) * 13.0
+		var strength := reaction_remaining / 0.7
+		var angle := sin(phase) * strength * (0.08 if kind in ["bush", "flower_bush"] else 0.04 if kind == "tree" else 0.015)
+		draw_set_transform(Vector2(0, -absf(sin(phase)) * strength * 2.0), angle, Vector2.ONE)
 	match kind:
 		"tree":
 			_draw_oval(Vector2(0, 5), Vector2(30, 10), Color("#6a915c", 0.35))
-			draw_rect(Rect2(Vector2(-9, -57), Vector2(18, 61)), Color("#8c674b"))
-			draw_line(Vector2(-3, -33), Vector2(-18, -50), Color("#8c674b"), 5.0)
-			draw_circle(Vector2(-18 + sway, -61), 27.0, Color("#67a568"))
-			draw_circle(Vector2(16 + sway, -67), 30.0, Color("#5a9b5f"))
-			draw_circle(Vector2(sway, -82), 33.0, Color("#79b775"))
-			draw_circle(Vector2(-11 + sway, -91), 13.0, Color("#91c788", 0.72))
+			var tree_index := 3 if seed_value % 7 == 0 else seed_value % 3
+			var tree_scale := 0.94 + float(seed_value % 4) * 0.04
+			var tree_size: Vector2 = TREE_DISPLAY_SIZES[tree_index] * tree_scale
+			draw_texture_rect_region(TREE_TEXTURES[tree_index], Rect2(Vector2(-tree_size.x / 2.0, 1.0 - tree_size.y), tree_size), TREE_SOURCE_RECTS[tree_index])
 		"rock":
 			_draw_oval(Vector2(0, 3), Vector2(22, 6), Color("#719765", 0.35))
-			draw_colored_polygon(PackedVector2Array([Vector2(-19, 2), Vector2(-15, -10), Vector2(-4, -15), Vector2(12, -12), Vector2(20, 1)]), Color("#a5aa96"))
-			draw_line(Vector2(-10, -10), Vector2(4, -12), Color("#d8dac5"), 2.0)
-		"bush":
+			draw_texture_rect_region(ROCK_TEXTURE, ROCK_DISPLAY_RECT, ROCK_SOURCE_RECT)
+		"log":
+			_draw_oval(Vector2(0, 1), Vector2(65, 13), Color("#719765", 0.25))
+			draw_texture_rect_region(FOREST_LOG_TEXTURE, Rect2(-75, -46, 150, 50), Rect2(106, 169, 1670, 576))
+		"bush", "flower_bush":
 			_draw_oval(Vector2(0, 4), Vector2(30, 8), Color("#729969", 0.25))
-			draw_circle(Vector2(-14 + sway, -8), 18.0, Color("#609d62"))
-			draw_circle(Vector2(12 + sway, -11), 22.0, Color("#79b074"))
-			draw_circle(Vector2(-1 + sway, -20), 18.0, Color("#91c284"))
-			if seed_value % 3 == 0:
-				draw_circle(Vector2(-15 + sway, -23), 3.0, Color("#e9bd9d"))
-				draw_circle(Vector2(14 + sway, -22), 3.0, Color("#e9bd9d"))
+			var bush_scale := 0.94 + float(seed_value % 4) * 0.04
+			var use_variant := kind == "flower_bush" and seed_value % 2 == 0
+			var bush_texture: Texture2D = FLOWERING_BUSH_VARIANT_TEXTURE if use_variant else FLOWERING_BUSH_TEXTURE if kind == "flower_bush" else BUSH_TEXTURE
+			var source_rect := Rect2(139, 207, 1277, 645) if use_variant else Rect2(160, 245, 1240, 600) if kind == "flower_bush" else Rect2(171, 265, 1223, 590)
+			draw_texture_rect_region(bush_texture, Rect2(Vector2(-29, -39) * bush_scale, Vector2(58, 39) * bush_scale), source_rect)
+	if reaction_remaining > 0.0:
+		draw_set_transform(Vector2.ZERO)
 
 
 func _draw_oval(center: Vector2, radius: Vector2, tint: Color) -> void:

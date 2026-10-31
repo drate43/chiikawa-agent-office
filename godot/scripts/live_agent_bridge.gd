@@ -23,6 +23,11 @@ static func bridge_endpoint() -> String:
 	return "127.0.0.1:%s" % (port if not port.is_empty() else "8765")
 
 
+static func token_file_path() -> String:
+	var configured := OS.get_environment("CHIIKAWA_BRIDGE_TOKEN_PATH")
+	return configured if not configured.is_empty() else TOKEN_FILE
+
+
 func _process(delta: float) -> void:
 	socket.poll()
 	var state := socket.get_ready_state()
@@ -58,9 +63,10 @@ func _process(delta: float) -> void:
 			was_open = false
 			connection_changed.emit(false)
 		retry_clock -= delta
-		if state == WebSocketPeer.STATE_CLOSED and retry_clock <= 0.0 and FileAccess.file_exists(TOKEN_FILE):
+		var token_path := token_file_path()
+		if state == WebSocketPeer.STATE_CLOSED and retry_clock <= 0.0 and FileAccess.file_exists(token_path):
 			retry_clock = 2.0
-			var token := FileAccess.get_file_as_string(TOKEN_FILE).strip_edges()
+			var token := FileAccess.get_file_as_string(token_path).strip_edges()
 			if not token.is_empty():
 				socket = WebSocketPeer.new()
 				socket.inbound_buffer_size = INBOUND_BUFFER_SIZE

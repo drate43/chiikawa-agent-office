@@ -7,9 +7,22 @@ var passage_phase := ""
 var passage_route := PackedVector2Array()
 var passage_paused := false
 
-# Original local PoC visitor; independent of the three canon actor slots.
-const CANDIDATE_PATH := "res://assets/candidates/resident_mouse_poc/resident_mouse.png"
+# Local child-worker visitor; independent of the three canon actor slots.
+const PAJAMA_RESIDENT_PATHS := [
+	"res://assets/candidates/resident_mouse_poc/resident_pajama_lavender_v1.png",
+	"res://assets/candidates/resident_mouse_poc/resident_pajama_lime_v1.png",
+	"res://assets/candidates/resident_mouse_poc/resident_pajama_pink_v1.png",
+	"res://assets/candidates/resident_mouse_poc/resident_pajama_white_v1.png",
+]
+const GRAY_MOB_WALK_PATHS := [
+	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_00.png",
+	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_01.png",
+	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_02.png",
+	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_03.png",
+]
 var candidate_texture: Texture2D
+var walk_preview_textures: Array[Texture2D] = []
+var walk_preview_elapsed := 0.0
 var route := PackedVector2Array()
 var zone_name := ""
 var status_label: Label
@@ -107,8 +120,17 @@ func _tick_foraging(delta: float) -> void:
 		if foraging_point == null:
 			forage_cooldown = 1.0
 		return
+	# A completed shared position waits for its travelling partner without looping the body attack.
+	if resource_activity == "debugging" and foraging_point.hunting_finished:
+		if forage_tween != null:
+			forage_tween.kill()
+		forage_tween = null
+		body_offset = Vector2.ZERO
+		return
 	if route.is_empty() and forage_tween == null:
-		foraging_point.start_work(get_instance_id())
+		# The partner may already have restarted this position's prop timeline.
+		if foraging_point.animation_state != "working":
+			foraging_point.start_work(get_instance_id())
 		forage_tween = create_tween().set_loops()
 		var pulling := resource_activity == "coding"
 		if resource_activity == "debugging":
@@ -123,7 +145,16 @@ func _tick_foraging(delta: float) -> void:
 
 
 func _ready() -> void:
-	candidate_texture = _load_candidate(CANDIDATE_PATH)
+	candidate_texture = _load_candidate(PAJAMA_RESIDENT_PATHS[placement_index % PAJAMA_RESIDENT_PATHS.size()])
+	if placement_index == 0 and OS.get_environment("CHIIKAWA_GRAY_MOB_PREVIEW") == "1":
+		for path in GRAY_MOB_WALK_PATHS:
+			var frame := _load_candidate(path)
+			if frame == null:
+				walk_preview_textures.clear()
+				break
+			walk_preview_textures.append(frame)
+		if walk_preview_textures.size() == GRAY_MOB_WALK_PATHS.size():
+			candidate_texture = walk_preview_textures[0]
 	stroll_random.randomize()
 	status_label = Label.new()
 	status_label.position = Vector2(-90, -64)
@@ -166,6 +197,16 @@ func set_strolling(enabled: bool) -> void:
 func _process(delta: float) -> void:
 	var ground_before := global_position
 	_advance_movement(delta)
+	if not walk_preview_textures.is_empty():
+		var movement := global_position - ground_before
+		if movement.y > 0.1 and movement.y >= absf(movement.x):
+			walk_preview_elapsed += delta
+		else:
+			walk_preview_elapsed = 0.0
+		var frame_index := int(walk_preview_elapsed * 4.0) % walk_preview_textures.size()
+		if candidate_texture != walk_preview_textures[frame_index]:
+			candidate_texture = walk_preview_textures[frame_index]
+			queue_redraw()
 	ground_motion.emit(self, ground_before, global_position, delta)
 
 

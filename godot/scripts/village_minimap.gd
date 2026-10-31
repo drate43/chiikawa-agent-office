@@ -2,18 +2,19 @@ extends Control
 
 var world
 var dragging := false
+var ui_collapsed := false
 
 
 func _ready() -> void:
 	name = "VillageMinimap"
-	size = Vector2(244, 154)
+	size = Vector2(244, 181)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	clip_contents = true
 
 
 func _process(_delta: float) -> void:
-	visible = world.mock_demo.mock_demo_phase.is_empty() and not world.control_panel.controls_help.visible
+	visible = not ui_collapsed and world.mock_demo.mock_demo_phase.is_empty() and not world.control_panel.controls_help.visible
 	if visible:
 		queue_redraw()
 
@@ -45,7 +46,7 @@ func move_camera_to(screen_position: Vector2) -> void:
 
 func map_rect() -> Rect2:
 	var width := size.x - 20.0
-	return Rect2(Vector2(10, 25), Vector2(width, width * world.world_size.y / float(world.world_size.x)))
+	return Rect2(Vector2(10, 43), Vector2(width, width * world.world_size.y / float(world.world_size.x)))
 
 
 func world_to_map(point: Vector2) -> Vector2:
@@ -78,18 +79,31 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	draw_style_box(_panel_style(), Rect2(Vector2.ZERO, size))
-	draw_string(font, Vector2(10, 17), "마을 지도 · 클릭/드래그 이동", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#304e35"))
 	draw_rect(map_rect(), Color("#d5e3bd"))
-	for zone in world.ZONE_INFO.values():
+	var zone_colors := {
+		"forest": Color("#72996d"), "battle": Color("#9ba78b"),
+		"meadow": Color("#c8d996"), "study": Color("#e4c899"),
+		"exam": Color("#dae6d8"), "hamlet": Color("#e5dbae"),
+		"rest": Color("#b7cc9d"), "riverside": Color("#a7c8c4"),
+		"outer_living": Color("#e2d6b0"),
+	}
+	for zone_name in world.ZONE_INFO:
+		var zone: Dictionary = world.ZONE_INFO[zone_name]
 		var bounds: Rect2 = zone.bounds.intersection(Rect2(Vector2.ZERO, Vector2(world.world_size)))
-		draw_rect(Rect2(world_to_map(bounds.position), bounds.size / Vector2(world.world_size) * map_rect().size), Color("#94b47d"))
-	for path in world.paths:
+		draw_rect(Rect2(world_to_map(bounds.position), bounds.size / Vector2(world.world_size) * map_rect().size), zone_colors.get(zone_name, Color("#a1bd89")))
+	var road_roles: Array[String] = world.world_builder.visible_path_roles()
+	var roads: Array[PackedVector2Array] = world.world_builder.visible_paths()
+	for index in range(roads.size()):
 		var points := PackedVector2Array()
-		for point in path:
+		for point in roads[index]:
 			points.append(world_to_map(point))
-		draw_polyline(points, Color("#f5e6b9"), 2.0, true)
+		var main_road := index < road_roles.size() and road_roles[index] == "main"
+		draw_polyline(points, Color("#fcf0ce" if main_road else "#e8dbb9"), 2.8 if main_road else 1.5, true)
 	for point in actor_points():
 		draw_circle(point, 2.5, Color("#336ba8"))
+	if is_instance_valid(world.explorer.actor):
+		draw_circle(world_to_map(world.explorer.actor.global_position), 4.0, Color("#237bb5"))
+		draw_arc(world_to_map(world.explorer.actor.global_position), 5.0, 0.0, TAU, 16, Color.WHITE, 1.0)
 	for point in actor_points(true):
 		draw_circle(point, 2.0, Color("#ae5878"))
 	# Hidden agents stay on the map, dimmed.
@@ -101,10 +115,10 @@ func _draw() -> void:
 	if bounds.has_area():
 		draw_rect(Rect2(world_to_map(bounds.position), bounds.size / Vector2(world.world_size) * map_rect().size), Color("#fffdf1"), false, 1.5)
 	draw_rect(map_rect(), Color("#64835c"), false, 1.0)
-	draw_circle(Vector2(12, 142), 2.5, Color("#336ba8"))
-	draw_string(font, Vector2(19, 146), "캐릭터", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#304e35"))
-	draw_circle(Vector2(78, 142), 2.0, Color("#ae5878"))
-	draw_string(font, Vector2(85, 146), "주민 · 흰 테두리: 화면", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#304e35"))
+	draw_circle(Vector2(12, 167), 2.5, Color("#336ba8"))
+	draw_string(font, Vector2(19, 172), "캐릭터", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#304e35"))
+	draw_circle(Vector2(78, 167), 2.0, Color("#ae5878"))
+	draw_string(font, Vector2(85, 172), "주민 · 흰 테두리: 화면", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#304e35"))
 
 
 func _panel_style() -> StyleBoxFlat:

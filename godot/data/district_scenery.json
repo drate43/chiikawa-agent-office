@@ -1,0 +1,553 @@
+{
+  "version": 1,
+  "canon_status": "game_reconstruction",
+  "distribution_allowed": false,
+  "plates": [
+    {
+      "zone": "forest",
+      "texture": "res://assets/candidates/forest_ground_clearing_20261030/scene.png",
+      "rect": [
+        -252,
+        -185,
+        504,
+        332
+      ],
+      "solids": [
+        [
+          -204,
+          -124,
+          378,
+          38
+        ]
+      ],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "study",
+      "texture": "res://assets/candidates/study_ground_clearing_20261030/scene.png",
+      "rect": [
+        -223,
+        -152,
+        446,
+        304
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "exam",
+      "texture": "res://assets/candidates/exam_ground_clearing_20261030/scene.png",
+      "rect": [
+        -223,
+        -162,
+        446,
+        323
+      ],
+      "solids": [
+        [
+          -116,
+          -128,
+          233,
+          38
+        ]
+      ],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "review",
+      "texture": "res://assets/candidates/review_ground_clearing_20261030/scene.png",
+      "rect": [
+        -165,
+        -176,
+        330,
+        352
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "battle",
+      "texture": "res://assets/candidates/battle_ground_clearing_20261030/scene_muted_v2.png",
+      "rect": [
+        -228,
+        -128,
+        456,
+        256
+      ],
+      "solids": [
+        [
+          -17,
+          -109,
+          58,
+          38
+        ]
+      ],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "meadow",
+      "texture": "res://assets/candidates/village_meadow_ground_20261030/meadow_ground.png",
+      "rect": [
+        -213,
+        -147,
+        427,
+        294
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "central",
+      "texture": "res://assets/candidates/central_ground_clearing_20261030/scene.png",
+      "rect": [
+        -272,
+        -180,
+        543,
+        380
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "rest",
+      "texture": "res://assets/candidates/village_rest_ground_20261030/rest_ground_shade.png",
+      "rect": [
+        -224,
+        -230,
+        446,
+        350
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "hamlet",
+      "texture": "res://assets/candidates/hamlet_shared_yard_20261030/yard_485x228.png",
+      "rect": [
+        -242,
+        -114,
+        485,
+        228
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "east_trail",
+      "texture": "res://assets/candidates/village_east_trail_ground_20261030/east_trail_ground.png",
+      "rect": [
+        -165,
+        -86,
+        330,
+        171
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "riverside",
+      "texture": "res://assets/candidates/village_riverside_ground_20261030/riverside_ground.png",
+      "rect": [
+        -107,
+        -119,
+        223,
+        238
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    },
+    {
+      "zone": "outer_living",
+      "texture": "res://assets/candidates/outer_living_ground_20261030/ground_520x347.png",
+      "rect": [
+        -260,
+        -220,
+        520,
+        347
+      ],
+      "solids": [],
+      "draw": true,
+      "cover": true
+    }
+  ],
+  "booths": [
+    {
+      "staff": "labor_armor",
+      "texture": "res://assets/candidates/labor_booth_canon_20261029/scene.png",
+      "size": [
+        220,
+        150
+      ],
+      "anchor": [
+        0.9,
+        0.91
+      ],
+      "solids": [
+        [
+          -146,
+          -105,
+          100,
+          68
+        ]
+      ]
+    },
+    {
+      "staff": "pochette_armor",
+      "texture": "res://assets/candidates/pochette_booth_canon_20261029/scene.png",
+      "size": [
+        220,
+        150
+      ],
+      "anchor": [
+        0.3,
+        0.9
+      ],
+      "solids": []
+    },
+    {
+      "staff": "ramen_armor",
+      "texture": "res://assets/candidates/ramen_booth_canon_20261029/scene.png",
+      "size": [
+        220,
+        150
+      ],
+      "anchor": [
+        0.36,
+        0.91
+      ],
+      "solids": [
+        [
+          40,
+          -72,
+          85,
+          35
+        ]
+      ]
+    }
+  ],
+  "ground": {
+    "texture": "res://assets/candidates/village_ground_bright_20261029/scene.png",
+    "rect": [
+      0,
+      0,
+      2304,
+      1280
+    ]
+  },
+  "ground_washes": [
+    {
+      "zone": "study",
+      "offset": [
+        -20,
+        0
+      ],
+      "radius": [
+        230,
+        155
+      ],
+      "color": "#c6d99c",
+      "opacity": 0.52,
+      "outline": [
+        [
+          -1,
+          -0.4
+        ],
+        [
+          -0.85,
+          -0.8
+        ],
+        [
+          -0.5,
+          -0.92
+        ],
+        [
+          -0.22,
+          -0.72
+        ],
+        [
+          0.1,
+          -0.88
+        ],
+        [
+          0.55,
+          -0.7
+        ],
+        [
+          0.95,
+          -0.35
+        ],
+        [
+          0.85,
+          0.12
+        ],
+        [
+          0.62,
+          0.35
+        ],
+        [
+          0.38,
+          0.28
+        ],
+        [
+          0.16,
+          0.66
+        ],
+        [
+          -0.15,
+          0.77
+        ],
+        [
+          -0.55,
+          0.64
+        ],
+        [
+          -0.9,
+          0.45
+        ]
+      ]
+    },
+    {
+      "zone": "exam",
+      "offset": [
+        0,
+        0
+      ],
+      "radius": [
+        222,
+        160
+      ],
+      "color": "#eacb91",
+      "opacity": 0.56,
+      "outline": [
+        [
+          -0.94,
+          -0.78
+        ],
+        [
+          -0.75,
+          -0.94
+        ],
+        [
+          0.75,
+          -0.94
+        ],
+        [
+          0.94,
+          -0.78
+        ],
+        [
+          0.94,
+          0.78
+        ],
+        [
+          0.75,
+          0.94
+        ],
+        [
+          -0.75,
+          0.94
+        ],
+        [
+          -0.94,
+          0.78
+        ]
+      ]
+    },
+    {
+      "zone": "review",
+      "offset": [
+        0,
+        0
+      ],
+      "radius": [
+        180,
+        155
+      ],
+      "color": "#e7c1a6",
+      "opacity": 0.55,
+      "outline": [
+        [
+          -0.95,
+          -0.55
+        ],
+        [
+          -0.68,
+          -0.84
+        ],
+        [
+          0.65,
+          -0.84
+        ],
+        [
+          0.95,
+          -0.55
+        ],
+        [
+          0.95,
+          0.55
+        ],
+        [
+          0.65,
+          0.84
+        ],
+        [
+          -0.68,
+          0.84
+        ],
+        [
+          -0.95,
+          0.55
+        ]
+      ]
+    },
+    {
+      "zone": "battle",
+      "offset": [
+        0,
+        0
+      ],
+      "radius": [
+        218,
+        130
+      ],
+      "color": "#c9ae83",
+      "opacity": 0.56,
+      "outline": [
+        [
+          -1,
+          -0.2
+        ],
+        [
+          -0.78,
+          -0.68
+        ],
+        [
+          -0.42,
+          -0.7
+        ],
+        [
+          -0.18,
+          -0.92
+        ],
+        [
+          0.2,
+          -0.72
+        ],
+        [
+          0.65,
+          -0.8
+        ],
+        [
+          0.98,
+          -0.32
+        ],
+        [
+          0.85,
+          0.32
+        ],
+        [
+          0.55,
+          0.66
+        ],
+        [
+          0.12,
+          0.62
+        ],
+        [
+          -0.2,
+          0.92
+        ],
+        [
+          -0.65,
+          0.68
+        ],
+        [
+          -0.95,
+          0.5
+        ]
+      ]
+    },
+    {
+      "zone": "rest",
+      "offset": [
+        -25,
+        0
+      ],
+      "radius": [
+        220,
+        145
+      ],
+      "color": "#aeca92",
+      "opacity": 0.55,
+      "outline": [
+        [
+          -1,
+          -0.2
+        ],
+        [
+          -0.82,
+          -0.65
+        ],
+        [
+          -0.46,
+          -0.9
+        ],
+        [
+          -0.1,
+          -0.72
+        ],
+        [
+          0.28,
+          -0.88
+        ],
+        [
+          0.62,
+          -0.58
+        ],
+        [
+          0.98,
+          -0.25
+        ],
+        [
+          0.82,
+          0.18
+        ],
+        [
+          0.97,
+          0.55
+        ],
+        [
+          0.6,
+          0.8
+        ],
+        [
+          0.16,
+          0.65
+        ],
+        [
+          -0.18,
+          0.9
+        ],
+        [
+          -0.55,
+          0.7
+        ],
+        [
+          -0.9,
+          0.48
+        ]
+      ]
+    }
+  ]
+}

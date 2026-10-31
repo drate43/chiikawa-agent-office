@@ -1,11 +1,17 @@
 extends Node2D
 
 const CHARACTER_CAST := [
-	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_v2_runtime/walk.res"), "speed": 110.0},
+	{"manifest": preload("res://assets/candidates/chiikawa_grass_pull_v1/action_manifest.tres"), "profile": preload("res://assets/candidates/chiikawa_grass_pull_v1/behavior_profile.tres"), "walk": preload("res://assets/candidates/chiikawa_walk_s_round_v3/walk.res"), "speed": 110.0},
 	# Size: each character's standing front body (ears excluded) is auto-fitted to FrameGeometry.TARGET_BODY_HEIGHT;
 	# an optional "display_scale" overrides it. Feet stay on the pivot.
 	{"manifest": preload("res://assets/candidates/hachiware_actions_v2/action_manifest.tres"), "profile": preload("res://assets/candidates/hachiware_actions_v2/behavior_profile.tres"), "walk": preload("res://assets/candidates/hachiware_actions_v2/walk_placeholder.res"), "speed": 125.0},
 	{"manifest": preload("res://assets/candidates/usagi_actions_v3/action_manifest.tres"), "profile": preload("res://assets/candidates/usagi_actions_v3/behavior_profile.tres"), "walk": preload("res://assets/candidates/usagi_walk_runtime/walk.res"), "speed": 155.0},
+	# Local-only v1 art candidates. Their diagonal walk frames repeat neighboring cardinal poses.
+	{"manifest": preload("res://assets/candidates/momonga_v1_runtime/action_manifest.tres"), "profile": preload("res://assets/candidates/momonga_v1_runtime/behavior_profile.tres"), "walk": preload("res://assets/candidates/momonga_v1_walk_runtime/walk.res"), "speed": 135.0},
+	{"manifest": preload("res://assets/candidates/kurimanju_v1_runtime/action_manifest.tres"), "profile": preload("res://assets/candidates/kurimanju_v1_runtime/behavior_profile.tres"), "walk": preload("res://assets/candidates/kurimanju_v1_walk_runtime/walk.res"), "speed": 95.0},
+	{"manifest": preload("res://assets/candidates/rakko_v1_runtime/action_manifest.tres"), "profile": preload("res://assets/candidates/rakko_v1_runtime/behavior_profile.tres"), "walk": preload("res://assets/candidates/rakko_v1_walk_runtime/walk.res"), "speed": 140.0},
+	{"manifest": preload("res://assets/candidates/shisa_v1_runtime/action_manifest.tres"), "profile": preload("res://assets/candidates/shisa_v1_runtime/behavior_profile.tres"), "walk": preload("res://assets/candidates/shisa_v1_walk_runtime/walk.res"), "speed": 110.0},
+	{"manifest": preload("res://assets/candidates/kani_v1_runtime/action_manifest.tres"), "profile": preload("res://assets/candidates/kani_v1_runtime/behavior_profile.tres"), "walk": preload("res://assets/candidates/kani_v1_walk_runtime/walk.res"), "speed": 105.0},
 ]
 const LIVE_BRIDGE := preload("res://scripts/live_agent_bridge.gd")
 const INTERACTION_OBJECT := preload("res://scripts/interaction_object.gd")
@@ -24,22 +30,27 @@ const CONTROL_PANEL := preload("res://scripts/control_panel.gd")
 const WORLD_BUILDER := preload("res://scripts/world_builder.gd")
 const INPUT_ROUTER := preload("res://scripts/input_router.gd")
 const CAST_DIRECTOR := preload("res://scripts/cast_director.gd")
+const VILLAGE_EXPLORER := preload("res://scripts/village_explorer.gd")
 const MAP_COMPARISON := preload("res://scripts/map_comparison.gd")
 const OVERVIEW_PANEL := preload("res://scripts/overview_panel.gd")
+const AMBIENT_VILLAGERS := preload("res://scripts/ambient_villagers.gd")
+const WORLD_EVENTS := preload("res://scripts/village_world_events.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const BACKGROUND_MAX_FPS := 30
 const MAX_MOCK_AGENTS := 10
-const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "study": "StudyBook", "exam": "ExamDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
-const WORLD_SIZE := Vector2i(2560, 960)
-const EXPANDED_SIZE := Vector2i(3200, 960)
+const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "study": "StudyBook", "exam": "ExamDesk", "review": "StickerDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
+const WORLD_SIZE := Vector2i(2048, 1152)
+const EXPANDED_SIZE := Vector2i(2304, 1280)
 var world_size := WORLD_SIZE
 var expanded_map := false
 var pending_existing_map := false
+var bubble_mode := 0 # 0: village behavior, 1: observed AI session work
 var map_comparison: OptionButton
 # user:// is shared by equal project names; scope this preference to this checkout.
 # Headless runs (tests) get a per-process suffix so they never read or write the user's saved choices.
 var _user_scope := ProjectSettings.globalize_path("res://").sha256_text() + ("_headless_%d" % OS.get_process_id() if DisplayServer.get_name() == "headless" else "")
+# Keep the existing filename so saved map choices survive this GUI change.
 var map_settings_path := "user://dev_map_%s.cfg" % _user_scope
 var house_interior: Node2D
 var district_rest: Node2D
@@ -48,25 +59,15 @@ var restoration_fixture_mode := false
 var restoration_save_path := "user://community_restoration_%s" % _user_scope
 const TILE_SIZE := 32
 const STATES := ["coding", "researching", "planning", "testing", "debugging", "reviewing", "waiting_approval", "unknown", "idle", "completed"]
-const STATE_LABELS := ["잡초 뽑기", "자료 채집", "공부", "검정시험 연출", "토벌", "검토", "승인 대기", "상태 미확인", "휴식", "보수 수령"]
-const STATE_ZONES := {
-	"coding": "meadow",
-	"researching": "forest",
-	"planning": "study",
-	"testing": "exam",
-	"debugging": "battle",
-	"reviewing": "study",
-	"waiting_approval": "central",
-	"unknown": "rest",
-	"idle": "rest",
-	"completed": "central",
-}
+const STATE_LABELS := ["잡초 뽑기", "열매 따기", "공부", "검정시험 연출", "토벌", "검토", "승인 대기", "상태 미확인", "휴식", "보수 수령"]
+var STATE_ZONES: Dictionary = LAYOUT.activity_zones.duplicate(true)
 const ZONE_NAMES := {
 	"central": "생활 광장",
 	"meadow": "잡초 뽑기 풀밭",
 	"forest": "채집 숲",
 	"study": "공부 공간",
 	"exam": "검정시험장",
+	"review": "스티커 작업 공간",
 	"battle": "토벌 숲",
 	"rest": "휴식 공간",
 	"hamlet": "마을 주거지",
@@ -101,7 +102,10 @@ var world_builder: Node
 var map_switcher: Node
 var input_router: Node
 var cast: Node
+var explorer: Node
 var overview: Node
+var ambient_villagers: Node2D
+var world_events: Node
 var path_graph := AStar2D.new()
 var zone_ids := {}
 var selected_agent := 0
@@ -162,6 +166,13 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	# Keep the normal app window on the primary screen; preview scripts choose their own size.
+	if DisplayServer.get_name() != "headless" and get_window().size == Vector2i(1440, 810):
+		var usable := DisplayServer.screen_get_usable_rect(DisplayServer.SCREEN_PRIMARY)
+		var window_size := Vector2i(mini(1440, usable.size.x - 48), mini(810, usable.size.y - 48))
+		if window_size.x >= 640 and window_size.y >= 480:
+			get_window().size = window_size
+			get_window().position = usable.position + (usable.size - window_size) / 2
 	restoration.configure(restoration_save_path, restoration_fixture_mode)
 	input_router = INPUT_ROUTER.new()
 	input_router.world = self
@@ -183,13 +194,11 @@ func _ready() -> void:
 	cast.world = self
 	cast.name = "CastDirector"
 	add_child(cast)
-	cast.set_process(false)
 	world_builder.setup_ground()
 	world_builder.setup_paths()
 	world_builder.setup_props()
 	world_builder.setup_navigation()
 	world_builder.setup_art()
-	world_builder.setup_zone_labels()
 	world_builder.setup_interactions()
 	movement_dust = preload("res://scripts/village_movement_dust.gd").new()
 	movement_dust.name = "MovementDust"
@@ -221,6 +230,10 @@ func _ready() -> void:
 	add_child(staff_npcs)
 	staff_npcs.set_process(false)
 	cast.setup_agents()
+	explorer = VILLAGE_EXPLORER.new()
+	explorer.world = self
+	explorer.name = "VillageExplorerController"
+	add_child(explorer)
 	guest_visitors = GUEST_VISITORS.new()
 	guest_visitors.world = self
 	guest_visitors.name = "GuestVisitors"
@@ -270,9 +283,20 @@ func _ready() -> void:
 	minimap = VILLAGE_MINIMAP.new()
 	minimap.world = self
 	$"../CanvasLayer".add_child(minimap)
+	control_panel.setup_panel_handles()
+	ambient_villagers = AMBIENT_VILLAGERS.new()
+	ambient_villagers.name = "AmbientVillagers"
+	add_child(ambient_villagers)
+	ambient_villagers.configure(self)
+	world_events = WORLD_EVENTS.new()
+	world_events.name = "WorldEvents"
+	add_child(world_events)
+	world_events.configure(self)
 	camera.limit_right = world_size.x
 	camera.limit_bottom = world_size.y
 	camera.position = world_size / 2.0
+	# Keep the whole map height visible when the app opens on a shorter display.
+	camera.zoom = Vector2.ONE * minf(camera.zoom.x, get_viewport_rect().size.y / float(world_size.y))
 	get_viewport().size_changed.connect(control_panel.resize_ui)
 	control_panel.resize_ui()
 	live_bridge = LIVE_BRIDGE.new()
@@ -282,28 +306,29 @@ func _ready() -> void:
 	live_bridge.orca_history_received.connect(agent_slots.on_orca_history)
 	live_bridge.connection_changed.connect(agent_slots.on_bridge_connection)
 	add_child(live_bridge)
-	status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화\n휠: 확대·축소 · 가운데/오른쪽 드래그: 이동"
 	status_label.add_theme_color_override("font_color", Color("#304e35"))
 	status_label.add_theme_color_override("font_shadow_color", Color("#f8f4dd"))
 	status_label.add_theme_constant_override("shadow_offset_x", 1)
 	status_label.add_theme_constant_override("shadow_offset_y", 1)
-	if OS.is_debug_build():
-		var settings := ConfigFile.new()
-		if settings.load(map_settings_path) == OK and settings.get_value("village", "map", "base") == "expanded_candidate":
-			map_switcher.apply_map_comparison(true)
+	var settings := ConfigFile.new()
+	if settings.load(map_settings_path) == OK and settings.get_value("village", "map", "base") == "expanded_candidate":
+		map_switcher.apply_map_comparison(true, false)
+	status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화\n휠: 확대·축소 · 오른쪽 드래그: 이동 · 왼쪽 아래 미니맵: 위치 이동"
 	queue_redraw()
 	for frame in range(4):
 		await get_tree().physics_frame
 	monitor_panel.view_mode.item_selected.connect(func(_mode: int) -> void: camera_director.update_companion_indicators())
-	if not live_sessions.values().has(0) and not orca_slots.values().has(0):
+	if live_mode == 1 and not live_sessions.values().has(0) and not orca_slots.values().has(0):
 		cast.assign_agent_state(0, "planning")
-	if not live_sessions.values().has(1) and not orca_slots.values().has(1):
+	if live_mode == 1 and not live_sessions.values().has(1) and not orca_slots.values().has(1):
 		cast.assign_agent_state(1, "testing")
-	if not live_sessions.values().has(2) and not orca_slots.values().has(2):
+	if live_mode == 1 and not live_sessions.values().has(2) and not orca_slots.values().has(2):
 		cast.assign_agent_state(2, "planning")
 
 
 func _process(delta: float) -> void:
+	if world_events != null:
+		world_events._process(delta)
 	if expanded_map and not pending_existing_map:
 		resident_manager.relocate_resident_homes(true)
 	riverside._process(delta)
@@ -314,11 +339,14 @@ func _process(delta: float) -> void:
 	guest_visitors._process(delta)
 	social_director.tick_social(delta)
 	resident_manager.tick_resident_greeting(delta)
+	resident_manager.tick_resident_completion(delta)
+	if ambient_villagers != null:
+		ambient_villagers._process(delta)
 	mock_demo._process(delta)
 	agent_slots.tick_orca_completion(delta)
 	camera_director._process(delta)
 	for index in range(agents.size()):
-		if not live_sessions.values().has(index) and not orca_slots.values().has(index):
+		if live_mode == 1 and not live_sessions.values().has(index) and not orca_slots.values().has(index):
 			registry.upsert_mock(index, controllers[index].agent_activity)
 	mock_demo.tick_scenario(delta)
 	guest_visitors.update_momonga_speech_labels()
