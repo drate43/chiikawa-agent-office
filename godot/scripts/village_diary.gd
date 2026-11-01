@@ -1,7 +1,8 @@
 extends Node
 
 # Village picture diary: keeps village life events and session completed/waiting moments in a small
-# JSON file and, when the window comes back after AWAY_MIN_SECONDS, shows a short "while you were away".
+# JSON file and shows a short "while you were away" when the window regains focus or input returns after
+# AWAY_MIN_SECONDS, or every RECAP_SECONDS for a viewer who only watches. Each summary covers only new entries.
 # Reads the shared event log, world_event_started (when village_world_events.gd has it) and registry status.
 # Never writes the registry. Rules live in rules/diary_rules.gd.
 const Rules := preload("res://scripts/rules/diary_rules.gd")
@@ -19,12 +20,16 @@ var last_logged = null # last debug_overlay.village_events entry already copied
 var uses_event_signal := false
 var known_status := {} # registry key -> last seen status
 var poll_remaining := 0.0
+var last_input_at := 0.0
+var last_summary_at := 0.0 # entries up to here were already summarized
 
 
 # Headless runs (tests) stay in memory unless a path is injected, so the user's diary is never touched.
 func _init(owner_world = null, path = null) -> void:
 	name = "VillageDiary"
 	world = owner_world
+	last_input_at = _now()
+	last_summary_at = last_input_at
 	if path == null:
 		path = "" if DisplayServer.get_name() == "headless" or owner_world == null else "user://village_diary_%s.json" % owner_world._user_scope
 	configure(path)
@@ -83,8 +88,28 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and away_since <= 0.0:
 		away_since = _now()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN and away_since > 0.0:
-		var summary := Rules.away_summary(entries, away_since, _now())
+		var summary := Rules.away_summary(entries, away_since, _now(), last_summary_at)
 		away_since = 0.0
+		if not summary.is_empty():
+			show_notice(summary)
+
+
+# Mouse or key after a quiet spell counts as coming back, even if the window never lost focus.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventMouseMotion or event is InputEventMouseButton or event is InputEventKey):
+		return
+	var now := _now()
+	if now - last_input_at >= Rules.AWAY_MIN_SECONDS:
+		var summary := Rules.away_summary(entries, last_input_at, now, last_summary_at)
+		if not summary.is_empty():
+			show_notice(summary)
+	last_input_at = now
+
+
+func maybe_recap() -> void:
+	var now := _now()
+	if now - last_summary_at >= Rules.RECAP_SECONDS:
+		var summary := Rules.away_summary(entries, last_summary_at, now, last_summary_at, true)
 		if not summary.is_empty():
 			show_notice(summary)
 
@@ -98,6 +123,7 @@ func show_notice(text: String) -> void:
 	notice.position = Vector2(maxf(12.0, (viewport_size.x - notice.size.x) * 0.5), 12.0)
 	notice.show()
 	notice_remaining = SHOW_SECONDS
+	last_summary_at = _now()
 
 
 func _build_notice() -> void:
@@ -130,9 +156,11 @@ func _process(delta: float) -> void:
 	if not uses_event_signal and world.get("debug_overlay") != null:
 		_copy_new_log_entries(world.debug_overlay.village_events)
 	poll_remaining -= delta
-	if poll_remaining <= 0.0 and world.get("registry") != null:
+	if poll_remaining <= 0.0:
 		poll_remaining = REGISTRY_POLL_SECONDS
-		observe_registry()
+		if world.get("registry") != null:
+			observe_registry()
+		maybe_recap()
 
 
 # The shared log keeps only its last 20; walk back to the last entry already copied.

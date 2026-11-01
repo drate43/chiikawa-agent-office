@@ -214,7 +214,7 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 ### 바뀐 구조
 
 - **조건 필드:** ③의 표대로 ID 분기를 `world_events.json` 필드로 옮겼습니다. A `witness_any`·`mob_observer: "fallback"`, B `requires_sleep`·`visual_optional`, D `witness_passing: "required"`, E `"allowed"`, F `actor_motion_octants: [1,2,3]`, G `phase: "morning"`·`once_per_day`, H `forbid_food_visible`입니다. 새 사건용으로 `require_stationary`·`require_unassigned`·`staff_anchor`·`staff_distance`·`look_at`(`mob_interacting`·`worker`·`staff`)·`mob_observer: "required"|"optional"`·`lead`·`weight`·`enabled`를 더했고, `actor`는 후보 목록(V18·V20)이나 `"mob"`(V17)도 받습니다. `follow_up`은 2단계 선택 사항이라 넣지 않았습니다.
-- **반응 표식·희귀 장면 (2026-11-01):** 반응 단계에 응답자(목격자, 없으면 주인공)의 소셜 말풍선 라벨에 `reaction_mark`(사건별, 기본은 카탈로그 `reaction_mark` "!", 빈 문자열이면 끔)를 `reaction_mark_seconds`(1.5초) 동안 띄웁니다. `rare: true` 사건(V04·V05·V25, `weight` 0.3 + `once_per_day`)은 시작할 때 주인공 라벨에 `rare_mark`("★ 희귀!")를 띄웁니다. `once_per_day`는 사건별로 하루 1회입니다(`village_world_events.gd`의 `daily_used`). 시작 시 `world_event_started(event_id, participants, text)` 시그널을 보냅니다.
+- **반응 표식·희귀 장면 (2026-11-01):** 반응 단계에 응답자(목격자, 없으면 주인공)의 소셜 말풍선 라벨에 `reaction_mark`(사건별, 기본은 카탈로그 `reaction_mark` "!", 빈 문자열이면 끔)를 `reaction_mark_seconds`(1.5초) 동안 띄웁니다. `rare: true` 사건(V04·V05·V28, `weight` 0.3 + `once_per_local_date`)은 시작할 때 주인공 라벨에 `rare_mark`("★ 희귀!")를 띄웁니다. 상한은 사건별이며, `once_per_local_date`는 실제 로컬 날짜, `once_per_day`(G)는 게임 하루(720초) 기준입니다(`rules/world_event_rules.gd`의 `day_key`). 11-01 재채점 뒤 V25는 희귀에서 빼고 고정 주인공만으로 되는 V28로 바꿨으며, 세션 없는 보조 캐스트 방문(`guest_visitors.gd`의 drop-in)으로 보조 캐스트 사건도 후보가 됩니다. 시작 시 `world_event_started(event_id, participants, text)` 시그널을 보냅니다.
 - **선택 방식:** `rules/world_event_rules.gd`의 `attempt_order`입니다. 가장 오래 쉰 주인공 묶음부터, 묶음 안에서는 가중치 무작위 순서로 시도합니다.
 - **3인 상한:** 주인공 2명 + 모브 1명입니다. 모브 2명이 주인공인 V17만 `ambient_villagers.claim_observer`의 `limit`을 2로 씁니다.
 - **기존 8종:** 정리 전에 D·E 통과 경로, H 음식, A 구경꾼 우선순위를 고정하는 검사 15개를 추가하고 정리 전후 모두 통과시켰습니다(`test_world_events.gd` 357개).
@@ -279,3 +279,6 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 - 자연 관찰(1800초, 기본 화면): 2단계 사건 중 V22·V23·V28·V29가 처음 발동했고 모두 정상 종료했습니다(위 실측 표). V24(우사기 낮 동행)는 발동하지 않았고, V25·V26은 보조 캐스트라 기본 화면에서 발동하지 않는 것이 정상입니다. 관찰 당시 작업 트리에는 다른 작업의 미커밋 변경(`cast_director.gd` 등)이 함께 있었습니다.
 - 확인하지 못한 것: GUI에서 연출이 읽히는지(특히 V25 건네기, V29 고개 들기, V22 미니펫 화풍 차이)는 보지 않았습니다.
 
+### 연출 스텝 승격 (2026-11-01)
+
+V01·V02·V03·V04·V15·V16·V18·V19·V24·V28에 `performance.steps`(걷기·클립·콩 뛰기·흔들기·바라보기·말풍선)를 넣어 고개 돌림 대신 몸으로 보이게 했습니다. 이 사건들의 `duration_seconds`는 상한(7~12초, V16만 4초)이고 스텝이 끝나면 바로 끝납니다. 설계와 실행 결과는 [EVENT_PERFORMANCE_PLAN_2026-11-01.md](EVENT_PERFORMANCE_PLAN_2026-11-01.md)의 「구현 상태」에 적었습니다.

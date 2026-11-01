@@ -31,6 +31,16 @@ static func in_phase(name: String, phase: float) -> bool:
 	return phase >= float(PHASES[name][0]) and phase < float(PHASES[name][1])
 
 
+# Key an event's "once a day" cap is counted in, or "" when uncapped. Rare scenes count real local
+# dates: a game day is 720 s, shorter than their 1800 s cooldown, so a game-day cap never bit.
+static func day_key(event: Dictionary, game_day: int, local_date: String) -> String:
+	if event.get("once_per_local_date", false):
+		return "date:" + local_date
+	if event.get("once_per_day", false):
+		return "game:%d" % game_day
+	return ""
+
+
 static func morning(phase: float) -> bool:
 	return in_phase("morning", phase)
 

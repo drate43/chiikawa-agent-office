@@ -7,6 +7,7 @@ const MAX_AGE_SECONDS := 7 * 24 * 3600
 const MAX_ENTRIES := 300
 const AWAY_MIN_SECONDS := 180.0
 const SUMMARY_ITEMS := 2
+const RECAP_SECONDS := 600.0
 const KIND_PRIORITY := {"attention": 0, "done": 1, "event": 2}
 const EVENT_LINES := ["「%s」 장면이 있었대요", "「%s」 장면을 놓쳤어요", "다들 「%s」 얘기를 하고 있어요"]
 
@@ -40,12 +41,14 @@ static func prune(entries: Array, now: float, max_age_seconds: float = MAX_AGE_S
 
 
 # "" when the absence was short or nothing happened; otherwise 2-3 lines: header plus the most important items.
-static func away_summary(entries: Array, since: float, now: float) -> String:
+# Only entries after `after` (the last summary shown) count, so the same scene is never summarized twice.
+# recap: shown without any absence (10-minute diary page for a viewer who only watches).
+static func away_summary(entries: Array, since: float, now: float, after: float = -INF, recap := false) -> String:
 	if now - since < AWAY_MIN_SECONDS:
 		return ""
 	var happened: Array = []
 	for entry in entries:
-		if valid(entry) and float(entry.at) >= since and float(entry.at) <= now:
+		if valid(entry) and float(entry.at) >= since and float(entry.at) > after and float(entry.at) <= now:
 			happened.append(entry)
 	if happened.is_empty():
 		return ""
@@ -53,8 +56,14 @@ static func away_summary(entries: Array, since: float, now: float) -> String:
 		if a.kind != b.kind:
 			return KIND_PRIORITY[a.kind] < KIND_PRIORITY[b.kind]
 		return float(a.at) > float(b.at))
-	var lines := PackedStringArray(["자리 비운 %s 동안 마을에서%s" % [duration_text(now - since), " (%d건)" % happened.size() if happened.size() > SUMMARY_ITEMS else ""]])
-	for entry in happened.slice(0, SUMMARY_ITEMS):
+	var picked := happened.slice(0, SUMMARY_ITEMS)
+	# Busy work days must not push the village out: the last slot goes to the newest scene if none made it.
+	var events := happened.filter(func(entry: Dictionary) -> bool: return entry.kind == "event")
+	if not events.is_empty() and not picked.has(events[0]):
+		picked[-1] = events[0]
+	var header := "그림일기 한 장 · 지난 %s 동안 마을에서" if recap else "자리 비운 %s 동안 마을에서"
+	var lines := PackedStringArray([header % duration_text(now - since) + (" (%d건)" % happened.size() if happened.size() > SUMMARY_ITEMS else "")])
+	for entry in picked:
 		lines.append("· " + line(entry))
 	return "\n".join(lines)
 

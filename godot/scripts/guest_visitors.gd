@@ -4,6 +4,7 @@ extends Node
 # and their encounter with an idle companion. World state is read through `world`.
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const FRAME_GEOMETRY := preload("res://scripts/frame_geometry.gd")
+const CAST_DIRECTOR := preload("res://scripts/cast_director.gd")
 var world: Node2D
 # Legacy still-image encounters are opt-in test fixtures once their characters join the cast.
 var allow_legacy_guest_demo := false
@@ -19,10 +20,27 @@ var momonga_encounter := {}
 var momonga_encounter_cooldown := 0.0
 var momonga_hidden_labels: Array[Label] = []
 var momonga_speech_layout := {}
+# Session-free drop-ins (Live 0): an extra cast agent no session holds walks in, stays a while and
+# leaves. It is the same agent a session would show, so world events can cast it while it is here.
+@export var drop_in_first_seconds := 150.0
+@export var drop_in_gap_seconds := Vector2(240.0, 480.0)
+@export var drop_in_stay_seconds := Vector2(150.0, 240.0)
+@export var drop_in_hop_seconds := Vector2(25.0, 45.0)
+@export_range(0.0, 1.0) var drop_in_pair_chance := 0.35
+const DROP_IN_LEAVE_SECONDS := 60.0
+var drop_in_remaining := 0.0
+var drop_ins := {} # cast index -> {"phase": arrive/stay/leave, "remaining", "hop", "points", "expanded_map"}
+var drop_in_random := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	drop_in_random.randomize()
+	drop_in_remaining = drop_in_first_seconds
 
 
 # Called by the world at the original encounter point in _process (set_process(false) on this node).
 func _process(delta: float) -> void:
+	tick_drop_ins(delta)
 	if is_instance_valid(shisa_guest):
 		shisa_demo_elapsed += delta
 		update_guest_bob(shisa_guest, shisa_demo_elapsed)
@@ -329,3 +347,167 @@ func update_momonga_speech_labels() -> void:
 		if label.is_visible_in_tree() and bounds.grow(3.0).intersects(label.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, label.size)):
 			momonga_hidden_labels.append(label)
 			label.hide()
+
+
+func tick_drop_ins(delta: float) -> void:
+	for index in drop_ins.keys():
+		_tick_drop_in(index, delta)
+	if world.live_mode != 0 or world.pending_existing_map or world.world_events == null:
+		return
+	drop_in_remaining -= delta
+	if drop_in_remaining <= 0.0:
+		drop_in_remaining = drop_in_random.randf_range(drop_in_gap_seconds.x, drop_in_gap_seconds.y)
+		start_drop_in()
+
+
+func _cast_index(character: String) -> int:
+	for index in range(world.agents.size()):
+		if world.agents[index].behavior_profile.character_id == character:
+			return index
+	return -1
+
+
+# Absent extra cast only: a slot a session holds or could show is never borrowed.
+func _drop_in_free(index: int) -> bool:
+	return index >= CAST_DIRECTOR.FIXED_PROTAGONIST_COUNT and index < world.agents.size() and not drop_ins.has(index) and not world.agents[index].visible and world.actor_keys[index].is_empty() and world.agent_slots.cast_index_available(index)
+
+
+func _event_cast(event: Dictionary) -> Array:
+	return (event.actor if event.actor is Array else [event.actor]) + event.get("witnesses", [])
+
+
+# Pairs come from the catalog: events whose lead and a witness are both extra cast (E, V10, V25).
+func _drop_in_pairs() -> Array:
+	var pairs: Array = []
+	for event in world.world_events.catalog.events:
+		var lead := _cast_index(String(event.actor)) if event.actor is String else -1
+		for witness in event.get("witnesses", []):
+			var other := _cast_index(String(witness))
+			if lead >= CAST_DIRECTOR.FIXED_PROTAGONIST_COUNT and other >= CAST_DIRECTOR.FIXED_PROTAGONIST_COUNT and not pairs.has([lead, other]):
+				pairs.append([lead, other])
+	return pairs
+
+
+# Clearings in the zones of the events these visitors can join, so they wait where those events happen.
+func _drop_in_points(characters: Array) -> Array:
+	var points: Array = []
+	for event in world.world_events.catalog.events:
+		if characters.all(func(character): return _event_cast(event).has(character)):
+			for zone in event.zones:
+				if world.ZONE_INFO.has(zone):
+					for point: Vector2 in world.ZONE_INFO[zone].get("leisurePoints", []):
+						if not points.has(point):
+							points.append(point)
+	return points
+
+
+func _pick_point(index: int, points: Array, near: Vector2 = Vector2.INF) -> Vector2:
+	var usable := points.filter(func(point): return world.cast._roam_clearing_available(point, index) and (near == Vector2.INF or (point.distance_to(near) >= 96.0 and point.distance_to(near) <= 160.0)))
+	return usable[drop_in_random.randi_range(0, usable.size() - 1)] if not usable.is_empty() else Vector2.INF
+
+
+func _walk(index: int, destination: Vector2) -> void:
+	var actor = world.agents[index]
+	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
+	route.append(destination)
+	actor.assign_task("idle", route)
+
+
+func _entry_points() -> Array:
+	var entries: Array = []
+	for info in world.ZONE_INFO.values():
+		entries.append_array(info.get("entryPoints", []))
+	return entries
+
+
+# Returns the indices that arrived; tests name characters, the timer picks at random.
+func start_drop_in(characters: Array = []) -> Array:
+	var indices: Array = characters.map(func(character): return _cast_index(String(character)))
+	if indices.is_empty():
+		var pairs := _drop_in_pairs().filter(func(pair): return pair.all(_drop_in_free))
+		var free := range(world.agents.size()).filter(_drop_in_free)
+		if not pairs.is_empty() and drop_in_random.randf() < drop_in_pair_chance:
+			indices = pairs[drop_in_random.randi_range(0, pairs.size() - 1)]
+		elif not free.is_empty():
+			indices = [free[drop_in_random.randi_range(0, free.size() - 1)]]
+	var entries := _entry_points()
+	if indices.is_empty() or not indices.all(_drop_in_free) or entries.is_empty():
+		return []
+	var names: Array = indices.map(func(index): return String(world.agents[index].behavior_profile.character_id))
+	var points := _drop_in_points(names)
+	var destinations: Array = []
+	for index in indices:
+		var destination := _pick_point(index, points, Vector2.INF if destinations.is_empty() else destinations[0])
+		if destination == Vector2.INF:
+			return []
+		destinations.append(destination)
+	var entry: Vector2 = entries[drop_in_random.randi_range(0, entries.size() - 1)]
+	for slot in range(indices.size()):
+		var index: int = indices[slot]
+		var actor = world.agents[index]
+		actor.position = entry + Vector2(slot * 36.0, 0.0)
+		actor.velocity = Vector2.ZERO
+		world.cast.set_actor_presence(index, true)
+		world.controllers[index].clear_assignment()
+		world.controllers[index].agent_activity = "idle"
+		_walk(index, destinations[slot])
+		drop_ins[index] = {"phase": "arrive", "remaining": DROP_IN_LEAVE_SECONDS, "hop": 0.0, "points": points, "expanded_map": world.expanded_map}
+	return indices
+
+
+# Another staged scene owns the actor: the visit waits instead of walking it away mid-scene.
+func _drop_in_held(index: int) -> bool:
+	var actor = world.agents[index]
+	return world.world_events.has_actor(actor) or world.cast.reward_greeting.get("index", -1) == index or momonga_encounter.get("index", -1) == index or world.social_director.social_scene.get("indices", []).has(index) or not actor.reaction_kind.is_empty() or actor.social_destination != Vector2.INF
+
+
+func _tick_drop_in(index: int, delta: float) -> void:
+	var visit: Dictionary = drop_ins[index]
+	var actor = world.agents[index]
+	if world.live_sessions.values().has(index) or world.orca_slots.values().has(index) or not world.actor_keys[index].is_empty():
+		drop_ins.erase(index) # A real session took the slot and now owns its presence.
+		return
+	if world.live_mode != 0 or world.pending_existing_map or visit.expanded_map != world.expanded_map:
+		end_drop_in(index)
+		return
+	if _drop_in_held(index):
+		return
+	visit.remaining -= delta
+	match String(visit.phase):
+		"arrive":
+			if actor.route.is_empty() or visit.remaining <= 0.0:
+				visit.phase = "stay"
+				visit.remaining = drop_in_random.randf_range(drop_in_stay_seconds.x, drop_in_stay_seconds.y)
+				visit.hop = drop_in_random.randf_range(drop_in_hop_seconds.x, drop_in_hop_seconds.y)
+		"stay":
+			visit.hop -= delta
+			if visit.remaining <= 0.0:
+				var entries := _entry_points()
+				visit.phase = "leave"
+				visit.remaining = DROP_IN_LEAVE_SECONDS
+				_walk(index, entries[drop_in_random.randi_range(0, entries.size() - 1)])
+			elif visit.hop <= 0.0 and actor.route.is_empty():
+				# Idle art is one frame; a short hop keeps a long stay from reading as frozen.
+				visit.hop = drop_in_random.randf_range(drop_in_hop_seconds.x, drop_in_hop_seconds.y)
+				var destination := _pick_point(index, visit.points)
+				if destination != Vector2.INF:
+					_walk(index, destination)
+		"leave":
+			if actor.route.is_empty() or visit.remaining <= 0.0:
+				end_drop_in(index)
+
+
+func end_drop_in(index: int) -> void:
+	if not drop_ins.has(index):
+		return
+	drop_ins.erase(index)
+	var actor = world.agents[index]
+	if world.world_events.has_actor(actor):
+		world.world_events.cancel_actor(actor, "visitor_left")
+	if world.live_sessions.values().has(index) or world.orca_slots.values().has(index) or not world.actor_keys[index].is_empty():
+		return
+	actor.route.clear()
+	actor.route_index = 0
+	actor.velocity = Vector2.ZERO
+	world.controllers[index].clear_assignment()
+	world.cast.set_actor_presence(index, false)

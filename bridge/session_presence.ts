@@ -3,7 +3,8 @@ import { readFileSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export type Registration = { pid: number; sessionId: string; cwd: string; status: "idle" | "busy" };
+// waiting: the registration names something it waits for (waitingFor). Only its presence is kept, never the text.
+export type Registration = { pid: number; sessionId: string; cwd: string; status: "idle" | "busy"; waiting: boolean };
 type Run = (command: string, args: string[]) => string;
 const ID = /^[\w.:-]{1,160}$/;
 const ROLLOUT = /\/rollout-[^/]*\.jsonl$/;
@@ -83,7 +84,7 @@ export class SessionPresence {
           if (data.pid !== pid || !ID.test(data.sessionId) || typeof data.procStart !== "string") throw Error("shape");
           procStart = data.procStart;
           registration = { pid, sessionId: data.sessionId, cwd: typeof data.cwd === "string" ? data.cwd : "",
-            status: data.status === "busy" ? "busy" : "idle" };
+            status: data.status === "busy" ? "busy" : "idle", waiting: typeof data.waitingFor === "string" };
         } catch {
           // The file is rewritten on every status change, so a torn read keeps the last good value.
           registration = this.lastByPid.get(pid);

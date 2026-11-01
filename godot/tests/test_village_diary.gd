@@ -23,7 +23,7 @@ func _run() -> void:
 			push_error("VILLAGE DIARY FAIL: " + failure)
 		quit(1)
 		return
-	print("VILLAGE DIARY PASS: parse/damage recovery, 7-day and count caps, away summary lines, save/load, signal + registry + focus notice, F2 list, headless stays in memory")
+	print("VILLAGE DIARY PASS: parse/damage recovery, 7-day and count caps, away summary lines, save/load, signal + registry + focus notice, idle-input notice, 10-minute recap, no repeats, scene kept on busy days, F2 list, headless stays in memory")
 	quit(0)
 
 
@@ -57,6 +57,18 @@ func _rules() -> void:
 	_expect(not summary.contains("시사"), "entry before the absence leaked into the summary")
 	var one := Rules.away_summary([happened[0]], since, now).split("\n")
 	_expect(one.size() == 2 and one[1].contains("「둘이 함께 멍하니 있기」") and one[1].ends_with("치이카와와 하치와레"), "single event line wrong")
+	var busy := [
+		{"at": since + 10.0, "kind": "event", "title": "갑자기 뛰쳐나가는 우사기", "names": ["우사기"]},
+		{"at": since + 20.0, "kind": "attention", "title": "", "names": ["치이카와"]},
+		{"at": since + 30.0, "kind": "attention", "title": "", "names": ["하치와레"]},
+		{"at": since + 40.0, "kind": "done", "title": "", "names": ["모몽가"]}]
+	var busy_lines := Rules.away_summary(busy, since, now).split("\n")
+	_expect(busy_lines.size() == 3 and busy_lines[1] == "· 하치와레가 확인을 기다리고 있어요" and busy_lines[2].contains("갑자기 뛰쳐나가는 우사기"), "busy summary dropped the village scene: %s" % [busy_lines])
+	var work_only := Rules.away_summary(busy.slice(1), since, now).split("\n")
+	_expect(work_only.size() == 3 and work_only[2].contains("확인을 기다리고"), "work-only summary should keep work lines")
+	_expect(not Rules.away_summary(busy, since, now, since + 25.0).contains("치이카와"), "entries already summarized came back")
+	_expect(Rules.away_summary(busy, since, now, since + 40.0).is_empty(), "nothing new still produced a summary")
+	_expect(Rules.away_summary(busy, since, now, -INF, true).begins_with("그림일기 한 장 · 지난 10분 동안 마을에서"), "recap header wrong")
 
 
 func _storage() -> void:
@@ -110,6 +122,7 @@ func _live() -> void:
 	world.registry.records.erase("diary:s1")
 	diary.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	diary.away_since -= 400.0
+	diary.last_summary_at = diary.away_since
 	for entry in diary.entries:
 		entry.at = diary.away_since + 10.0
 	diary.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
@@ -121,6 +134,35 @@ func _live() -> void:
 	diary.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	diary.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
 	_expect(not diary.notice.visible, "short absence showed a notice")
+	# Watching without clicking: input after a quiet spell, then the 10-minute recap.
+	var now: float = Time.get_unix_time_from_system()
+	diary.last_summary_at = now - 300.0
+	diary.last_input_at = now - 400.0
+	diary.record("event", "V03", "갑자기 뛰쳐나가는 우사기", ["usagi"])
+	diary.entries[-1].at = now - 100.0
+	diary._input(InputEventMouseMotion.new())
+	_expect(diary.notice.visible and diary.notice_label.text.contains("갑자기 뛰쳐나가는 우사기") and not diary.notice_label.text.contains("둘이 함께"), "input after idle did not show only the new scene: " + diary.notice_label.text)
+	diary.notice.hide()
+	diary.last_input_at = now - 400.0
+	diary._input(InputEventMouseMotion.new())
+	_expect(not diary.notice.visible, "same summary repeated on the next return")
+	diary.last_input_at = now - 10.0
+	diary._input(InputEventMouseMotion.new())
+	_expect(not diary.notice.visible, "short idle showed a notice")
+	diary.maybe_recap()
+	_expect(not diary.notice.visible, "recap ignored the cooldown")
+	# Everything so far was summarized 12 minutes ago; with nothing new the recap stays quiet.
+	for entry in diary.entries:
+		entry.at = now - 800.0
+	diary.last_summary_at = now - 700.0
+	diary.maybe_recap()
+	_expect(not diary.notice.visible, "recap shown with nothing new")
+	diary.record("done", "diary:s2", "", ["하치와레"])
+	diary.maybe_recap()
+	_expect(diary.notice.visible and diary.notice_label.text == "그림일기 한 장 · 지난 11분 동안 마을에서\n· 하치와레가 맡은 일을 끝냈대요", "10-minute recap not shown or repeated old entries: " + diary.notice_label.text)
+	diary.notice.hide()
+	diary.maybe_recap()
+	_expect(not diary.notice.visible, "recap repeated right after showing")
 	world.debug_overlay.toggle()
 	var text: String = world.debug_overlay.body.get_parsed_text()
 	_expect(text.contains("마을 그림일기") and text.contains("우사기가 맡은 일을 끝냈대요"), "F2 does not list the diary")

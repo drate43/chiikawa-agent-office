@@ -5,6 +5,7 @@ signal world_event_started(event_id: String, participants: Array, text: String)
 
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+const EventPerformance := preload("res://scripts/event_performance.gd")
 var world
 var catalog := {}
 var active := {}
@@ -16,7 +17,8 @@ var recent: Array = [] # last five starts, oldest first: {"id", "lead"}
 var lead_started := {} # lead -> clock at its last start
 var clock := 0.0
 var game_day := 0
-var daily_used := {} # once_per_day event id -> game_day of its last start
+var daily_used := {} # capped event id -> Rules.day_key of its last start
+var local_date := func() -> String: return Time.get_date_string_from_system() # tests inject a fake clock
 var previous_day_phase := 0.0
 var random := RandomNumberGenerator.new()
 
@@ -135,15 +137,21 @@ func _assets_ready(event: Dictionary, indices: Array) -> bool:
 	for index in indices:
 		var actor = world.agents[index]
 		var character: String = actor.behavior_profile.character_id
-		if not event.visuals.has(character):
-			continue
-		var visual: Dictionary = event.visuals[character]
-		if visual.has("sheet"):
-			if not FileAccess.file_exists(visual.sheet.path):
-				return false
-		elif not actor.sprite.sprite_frames.has_animation(_animation(actor, visual)):
+		if event.visuals.has(character) and not _visual_ready(actor, event.visuals[character]):
 			return false
+	if event.has("performance") and EventPerformance.invalid(event).is_empty():
+		for step in event.performance.steps:
+			if step.do == "clip":
+				for slot in EventPerformance.slots(step.who):
+					if slot < indices.size() and not _visual_ready(world.agents[indices[slot]], step.visual):
+						return false
 	return true
+
+
+func _visual_ready(actor, visual: Dictionary) -> bool:
+	if visual.has("sheet"):
+		return FileAccess.file_exists(visual.sheet.path)
+	return actor.sprite.sprite_frames.has_animation(_animation(actor, visual))
 
 
 func _motion_allowed(actor, octants: Array) -> bool:
@@ -263,7 +271,8 @@ func try_start(event_id: String) -> bool:
 			event = entry
 	if event.is_empty() or not event.get("enabled", true):
 		return false
-	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (event.get("once_per_day", false) and daily_used.get(event_id, -1) == game_day):
+	var day_key := Rules.day_key(event, game_day, local_date.call())
+	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (not day_key.is_empty() and daily_used.get(event_id, "") == day_key):
 		return false
 	var sleep: bool = event.get("requires_sleep", false)
 	var octants: Array = event.get("actor_motion_octants", [])
@@ -318,6 +327,13 @@ func try_start(event_id: String) -> bool:
 	if not _assets_ready(event, indices):
 		_release(observers)
 		return false
+	# Invalid steps or a world without a navigation mesh keep the legacy glance (rule ①).
+	var performance: RefCounted
+	if event.has("performance") and EventPerformance.invalid(event).is_empty() and "navigation_region" in world:
+		performance = EventPerformance.new(self)
+		if not performance.prepare(event, indices.map(func(index): return world.agents[index]), observers, world.agents[worker] if worker >= 0 else look_target):
+			_release(observers)
+			return false
 	var characters: Array = []
 	for index in indices:
 		characters.append(String(world.agents[index].behavior_profile.character_id))
@@ -351,11 +367,14 @@ func try_start(event_id: String) -> bool:
 	if not octants.is_empty():
 		active.phase = "action"
 		for participant in active.participants:
-			_show_visual(participant, event)
-	if event.get("once_per_day", false):
-		daily_used[event_id] = game_day
+			_show_visual(participant, event.visuals.get(participant.actor.behavior_profile.character_id, {}))
+	if not day_key.is_empty():
+		daily_used[event_id] = day_key
 	if event.get("rare", false) and not indices.is_empty():
 		_mark(active.participants[0], String(catalog.rare_mark))
+	if performance != null:
+		active.performance = performance
+		performance.begin(active)
 	cooldowns[event_id] = float(event.cooldown_seconds)
 	var lead := Rules.lead(event)
 	recent.append({"id": event_id, "lead": lead})
@@ -388,12 +407,17 @@ func _clear_marks(scene: Dictionary) -> void:
 		participant.erase("mark")
 
 
-func _show_visual(participant: Dictionary, event: Dictionary) -> void:
-	var actor = participant.actor
-	var character: String = actor.behavior_profile.character_id
-	if not event.visuals.has(character):
+func _hide_visual(participant: Dictionary) -> void:
+	if is_instance_valid(participant.get("overlay")):
+		participant.overlay.queue_free()
+		participant.actor.sprite.visible = participant.sprite_visible
+	participant.overlay = null
+
+
+func _show_visual(participant: Dictionary, visual: Dictionary) -> void:
+	if visual.is_empty():
 		return
-	var visual: Dictionary = event.visuals[character]
+	var actor = participant.actor
 	var overlay := AnimatedSprite2D.new()
 	var factor: float = actor.display_scale
 	if visual.has("sheet"):
@@ -457,7 +481,8 @@ func _process(delta: float) -> void:
 		if _state(participant.index) != participant.state or not _eligible(participant.index, event.get("requires_sleep", false)) or world.controllers[participant.index].action_point != participant.action_point:
 			cancel_all("observed_state_changed")
 			return
-		if event.get("require_stationary", false) and not participant.actor.route.is_empty():
+		# A performance's own walk is not the drift this guard is for.
+		if event.get("require_stationary", false) and not participant.actor.route.is_empty() and not (active.has("performance") and active.performance.is_walking(participant.actor)):
 			cancel_all("participant_moved")
 			return
 	if event.has("actor_motion_octants") and not _motion_allowed(active.participants[0].actor, event.actor_motion_octants):
@@ -479,10 +504,16 @@ func _process(delta: float) -> void:
 		return
 	active.elapsed += delta
 	var duration: float = event.duration_seconds
-	if active.phase == "anticipation" and active.elapsed >= 0.7:
+	var performed := ""
+	if active.has("performance"):
+		performed = active.performance.tick(delta)
+		if performed == "timeout":
+			cancel_all("performance_walk_timeout")
+			return
+	elif active.phase == "anticipation" and active.elapsed >= 0.7:
 		active.phase = "action"
 		for participant in active.participants:
-			_show_visual(participant, event)
+			_show_visual(participant, event.visuals.get(participant.actor.behavior_profile.character_id, {}))
 		# A glance only: the actor turns toward its subject without walking or emoting.
 		if target != null:
 			active.participants[0].actor.face_toward(target.global_position)
@@ -499,7 +530,8 @@ func _process(delta: float) -> void:
 	if active.elapsed >= float(active.get("mark_until", INF)):
 		active.erase("mark_until")
 		_clear_marks(active)
-	if active.elapsed >= duration:
+	# duration_seconds caps a performance; finishing its steps ends it sooner.
+	if active.elapsed >= duration or performed == "done":
 		_finish(true, "completed")
 
 
@@ -508,6 +540,8 @@ func _finish(resume: bool, reason: String, changed_actor: Node2D = null) -> void
 		return
 	var previous := active
 	active = {}
+	if previous.has("performance"):
+		previous.performance.stop() # routes cleared first so the resume below sees an empty route
 	_clear_marks(previous)
 	last_event = previous.id
 	global_cooldown = float(catalog.global_cooldown_seconds)
@@ -516,14 +550,13 @@ func _finish(resume: bool, reason: String, changed_actor: Node2D = null) -> void
 	for participant in previous.participants:
 		if not is_instance_valid(participant.actor):
 			continue
-		if is_instance_valid(participant.overlay):
-			participant.overlay.queue_free()
-			participant.actor.sprite.visible = participant.sprite_visible
+		_hide_visual(participant)
 		if not sleep and is_instance_valid(participant.controller):
 			participant.controller.set_process(participant.controller_processing)
 			var same_actor: bool = participant.index < world.agents.size() and world.agents[participant.index] == participant.actor
 			var unchanged_companion: bool = not resume and reason in ["activity_changed", "observed_state_changed"] and previous.participants.size() == 2 and participant.actor != changed_actor and same_actor and not world.pending_existing_map and previous.expanded_map == world.expanded_map and previous.world_size == world.world_size and _state(participant.index) == participant.state and participant.controller.action_point == participant.action_point
-			if (resume or unchanged_companion) and same_actor and _eligible(participant.index) and participant.actor.route.is_empty():
+			# A walk that never arrived is the performance's own miss, not a real change: stroll on.
+			if (resume or unchanged_companion or reason == "performance_walk_timeout") and same_actor and _eligible(participant.index) and participant.actor.route.is_empty():
 				world.cast.start_waiting_roam(participant.index)
 	if previous.shared_village_log:
 		world.debug_overlay.log_village_event(previous.id, previous.event.title, previous.characters, "종료" if resume else "중단", "" if resume else reason)

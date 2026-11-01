@@ -9,6 +9,7 @@ const Ambient := preload("res://scripts/ambient_villagers.gd")
 const MobActor := preload("res://scripts/ambient_villager_actor.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT := preload("res://world/village_district_candidate.tres")
+const FIXED := ["chiikawa", "hachiware", "usagi"] # cast_director FIXED_PROTAGONIST_COUNT, cast order
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
 # Phase-2 events whose art passed review and is connected (V27 is on canon hold; rejected art stays out).
 const PHASE_TWO := ["V22", "V23", "V24", "V25", "V26", "V28", "V29"]
@@ -75,6 +76,7 @@ func _reset() -> void:
 	events.recent.clear()
 	events.lead_started.clear()
 	events.daily_used.clear()
+	events.local_date = func(): return "2099-01-01"
 	events.attempt_remaining = 99999.0
 	world.pending_existing_map = false
 	world.expanded_map = false
@@ -311,9 +313,10 @@ func _lifecycle(event: Dictionary) -> void:
 	_check(not events.try_start(id), id + " still cooling one second before its cooldown")
 	events._process(2.0)
 	events.global_cooldown = 0.0
-	if event.get("once_per_day", false):
-		_check(not events.try_start(id), id + " once per game day even after its cooldown")
+	if not Rules.day_key(event, events.game_day, events.local_date.call()).is_empty():
+		_check(not events.try_start(id), id + " once per day even after its cooldown")
 		events.game_day += 1
+		events.local_date = func(): return "2099-01-02" # rare scenes count local dates
 	_check(events.try_start(id), id + " repeats only after %d seconds" % event.cooldown_seconds)
 	events.cancel_all("fixture")
 	# Work slots stay free: the same spot next to an interaction point refuses the event.
@@ -544,7 +547,8 @@ func _marks_and_rare() -> void:
 	var rare: Array = catalog.events.filter(func(item): return item.get("rare", false))
 	_check(rare.size() >= 2 and rare.size() <= 3, "two or three rare scenes: " + str(rare.map(func(item): return item.id)))
 	for event in rare:
-		_check(event.get("once_per_day", false) and float(event.weight) < 1.0, event.id + " rare is once per day with a low weight")
+		_check(event.get("once_per_local_date", false) and not event.get("once_per_day", false) and float(event.weight) < 1.0, event.id + " rare is once per local date with a low weight")
+		_check(not event.actor is Array and FIXED.has(event.actor) and event.witnesses.all(func(character): return FIXED.has(character)), event.id + " rare needs only the fixed protagonists")
 	var started: Array = []
 	var listener := func(id, participants, text): started.append([id, participants, text])
 	events.world_event_started.connect(listener)
@@ -587,10 +591,10 @@ func _marks_and_rare() -> void:
 	_check(_labels().all(func(text): return text.is_empty()), "rare event completes without leftover labels")
 	# The daily cap is per event: another rare scene used today does not block this one.
 	_setup(_event("V05"))
-	events.daily_used = {"V04": events.game_day}
+	events.daily_used = {"V04": Rules.day_key(_event("V04"), events.game_day, events.local_date.call())}
 	_check(events.try_start("V05"), "V04 used today leaves V05 free")
 	events.cancel_all("fixture")
 	_setup(_event("V05"))
-	events.daily_used = {"V05": events.game_day}
+	events.daily_used = {"V05": Rules.day_key(_event("V05"), events.game_day, events.local_date.call())}
 	_check(not events.try_start("V05"), "V05 used today blocks only itself")
 	events.world_event_started.disconnect(listener)

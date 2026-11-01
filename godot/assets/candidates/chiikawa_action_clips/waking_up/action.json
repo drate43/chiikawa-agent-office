@@ -1,25 +1,40 @@
 {
-	"action_id": "waking_up",
-	"behavior": "waking_up",
-	"canon_status": "invented",
-	"character_id": "chiikawa",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 2.222,
-	"frame_size": 128.0,
-	"frames_per_direction": 1.0,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"reused_from_manifest": "idle/action.json",
-	"sheet_path": "../idle/sheet.png",
-	"sheet_sha256": "24c0f98720115a86362defbc617d2cb9062fb115d8930596a4ec0a18061fb686",
-	"temporary_source": "Same-character temporary picture reused from idle/action.json (agent-office-next v1 clip chiikawa/signature-reaction (personality-friends row 0))",
-	"version": 1
+  "version": 1,
+  "character_id": "chiikawa",
+  "action_id": "waking_up",
+  "behavior": "waking_up",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 2.5,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "once",
+  "minimum_duration": 1.6,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "c0a587cbae2c424537bc93bce02ad13b80bd0ec44e17cc315131f669edfdc727",
+  "visual_score": 84,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/chiikawa_waking_up_20261031/",
+  "temporary_source": "Gemini web same-character wake-up keyposes (unapproved local candidate); game reconstruction",
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/chiikawa_waking_up_20261031/sheet.png",
+    "sheet_sha256": "d77fd8032f2fa47ef30d3c93a49b34d6ca4df6aab390ae1d148f1f12a3c6bae8",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 1.027778,
+  "scale_normalization": {
+    "source_head_width_px": 72.0,
+    "target_runtime_head_width_px": 74,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "c0a587cbae2c424537bc93bce02ad13b80bd0ec44e17cc315131f669edfdc727"
+  }
 }

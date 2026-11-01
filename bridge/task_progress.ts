@@ -6,15 +6,20 @@ export type TaskProgress = {
   currentActivity: Activity; currentStep: string | null; steps: PlanStep[];
   completedSteps: number | null; totalSteps: number | null;
   progressType: "explicit_plan" | "event_only" | "unknown"; lifecycle: Lifecycle;
+  // startedAt: first event of the current turn (Codex turn_started, or Claude's first event after a turn ended).
   startedAt: number; updatedAt: number; lastEventAt: number;
   latestTool: string | null; latestToolResult: "running" | "completed" | "failed" | null;
   blockedReason: string | null; connectionStatus: "connected" | "disconnected";
 };
 
+const TURN_CLOSERS = ["turn_completed", "turn_failed", "turn_interrupted", "session_idle", "session_end"];
+
+// turnEnded: the session's previous event closed a turn. Claude has no turn_started, so its next event opens one.
 export function advanceTaskProgress(previous: TaskProgress | undefined, event: SafeEvent,
-  activity: Activity, lifecycle: Lifecycle, time: number): TaskProgress {
-  const newTurn = event.kind === "turn_started" && (event.turnId === undefined ||
-    previous?.taskId !== `${event.provider}:${event.sessionId}:${event.turnId}`);
+  activity: Activity, lifecycle: Lifecycle, time: number, turnEnded = false): TaskProgress {
+  const newTurn = event.kind === "turn_started" ? event.turnId === undefined ||
+    previous?.taskId !== `${event.provider}:${event.sessionId}:${event.turnId}`
+    : turnEnded && !TURN_CLOSERS.includes(event.kind);
   const prior = newTurn ? undefined : previous;
   const steps = event.kind === "plan" && event.planSteps?.length
     ? event.planSteps.map(step => ({ ...step, status: prior?.steps.find(old => old.step === step.step)?.status === "completed"

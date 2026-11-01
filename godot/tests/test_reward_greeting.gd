@@ -157,10 +157,12 @@ func _run() -> void:
 	for roaming in cast.waiting_roam.keys():
 		cast.stop_waiting_roam(roaming)
 	_allow_next(cast)
-	_expect(not cast.try_reward_greeting(recipient, actor.global_position) or wakeable, "Napper without waking_up art was woken")
-	cast.end_reward_greeting(false)
+	if not wakeable:
+		# Probe only without art: a successful probe would wake the napper before the real attempt below.
+		_expect(not cast.try_reward_greeting(recipient, actor.global_position), "Napper without waking_up art was woken")
+		cast.end_reward_greeting(false)
 	if not wakeable and actor.clips != null:
-		# No index.json registers a waking_up clip yet; stand one in (existing idle_S frames) to drive the nap path.
+		# This napper's character has no waking_up clip; stand one in (existing idle_S frames) to drive the nap path.
 		actor.clips.by_variant["waking_up"] = [{"id": "test", "required_props": [], "directions": {"S": "idle_S"}}]
 		wakeable = actor.sprite.sprite_frames.has_animation("idle_S")
 	for roaming in cast.waiting_roam.keys():

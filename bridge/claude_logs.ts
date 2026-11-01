@@ -10,6 +10,12 @@ type ClaudeRecord = { type?: string; timestamp?: string; sessionId?: string; ses
 const ACTIVE_MS = 60 * 60 * 1000;
 const MAX_READ = 1024 * 1024;
 const ID = /^[\w.:-]{1,160}$/;
+// Hookless completion: a registration's busy->idle and the transcript's end_turn must both be seen this close together.
+// shortcut: 10s is a guess (the order and gap between the two were not measured), measure it and tighten if needed.
+// A turn shorter than one presence poll (2s) never shows busy, so it is not inferred.
+const COMPLETION_WINDOW_MS = 10_000;
+// After an inferred completion, settle on waiting like the hook order (Stop, then end_turn) does. Remove this to stop.
+const IDLE_AFTER_COMPLETION_MS = 2_000;
 
 type WatchedFile = { path: string; sessionId: string; agentId?: string; parentAgentId?: string; projectName?: string;
   offset: number; partial: string; decoder: StringDecoder; mtime: number; active: boolean; wasRegistered?: boolean };
@@ -81,6 +87,10 @@ export class ClaudeLogMonitor {
   private discoveryAt = 0;
   private presence: SessionPresence | undefined;
   private placeholders = new Set<string>();
+  private lastStatus = new Map<string, "busy" | "idle">();
+  private endTurnAt = new Map<string, number>();
+  private idleAt = new Map<string, number>();
+  private idleDue = new Map<string, number>();
 
   constructor(apply: (event: SafeEvent) => void, roots: string[] = claudeLogRoots(), presence?: SessionPresence) {
     this.apply = event => apply({ ...event, presenceSource: this.presence?.claude?.has(event.parentAgentId ?? event.sessionId) ? "registered" : "estimated" });
@@ -112,13 +122,13 @@ export class ClaudeLogMonitor {
         let stat;
         try { stat = statSync(path); } catch { continue; }
         if (now - stat.mtimeMs > ACTIVE_MS && !registered?.has(basename(path, ".jsonl"))) continue;
-        this.openFile(path, stat.size, stat.mtimeMs);
+        this.openFile(path, stat.size, stat.mtimeMs, now);
       }
     };
     for (const root of this.roots) if (existsSync(root)) visit(root, 0);
   }
 
-  private openFile(path: string, size: number, mtime: number): void {
+  private openFile(path: string, size: number, mtime: number, now: number): void {
     let fd;
     try { fd = openSync(path, "r"); } catch { return; }
     try {
@@ -154,6 +164,7 @@ export class ClaudeLogMonitor {
       }
       if (latest) {
         file.active = latest.kind !== "session_idle";
+        this.noteTurn(file, latest, now);
         this.apply(latest);
       } else {
         file.active = true;
@@ -196,12 +207,47 @@ export class ClaudeLogMonitor {
           try { record = JSON.parse(line); } catch { continue; }
           for (const event of recordEvents(record, file)) {
             file.active = event.kind !== "session_idle";
+            this.noteTurn(file, event, now);
             this.apply(event);
           }
         }
       } finally { closeSync(fd); }
     }
+    this.inferCompletion(registered, now);
     this.syncPlaceholders(registered);
+  }
+
+  // end_turn is only a stop_reason the transcript already carries; any other main-session event reopens the turn.
+  private noteTurn(file: WatchedFile, event: SafeEvent, now: number): void {
+    if (file.agentId) return;
+    this.idleDue.delete(file.sessionId);
+    if (event.kind === "session_idle") this.endTurnAt.set(file.sessionId, now);
+    else this.endTurnAt.delete(file.sessionId);
+  }
+
+  // Esc leaves no end_turn and an approval wait ends on tool_use, so neither pairs with busy->idle.
+  private inferCompletion(registered: Map<string, { status: "idle" | "busy"; waiting: boolean }> | undefined, now: number): void {
+    if (!registered) return;
+    for (const id of this.lastStatus.keys()) if (!registered.has(id)) this.lastStatus.delete(id);
+    for (const [id, registration] of registered) {
+      const before = this.lastStatus.get(id);
+      this.lastStatus.set(id, registration.status);
+      if (registration.status === "busy") { this.idleAt.delete(id); this.idleDue.delete(id); }
+      else if (before === "busy" && !registration.waiting) this.idleAt.set(id, now);
+    }
+    for (const times of [this.idleAt, this.endTurnAt])
+      for (const [id, at] of times) if (now - at > COMPLETION_WINDOW_MS) times.delete(id);
+    for (const id of this.idleAt.keys()) {
+      if (!this.endTurnAt.has(id)) continue;
+      this.idleAt.delete(id); this.endTurnAt.delete(id);
+      this.apply({ provider: "claude", sessionId: id, kind: "turn_completed", success: true, confidence: "heuristic" });
+      this.idleDue.set(id, now + IDLE_AFTER_COMPLETION_MS);
+    }
+    for (const [id, due] of this.idleDue) {
+      if (now < due) continue;
+      this.idleDue.delete(id);
+      if (registered.has(id)) this.apply({ provider: "claude", sessionId: id, kind: "session_idle", confidence: "heuristic" });
+    }
   }
 
   // A registered session with no transcript yet (or none found) still shows up; it leaves when its registration does.

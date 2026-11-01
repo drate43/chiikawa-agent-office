@@ -1,25 +1,40 @@
 {
-	"action_id": "waking_up",
-	"behavior": "waking_up",
-	"canon_status": "invented",
-	"character_id": "hachiware",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 4.545,
-	"frame_size": 128.0,
-	"frames_per_direction": 1.0,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"reused_from_manifest": "idle/action.json",
-	"sheet_path": "../idle/sheet.png",
-	"sheet_sha256": "ce6c035e1c7c81133f641e006dacad8863541e92b1cb4d0d7a2a666b301f1f6d",
-	"temporary_source": "Same-character temporary picture reused from idle/action.json (agent-office-next v1 clip hachi/signature-reaction (personality-friends row 1))",
-	"version": 1
+  "version": 1,
+  "character_id": "hachiware",
+  "action_id": "waking_up",
+  "behavior": "waking_up",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 2.5,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "once",
+  "minimum_duration": 1.6,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "ff9eaadd9b4baadc059e3824da6087d980e609126ba0bd08f0d296cbcdd60dcd",
+  "visual_score": 84,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/hachiware_waking_up_20261031/",
+  "temporary_source": "Gemini web same-character wake-up keyposes (unapproved local candidate); game reconstruction",
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/hachiware_waking_up_20261031/sheet.png",
+    "sheet_sha256": "96f450a787e598fd32f69a91f7b1bcce790237922f3b3f1d687b65126dcdf9bf",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.9625,
+  "scale_normalization": {
+    "source_head_width_px": 80.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "ff9eaadd9b4baadc059e3824da6087d980e609126ba0bd08f0d296cbcdd60dcd"
+  }
 }

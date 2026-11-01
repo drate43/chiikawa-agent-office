@@ -204,7 +204,7 @@ func _diagnose_events(elapsed: float) -> void:
 			_count_block(result, "witness:" + str(distances))
 			continue
 		result.witness += 1
-		if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (event.get("once_per_day", false) and events.daily_used.get(event.id, -1) == events.game_day):
+		if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or events.daily_used.get(event.id, "") == Rules.day_key(event, events.game_day, events.local_date.call()) and events.daily_used.has(event.id):
 			_count_block(result, "outside_phase_or_used")
 			continue
 		if moving and not events._motion_allowed(actor, event.actor_motion_octants):

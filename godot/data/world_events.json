@@ -288,7 +288,7 @@
         "hamlet",
         "rest"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 12,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -328,7 +328,108 @@
       "note": "D(179화)와 G(313화)를 섞은 재구성입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
-      "reaction_mark": "♪"
+      "reaction_mark": "♪",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "speed_scale": 0.7,
+            "timeout": 3.5
+          },
+          {
+            "who": "witness",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V02",
@@ -341,7 +442,7 @@
         "rest",
         "hamlet"
       ],
-      "duration_seconds": 10,
+      "duration_seconds": 12,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -362,7 +463,59 @@
       "staging": "game_reconstruction",
       "note": "168화 피크닉 출발. 음식 종류는 inspired입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "timeout": 3.5
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "resting",
+              "variant": "resting"
+            },
+            "seconds": 4.0
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "야하!",
+            "seconds": 1.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V03",
@@ -374,7 +527,7 @@
         "central",
         "east_trail"
       ],
-      "duration_seconds": 4,
+      "duration_seconds": 7,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -392,7 +545,58 @@
       "staging": "game_reconstruction",
       "note": "168화 갑자기 달려 나감. 제자리 도약 연출은 재구성입니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "mob",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "usagi_unique_01",
+              "variant": "usagi_unique_01"
+            },
+            "seconds": 0.8
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "야하!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "away",
+            "distance": 180,
+            "speed_scale": 1.8,
+            "timeout": 3.0
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "with_previous": true,
+            "count": 1
+          }
+        ]
+      }
     },
     {
       "id": "V04",
@@ -406,7 +610,7 @@
         "east_trail",
         "hamlet"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 12,
       "cooldown_seconds": 1800,
       "max_distance": 160,
       "min_distance": 96,
@@ -430,7 +634,49 @@
       "weight": 0.3,
       "reaction_mark": "…",
       "rare": true,
-      "once_per_day": true
+      "once_per_local_date": true,
+      "performance": {
+        "steps": [
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "speed_scale": 0.8,
+            "timeout": 3.5
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 4.0
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.5
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V05",
@@ -460,7 +706,7 @@
       "weight": 0.3,
       "reaction_mark": "z",
       "rare": true,
-      "once_per_day": true
+      "once_per_local_date": true
     },
     {
       "id": "V06",
@@ -737,7 +983,7 @@
         "hamlet",
         "rest"
       ],
-      "duration_seconds": 7,
+      "duration_seconds": 9,
       "cooldown_seconds": 1080,
       "max_distance": 160,
       "min_distance": 96,
@@ -764,7 +1010,73 @@
       "note": "D의 변형이며 모브는 재구성입니다. 모브가 사라지면 중단합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
-      "reaction_mark": "♪"
+      "reaction_mark": "♪",
+      "performance": {
+        "steps": [
+          {
+            "who": "mob",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "mob"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 60,
+            "speed_scale": 1.4,
+            "timeout": 2.0
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V16",
@@ -790,7 +1102,39 @@
       "staging": "game_reconstruction",
       "note": "모브의 기존 꽃수풀 반응(6초)을 바라보기만 하며 모브를 멈추거나 예약하지 않습니다. 반응이 끝나기 전에 마치도록 4초이고, 모브가 112px 안의 주민을 피해 비키므로 120px부터입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "mob"
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V17",
@@ -831,7 +1175,7 @@
         "outer_living",
         "riverside"
       ],
-      "duration_seconds": 3,
+      "duration_seconds": 7,
       "cooldown_seconds": 600,
       "max_distance": 400,
       "min_distance": 160,
@@ -845,7 +1189,35 @@
       "staging": "game_reconstruction",
       "note": "시선만 보내고 다가가거나 감정을 표현하지 않습니다. 작업자 상태가 바뀌면 중단합니다. 화면 안 판정은 캐릭터 표시 여부로 대신합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "worker"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "worker",
+            "fraction": 0.6,
+            "timeout": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "힘내!",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V19",
@@ -855,7 +1227,7 @@
       "zones": [
         "hamlet"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 10,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -878,7 +1250,53 @@
       "note": "치이카와 혼자 포셰트 가게 앞을 구경합니다. 하치와레 목격자를 두면 두 사람이 hamlet의 두 생활 공터에 동시에 서야 해서 1800초 관찰 7회 모두 0회였기 때문에 혼자로 바꿨습니다. 포셰트 갑옷 직원 위치에서 96~280px 안에서만 시작합니다(96px은 생활 공터의 직원 회피 거리, 280px은 가장 가까운 hamlet 생활 공터 267px을 포함하는 값). 가게 진열은 재게시 자료 대조입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
-      "reaction_mark": "?"
+      "reaction_mark": "?",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "staff",
+            "offset": [
+              0,
+              -100
+            ],
+            "timeout": 4.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "staff"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "?",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "!",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V20",
@@ -1051,7 +1469,7 @@
         "central",
         "hamlet"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 12,
       "cooldown_seconds": 1800,
       "max_distance": 160,
       "min_distance": 96,
@@ -1090,7 +1508,112 @@
       "staging": "game_reconstruction",
       "note": "374화 햇볕에 그을린 것에 들뜸. 팔 벌리기 시트이며 celebrating(시험 통과)을 쓰지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_sunbask_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              76,
+              0
+            ],
+            "speed_scale": 1.5,
+            "timeout": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              0,
+              76
+            ],
+            "speed_scale": 1.5,
+            "timeout": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              -76,
+              0
+            ],
+            "speed_scale": 1.5,
+            "timeout": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_usagi_sunbask_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "with_previous": true,
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_sunbask_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "text": "♪",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V25",
@@ -1133,9 +1656,7 @@
       "staging": "game_reconstruction",
       "note": "264화 시사가 쿠리만쥬에게 커피를 가져다줌. 숙취 장면은 뺐고, shisa_v1_serve(보수 그림)는 쓰지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 0.3,
-      "rare": true,
-      "once_per_day": true
+      "weight": 1
     },
     {
       "id": "V26",
@@ -1187,7 +1708,7 @@
         "hamlet",
         "rest"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 10,
       "cooldown_seconds": 1500,
       "max_distance": 160,
       "min_distance": 96,
@@ -1212,8 +1733,74 @@
       "staging": "game_reconstruction",
       "note": "169화 「ひとりごつ」. 노래 내용은 확인하지 못했고 입 모양·몸짓은 재구성입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1,
-      "reaction_mark": "♪"
+      "weight": 0.3,
+      "reaction_mark": "♪",
+      "rare": true,
+      "once_per_local_date": true,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_hachiware_sing_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 3.5
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              64,
+              0
+            ],
+            "speed_scale": 0.6,
+            "timeout": 4.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V29",

@@ -16,6 +16,7 @@ export class SessionRegistry {
   private commands = new Map<string, Map<string, string>>();
   private activeTurns = new Map<string, string>();
   private failedTestTurns = new Map<string, string>();
+  private closedTurns = new Set<string>();
   private emit: (session: Session) => void;
   private endGraceMs: number;
   constructor(emit: (session: Session) => void, endGraceMs = 15000) {
@@ -29,6 +30,11 @@ export class SessionRegistry {
     if (event.kind === "session_end" && !previous) return null;
     const time = Number.isFinite(event.time) ? Number(event.time) : Date.now();
     if (previous && time < previous.lastEventAt) return null;
+    // One Claude completion per turn: the hook Stop and the log-inferred completion can both arrive.
+    if (event.provider === "claude") {
+      if (event.kind === "turn_completed") { if (this.closedTurns.has(key)) return null; this.closedTurns.add(key); }
+      else if (["plan", "tool_started", "turn_started", "approval", "input_required", "session_started"].includes(event.kind)) this.closedTurns.delete(key);
+    }
     if (event.eventId) {
       const ids = this.seen.get(key) ?? new Set<string>();
       const marker = `${event.kind}:${event.eventId}`;
@@ -102,7 +108,8 @@ export class SessionRegistry {
       ...(testResult ? { testResult } : {}),
       ...((event.presenceSource ?? previous?.presenceSource) ? { presenceSource: event.presenceSource ?? previous?.presenceSource } : {}),
       updatedAt: Date.now(),
-      taskProgress: advanceTaskProgress(previous?.taskProgress, event, preserveIdle ? "completed" : state, preserveIdle ? "completed" : lifecycle, time),
+      taskProgress: advanceTaskProgress(previous?.taskProgress, event, preserveIdle ? "completed" : state, preserveIdle ? "completed" : lifecycle, time,
+        ["turn_completed", "turn_failed", "turn_interrupted", "session_idle"].includes(previous?.lastEvent ?? "")),
     };
     const commit = () => { this.sessions.set(key, next); this.pending.delete(key); this.emit(next); };
     if (event.kind === "session_end" && previous?.lifecycle === "completed" && this.endGraceMs > 0)
