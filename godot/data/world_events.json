@@ -22,7 +22,7 @@
         "central",
         "east_trail"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 8,
       "cooldown_seconds": 720,
       "max_distance": 160,
       "min_distance": 96,
@@ -38,7 +38,76 @@
       "source": "https://mezamashi.media/articles/-/17818",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": ""
+      "note": "",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "봐봐!",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "celebrating",
+              "variant": "momonga_v1_cute_pose"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "?",
+            "seconds": 1.2
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "B",
@@ -144,7 +213,7 @@
       "zones": [
         "east_trail"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 10,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -160,7 +229,86 @@
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "",
-      "reaction_mark": "?"
+      "reaction_mark": "?",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "speed_scale": 0.6,
+            "timeout": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 48,
+            "speed_scale": 1.6,
+            "timeout": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "with_previous": true,
+            "count": 1
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "F",
@@ -250,7 +398,7 @@
         "rest",
         "outer_living"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 8,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -275,7 +423,65 @@
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "",
-      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다."
+      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 1.5
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V01",
@@ -750,7 +956,7 @@
         "outer_living",
         "east_trail"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 10,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -767,7 +973,72 @@
       "staging": "game_reconstruction",
       "note": "369화 더운 날 발견. 음료 종류는 확인하지 못했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_sip"
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "speed_scale": 0.8,
+            "timeout": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_sip"
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.3
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "하아…",
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V08",
@@ -835,7 +1106,7 @@
         "rest",
         "outer_living"
       ],
-      "duration_seconds": 7,
+      "duration_seconds": 10,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -861,7 +1132,95 @@
       "staging": "game_reconstruction",
       "note": "H의 구경꾼 변형입니다. H와 같은 시트라 H처럼 음식이 보이는 자리에서는 시작하지 않습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "speed_scale": 0.7,
+            "timeout": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V11",
@@ -1626,7 +1985,7 @@
         "east_trail",
         "rest"
       ],
-      "duration_seconds": 10,
+      "duration_seconds": 12,
       "cooldown_seconds": 1800,
       "max_distance": 160,
       "min_distance": 96,
@@ -1656,7 +2015,87 @@
       "staging": "game_reconstruction",
       "note": "264화 시사가 쿠리만쥬에게 커피를 가져다줌. 숙취 장면은 뺐고, shisa_v1_serve(보수 그림)는 쓰지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "witness",
+            "offset": [
+              56,
+              0
+            ],
+            "speed_scale": 0.8,
+            "timeout": 3.5
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_shisa_coffee_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "!",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_sip"
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "with_previous": true,
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "shake",
+            "seconds": 0.3
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "하아…",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V26",
@@ -1669,7 +2108,7 @@
         "central",
         "hamlet"
       ],
-      "duration_seconds": 7,
+      "duration_seconds": 9,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -1694,7 +2133,84 @@
       "staging": "game_reconstruction",
       "note": "367화 모몽가가 고서점으로 옮기라고 명령. 가리키는 쪽 원작 장면은 확인하지 못했습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_momonga_point_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "옮겨!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
+          },
+          {
+            "who": "witness",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 60,
+            "speed_scale": 1.4,
+            "timeout": 2.0
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "with_previous": true,
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V28",

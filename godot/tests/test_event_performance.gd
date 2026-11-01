@@ -1,10 +1,10 @@
 extends SceneTree
 
-# Event performance steps (docs/EVENT_PERFORMANCE_PLAN_2026-11-01.md): schema and length checks, the ten promoted
-# events from start to finish on the production map, restore after completion, cancel and walk timeout, refusal
+# Event performance steps (docs/EVENT_PERFORMANCE_PLAN_2026-11-01.md): schema and length checks, every promoted
+# event from start to finish on the production map (extra cast as session-free visitors), restore after completion, cancel and walk timeout, refusal
 # when a spot is off the mesh, and the legacy glance for invalid steps.
 const EventPerformance := preload("res://scripts/event_performance.gd")
-const PROMOTED := ["V01", "V02", "V03", "V04", "V15", "V16", "V18", "V19", "V24", "V28"]
+const PROMOTED := ["A", "E", "H", "V01", "V02", "V03", "V04", "V07", "V10", "V15", "V16", "V18", "V19", "V24", "V25", "V26", "V28"]
 const UNSCORED := ["codex_surprised", "eating", "hachiware_unique_02"] # registered but never scored (plan, decision 1)
 const STATE_CALLS := ["show_reaction", "play_unique_action", "social_destination", "show_cheer"]
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
@@ -41,6 +41,7 @@ func _run() -> void:
 	root.add_child(main)
 	world.live_bridge.set_process(false)
 	events = world.world_events
+	world.guest_visitors.drop_in_remaining = 1e9 # only the visits this test starts
 	for _frame in range(30):
 		await physics_frame
 	for id in PROMOTED:
@@ -60,7 +61,7 @@ func _data() -> void:
 	var performed: Array = catalog.events.filter(func(item): return item.has("performance"))
 	var ids: Array = performed.map(func(item): return item.id)
 	ids.sort()
-	_check(ids == PROMOTED, "exactly the ten promoted events carry steps: %s" % [ids])
+	_check(ids == PROMOTED, "exactly the promoted events carry steps: %s" % [ids])
 	for event in performed:
 		_check(EventPerformance.invalid(event).is_empty(), event.id + " steps valid: " + EventPerformance.invalid(event))
 		var planned := EventPerformance.planned_seconds(event)
@@ -112,6 +113,8 @@ func _arrange(event: Dictionary, lead_at: Vector2, side: Vector2) -> void:
 	_put(lead, lead_at)
 	if not event.witnesses.is_empty():
 		_put(events._index(event.witnesses[0]), lead_at + side)
+	elif event.get("witness_any", false):
+		_put(_witness_index(), lead_at + side)
 	var mob = world.ambient_villagers.actors[0]
 	if event.get("mob_observer", "") in ["required", "optional"] or event.get("look_at", "") == "mob_interacting":
 		world.ambient_villagers.release_observer(mob)
@@ -134,8 +137,24 @@ func _arrange(event: Dictionary, lead_at: Vector2, side: Vector2) -> void:
 		world.controllers[worker].agent_activity = "coding"
 
 
+# Extra cast (index 3+) is only in the village while visiting; the test starts a visit that stays put.
+func _visit(event: Dictionary) -> void:
+	var guests = world.guest_visitors
+	for character in (event.actor if event.actor is Array else [event.actor]) + event.witnesses:
+		var index: int = events._index(String(character))
+		if index < 3 or world.agents[index].visible:
+			continue
+		var arrived: Array = guests.start_drop_in([character])
+		_check(arrived == [index], event.id + " visitor arrives: " + String(character))
+		for visitor in arrived:
+			guests.drop_ins[visitor].phase = "stay"
+			guests.drop_ins[visitor].hop = 1e9
+			guests.drop_ins[visitor].remaining = 1e9
+
+
 func _start(id: String) -> bool:
 	var event := _event(id)
+	_visit(event)
 	for attempt in range(6):
 		_reset_gates()
 		if event.has("phase"):
@@ -224,7 +243,8 @@ func _perform(id: String, last_try: bool) -> String:
 		_check(actor.get_children().filter(func(child): return child is AnimatedSprite2D and child != actor.sprite and not child.is_queued_for_deletion()).is_empty(), id + " drops overlays %d" % index)
 		_check(actor.move_speed == speeds[actor], id + " restores move speed %d" % index)
 		_check(not texts.has(world.social_effects[index].text), id + " clears its cue label %d" % index)
-		_check(world.controllers[index].is_processing() and world.cast.waiting_roam.has(index), id + " hands %d back to roaming" % index)
+		# A visitor goes back to its visit (guest_visitors owns it), a protagonist to roaming.
+		_check(world.controllers[index].is_processing() and (world.cast.waiting_roam.has(index) if index < 3 else world.guest_visitors.drop_ins.has(index) and actor.visible), id + " hands %d back to roaming or its visit" % index)
 	for mob in observers:
 		_check(not mob.observing and mob.get_children().filter(func(child): return child is Label and not child.is_queued_for_deletion()).is_empty(), id + " frees its resident and label")
 	print("EVENT PERFORMANCE %s %.2fs walks=%s at=%s" % [id, elapsed, walks.map(func(walk): return snappedf(walk.miss, 0.1)), found[id]])

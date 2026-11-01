@@ -6,6 +6,8 @@
 
 권장안대로 구현했습니다. 실행기는 `godot/scripts/event_performance.gd`이고 스키마 검증(`invalid`)·최악 길이(`planned_seconds`)도 같은 파일에 둡니다. 승격 10건에 `performance.steps`가 들어갔고 검사는 `godot/tests/test_event_performance.gd`입니다. 설계와 다른 점은 다섯입니다. ① `walk_to`는 경로 그래프 대신 목적지 한 점을 `assign_task("idle", [spot])`로 넘기고 내비 메시가 길을 찾습니다(옆 56px 이동이 그래프 노드를 돌아가지 않게). ② 걸음이 끝나면 대상 쪽을 자동으로 바라봅니다. ③ V18용으로 `fraction`(대상까지 비율) 필드를 추가했습니다. ④ V16은 꽃 앞 모브가 112px 안의 주민을 피해 비키므로(`ambient_villagers.gd`) 걷지 않고 바라보기·말풍선·콩 뛰기만 하며 4초를 유지합니다. ⑤ `require_stationary`는 데이터에서 지우지 않고, 사건 자신의 걸음일 때만 면제합니다. 걸음 시간 초과(`performance_walk_timeout`)는 중단으로 기록하지만 배회는 재개합니다. 내비 메시가 없는 세계(목 테스트)와 스키마가 틀린 사건은 기존 3단계로 동작합니다. 감정 클립 채점 대기분(codex_surprised·eating·hachiware_unique_02)은 쓰지 않았습니다.
 
+2차 승격(2026-11-02)으로 손님 방문으로 등장하는 보조 캐스트 사건 7건(E·V10·V25·H·A·V26·V07)에 스텝을 더해 모두 17건입니다. 엔진은 바꾸지 않았고, 각 사건에 이미 연결된 시트와 클립만 다시 썼습니다. 스텝 내용과 길이는 `godot/data/world_events.json`이 원본입니다. 바뀐 길이(`duration_seconds`)는 E 8→10, V10 7→10, V25 10→12, H 6→8, A 6→8, V26 7→9, V07 8→10초입니다. A의 걸음은 넣지 않았습니다. 목격자 없이 모브만 붙는 경우에는 걸어갈 대상이 없어 `prepare`가 시작을 거절하기 때문입니다. 테스트는 보조 캐스트를 손님 방문으로 불러 세운 뒤 돌리고, 끝나면 배회 대신 방문으로 돌아가는지 확인합니다. V06·V08·V09·V11~V14는 아직 기존 3단계입니다.
+
 ## 권장안
 
 **사건에 선택 필드 `performance.steps`(순서대로 실행하는 연출 스텝 목록)를 추가하고, 새 모듈 `scripts/event_performance.gd`가 이 스텝을 실행합니다. 이 필드가 없는 사건은 지금의 3단계(anticipation → action → response) 그대로 둡니다.** 1차로 10건을 승격합니다(아래 「승격 상위 10건」).
