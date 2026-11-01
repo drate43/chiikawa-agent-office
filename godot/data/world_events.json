@@ -88,22 +88,15 @@
             "seconds": 1.2
           },
           {
-            "who": "witness",
-            "do": "hop",
-            "count": 1
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.4
           },
           {
-            "who": "witness",
+            "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "♪",
-            "seconds": 1.2
-          },
-          {
-            "who": "mob",
-            "do": "say",
-            "with_previous": true,
-            "text": "♪",
+            "text": "흥!",
             "seconds": 1.2
           }
         ]
@@ -143,7 +136,7 @@
         "hamlet",
         "rest"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 11,
       "cooldown_seconds": 720,
       "max_distance": 160,
       "min_distance": 96,
@@ -162,7 +155,63 @@
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "",
-      "reaction_mark": "…"
+      "reaction_mark": "…",
+      "performance": {
+        "steps": [
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "speed_scale": 0.7,
+            "timeout": 3.5
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "both",
+            "do": "wait",
+            "with_previous": true,
+            "seconds": 1.2
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 2.0
+          }
+        ]
+      }
     },
     {
       "id": "D",
@@ -175,7 +224,7 @@
         "hamlet",
         "rest"
       ],
-      "duration_seconds": 7,
+      "duration_seconds": 10,
       "cooldown_seconds": 1080,
       "max_distance": 160,
       "min_distance": 96,
@@ -201,7 +250,78 @@
       "staging": "game_reconstruction",
       "note": "몸통이 기존 게임 체형보다 약간 깁니다.",
       "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "reaction_mark": "♪"
+      "reaction_mark": "♪",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_sing_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 3,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              64,
+              0
+            ],
+            "speed_scale": 0.8,
+            "timeout": 3.5
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "!!",
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "계속해.",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 100,
+            "speed_scale": 1.0,
+            "timeout": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 0.8
+          }
+        ]
+      }
     },
     {
       "id": "E",
@@ -292,20 +412,18 @@
             "do": "walk_to",
             "target": "away",
             "distance": 48,
-            "speed_scale": 1.6,
-            "timeout": 1.5
+            "speed_scale": 1.0,
+            "timeout": 2.0
           },
           {
-            "who": "witness",
-            "do": "hop",
+            "who": "lead",
+            "do": "clip",
             "with_previous": true,
-            "count": 1
-          },
-          {
-            "who": "witness",
-            "do": "say",
-            "text": "♪",
-            "seconds": 1.2
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 2.0
           }
         ]
       }
@@ -470,15 +588,8 @@
           },
           {
             "who": "lead",
-            "do": "hop",
-            "count": 1
-          },
-          {
-            "who": "lead",
-            "do": "say",
-            "with_previous": true,
-            "text": "♪",
-            "seconds": 1.2
+            "do": "wait",
+            "seconds": 1.0
           }
         ]
       }
@@ -715,10 +826,18 @@
             "seconds": 1.5
           },
           {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 120,
+            "speed_scale": 1.8,
+            "timeout": 2.0
+          },
+          {
             "who": "lead",
-            "do": "say",
-            "text": "♪",
-            "seconds": 1.2
+            "do": "face",
+            "with_previous": true,
+            "target": "witness"
           }
         ]
       }
@@ -866,19 +985,12 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "…",
+            "text": "예쁘다…",
             "seconds": 1.5
           },
           {
-            "who": "lead",
-            "do": "hop",
-            "count": 1
-          },
-          {
-            "who": "lead",
-            "do": "say",
-            "with_previous": true,
-            "text": "♪",
+            "who": "both",
+            "do": "wait",
             "seconds": 1.2
           }
         ]
@@ -1027,14 +1139,14 @@
           },
           {
             "who": "witness",
-            "do": "hop",
-            "count": 2
+            "do": "shake",
+            "seconds": 0.3
           },
           {
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "♪",
+            "text": "꿀꺽",
             "seconds": 1.2
           }
         ]
@@ -1208,16 +1320,22 @@
             "seconds": 1.0
           },
           {
-            "who": "witness",
-            "do": "hop",
-            "count": 2
-          },
-          {
-            "who": "witness",
-            "do": "say",
-            "with_previous": true,
-            "text": "♪",
-            "seconds": 1.2
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 1.5
           }
         ]
       }
@@ -1431,7 +1549,7 @@
             "who": "mob",
             "do": "say",
             "with_previous": true,
-            "text": "♪",
+            "text": "짝짝",
             "seconds": 1.5
           }
         ]
@@ -1482,14 +1600,8 @@
           },
           {
             "who": "lead",
-            "do": "hop",
-            "count": 1
-          },
-          {
-            "who": "lead",
             "do": "say",
-            "with_previous": true,
-            "text": "♪",
+            "text": "꽃이다…",
             "seconds": 1.2
           }
         ]
@@ -1644,15 +1756,16 @@
           },
           {
             "who": "lead",
-            "do": "hop",
-            "count": 1
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
           },
           {
             "who": "lead",
-            "do": "say",
-            "with_previous": true,
-            "text": "!",
-            "seconds": 1.2
+            "do": "walk_to",
+            "target": "away",
+            "distance": 50,
+            "timeout": 1.5
           }
         ]
       }
@@ -1668,7 +1781,7 @@
       "zones": [
         "east_trail"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 9,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -1688,7 +1801,58 @@
       "staging": "game_reconstruction",
       "note": "정지한 채 라멘 갑옷 직원 쪽을 바라봅니다. 직원 위치에서 96~240px 안에서만 시작합니다. 모브 구경꾼은 근처에 있으면 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "staff"
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "staff",
+            "fraction": 0.35,
+            "timeout": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 0.8
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 44,
+            "timeout": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "staff"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "?",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V21",
@@ -1700,7 +1864,7 @@
       "zones": [
         "riverside"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 11,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -1721,7 +1885,55 @@
       "note": "C 근거(156화)에서 장소만 바꾼 재구성입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
-      "reaction_mark": "…"
+      "reaction_mark": "…",
+      "performance": {
+        "steps": [
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "speed_scale": 0.7,
+            "timeout": 3.5
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "졸리다…",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 70,
+            "speed_scale": 0.8,
+            "timeout": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 2.5
+          }
+        ]
+      }
     },
     {
       "id": "V22",
@@ -1738,7 +1950,7 @@
         "outer_living",
         "riverside"
       ],
-      "duration_seconds": 4,
+      "duration_seconds": 5,
       "cooldown_seconds": 900,
       "max_distance": 300,
       "min_distance": 160,
@@ -1777,7 +1989,90 @@
       "staging": "game_reconstruction",
       "note": "서로 160~300px 떨어진 채 제자리에서 손을 흔들고 다가가지 않습니다(social_director 인사와 구분). Codex 미니펫 waving 4프레임을 처음 연결했고 배율은 기존 사건 시트의 머리 폭에 맞췄습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/codex_minipet_pack/chiikawa/waving.png",
+                "columns": 4,
+                "cell_size": 128,
+                "fps": 4,
+                "scale": 0.911392,
+                "foot_pivot": [
+                  64,
+                  114
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "witness",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/codex_minipet_pack/hachiware/waving.png",
+                "columns": 4,
+                "cell_size": 128,
+                "fps": 4,
+                "scale": 0.963855,
+                "foot_pivot": [
+                  64,
+                  114
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "어이—!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/codex_minipet_pack/hachiware/waving.png",
+                "columns": 4,
+                "cell_size": 128,
+                "fps": 4,
+                "scale": 0.963855,
+                "foot_pivot": [
+                  64,
+                  114
+                ]
+              }
+            },
+            "seconds": 0.9
+          }
+        ]
+      }
     },
     {
       "id": "V23",
@@ -2071,15 +2366,9 @@
           },
           {
             "who": "lead",
-            "do": "hop",
-            "with_previous": true,
-            "count": 1
-          },
-          {
-            "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "♪",
+            "text": "어때요?",
             "seconds": 1.2
           },
           {
@@ -2091,7 +2380,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "하아…",
+            "text": "크으…",
             "seconds": 1.5
           }
         ]
@@ -2180,7 +2469,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "힉!",
             "seconds": 1.2
           },
           {
@@ -2192,21 +2481,9 @@
             "timeout": 2.0
           },
           {
-            "who": "witness",
-            "do": "hop",
-            "with_previous": true,
-            "count": 1
-          },
-          {
-            "who": "lead",
-            "do": "hop",
-            "count": 1
-          },
-          {
             "who": "lead",
             "do": "say",
-            "with_previous": true,
-            "text": "♪",
+            "text": "빨리!",
             "seconds": 1.2
           }
         ]
@@ -2300,19 +2577,13 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "앗!",
             "seconds": 1.5
           },
           {
-            "who": "witness",
-            "do": "hop",
-            "count": 2
-          },
-          {
-            "who": "witness",
+            "who": "lead",
             "do": "say",
-            "with_previous": true,
-            "text": "♪",
+            "text": "헤헤…",
             "seconds": 1.5
           }
         ]

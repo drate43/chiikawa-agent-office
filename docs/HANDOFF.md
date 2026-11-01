@@ -1,6 +1,6 @@
 # 이어받기 안내
 
-다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-10-31.
+다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태는 여기 적지 않고 아래 원본 문서를 봅니다. 마지막 갱신 2026-11-02.
 
 ## 먼저 읽을 문서
 
@@ -42,6 +42,9 @@ headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live
 - 공식 참고 이미지를 생성 요청에 보내는 것은 사용자가 승인했습니다. 참고 원본은 `references/local/`(git 제외)에 있고 수정하지 않습니다.
 - 사용자에게 보여 줄 마을 화면은 작업 트리가 아니라 검증된 커밋을 워크트리로 꺼내 `tools/launch_local.command`로 실행합니다. 작업 중인 파일을 실행하면 깨질 수 있습니다.
 - 원 기획 대화는 ChatGPT 공유 대화이며, 결정 사항은 BRIEF_GAP_REVIEW.md 결정표에 메시지 순번과 함께 옮겨 두었습니다.
-- 2026-10-31 기준 headless 133개(위 기준 세트에서 `test_bridge_token_path`·`test_sprite_studio_export`를 뺀 것)가 전부 통과합니다. 이 둘은 인자·환경변수(`CHIIKAWA_BRIDGE_TOKEN_PATH`, `-- res://assets/candidates/sprite_studio_export_smoke/sprite_frames.tres`)가 있어야 하며 그 조건에서 통과를 확인했습니다. 병렬로 돌릴 때는 `test_momonga_encounter` 등이 부하로 간헐 실패하니 단독 재실행으로 가립니다.
+- 2026-11-02 기준 headless 144개(아래 133개 기준 세트 + 이번 세션 추가분)가 전부 통과합니다. 이전 기록: 2026-10-31 기준 headless 133개(위 기준 세트에서 `test_bridge_token_path`·`test_sprite_studio_export`를 뺀 것)가 전부 통과합니다. 이 둘은 인자·환경변수(`CHIIKAWA_BRIDGE_TOKEN_PATH`, `-- res://assets/candidates/sprite_studio_export_smoke/sprite_frames.tres`)가 있어야 하며 그 조건에서 통과를 확인했습니다. 병렬로 돌릴 때는 `test_momonga_encounter` 등이 부하로 간헐 실패하니 단독 재실행으로 가립니다.
 - 같은 날 `agy -p`가 간단한 프롬프트에도 응답하지 않았습니다. 이미지 생성은 ego-browser로 Gemini 웹(`3.1 Pro`, 모드가 Flash면 이미지가 안 나옵니다)을 쓰며 첫 시험은 [E 걷기 기록](../art/characters/chiikawa/side_e_gemini_20261031/REPORT.md)입니다.
 - 독립 앱(`tools/build_standalone_app.mjs --check`)은 후보 에셋 참조와 export template 부재로 막혀 있고, 실행용은 `node tools/build_local_app.mjs`가 만드는 개발 런처 앱입니다.
+- 2026-11-02 상태: 방치형 디렉터 점검과 후속 구현은 [ROADMAP G1](ROADMAP.md)과 [점검 문서](IDLE_GAME_DIRECTOR_REVIEW_2026-11-01.md)의 재채점 섹션이 원본입니다. 사건 연출은 `godot/scripts/event_performance.gd`와 `world_events.json`의 `performance.steps`(데이터만 늘려 확장), 일기는 `village_diary.gd`, 쉼터 복원은 `restoration_stages.json`입니다. 모두 헤드리스로만 검증했고 화면에서 본 사람은 없습니다.
+- 훅 없는 Claude 완료 추정(`bridge/claude_logs.ts`)과 Claude 턴 경계 `startedAt`은 커밋됐지만 실행 중인 Bridge(8765)는 옛 코드일 수 있습니다. 적용하려면 `lsof -t -iTCP:8765`로 PID를 찾아 재시작합니다(토큰은 유지됩니다). 전달 방식과 권리 문제(후보 에셋 manifest 273개가 `distribution_allowed: false`)는 [전달 계획](DELIVERY_PLAN_2026-11-01.md)을 봅니다.
+- 치이카와·하치와레의 `waking_up`만 정식 등록됐습니다(128px 파생). 나머지 6명은 그림이 없습니다. 치이카와 기상 그림이 평소보다 약 10% 크게 보이는 점은 화면 확인이 필요합니다. 사용자 결정 대기: 캐릭터 클릭 반응, 맞이 대사의 "(게임 연출)" 꼬리표, 턴마다 보수 수령 반복.

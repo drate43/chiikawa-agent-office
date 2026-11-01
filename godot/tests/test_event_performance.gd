@@ -4,7 +4,7 @@ extends SceneTree
 # event from start to finish on the production map (extra cast as session-free visitors), restore after completion, cancel and walk timeout, refusal
 # when a spot is off the mesh, and the legacy glance for invalid steps.
 const EventPerformance := preload("res://scripts/event_performance.gd")
-const PROMOTED := ["A", "E", "H", "V01", "V02", "V03", "V04", "V07", "V10", "V15", "V16", "V18", "V19", "V24", "V25", "V26", "V28"]
+const PROMOTED := ["A", "C", "D", "E", "H", "V01", "V02", "V03", "V04", "V07", "V10", "V15", "V16", "V18", "V19", "V20", "V21", "V22", "V24", "V25", "V26", "V28"]
 const UNSCORED := ["codex_surprised", "eating", "hachiware_unique_02"] # registered but never scored (plan, decision 1)
 const STATE_CALLS := ["show_reaction", "play_unique_action", "social_destination", "show_cheer"]
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
@@ -111,8 +111,14 @@ func _put(index: int, position: Vector2) -> void:
 func _arrange(event: Dictionary, lead_at: Vector2, side: Vector2) -> void:
 	var lead: int = events._index(String(event.actor[0] if event.actor is Array else event.actor))
 	_put(lead, lead_at)
+	# A protagonist that roamed in after an earlier scene can stand on a walker's spot (E after C); move it off stage.
+	for index in range(3):
+		if index != lead and world.agents[index].global_position.distance_to(lead_at) < 160.0:
+			_put(index, lead_at - side * (2.0 + index))
 	if not event.witnesses.is_empty():
-		_put(events._index(event.witnesses[0]), lead_at + side)
+		_put(events._index(event.witnesses[0]), lead_at + (side * 2.0 if float(event.min_distance) > side.length() else side)) # V22 waves from 160px+
+		if event.get("witness_passing", "") == "required": # D: the witness must be passing by when it starts
+			world.agents[events._index(event.witnesses[0])].route = PackedVector2Array([lead_at + side * 2.0])
 	elif event.get("witness_any", false):
 		_put(_witness_index(), lead_at + side)
 	var mob = world.ambient_villagers.actors[0]
