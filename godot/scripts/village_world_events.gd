@@ -1,5 +1,8 @@
 extends Node
 
+# Diary and other observers hear every staged start; participants are character ids.
+signal world_event_started(event_id: String, participants: Array, text: String)
+
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 var world
@@ -13,8 +16,7 @@ var recent: Array = [] # last five starts, oldest first: {"id", "lead"}
 var lead_started := {} # lead -> clock at its last start
 var clock := 0.0
 var game_day := 0
-# shortcut: one day marker shared by every once_per_day event (only G today); split per event when a second one ships.
-var morning_used_day := -1
+var daily_used := {} # once_per_day event id -> game_day of its last start
 var previous_day_phase := 0.0
 var random := RandomNumberGenerator.new()
 
@@ -261,7 +263,7 @@ func try_start(event_id: String) -> bool:
 			event = entry
 	if event.is_empty() or not event.get("enabled", true):
 		return false
-	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (event.get("once_per_day", false) and morning_used_day == game_day):
+	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (event.get("once_per_day", false) and daily_used.get(event_id, -1) == game_day):
 		return false
 	var sleep: bool = event.get("requires_sleep", false)
 	var octants: Array = event.get("actor_motion_octants", [])
@@ -351,7 +353,9 @@ func try_start(event_id: String) -> bool:
 		for participant in active.participants:
 			_show_visual(participant, event)
 	if event.get("once_per_day", false):
-		morning_used_day = game_day
+		daily_used[event_id] = game_day
+	if event.get("rare", false) and not indices.is_empty():
+		_mark(active.participants[0], String(catalog.rare_mark))
 	cooldowns[event_id] = float(event.cooldown_seconds)
 	var lead := Rules.lead(event)
 	recent.append({"id": event_id, "lead": lead})
@@ -362,7 +366,26 @@ func try_start(event_id: String) -> bool:
 		world.debug_overlay.log_village_event(event_id, event.title, active.characters, "시작")
 	else:
 		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)")
+	world_event_started.emit(event_id, characters, event.title)
 	return true
+
+
+# Reuses the per-actor social cue label (the "♪ 인사" bubble); cleared by time or at the end.
+func _mark(participant: Dictionary, text: String) -> void:
+	_clear_marks(active)
+	if text.is_empty():
+		return
+	world.social_effects[participant.index].text = text
+	participant.mark = text
+	active.mark_until = active.elapsed + float(catalog.reaction_mark_seconds)
+
+
+func _clear_marks(scene: Dictionary) -> void:
+	for participant in scene.get("participants", []):
+		var label: Label = world.social_effects[participant.index] if participant.index < world.social_effects.size() else null
+		if participant.has("mark") and label != null and label.text == participant.mark:
+			label.text = ""
+		participant.erase("mark")
 
 
 func _show_visual(participant: Dictionary, event: Dictionary) -> void:
@@ -470,6 +493,12 @@ func _process(delta: float) -> void:
 		# Front-only supplied art stays front-only; the witness uses its existing facing poses.
 		if active.participants.size() == 2:
 			active.participants[1].actor.face_toward(active.participants[0].actor.global_position)
+		# The responder (witness, else the lead) shows its mark only now, after the glance.
+		if not active.participants.is_empty():
+			_mark(active.participants[-1], String(event.get("reaction_mark", catalog.reaction_mark)))
+	if active.elapsed >= float(active.get("mark_until", INF)):
+		active.erase("mark_until")
+		_clear_marks(active)
 	if active.elapsed >= duration:
 		_finish(true, "completed")
 
@@ -479,6 +508,7 @@ func _finish(resume: bool, reason: String, changed_actor: Node2D = null) -> void
 		return
 	var previous := active
 	active = {}
+	_clear_marks(previous)
 	last_event = previous.id
 	global_cooldown = float(catalog.global_cooldown_seconds)
 	_release(previous.observers)

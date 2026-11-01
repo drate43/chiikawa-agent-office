@@ -317,7 +317,10 @@ func _draw() -> void:
 			if pantry_item:
 				draw_circle(basket + Vector2(0, -3), 7, Color("#fff4da"))
 			draw_string(ThemeDB.fallback_font, center + Vector2(-82, 56), "나눔 바구니 %d/1" % int(pantry_item), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#304e35"))
-		var title := "공동 쉼터 · 개방" if opened else "공동 쉼터 · 수리 중 %d/2" % count
+		var stage: int = world.restoration.stage_index()
+		var title := "공동 쉼터 · " + String(world.restoration.stages[stage].get("name", ""))
+		if stage + 1 < world.restoration.stages.size():
+			title += " %d/%d" % [count, int(world.restoration.stages[stage + 1].at)]
 		draw_string(ThemeDB.fallback_font, center + Vector2(-110, 80), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#304e35"))
 		draw_string(ThemeDB.fallback_font, center + Vector2(-170, 105), "가상 마을 복원 · 실제 업무 생산성 지표 아님", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#304e35"))
 		if visit.get("phase") == "resting":

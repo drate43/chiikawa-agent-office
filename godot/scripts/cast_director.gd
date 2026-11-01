@@ -8,6 +8,7 @@ const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
+const RewardGreetingRules := preload("res://scripts/rules/reward_greeting_rules.gd")
 const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
 const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
 const MOMONGA_GROUND_WALK_PACK := "res://assets/candidates/momonga_ground_walk_context_v1"
@@ -27,13 +28,19 @@ var waiting_roam := {}
 var home_spots := {}
 var roam_random := RandomNumberGenerator.new()
 var codex_pet_manifest := {}
+# One companion welcoming a reward at a time: {index, recipient, kind, phase, meet_at, remaining, timeout}.
+var reward_greeting := {}
+var reward_greeting_last_s := -INF
+var reward_greeting_random := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	roam_random.randomize()
+	reward_greeting_random.randomize()
 
 
 func _process(delta: float) -> void:
+	_tick_reward_greeting(delta)
 	for index_value in waiting_roam.keys():
 		var index: int = index_value
 		if index < 0 or index >= world.agents.size() or (not _is_fixed_protagonist(index) and not world.live_sessions.values().has(index) and not world.orca_slots.values().has(index)):
@@ -59,6 +66,8 @@ func _process(delta: float) -> void:
 
 
 func start_waiting_roam(index: int) -> void:
+	if reward_greeting.get("index", -1) == index:
+		return
 	if world.world_events != null and index >= 0 and index < world.agents.size() and world.world_events.has_actor(world.agents[index]):
 		return
 	if index < 0 or index >= world.agents.size() or (not _is_fixed_protagonist(index) and not world.live_sessions.values().has(index) and not world.orca_slots.values().has(index)):
@@ -527,6 +536,8 @@ func assign_agent_state(agent_index: int, new_state: String, visit_manager: bool
 		return
 	if world.world_events != null:
 		world.world_events.cancel_actor(world.agents[agent_index], "activity_changed")
+	if reward_greeting.get("index", -1) == agent_index:
+		end_reward_greeting(false)
 	stop_waiting_roam(agent_index)
 	if visit_manager and new_state in MANAGER_VISIT_ACTIVITIES and (world.controllers[agent_index].agent_activity != new_state or world.agents[agent_index].task_state == "idle"):
 		requested_manager_visits[agent_index] = new_state
@@ -622,6 +633,142 @@ func start_reward_return(agent_index: int) -> Vector2:
 	var destination := walk_home(agent_index)
 	actor.set_carry_kind("reward")
 	return destination
+
+
+# Proposal 4 (docs/IDLE_GAME_DIRECTOR_REVIEW_2026-11-01.md): a strolling or napping companion welcomes the
+# reward carrier. The carrier leaves the counter at once, so they meet at its home spot (meet_at). The
+# greeter waves with the social greet marker and goes back to roaming or its nap. Game-only staging.
+func try_reward_greeting(recipient: int, meet_at: Vector2) -> bool:
+	if not reward_greeting.is_empty() or meet_at == Vector2.INF:
+		return false
+	var now_s := Time.get_ticks_msec() / 1000.0
+	var record: Dictionary = world.registry.records.get(world.actor_keys[recipient], {})
+	var duration := RewardGreetingRules.task_ms(record, Time.get_unix_time_from_system() * 1000.0)
+	if not RewardGreetingRules.should_greet(duration, now_s - reward_greeting_last_s, reward_greeting_random.randf()):
+		return false
+	var candidates := []
+	for index in range(world.agents.size()):
+		var actor: CharacterBody2D = world.agents[index]
+		if index == recipient or not actor.visible or not _greeter_free(index):
+			continue
+		if waiting_roam.has(index) and actor.reaction_kind.is_empty() and not actor.sleeping:
+			candidates.append({"index": index, "position": actor.global_position, "kind": "roam"})
+		elif world.controllers[index].long_rest and actor.sleeping and actor.route.is_empty():
+			var clip: String = actor.clips.animation_for("waking_up", actor.facing) if actor.clips != null else ""
+			candidates.append({"index": index, "position": actor.global_position, "kind": "nap", "can_wake": not clip.is_empty() and actor.sprite.sprite_frames.has_animation(clip)})
+	var greeter := RewardGreetingRules.pick_greeter(candidates, meet_at)
+	if greeter < 0:
+		return false
+	var kind: String = candidates.filter(func(candidate): return candidate.index == greeter)[0].kind
+	reward_greeting_last_s = now_s
+	reward_greeting = {"index": greeter, "recipient": recipient, "kind": kind, "phase": "", "meet_at": meet_at, "remaining": 0.0, "timeout": 60.0}
+	var greeter_actor: CharacterBody2D = world.agents[greeter]
+	if kind == "nap":
+		greeter_actor.clear_reaction()
+		greeter_actor.set_sleeping(false)
+		greeter_actor.play_unique_action("waking_up")
+		reward_greeting.phase = "wake"
+		reward_greeting.remaining = minf(greeter_actor.unique_action_duration, 3.0)
+	else:
+		stop_waiting_roam(greeter)
+		_reward_greeting_approach()
+	world.debug_overlay.log_staged(world.actor_keys[greeter], "보수 받은 동료를 맞이하러 감 (게임 연출)")
+	return true
+
+
+func _greeter_free(index: int) -> bool:
+	var key: String = world.actor_keys[index]
+	if world.world_events != null and world.world_events.has_actor(world.agents[index]):
+		return false
+	if world.guest_visitors.momonga_encounter.get("index", -1) == index or world.social_director.social_scene.get("indices", []).has(index) or world.resident_manager.resident_greeting.get("index", -1) == index:
+		return false
+	return not world.riverside.owns(key) and not world.district_rest.owns(key) and world.controllers[index].agent_activity in ["idle", "unknown"]
+
+
+func _reward_greeting_approach() -> void:
+	var index: int = reward_greeting.index
+	var actor: CharacterBody2D = world.agents[index]
+	# HOME_OVERFLOW[0] beside a door is a spot the home tests already check as reachable.
+	var stand: Vector2 = reward_greeting.meet_at + HOME_OVERFLOW[0]
+	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.global_position), world.path_graph.get_closest_point(stand))
+	route.append(stand)
+	world.controllers[index].clear_assignment()
+	actor.assign_task("idle", route)
+	reward_greeting.phase = "approach"
+
+
+func _tick_reward_greeting(delta: float) -> void:
+	if reward_greeting.is_empty():
+		return
+	var index: int = reward_greeting.index
+	var actor: CharacterBody2D = world.agents[index]
+	if not actor.visible or not _greeter_free(index) or (reward_greeting.kind == "nap" and not world.controllers[index].long_rest):
+		end_reward_greeting(false)
+		return
+	reward_greeting.timeout -= delta
+	if reward_greeting.timeout <= 0.0:
+		end_reward_greeting(true)
+		return
+	reward_greeting.remaining -= delta
+	match reward_greeting.phase:
+		"wake":
+			if reward_greeting.remaining <= 0.0:
+				_reward_greeting_approach()
+		"approach":
+			if actor.route.is_empty():
+				reward_greeting.phase = "wait"
+				reward_greeting.remaining = 20.0
+		"wait":
+			var recipient: CharacterBody2D = world.agents[reward_greeting.recipient]
+			if reward_greeting.remaining <= 0.0 or (recipient.visible and recipient.global_position.distance_to(actor.global_position) < 110.0):
+				_reward_greeting_wave()
+		"greet":
+			if reward_greeting.remaining <= 0.0:
+				end_reward_greeting(true)
+
+
+func _reward_greeting_wave() -> void:
+	var index: int = reward_greeting.index
+	var actor: CharacterBody2D = world.agents[index]
+	var recipient: CharacterBody2D = world.agents[reward_greeting.recipient]
+	actor.face_toward(recipient.global_position if recipient.visible else reward_greeting.meet_at)
+	actor.show_reaction("social_greet")
+	world.social_effects[index].text = "반가워! (게임 연출)"
+	# Same lift hop as the social greet phase (social_director.gd), and Hachiware's cheer clip as in show_cheer.
+	var style: String = world.controllers[index].style
+	var tween: Tween = world.create_tween()
+	tween.tween_property(actor, "social_lift", float(BehaviorStyles.value(style, "social_lift")), float(BehaviorStyles.value(style, "social_lift_seconds")))
+	tween.tween_property(actor, "social_lift", 0.0, 0.25)
+	reward_greeting.tween = tween
+	if actor.behavior_profile != null and String(actor.behavior_profile.character_id) == "hachiware":
+		actor.play_unique_action("hachiware_unique_02")
+	reward_greeting.phase = "greet"
+	reward_greeting.remaining = 1.8
+	world.debug_overlay.log_staged(world.actor_keys[index], "보수 받은 동료를 반김 (게임 연출)")
+
+
+# return_back: resume the stroll or walk home to the nap (tick_long_rest re-sleeps on arrival).
+# false when a real state change, event or scene took the greeter over.
+func end_reward_greeting(return_back: bool) -> void:
+	if reward_greeting.is_empty():
+		return
+	var index: int = reward_greeting.index
+	var kind: String = reward_greeting.kind
+	if reward_greeting.has("tween"):
+		reward_greeting.tween.kill()
+	reward_greeting.clear()
+	var actor: CharacterBody2D = world.agents[index]
+	actor.social_lift = 0.0
+	if actor.reaction_kind == "social_greet":
+		actor.clear_reaction()
+	if world.social_effects[index].text == "반가워! (게임 연출)":
+		world.social_effects[index].text = ""
+	if not return_back:
+		return
+	if kind == "nap":
+		walk_home(index)
+	else:
+		start_waiting_roam(index)
 
 
 # The character's own hamlet home (also the reward return target); clears the assignment and walks there.

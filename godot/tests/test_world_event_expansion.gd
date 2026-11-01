@@ -40,6 +40,7 @@ class World extends Node:
 	var ZONE_INFO := {}
 	var LAYOUT := {"staff": [{"id": "pochette_armor", "position": Vector2(200, 340)}, {"id": "ramen_armor", "position": Vector2(200, 340)}]}
 	var paths: Array = []
+	var social_effects: Array[Label] = []
 	func _confirmed_live_npc_idle(_index: int) -> bool:
 		return false
 
@@ -73,7 +74,7 @@ func _reset() -> void:
 	events.last_event = ""
 	events.recent.clear()
 	events.lead_started.clear()
-	events.morning_used_day = -1
+	events.daily_used.clear()
 	events.attempt_remaining = 99999.0
 	world.pending_existing_map = false
 	world.expanded_map = false
@@ -170,6 +171,8 @@ func _run() -> void:
 		world.agents.append(actor)
 		world.controllers.append(controller)
 		world.actor_keys.append("")
+		world.social_effects.append(Label.new())
+		actor.add_child(world.social_effects[-1])
 	world.ambient_villagers = Ambient.new()
 	for index in range(2):
 		var mob := MobActor.new()
@@ -194,6 +197,7 @@ func _run() -> void:
 			_yield_to_real_state(event)
 	_specific_conditions()
 	_selection_policy()
+	_marks_and_rare()
 	events.cancel_all("test_end")
 	world.queue_free()
 	await process_frame
@@ -307,6 +311,9 @@ func _lifecycle(event: Dictionary) -> void:
 	_check(not events.try_start(id), id + " still cooling one second before its cooldown")
 	events._process(2.0)
 	events.global_cooldown = 0.0
+	if event.get("once_per_day", false):
+		_check(not events.try_start(id), id + " once per game day even after its cooldown")
+		events.game_day += 1
 	_check(events.try_start(id), id + " repeats only after %d seconds" % event.cooldown_seconds)
 	events.cancel_all("fixture")
 	# Work slots stay free: the same spot next to an interaction point refuses the event.
@@ -524,3 +531,66 @@ func _selection_policy() -> void:
 	_check(rested == ["b", "a"], "the lead that rested longest goes first")
 	_check(Rules.in_phase("day", 0.18) and not Rules.in_phase("day", 0.55) and Rules.in_phase("evening", 0.55) and Rules.in_phase("night", 0.99) and not Rules.in_phase("night", 0.0), "phase windows")
 	_check(Rules.working("coding") and not Rules.working("waiting_approval") and not Rules.working("idle"), "work activities exclude waits")
+
+
+func _labels() -> Array:
+	return world.social_effects.map(func(label): return label.text)
+
+
+# Reaction marks appear only in the response phase and leave the shared cue label clean; rare events are capped per event.
+func _marks_and_rare() -> void:
+	var catalog: Dictionary = events.catalog
+	_check(String(catalog.reaction_mark) == "!" and float(catalog.reaction_mark_seconds) >= 1.0 and float(catalog.reaction_mark_seconds) <= 2.0, "default reaction mark and 1-2 s duration")
+	var rare: Array = catalog.events.filter(func(item): return item.get("rare", false))
+	_check(rare.size() >= 2 and rare.size() <= 3, "two or three rare scenes: " + str(rare.map(func(item): return item.id)))
+	for event in rare:
+		_check(event.get("once_per_day", false) and float(event.weight) < 1.0, event.id + " rare is once per day with a low weight")
+	var started: Array = []
+	var listener := func(id, participants, text): started.append([id, participants, text])
+	events.world_event_started.connect(listener)
+	var event := _event("V01")
+	_setup(event)
+	var witness := events._index("hachiware")
+	_check(events.try_start("V01"), "V01 mark setup")
+	_check(started == [["V01", ["chiikawa", "hachiware"], event.title]], "world_event_started carries id, characters and title: " + str(started))
+	events._process(0.8)
+	_check(_labels().all(func(text): return text.is_empty()), "no mark before the response phase")
+	events._process(float(event.duration_seconds) * 0.65 - 0.7)
+	_check(events.active.phase == "response" and world.social_effects[witness].text == "♪", "witness shows the event's own mark at the response: " + world.social_effects[witness].text)
+	events._process(float(catalog.reaction_mark_seconds) + 0.05)
+	_check(not events.active.is_empty() and world.social_effects[witness].text.is_empty(), "mark clears after its seconds while the event goes on")
+	events.cancel_all("fixture")
+	# Default mark on a lone lead, and a cancel mid-mark leaves no label behind.
+	event = _event("V03")
+	_setup(event)
+	_check(events.try_start("V03"), "V03 mark setup")
+	events._process(0.8)
+	events._process(float(event.duration_seconds) * 0.65 - 0.7)
+	_check(world.social_effects[events._index("usagi")].text == "!", "lone lead shows the default mark")
+	events.cancel_all("fixture")
+	_check(_labels().all(func(text): return text.is_empty()), "cancel clears the mark")
+	# Another module's text on the label is never wiped by the event.
+	_setup(event)
+	_check(events.try_start("V03"), "V03 foreign-label setup")
+	events._process(0.8)
+	events._process(float(event.duration_seconds) * 0.65 - 0.7)
+	world.social_effects[events._index("usagi")].text = "인사 (게임 연출)"
+	events.cancel_all("fixture")
+	_check(world.social_effects[events._index("usagi")].text == "인사 (게임 연출)", "foreign label text survives")
+	world.social_effects[events._index("usagi")].text = ""
+	# Rare start shows the rare cue on the lead.
+	event = _event("V04")
+	_setup(event)
+	_check(events.try_start("V04"), "V04 rare setup")
+	_check(world.social_effects[_primary_index(event)].text == String(catalog.rare_mark), "rare start shows the rare cue")
+	events._process(float(event.duration_seconds) + 0.1)
+	_check(_labels().all(func(text): return text.is_empty()), "rare event completes without leftover labels")
+	# The daily cap is per event: another rare scene used today does not block this one.
+	_setup(_event("V05"))
+	events.daily_used = {"V04": events.game_day}
+	_check(events.try_start("V05"), "V04 used today leaves V05 free")
+	events.cancel_all("fixture")
+	_setup(_event("V05"))
+	events.daily_used = {"V05": events.game_day}
+	_check(not events.try_start("V05"), "V05 used today blocks only itself")
+	events.world_event_started.disconnect(listener)

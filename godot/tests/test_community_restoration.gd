@@ -54,6 +54,7 @@ func _run() -> void:
 		quit(0)
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ledger + ".fixture.cfg"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ledger + ".fixture.json"))
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	world = main.get_node("World")
 	world.restoration_fixture_mode = true
@@ -151,7 +152,7 @@ func _run() -> void:
 	b.outcome = "succeeded"
 	_snapshot(b)
 	_check(world.restoration.is_open() and world.restoration.credited == ["success-a", "success-b"] and world.district_rest.rest_point.visible, "second distinct success opens existing RestSpot")
-	_check(not FileAccess.file_exists(ledger + ".live.cfg"), "fixture never saves Live progress")
+	_check(not FileAccess.file_exists(ledger + ".live.cfg") and not FileAccess.file_exists(ledger + ".live.json"), "fixture never saves Live progress")
 	await _capture("open", world.district_rest.rest_point)
 	world.agent_slots.on_live_session(_session(2))
 	world.controllers[0].clear_assignment()

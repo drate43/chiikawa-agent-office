@@ -4,6 +4,7 @@ extends Node
 # Modules report their own performances through log_staged(); real events are the registry records.
 # Shows no prompts, commands or paths: only enums, ids and event names the registry already holds.
 const ActionClips := preload("res://scripts/action_clips.gd")
+const VILLAGE_DIARY := preload("res://scripts/village_diary.gd")
 const MAX_ENTRIES := 20
 const REAL_COLOR := Color("#7fd18b")
 const STAGED_COLOR := Color("#e8b66a")
@@ -14,6 +15,7 @@ var body: RichTextLabel
 var staged := {} # key -> [{at, text}]
 var village_events: Array = []
 var refresh_remaining := 0.0
+var diary: Node
 
 
 func _ready() -> void:
@@ -42,6 +44,8 @@ func _ready() -> void:
 	world.get_node("../CanvasLayer").add_child(panel)
 	panel.hide()
 	get_viewport().size_changed.connect(_place)
+	diary = VILLAGE_DIARY.new(world)
+	add_child(diary)
 
 
 # The one shared entry for game-made performances (social, guests, riverside, staff gestures, reactions).
@@ -133,6 +137,9 @@ func refresh() -> void:
 		var reason := " · " + _safe(entry.reason) if not String(entry.reason).is_empty() else ""
 		lines.append("[color=#%s]%02d:%02d:%02d %s · %s · %s · %s%s[/color]" % [STAGED_COLOR.to_html(false),
 			parts.hour, parts.minute, parts.second, _safe(entry.event_id), _safe(entry.title), ", ".join(characters), _safe(entry.status), reason])
+	lines.append("[b]마을 그림일기 (저장된 기록)[/b]")
+	var diary_lines: PackedStringArray = diary.recent_lines(MAX_ENTRIES)
+	lines.append("기록 없음" if diary_lines.is_empty() else _safe("\n".join(diary_lines)))
 	body.text = "\n".join(lines)
 
 

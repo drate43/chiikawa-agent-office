@@ -54,6 +54,7 @@ var _user_scope := ProjectSettings.globalize_path("res://").sha256_text() + ("_h
 var map_settings_path := "user://dev_map_%s.cfg" % _user_scope
 var house_interior: Node2D
 var district_rest: Node2D
+var restoration_site: Node2D
 var restoration = preload("res://scripts/community_restoration.gd").new()
 var restoration_fixture_mode := false
 var restoration_save_path := "user://community_restoration_%s" % _user_scope
@@ -215,6 +216,10 @@ func _ready() -> void:
 	add_child(district_rest)
 	district_rest.set_process(false)
 	district_rest.visible = false
+	restoration_site = preload("res://scripts/restoration_site.gd").new()
+	restoration_site.world = self
+	restoration_site.name = "RestorationSite"
+	add_child(restoration_site)
 	house_interior = preload("res://scripts/village_house_interior.gd").new()
 	house_interior.world = self
 	house_interior.name = "HouseInterior"
@@ -305,6 +310,13 @@ func _ready() -> void:
 	live_bridge.orca_snapshot_received.connect(agent_slots.on_orca_snapshot.bind(true))
 	live_bridge.orca_history_received.connect(agent_slots.on_orca_history)
 	live_bridge.connection_changed.connect(agent_slots.on_bridge_connection)
+	# After agent_slots so the registry already holds the update. Fixture runs feed restoration directly.
+	live_bridge.session_update.connect(func(session: Dictionary) -> void:
+		if live_mode == 0 and not restoration_fixture_mode:
+			restoration.observe_session(registry.records.get(String(session.get("key", "")), {})))
+	live_bridge.connection_changed.connect(func(connected: bool) -> void:
+		if not connected:
+			restoration.observed.clear())
 	add_child(live_bridge)
 	status_label.add_theme_color_override("font_color", Color("#304e35"))
 	status_label.add_theme_color_override("font_shadow_color", Color("#f8f4dd"))

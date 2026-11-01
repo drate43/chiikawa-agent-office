@@ -94,6 +94,7 @@ class World extends Node:
 	var world_size := Vector2i(2048, 1152)
 	var ZONE_INFO := {}
 	var paths: Array = []
+	var social_effects: Array[Label] = []
 	func _confirmed_live_npc_idle(index: int) -> bool:
 		var key: String = actor_keys[index]
 		var record: Dictionary = registry.records.get(key, {})
@@ -118,7 +119,7 @@ func _reset() -> void:
 	events.last_event = ""
 	events.recent.clear()
 	events.lead_started.clear()
-	events.morning_used_day = -1
+	events.daily_used.clear()
 	events.attempt_remaining = 9999.0
 	world.pending_existing_map = false
 	world.expanded_map = false
@@ -180,6 +181,8 @@ func _run() -> void:
 		world.agents.append(actor)
 		world.controllers.append(controller)
 		world.actor_keys.append("")
+		world.social_effects.append(Label.new())
+		actor.add_child(world.social_effects[-1])
 	events.configure(world)
 	world.add_child(events)
 	_check(not events.is_processing(), "manual process contract")

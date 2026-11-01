@@ -9,6 +9,9 @@
   "global_cooldown_seconds": 45,
   "max_participants": 2,
   "max_active": 1,
+  "reaction_mark": "!",
+  "reaction_mark_seconds": 1.5,
+  "rare_mark": "★ 희귀!",
   "events": [
     {
       "id": "A",
@@ -57,7 +60,8 @@
       "source": "https://mezamashi.media/articles/-/237895",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": ""
+      "note": "",
+      "reaction_mark": "z"
     },
     {
       "id": "C",
@@ -88,7 +92,8 @@
       "source": "https://mezamashi.media/articles/-/7040",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": ""
+      "note": "",
+      "reaction_mark": "…"
     },
     {
       "id": "D",
@@ -126,7 +131,8 @@
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "몸통이 기존 게임 체형보다 약간 깁니다.",
-      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다."
+      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "reaction_mark": "♪"
     },
     {
       "id": "E",
@@ -153,7 +159,8 @@
       "source": "https://mezamashi.media/articles/-/125505",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": ""
+      "note": "",
+      "reaction_mark": "?"
     },
     {
       "id": "F",
@@ -320,7 +327,8 @@
       "staging": "game_reconstruction",
       "note": "D(179화)와 G(313화)를 섞은 재구성입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "♪"
     },
     {
       "id": "V02",
@@ -419,7 +427,10 @@
       "staging": "game_reconstruction",
       "note": "정지 포즈뿐이라 화면에서 읽기 어려울 수 있습니다(C 선례의 waiting).",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 0.3,
+      "reaction_mark": "…",
+      "rare": true,
+      "once_per_day": true
     },
     {
       "id": "V05",
@@ -446,7 +457,10 @@
       "staging": "game_reconstruction",
       "note": "B와 같은 관람 방식입니다. 한 명이라도 깨면 중단합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 0.3,
+      "reaction_mark": "z",
+      "rare": true,
+      "once_per_day": true
     },
     {
       "id": "V06",
@@ -658,7 +672,8 @@
       "staging": "game_reconstruction",
       "note": "304화. 공부 구역 밖에서만 쓰며 책 모양은 확인하지 못했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "?"
     },
     {
       "id": "V13",
@@ -748,7 +763,8 @@
       "staging": "game_reconstruction",
       "note": "D의 변형이며 모브는 재구성입니다. 모브가 사라지면 중단합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "♪"
     },
     {
       "id": "V16",
@@ -861,7 +877,8 @@
       "staging": "game_reconstruction",
       "note": "치이카와 혼자 포셰트 가게 앞을 구경합니다. 하치와레 목격자를 두면 두 사람이 hamlet의 두 생활 공터에 동시에 서야 해서 1800초 관찰 7회 모두 0회였기 때문에 혼자로 바꿨습니다. 포셰트 갑옷 직원 위치에서 96~280px 안에서만 시작합니다(96px은 생활 공터의 직원 회피 거리, 280px은 가장 가까운 hamlet 생활 공터 267px을 포함하는 값). 가게 진열은 재게시 자료 대조입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "?"
     },
     {
       "id": "V20",
@@ -926,7 +943,8 @@
       "staging": "game_reconstruction",
       "note": "C 근거(156화)에서 장소만 바꾼 재구성입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "…"
     },
     {
       "id": "V22",
@@ -1115,7 +1133,9 @@
       "staging": "game_reconstruction",
       "note": "264화 시사가 쿠리만쥬에게 커피를 가져다줌. 숙취 장면은 뺐고, shisa_v1_serve(보수 그림)는 쓰지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 0.3,
+      "rare": true,
+      "once_per_day": true
     },
     {
       "id": "V26",
@@ -1192,7 +1212,8 @@
       "staging": "game_reconstruction",
       "note": "169화 「ひとりごつ」. 노래 내용은 확인하지 못했고 입 모양·몸짓은 재구성입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "♪"
     },
     {
       "id": "V29",
@@ -1230,7 +1251,8 @@
       "staging": "game_reconstruction",
       "note": "349화 밤늦게 공부하다 노래를 들음(소개문 기준). 공부 구역 밖 hamlet에서만, 무세션일 때만 시작합니다. 악몽 줄거리는 뺐습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "reaction_mark": "?"
     }
   ],
   "retry_seconds": 1

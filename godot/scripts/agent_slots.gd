@@ -131,6 +131,9 @@ func tick_long_rest() -> void:
 	for key in world.live_sessions:
 		var index: int = world.live_sessions[key]
 		var actor = world.agents[index]
+		# A napper woken to welcome a reward stays awake until cast_director ends the greeting.
+		if world.cast.reward_greeting.get("index", -1) == index:
+			continue
 		if long_resting.has(key):
 			if actor.route.is_empty():
 				if not actor.sleeping:
@@ -175,6 +178,7 @@ func _reward_return_finished(key: String, index: int) -> bool:
 		var point = world.controllers[index].action_point
 		if point != null and point.animation_state == "reward_picked":
 			reward_return_targets[key] = world.cast.start_reward_return(index)
+			world.cast.try_reward_greeting(index, reward_return_targets[key])
 		return false
 	var destination: Vector2 = reward_return_targets[key]
 	return destination != Vector2.INF and world.agents[index].route.is_empty() and world.agents[index].global_position.distance_to(destination) < 20.0

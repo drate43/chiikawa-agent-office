@@ -214,6 +214,7 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 ### 바뀐 구조
 
 - **조건 필드:** ③의 표대로 ID 분기를 `world_events.json` 필드로 옮겼습니다. A `witness_any`·`mob_observer: "fallback"`, B `requires_sleep`·`visual_optional`, D `witness_passing: "required"`, E `"allowed"`, F `actor_motion_octants: [1,2,3]`, G `phase: "morning"`·`once_per_day`, H `forbid_food_visible`입니다. 새 사건용으로 `require_stationary`·`require_unassigned`·`staff_anchor`·`staff_distance`·`look_at`(`mob_interacting`·`worker`·`staff`)·`mob_observer: "required"|"optional"`·`lead`·`weight`·`enabled`를 더했고, `actor`는 후보 목록(V18·V20)이나 `"mob"`(V17)도 받습니다. `follow_up`은 2단계 선택 사항이라 넣지 않았습니다.
+- **반응 표식·희귀 장면 (2026-11-01):** 반응 단계에 응답자(목격자, 없으면 주인공)의 소셜 말풍선 라벨에 `reaction_mark`(사건별, 기본은 카탈로그 `reaction_mark` "!", 빈 문자열이면 끔)를 `reaction_mark_seconds`(1.5초) 동안 띄웁니다. `rare: true` 사건(V04·V05·V25, `weight` 0.3 + `once_per_day`)은 시작할 때 주인공 라벨에 `rare_mark`("★ 희귀!")를 띄웁니다. `once_per_day`는 사건별로 하루 1회입니다(`village_world_events.gd`의 `daily_used`). 시작 시 `world_event_started(event_id, participants, text)` 시그널을 보냅니다.
 - **선택 방식:** `rules/world_event_rules.gd`의 `attempt_order`입니다. 가장 오래 쉰 주인공 묶음부터, 묶음 안에서는 가중치 무작위 순서로 시도합니다.
 - **3인 상한:** 주인공 2명 + 모브 1명입니다. 모브 2명이 주인공인 V17만 `ambient_villagers.claim_observer`의 `limit`을 2로 씁니다.
 - **기존 8종:** 정리 전에 D·E 통과 경로, H 음식, A 구경꾼 우선순위를 고정하는 검사 15개를 추가하고 정리 전후 모두 통과시켰습니다(`test_world_events.gd` 357개).
