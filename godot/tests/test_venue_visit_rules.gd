@@ -14,7 +14,7 @@ func _eq(label: String, got: Variant, want: Variant) -> void:
 
 func _initialize() -> void:
 	var venues: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues.json")).venues
-	_eq("game data venues", venues.map(func(venue): return venue.id), ["ramen", "pochette"])
+	_eq("game data venues", venues.map(func(venue): return venue.id), ["ramen", "pochette", "home_sleep"])
 	var ramen: Dictionary = venues[0]
 	# Ramen numbers (were constants of ramen_visit_rules.gd).
 	_eq("ramen cap", ramen.max_guests, 3.0)
@@ -59,7 +59,21 @@ func _initialize() -> void:
 	_eq("enter needs interior", Rules.validate(no_room), "missing field interior")
 	var nap := ramen.duplicate(true)
 	nap.trigger = "long_rest"
-	_eq("long_rest not implemented", Rules.validate(nap), "trigger long_rest is not implemented yet")
+	# long_rest (home_sleep): a fixed door, an interior or a mode other than enter is refused; the game entry runs.
+	_eq("long_rest needs character_home", Rules.validate(nap), "trigger long_rest needs entrance character_home")
+	nap.entrance = "character_home"
+	_eq("long_rest has no interior yet", Rules.validate(nap), "trigger long_rest has no interior yet")
+	var home: Dictionary = venues[2]
+	_eq("home_sleep game entry runs", Rules.validate(home), "")
+	var browse_home := home.duplicate(true)
+	browse_home.mode = "browse"
+	_eq("long_rest needs enter", Rules.validate(browse_home), "trigger long_rest needs mode enter")
+	var no_entrance := home.duplicate(true)
+	no_entrance.erase("entrance")
+	_eq("long_rest needs entrance", Rules.validate(no_entrance), "missing field entrance")
+	var named_roam := ramen.duplicate(true)
+	named_roam.entrance = "character_home"
+	_eq("roam needs a fixed door", Rules.validate(named_roam), "entrance and stay_seconds need two numbers")
 	var odd := ramen.duplicate(true)
 	odd.mode = "teleport"
 	_eq("unknown mode", Rules.validate(odd), "unknown mode teleport")

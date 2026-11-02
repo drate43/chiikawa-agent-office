@@ -660,7 +660,10 @@ func try_reward_greeting(recipient: int, meet_at: Vector2) -> bool:
 	var candidates := []
 	for index in range(world.agents.size()):
 		var actor: CharacterBody2D = world.agents[index]
-		if index == recipient or not actor.visible or not _greeter_free(index):
+		# A napper inside its home (venue home_sleep, seated) is hidden but still a nap candidate at its door,
+		# unless the viewer hid it with V.
+		var inside_home: bool = world.venue_visits.seated(index) and not world.actor_visibility.is_hidden(world.actor_keys[index])
+		if index == recipient or (not actor.visible and not inside_home) or not _greeter_free(index):
 			continue
 		if waiting_roam.has(index) and actor.reaction_kind.is_empty() and not actor.sleeping:
 			candidates.append({"index": index, "position": actor.global_position, "kind": "roam"})
@@ -675,6 +678,7 @@ func try_reward_greeting(recipient: int, meet_at: Vector2) -> bool:
 	reward_greeting = {"index": greeter, "recipient": recipient, "kind": kind, "phase": "", "meet_at": meet_at, "remaining": 0.0, "timeout": 60.0}
 	var greeter_actor: CharacterBody2D = world.agents[greeter]
 	if kind == "nap":
+		world.venue_visits.release(greeter) # out at the door first, then the waking_up clip
 		greeter_actor.clear_reaction()
 		greeter_actor.set_sleeping(false)
 		greeter_actor.play_unique_action("waking_up")

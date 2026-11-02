@@ -6,7 +6,10 @@ extends Node
 # room (village_house_interior.gd, room_kind from the venue). mode browse: stays visible at the shop front,
 # facing the stall with a small hop while the staff waves, then strolls on. Any real state change, event,
 # scene, greeting or nap takes the guest back at once (release); a browsing guest stays visible, so an event
-# may pick it and wins. Places: data/venues.json, one entry per venue; decisions and
+# may pick it and wins. trigger long_rest (home_sleep): a 15+ min idle session that falls asleep at the home spot
+# walk_home gave it (agent_slots.tick_long_rest -> sleep_at_home) hides inside, with the nap bubble and a small name
+# at the door; exit_long_rest, a greeting wake-up, an event or scene shows it at the door again (release).
+# Places: data/venues.json, one entry per venue; decisions and
 # validation: rules/venue_visit_rules.gd. Mobs are out of scope (their booth avoidance stays as it is).
 # set_process(false) stops every venue (one _process drives them all).
 const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
@@ -69,6 +72,15 @@ func release(index: int) -> void:
 		candidate.release(index)
 
 
+# Called once when a long-resting session falls asleep; false keeps the old nap at the door (no home venue,
+# not at its home spot, or a home spot judged inside a booth or off the mesh).
+func sleep_at_home(index: int) -> bool:
+	for candidate in venues:
+		if candidate.data.trigger == "long_rest":
+			return candidate.sleep_at_home(index)
+	return false
+
+
 func _process(delta: float) -> void:
 	clock += delta
 	for candidate in venues:
@@ -87,6 +99,7 @@ class Venue extends RefCounted:
 	var last_visit_s := {} # agent index -> seconds
 	var last_depart_s := -INF
 	var check_remaining: float
+	var marks: Node2D # long_rest: nap bubble and name at each sleeper's door
 
 	func _init(owner_visits: Node, definition: Dictionary) -> void:
 		visits = owner_visits
@@ -94,7 +107,13 @@ class Venue extends RefCounted:
 		data = definition
 		if data.has("interior"):
 			texture = load(String(data.interior.texture))
-		check_remaining = float(data.check_seconds)
+		check_remaining = float(data.get("check_seconds", 0.0))
+		if data.trigger == "long_rest":
+			marks = Node2D.new()
+			marks.name = "HomeSleepMarks"
+			marks.z_index = 6 # over the booth layer (5), like a bubble
+			marks.draw.connect(_draw_marks)
+			world.add_child.call_deferred(marks)
 
 	func entrance() -> Vector2:
 		return Vector2(float(data.entrance[0]), float(data.entrance[1]))
@@ -126,6 +145,9 @@ class Venue extends RefCounted:
 		return _present(index) and world.cast._greeter_free(index) and not world.controllers[index].long_rest and not actor.sleeping and not actor.controlled and world.cast.reward_greeting.get("index", -1) != index
 
 	func tick(delta: float) -> void:
+		if data.trigger == "long_rest":
+			_tick_home(delta)
+			return
 		for index_value in guests.keys():
 			var index: int = index_value
 			var guest: Dictionary = guests[index]
@@ -221,6 +243,56 @@ class Venue extends RefCounted:
 		world.debug_overlay.log_village_event(data.f2_id, ("%s에서 나옴" if phase == "seated" else "%s 구경 끝" if phase == "browse" else "%s 방문 취소") % data.label, [_character(index)], "종료" if reason.is_empty() else "중단", reason)
 		world.cast.start_waiting_roam(index)
 
+	# Still napping at home: the nap (long_rest + sleeping) and nobody else holding the actor.
+	func _home_ok(index: int) -> bool:
+		var actor: CharacterBody2D = world.agents[index]
+		return _present(index) and world.controllers[index].long_rest and actor.sleeping and actor.route.is_empty() and not actor.controlled and world.cast._greeter_free(index) and world.cast.reward_greeting.get("index", -1) != index
+
+	func _tick_home(delta: float) -> void:
+		for index_value in guests.keys():
+			var index: int = index_value
+			if index >= world.agents.size() or world.agents[index].visible or not _home_ok(index):
+				release(index)
+				continue
+			guests[index].clip_time += delta
+		marks.queue_redraw()
+
+	func sleep_at_home(index: int) -> bool:
+		if guests.has(index):
+			return true
+		var actor: CharacterBody2D = world.agents[index]
+		var spot: Vector2 = world.cast.home_spots.get(index, Vector2.INF)
+		# A nap elsewhere (the second long rest naps in place) is not a home sleep.
+		if spot == Vector2.INF or actor.global_position.distance_to(spot) > ARRIVE_DISTANCE or visits.has_guest(index) or not _home_ok(index):
+			return false
+		var reason := ""
+		if world.ambient_villagers.in_booth(spot, 20.0):
+			reason = "집 지점이 부스 안"
+		elif NavigationServer2D.map_get_closest_point(world.navigation_region.get_navigation_map(), spot).distance_to(spot) > 8.0:
+			reason = "집 지점이 길 밖"
+		if not reason.is_empty():
+			world.debug_overlay.log_village_event(data.f2_id, "문 앞에서 낮잠", [_character(index)], "폴백", reason)
+			return false
+		_set_inside(actor, true)
+		guests[index] = {"phase": "seated", "seat": -1, "spot": spot, "remaining": 0.0, "clip_time": 0.0}
+		world.debug_overlay.log_village_event(data.f2_id, "%s에 들어가 잠" % data.label, [_character(index)], "잠듦")
+		marks.queue_redraw()
+		return true
+
+	# Same glyph as the actor's nap bubble (mock_agent._draw, offsets from the feet) plus the name, small.
+	func _draw_marks() -> void:
+		for index in guests:
+			if world.actor_visibility.is_hidden(world.actor_keys[index]):
+				continue
+			var spot: Vector2 = guests[index].spot
+			var color := Color("#d9d2ef")
+			marks.draw_circle(spot + Vector2(35, -92), 9.0, color)
+			marks.draw_string(ThemeDB.fallback_font, spot + Vector2(30, -87), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#5b4f86"))
+			marks.draw_circle(spot + Vector2(24, -82), 3.0, color)
+			var actor: CharacterBody2D = world.agents[index]
+			var name := String(actor.behavior_profile.display_name) if actor.behavior_profile != null else _character(index)
+			marks.draw_string(ThemeDB.fallback_font, spot + Vector2(48, -87), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.36, 0.31, 0.53, 0.85))
+
 	# Someone else took the actor: show it again at the door (where it stood) and leave its control to that owner.
 	func release(index: int) -> void:
 		if not guests.has(index):
@@ -230,7 +302,11 @@ class Venue extends RefCounted:
 		if index < world.agents.size():
 			if was_seated:
 				_set_inside(world.agents[index], false, _present(index))
-			world.debug_overlay.log_village_event(data.f2_id, "%s 방문 해제" % data.label, [_character(index)], "중단", "다른 상태가 맡음")
+			if data.trigger == "long_rest":
+				world.debug_overlay.log_village_event(data.f2_id, "%s에서 나와 깸" % data.label, [_character(index)], "깸")
+				marks.queue_redraw()
+			else:
+				world.debug_overlay.log_village_event(data.f2_id, "%s 방문 해제" % data.label, [_character(index)], "중단", "다른 상태가 맡음")
 
 	func _set_inside(actor: CharacterBody2D, inside: bool, present: bool = true) -> void:
 		actor.visible = present and not inside

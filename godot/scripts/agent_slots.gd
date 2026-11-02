@@ -140,6 +140,8 @@ func tick_long_rest() -> void:
 			if actor.route.is_empty():
 				if not actor.sleeping:
 					actor.set_sleeping(true)
+					# At its home spot it goes inside (venue home_sleep); elsewhere it naps where it stands.
+					world.venue_visits.sleep_at_home(index)
 				if actor.reaction_kind != "nap":
 					actor.show_reaction("nap")
 			continue
@@ -170,6 +172,7 @@ func exit_long_rest(key: String) -> void:
 		return
 	var index: int = world.live_sessions[key]
 	world.controllers[index].long_rest = false
+	world.venue_visits.release(index) # back out at the door before the normal handling moves it
 	if world.agents[index].reaction_kind == "nap":
 		world.agents[index].clear_reaction()
 	world.agent_labels[index].self_modulate.a = 1.0

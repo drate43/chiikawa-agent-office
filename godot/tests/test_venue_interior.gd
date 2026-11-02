@@ -54,7 +54,8 @@ func _visit(index: int, venue = null) -> bool:
 			if world.agents[other].position.distance_to(venue.entrance()) < 160.0:
 				world.agents[other].position = Vector2(200 + other * 90, 1180)
 	if venue.try_depart(true) != index:
-		_check(false, "%d did not depart (guests %s) visible=%s reaction=%s free=%s greeter_free=%s activity=%s long=%s sleep=%s ctrl=%s clearing=%s" % [index, venue.guests, actor.visible, actor.reaction_kind, venue._free(index), world.cast._greeter_free(index), world.controllers[index].agent_activity, world.controllers[index].long_rest, actor.sleeping, actor.controlled, world.cast._roam_clearing_available(venue.entrance(), index)])
+		var key: String = world.actor_keys[index]
+		_check(false, "%d did not depart (guests %s) visible=%s reaction=%s free=%s greeter_free=%s activity=%s long=%s sleep=%s ctrl=%s clearing=%s event=%s social=%s momonga=%s resident=%s reward=%s riverside=%s rest=%s other_venue=%s pos=%s" % [index, venue.guests, actor.visible, actor.reaction_kind, venue._free(index), world.cast._greeter_free(index), world.controllers[index].agent_activity, world.controllers[index].long_rest, actor.sleeping, actor.controlled, world.cast._roam_clearing_available(venue.entrance(), index), world.world_events.has_actor(actor), world.social_director.social_scene, world.guest_visitors.momonga_encounter, world.resident_manager.resident_greeting, world.cast.reward_greeting, world.riverside.owns(key), world.district_rest.owns(key), world.venue_visits.has_guest(index), actor.position])
 		return false
 	_check(venue.guests[index].phase == "walk" and actor.visible, "walking guest visible")
 	for frame in range(60 * 45):
@@ -227,6 +228,9 @@ func _run() -> void:
 		_check(not world.ambient_villagers.in_booth(shop.entrance(), 20.0), "second door outside booth+20")
 		_check(NavigationServer2D.map_get_closest_point(map, shop.entrance()).distance_to(shop.entrance()) <= 8.0, "second door on the mesh")
 		world.venue_visits.set_process(true)
+		# A world event started during section 8's roam can still hold an actor, and _free() then refuses it.
+		world.world_events.cancel_all("fixture")
+		world.world_events.attempt_remaining = 1e9
 		for index in range(world.agents.size()):
 			world.cast.stop_waiting_roam(index)
 			world.agents[index].position = Vector2(200 + index * 90, 1180)
