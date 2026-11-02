@@ -2,8 +2,10 @@ extends SceneTree
 
 # Event performance steps (docs/EVENT_PERFORMANCE_PLAN_2026-11-01.md): schema and length checks, every promoted
 # event from start to finish on the production map (extra cast as session-free visitors), restore after completion, cancel and walk timeout, refusal
-# when a spot is off the mesh, and the legacy glance for invalid steps.
+# when a spot is off the mesh, and the legacy glance for invalid steps. Every ending variant is checked and played.
 const EventPerformance := preload("res://scripts/event_performance.gd")
+const Variants := preload("res://scripts/rules/event_variant_rules.gd")
+const VARIED := ["D", "V03", "V26"] # events with ending variants (at least two besides the base)
 const PROMOTED := ["A", "C", "D", "E", "H", "V01", "V02", "V03", "V04", "V07", "V10", "V15", "V16", "V18", "V19", "V20", "V21", "V22", "V24", "V25", "V26", "V28"]
 const UNSCORED := ["codex_surprised", "eating", "hachiware_unique_02"] # registered but never scored (plan, decision 1)
 const STATE_CALLS := ["show_reaction", "play_unique_action", "social_destination", "show_cheer"]
@@ -14,6 +16,7 @@ var failures := 0
 var world
 var events
 var found := {} # id -> [lead position, side] that started
+var roll := 0.0 # the variant roll the engine draws; 0 picks the base while it was not the last
 
 
 func _initialize() -> void:
@@ -41,11 +44,16 @@ func _run() -> void:
 	root.add_child(main)
 	world.live_bridge.set_process(false)
 	events = world.world_events
+	events.variant_roll = func() -> float: return roll
 	world.guest_visitors.drop_in_remaining = 1e9 # only the visits this test starts
 	for _frame in range(30):
 		await physics_frame
 	for id in PROMOTED:
-		await _promoted(id)
+		var variants := _variant_ids(_event(id))
+		for variant in variants:
+			await _promoted(id, variant)
+		_check(events.last_variant.get(id) == variants[-1], id + " the engine remembers the last ending (%s)" % [events.last_variant])
+	await _no_repeat()
 	await _cancel_while_walking()
 	await _walk_timeout()
 	_refused_spot()
@@ -63,17 +71,29 @@ func _data() -> void:
 	ids.sort()
 	_check(ids == PROMOTED, "exactly the promoted events carry steps: %s" % [ids])
 	for event in performed:
-		_check(EventPerformance.invalid(event).is_empty(), event.id + " steps valid: " + EventPerformance.invalid(event))
-		var planned := EventPerformance.planned_seconds(event)
-		_check(planned <= float(event.duration_seconds) and float(event.duration_seconds) <= 14.0, event.id + " worst-case %.2fs fits its %ss cap (<= 14s)" % [planned, event.duration_seconds])
-		var connected: Array = event.visuals.values()
-		for step in event.performance.steps:
-			if step.do != "clip":
-				continue
-			if step.visual.has("sheet"):
-				_check(connected.has(step.visual) and FileAccess.file_exists(step.visual.sheet.path), event.id + " sheet step reuses this event's connected sheet")
-			else:
-				_check(not UNSCORED.has(String(step.visual.variant)) and not String(step.visual.variant).begins_with("codex_"), event.id + " clip step avoids unscored art: " + String(step.visual.variant))
+		var candidates := Variants.candidates(event.performance)
+		_check(candidates.size() == 1 + event.performance.get("variants", []).size(), event.id + " every variant parses")
+		_check((candidates.size() >= 3) == VARIED.has(event.id), event.id + " has variants exactly when listed (%d candidates)" % candidates.size())
+		var endings := {}
+		for candidate in candidates:
+			var staged := _staged(event, candidate.id)
+			var label: String = event.id + "/" + candidate.id
+			_check(EventPerformance.invalid(staged).is_empty(), label + " steps valid: " + EventPerformance.invalid(staged))
+			var planned := EventPerformance.planned_seconds(staged)
+			print("EVENT PERFORMANCE planned %s %.2fs / %ss" % [label, planned, event.duration_seconds])
+			_check(planned <= float(event.duration_seconds) and float(event.duration_seconds) <= 14.0, label + " worst-case %.2fs fits its %ss cap (<= 14s)" % [planned, event.duration_seconds])
+			endings[JSON.stringify(candidate.steps.slice(-2))] = true
+			var connected: Array = event.visuals.values()
+			for step in candidate.steps:
+				if step.do != "clip":
+					continue
+				if step.visual.has("sheet"):
+					_check(connected.has(step.visual) and FileAccess.file_exists(step.visual.sheet.path), label + " sheet step reuses this event's connected sheet")
+				else:
+					_check(not UNSCORED.has(String(step.visual.variant)) and not String(step.visual.variant).begins_with("codex_"), label + " clip step avoids unscored art: " + String(step.visual.variant))
+		_check(endings.size() == candidates.size(), event.id + " variants end differently")
+		for candidate in candidates.slice(1):
+			_check(not _labels(candidate.steps).any(func(text): return text.contains("♪")), event.id + "/" + candidate.id + " adds no ♪ line")
 	for event in catalog.events.filter(func(item): return not item.has("performance")):
 		_check(not event.has("performance"), event.id + " keeps the legacy glance")
 	var bad := {"witnesses": [], "performance": {"steps": [{"who": "lead", "do": "dance"}]}}
@@ -95,6 +115,7 @@ func _reset_gates() -> void:
 	events.global_cooldown = 0.0
 	events.last_event = ""
 	events.daily_used.clear()
+	events.last_variant.clear()
 	events.attempt_remaining = 1e9
 
 
@@ -186,29 +207,58 @@ func _start(id: String) -> bool:
 	return false
 
 
-func _labels(event: Dictionary) -> Array:
-	return event.performance.steps.filter(func(step): return step.do == "say").map(func(step): return String(step.text))
+func _labels(steps: Array) -> Array:
+	return steps.filter(func(step): return step.do == "say").map(func(step): return String(step.text))
+
+
+func _variant_ids(event: Dictionary) -> Array:
+	return Variants.candidates(event.performance).map(func(candidate): return candidate.id)
+
+
+func _staged(event: Dictionary, variant: String) -> Dictionary:
+	var candidate: Dictionary = Variants.candidates(event.performance).filter(func(item): return item.id == variant)[0]
+	return {"witnesses": event.get("witnesses", []), "witness_any": event.get("witness_any", false), "performance": {"steps": candidate.steps}}
+
+
+# The roll that makes the engine pick this variant on a fresh start (no last ending).
+func _roll_for(event: Dictionary, variant: String) -> float:
+	var candidates := Variants.candidates(event.performance)
+	for step in range(100):
+		if Variants.pick(candidates, "", step / 100.0).id == variant:
+			return step / 100.0
+	return 0.0
 
 
 # The flower resident steps aside for any passer-by within 112px (ambient_villagers.gd), which the
 # legacy guard reads as subject_moved; that cancel is the guard working, so the scene is staged again.
-func _promoted(id: String) -> void:
+func _promoted(id: String, variant: String) -> void:
 	for attempt in range(3):
-		var reason: String = await _perform(id, attempt == 2)
+		var reason: String = await _perform(id, variant, attempt == 2)
 		if reason != "subject_moved":
 			return
-		print("EVENT PERFORMANCE %s retry after %s" % [id, reason])
+		print("EVENT PERFORMANCE %s/%s retry after %s" % [id, variant, reason])
 
 
-func _perform(id: String, last_try: bool) -> String:
-	var event := _event(id)
-	if not await _start(id):
+func _perform(event_id: String, variant: String, last_try: bool) -> String:
+	var event := _event(event_id)
+	var id := event_id if variant == Variants.BASE else event_id + "/" + variant
+	roll = _roll_for(event, variant)
+	if not await _start(event_id):
+		roll = 0.0
 		_check(false, id + " found no start position on the production map")
 		return ""
+	roll = 0.0
 	var performance = events.active.get("performance")
 	_check(performance != null and events.active.phase == "performance", id + " runs its steps instead of the glance")
 	if performance == null:
 		return ""
+	_check(events.active.get("variant") == variant, id + " plays the chosen ending (%s)" % events.active.get("variant"))
+	if events.active.shared_village_log and VARIED.has(event_id):
+		var started: Dictionary = world.debug_overlay.village_events[-1]
+		_check(started.event_id == event_id and started.status == "시작" and started.reason == "변주 " + variant and started.title == event.title, id + " F2 log names the variant, title unchanged (%s)" % [started])
+	var played: Array = []
+	for steps in performance.groups:
+		played.append_array(steps)
 	var participants: Array = events.active.participants.duplicate()
 	var observers: Array = events.active.observers.duplicate()
 	var speeds := {}
@@ -236,12 +286,12 @@ func _perform(id: String, last_try: bool) -> String:
 	var last: Dictionary = world.debug_overlay.village_events[-1] if not world.debug_overlay.village_events.is_empty() else {}
 	if last.get("reason") == "subject_moved" and not last_try:
 		return "subject_moved"
-	_check(last.get("event_id") == id and last.get("status") == "종료", id + " completes (log %s)" % [last])
+	_check(last.get("event_id") == event_id and last.get("status") == "종료", id + " completes (log %s)" % [last])
 	_check(elapsed <= float(event.duration_seconds) + 0.1, id + " ends within its %ss cap (%.2fs)" % [event.duration_seconds, elapsed])
 	_check(neutral, id + " never sets reaction, unique action or social destination")
 	for walk in walks:
 		_check(walk.seen and walk.miss >= 0.0 and walk.miss <= 12.0, id + " walker reaches its spot (miss %.1fpx)" % walk.miss)
-	var texts := _labels(event)
+	var texts := _labels(played)
 	for participant in participants:
 		var actor = participant.actor
 		var index: int = participant.index
@@ -253,7 +303,7 @@ func _perform(id: String, last_try: bool) -> String:
 		_check(world.controllers[index].is_processing() and (world.cast.waiting_roam.has(index) if index < 3 else world.guest_visitors.drop_ins.has(index) and actor.visible), id + " hands %d back to roaming or its visit" % index)
 	for mob in observers:
 		_check(not mob.observing and mob.get_children().filter(func(child): return child is Label and not child.is_queued_for_deletion()).is_empty(), id + " frees its resident and label")
-	print("EVENT PERFORMANCE %s %.2fs walks=%s at=%s" % [id, elapsed, walks.map(func(walk): return snappedf(walk.miss, 0.1)), found[id]])
+	print("EVENT PERFORMANCE %s %.2fs walks=%s at=%s" % [id, elapsed, walks.map(func(walk): return snappedf(walk.miss, 0.1)), found[event_id]])
 	if event.get("look_at", "") == "worker":
 		var worker: int = events._index("usagi")
 		world.controllers[worker].agent_activity = "idle"
@@ -263,6 +313,22 @@ func _perform(id: String, last_try: bool) -> String:
 
 func _witness_index() -> int:
 	return events._index("hachiware")
+
+
+# The same roll twice: the second start skips the ending the first one played.
+func _no_repeat() -> void:
+	var event := _event("D")
+	var picked: Array = []
+	for _start_index in range(2):
+		var remembered: Dictionary = events.last_variant.duplicate()
+		_reset_gates()
+		events.last_variant = remembered if _start_index > 0 else {}
+		_arrange(event, found.D[0], found.D[1])
+		_check(events.try_start("D"), "D restarts for the repeat check")
+		picked.append(events.active.get("variant"))
+		events.cancel_all("fixture")
+		await process_frame
+	_check(picked[0] == Variants.BASE and picked[1] != picked[0], "the same roll never replays the last ending (%s)" % [picked])
 
 
 func _cancel_while_walking() -> void:
@@ -282,7 +348,7 @@ func _cancel_while_walking() -> void:
 	var last: Dictionary = world.debug_overlay.village_events[-1]
 	_check(events.active.is_empty() and last.status == "중단", "real activity change cancels mid-walk (%s)" % [last])
 	_check(witness.route.is_empty() and witness.move_speed == speed and witness.sprite.offset == Vector2.ZERO and witness.sprite.visible, "cancel clears the route and restores speed, offset, sprite")
-	_check(not _labels(event).has(world.social_effects[_witness_index()].text), "cancel leaves no cue label")
+	_check(not _labels(event.performance.steps).has(world.social_effects[_witness_index()].text), "cancel leaves no cue label")
 	world.controllers[_witness_index()].agent_activity = "idle"
 
 

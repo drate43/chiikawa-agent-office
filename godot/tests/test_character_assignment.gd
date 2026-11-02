@@ -64,6 +64,8 @@ func _run() -> void:
 	third.lifecycle = "completed"
 	world.agent_slots.on_live_session(third.duplicate(true))
 	_expect(world.live_sessions.get(third.key) == 1, "Turn completion released a living session")
+	# A per-turn completion (Stop hook or log-inferred) only strolls; the reward walk waits for session_end.
+	_expect(world.controllers[1].agent_activity != "completed" and world.cast.waiting_roam.has(1) and not world.agent_slots.live_closing_elapsed.has(third.key), "Turn completion started a reward walk")
 	third.eventSequence = 3
 	third.lastEvent = "session_end"
 	third.lifecycle = "disconnected"

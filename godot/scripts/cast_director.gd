@@ -8,6 +8,9 @@ const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
+# Greeting bubble per character; quiet or cry-only characters get their canon sound (docs/CANON_LINES_CHECK_2026-11-02.md).
+const REWARD_GREET_LINES := {"usagi": "야하!", "chiikawa": "와아…", "kurimanju": "!"}
+const REWARD_GREET_DEFAULT := "반가워!"
 const RewardGreetingRules := preload("res://scripts/rules/reward_greeting_rules.gd")
 const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
 const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
@@ -733,7 +736,8 @@ func _reward_greeting_wave() -> void:
 	var recipient: CharacterBody2D = world.agents[reward_greeting.recipient]
 	actor.face_toward(recipient.global_position if recipient.visible else reward_greeting.meet_at)
 	actor.show_reaction("social_greet")
-	world.social_effects[index].text = "반가워! (게임 연출)"
+	reward_greeting.bubble = String(REWARD_GREET_LINES.get(String(actor.behavior_profile.character_id), REWARD_GREET_DEFAULT))
+	world.social_effects[index].text = reward_greeting.bubble
 	# Same lift hop as the social greet phase (social_director.gd), and Hachiware's cheer clip as in show_cheer.
 	var style: String = world.controllers[index].style
 	var tween: Tween = world.create_tween()
@@ -745,6 +749,8 @@ func _reward_greeting_wave() -> void:
 	reward_greeting.phase = "greet"
 	reward_greeting.remaining = 1.8
 	world.debug_overlay.log_staged(world.actor_keys[index], "보수 받은 동료를 반김 (게임 연출)")
+	# The bubble has no tag, so F2's staged section keeps the mark even for a keyless free villager.
+	world.debug_overlay.log_village_event("reward_greeting", "보수 받은 동료 맞이", [String(actor.behavior_profile.character_id), String(recipient.behavior_profile.character_id)], "반김")
 
 
 # return_back: resume the stroll or walk home to the nap (tick_long_rest re-sleeps on arrival).
@@ -754,6 +760,7 @@ func end_reward_greeting(return_back: bool) -> void:
 		return
 	var index: int = reward_greeting.index
 	var kind: String = reward_greeting.kind
+	var bubble: String = String(reward_greeting.get("bubble", ""))
 	if reward_greeting.has("tween"):
 		reward_greeting.tween.kill()
 	reward_greeting.clear()
@@ -761,7 +768,7 @@ func end_reward_greeting(return_back: bool) -> void:
 	actor.social_lift = 0.0
 	if actor.reaction_kind == "social_greet":
 		actor.clear_reaction()
-	if world.social_effects[index].text == "반가워! (게임 연출)":
+	if bubble != "" and world.social_effects[index].text == bubble:
 		world.social_effects[index].text = ""
 	if not return_back:
 		return

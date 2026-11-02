@@ -51,6 +51,7 @@
             "do": "say",
             "with_previous": true,
             "text": "봐봐!",
+            "canon": "verified",
             "seconds": 1.2
           },
           {
@@ -304,7 +305,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "계속해.",
+            "text": "더 들려주겠나.",
             "seconds": 1.2
           },
           {
@@ -320,12 +321,86 @@
             "do": "wait",
             "seconds": 0.8
           }
+        ],
+        "variants": [
+          {
+            "id": "clap",
+            "weight": 1,
+            "from": 5,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "hop",
+                "count": 2
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "with_previous": true,
+                "text": "짝짝짝.",
+                "seconds": 1.2
+              },
+              {
+                "who": "witness",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 100,
+                "speed_scale": 1.0,
+                "timeout": 2.5
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "…헤헤.",
+                "seconds": 1.0
+              }
+            ]
+          },
+          {
+            "id": "hum_along",
+            "weight": 1,
+            "from": 5,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "흠~ 흠흠~",
+                "seconds": 1.3
+              },
+              {
+                "who": "witness",
+                "do": "hop",
+                "with_previous": true,
+                "count": 2
+              },
+              {
+                "who": "lead",
+                "do": "shake",
+                "seconds": 0.4
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "!?",
+                "seconds": 1.0
+              },
+              {
+                "who": "witness",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 100,
+                "speed_scale": 1.0,
+                "timeout": 2.5
+              }
+            ]
+          }
         ]
       }
     },
     {
       "id": "E",
-      "title": "시사의 독서를 본 쿠리만쥬",
+      "title": "시사의 공부를 본 쿠리만쥬",
       "actor": "shisa",
       "witnesses": [
         "kurimanju"
@@ -823,6 +898,7 @@
             "do": "say",
             "with_previous": true,
             "text": "야하!",
+            "canon": "verified",
             "seconds": 1.5
           },
           {
@@ -891,6 +967,7 @@
             "who": "lead",
             "do": "say",
             "text": "야하!",
+            "canon": "verified",
             "seconds": 1.2
           },
           {
@@ -919,6 +996,81 @@
             "do": "hop",
             "with_previous": true,
             "count": 1
+          }
+        ],
+        "variants": [
+          {
+            "id": "uraa",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 3
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "우라!",
+                "canon": "verified",
+                "seconds": 1.3
+              },
+              {
+                "who": "mob",
+                "do": "face",
+                "with_previous": true,
+                "target": "lead"
+              },
+              {
+                "who": "mob",
+                "do": "say",
+                "with_previous": true,
+                "text": "!!",
+                "seconds": 1.3
+              },
+              {
+                "who": "lead",
+                "do": "shake",
+                "seconds": 0.4
+              }
+            ]
+          },
+          {
+            "id": "fizzle",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "…흐응.",
+                "canon": "verified",
+                "seconds": 1.5
+              },
+              {
+                "who": "mob",
+                "do": "face",
+                "with_previous": true,
+                "target": "lead"
+              },
+              {
+                "who": "mob",
+                "do": "say",
+                "with_previous": true,
+                "text": "…?",
+                "seconds": 1.2
+              },
+              {
+                "who": "lead",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 60,
+                "speed_scale": 1.2,
+                "timeout": 1.5
+              }
+            ]
           }
         ]
       }
@@ -1135,6 +1287,7 @@
             "do": "say",
             "with_previous": true,
             "text": "하아…",
+            "canon": "verified",
             "seconds": 1.5
           },
           {
@@ -1684,7 +1837,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "힘내!",
+            "text": "!!",
             "seconds": 1.5
           }
         ]
@@ -2114,7 +2267,7 @@
     },
     {
       "id": "V24",
-      "title": "햇볕에 들뜬 둘",
+      "title": "햇볕에 들뜬 친구들",
       "actor": "chiikawa",
       "witnesses": [
         "usagi"
@@ -2160,7 +2313,7 @@
       "source": "https://mezamashi.media/articles/-/340230",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "374화 햇볕에 그을린 것에 들뜸. 팔 벌리기 시트이며 celebrating(시험 통과)을 쓰지 않습니다.",
+      "note": "374화 햇볕에 그을린 것에 들뜸(원작에는 하치와레도 함께 나오며, 게임은 참가자 2명 한도라 둘만 나옵니다). 팔 벌리기 시트이며 celebrating(시험 통과)을 쓰지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -2380,7 +2533,8 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "크으…",
+            "text": "하아…",
+            "canon": "verified",
             "seconds": 1.5
           }
         ]
@@ -2452,6 +2606,7 @@
             "who": "lead",
             "do": "say",
             "text": "옮겨!",
+            "canon": "verified",
             "seconds": 1.2
           },
           {
@@ -2486,12 +2641,102 @@
             "text": "빨리!",
             "seconds": 1.2
           }
+        ],
+        "variants": [
+          {
+            "id": "too_scared",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "shake",
+                "seconds": 1.0
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "with_previous": true,
+                "text": "시, 싫어…",
+                "seconds": 1.2
+              },
+              {
+                "who": "lead",
+                "do": "shake",
+                "seconds": 0.4
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "흥!",
+                "seconds": 1.2
+              },
+              {
+                "who": "lead",
+                "do": "clip",
+                "visual": {
+                  "sheet": {
+                    "path": "res://assets/candidates/ambient_momonga_point_20261031/sheet.png",
+                    "columns": 4,
+                    "cell_size": 160,
+                    "fps": 2.5,
+                    "scale": 1.0,
+                    "foot_pivot": [
+                      80,
+                      130
+                    ]
+                  }
+                },
+                "seconds": 2.0
+              }
+            ]
+          },
+          {
+            "id": "dash_off",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "…!",
+                "seconds": 1.2
+              },
+              {
+                "who": "witness",
+                "do": "hop",
+                "with_previous": true,
+                "count": 1
+              },
+              {
+                "who": "witness",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 80,
+                "speed_scale": 1.6,
+                "timeout": 2.0
+              },
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 2
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "흐흥.",
+                "seconds": 1.2
+              }
+            ]
+          }
         ]
       }
     },
     {
       "id": "V28",
-      "title": "하치와레의 혼잣노래(ひとりごつ)",
+      "title": "하치와레의 노래(ひとりごつ)",
       "actor": "hachiware",
       "witnesses": [
         "chiikawa",
@@ -2524,7 +2769,7 @@
       "source": "https://mezamashi.media/articles/-/5979",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "169화 「ひとりごつ」. 노래 내용은 확인하지 못했고 입 모양·몸짓은 재구성입니다.",
+      "note": "169화 「ひとりごつ」(원작은 셋이 함께 부르는 장면이고, 혼자 부르다 들키는 흐름은 게임 재구성입니다). 노래 내용은 확인하지 못했고 입 모양·몸짓은 재구성입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 0.3,
       "reaction_mark": "♪",

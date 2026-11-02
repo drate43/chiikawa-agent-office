@@ -6,6 +6,7 @@ signal world_event_started(event_id: String, participants: Array, text: String)
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const EventPerformance := preload("res://scripts/event_performance.gd")
+const Variants := preload("res://scripts/rules/event_variant_rules.gd")
 var world
 var catalog := {}
 var active := {}
@@ -21,6 +22,8 @@ var daily_used := {} # capped event id -> Rules.day_key of its last start
 var local_date := func() -> String: return Time.get_date_string_from_system() # tests inject a fake clock
 var previous_day_phase := 0.0
 var random := RandomNumberGenerator.new()
+var variant_roll := func() -> float: return random.randf() # tests inject a fixed roll
+var last_variant := {} # event id -> ending variant id of its last start
 
 
 func _ready() -> void:
@@ -324,14 +327,21 @@ func try_start(event_id: String) -> bool:
 				worker = _worker(primary, event)
 				if worker < 0:
 					return false
-	if not _assets_ready(event, indices):
+	# One ending per start, never the last one again; an invalid variant is skipped (rules/event_variant_rules.gd).
+	var variant := {}
+	var staged := event
+	if event.has("performance") and EventPerformance.invalid(event).is_empty():
+		var usable: Array = Variants.candidates(event.performance).filter(func(candidate): return EventPerformance.invalid(_with_steps(event, candidate.steps)).is_empty())
+		variant = Variants.pick(usable, String(last_variant.get(event_id, "")), float(variant_roll.call()))
+		staged = _with_steps(event, variant.steps)
+	if not _assets_ready(staged, indices):
 		_release(observers)
 		return false
 	# Invalid steps or a world without a navigation mesh keep the legacy glance (rule ①).
 	var performance: RefCounted
-	if event.has("performance") and EventPerformance.invalid(event).is_empty() and "navigation_region" in world:
+	if staged.has("performance") and EventPerformance.invalid(staged).is_empty() and "navigation_region" in world:
 		performance = EventPerformance.new(self)
-		if not performance.prepare(event, indices.map(func(index): return world.agents[index]), observers, world.agents[worker] if worker >= 0 else look_target):
+		if not performance.prepare(staged, indices.map(func(index): return world.agents[index]), observers, world.agents[worker] if worker >= 0 else look_target):
 			_release(observers)
 			return false
 	var characters: Array = []
@@ -375,6 +385,13 @@ func try_start(event_id: String) -> bool:
 	if performance != null:
 		active.performance = performance
 		performance.begin(active)
+	# Diagnostic only: the F2 log names the ending; the diary keeps the title.
+	var variant_note := ""
+	if not variant.is_empty():
+		last_variant[event_id] = variant.id
+		active.variant = variant.id
+		if event.performance.has("variants"):
+			variant_note = "변주 " + String(variant.id)
 	cooldowns[event_id] = float(event.cooldown_seconds)
 	var lead := Rules.lead(event)
 	recent.append({"id": event_id, "lead": lead})
@@ -382,11 +399,17 @@ func try_start(event_id: String) -> bool:
 		recent.pop_front()
 	lead_started[lead] = clock
 	if active.shared_village_log:
-		world.debug_overlay.log_village_event(event_id, event.title, active.characters, "시작")
+		world.debug_overlay.log_village_event(event_id, event.title, active.characters, "시작", variant_note)
 	else:
-		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)")
+		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)" + ("" if variant_note.is_empty() else " · " + variant_note))
 	world_event_started.emit(event_id, characters, event.title)
 	return true
+
+
+func _with_steps(event: Dictionary, steps: Array) -> Dictionary:
+	var staged := event.duplicate()
+	staged.performance = {"steps": steps}
+	return staged
 
 
 # Reuses the per-actor social cue label (the "♪ 인사" bubble); cleared by time or at the end.
