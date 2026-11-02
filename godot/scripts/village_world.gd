@@ -59,6 +59,8 @@ var restoration = preload("res://scripts/community_restoration.gd").new()
 var restoration_fixture_mode := false
 var restoration_save_path := "user://community_restoration_%s" % _user_scope
 const TILE_SIZE := 32
+# Fraction of the usable screen the first window takes; the view scales with the window, so this only sets the starting size.
+const WINDOW_FILL := 0.8
 const STATES := ["coding", "researching", "planning", "testing", "debugging", "reviewing", "waiting_approval", "unknown", "idle", "completed"]
 const STATE_LABELS := ["잡초 뽑기", "열매 따기", "공부", "검정시험 연출", "토벌", "검토", "승인 대기", "상태 미확인", "휴식", "보수 수령"]
 var STATE_ZONES: Dictionary = LAYOUT.activity_zones.duplicate(true)
@@ -167,11 +169,15 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	# Open the normal app window at ~88% of the primary screen (never below the old 1440x810 cap);
-	# preview scripts and --resolution runs differ from the project default and are left alone.
+	# Open the normal app window at WINDOW_FILL of the primary screen (never below the old 1440x810 cap) and
+	# scale the whole view with the window; preview scripts and --resolution runs differ from the project
+	# default and are left alone.
 	if DisplayServer.get_name() != "headless" and get_window().size == Vector2i(1440, 810):
+		get_window().content_scale_size = Vector2i(1440, 810)
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		var usable := DisplayServer.screen_get_usable_rect(DisplayServer.SCREEN_PRIMARY)
-		var window_size := Vector2i(maxi(int(usable.size.x * 0.88), mini(1440, usable.size.x - 48)), maxi(int(usable.size.y * 0.88), mini(810, usable.size.y - 48)))
+		var window_size := Vector2i(maxi(int(usable.size.x * WINDOW_FILL), mini(1440, usable.size.x - 48)), maxi(int(usable.size.y * WINDOW_FILL), mini(810, usable.size.y - 48)))
 		if window_size.x >= 640 and window_size.y >= 480:
 			get_window().size = window_size
 			get_window().position = usable.position + (usable.size - window_size) / 2
