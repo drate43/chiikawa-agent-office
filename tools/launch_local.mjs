@@ -10,7 +10,7 @@ const node = process.env.CHIIKAWA_NODE_BIN ?? process.execPath;
 const godot = process.env.CHIIKAWA_GODOT_BIN ?? "godot";
 const observeCodexLogs = process.env.CHIIKAWA_CODEX_LOGS !== "0";
 const observeClaudeLogs = process.env.CHIIKAWA_CLAUDE_LOGS !== "0";
-const tokenPath = resolve(root, "godot/.agent_bridge_token");
+const tokenPath = resolve(process.env.CHIIKAWA_BRIDGE_TOKEN_PATH ?? resolve(root, "godot/.agent_bridge_token"));
 let bridge;
 let game;
 let codexForwarder;

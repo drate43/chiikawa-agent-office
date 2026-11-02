@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { CodexLogMonitor } from "../bridge/codex_logs.ts";
 
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const port = Number(process.env.CHIIKAWA_BRIDGE_PORT ?? 8765);
-const token = readFileSync(resolve("godot/.agent_bridge_token"), "utf8").trim();
+const tokenPath = resolve(process.env.CHIIKAWA_BRIDGE_TOKEN_PATH ?? resolve(root, "godot/.agent_bridge_token"));
+const token = readFileSync(tokenPath, "utf8").trim();
 let pending = Promise.resolve();
 const monitor = new CodexLogMonitor(event => {
   // Preserve the order observed in the rollout file. Never forward prompt or tool output.

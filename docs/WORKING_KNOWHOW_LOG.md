@@ -108,6 +108,7 @@
   - 테스트: `test_character_phase_poses.gd`, `test_sleep_context_art.gd`, `test_reward_greeting.gd`, `test_momonga_kurimanju_scale_consistency.gd`, `test_guest_drop_in.gd`(5회 연속 통과) 및 전체 헤드리스 148/148 통과.
 - **남은 확인:**
   - 게임 안 실제 GUI에서 8명 기상 재생과 화면 크기(특히 행동 `clip_idle_S` 대비 높이가 +8~10% 큰 시사·치이카와)를 눈으로 확인해야 합니다.
+  - `node tools/build_local_app.mjs`가 만드는 `dist/Chiikawa Agent Office Dev.app`에 Node.js 24, `Godot.app`, `bridge/`(`ws` 포함), `godot/`(스크립트·씬·월드·데이터·에셋·`.godot` 캐시, 단 개인 토큰·`raw/`·에디터 캐시 제외)를 모두 내장해, 레포 밖으로 `.app`만 옮겨도 외부 설치 없이 단독 실행되도록 보완했습니다(외부 경로에서 실행될 때는 `~/Library/Application Support/Chiikawa Agent Office Dev/bridge.token`을 생성해 사용).
 
 ## 다음 항목 기록 틀
 
