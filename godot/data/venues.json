@@ -1,0 +1,36 @@
+{
+  "_comment": "Venue visits (scripts/venue_visits.gd, rules/venue_visit_rules.gd validates every field). A new place is a new entry here, not new code. mode: enter (implemented: guest hides at the door and sits inside) | browse (not implemented yet). trigger: roam (implemented: a paused stroller rolls every check_seconds) | long_rest (not implemented yet). Unimplemented values are rejected at load with push_error and the venue is skipped. booth_key: DistrictScenery.active_booths / booth.staff. entrance: world point in front of the booth, outside booth+20 px and on the navigation mesh on both maps. clip_variant: {character} is replaced by the character id, tried before the generic clip. interior: room view of village_house_interior.gd; for ramen the stool tops are measured from the red seat pixels of the v1 picture (assets/candidates/ramen_interior_v1_20261102/SOURCE.md). Tests: tests/test_venue_interior.gd, tests/test_venue_visit_rules.gd.",
+  "venues": [
+    {
+      "id": "ramen",
+      "label": "라멘 가게",
+      "f2_id": "ramen_visit",
+      "mode": "enter",
+      "trigger": "roam",
+      "booth_key": "ramen_armor",
+      "staff_id": "ramen_armor",
+      "entrance": [1780, 728],
+      "max_guests": 3,
+      "check_seconds": 5.0,
+      "chance": 0.25,
+      "depart_gap_seconds": 30.0,
+      "actor_cooldown_seconds": 120.0,
+      "stay_seconds": [20.0, 40.0],
+      "walk_timeout_seconds": 45.0,
+      "clip": "eating",
+      "clip_variant": "{character}_v1_ramen",
+      "interior": {
+        "room_kind": "ramen",
+        "caption": "라멘 가게 · 안쪽",
+        "caption_color": "#fff4da",
+        "background": "#2b2420",
+        "texture": "res://assets/candidates/ramen_interior_v1_20261102/ramen-interior.png",
+        "image_size": [1536, 1024],
+        "seats": [[352, 640], [469.5, 640], [583, 640], [696.5, 640], [820.5, 640], [944, 640], [1064, 640], [1181, 640]],
+        "seat_drop": 12,
+        "front_rect": [259, 680, 1016, 123],
+        "guest_scale": 1.2
+      }
+    }
+  ]
+}

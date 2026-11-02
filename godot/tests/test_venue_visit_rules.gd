@@ -1,0 +1,71 @@
+extends SceneTree
+
+# Scene-free unit tests for scripts/rules/venue_visit_rules.gd with the ramen entry of data/venues.json
+# (same expectations as the former test_ramen_visit_rules.gd) and the definition checks.
+const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
+var failures := 0
+
+
+func _eq(label: String, got: Variant, want: Variant) -> void:
+	if got != want:
+		failures += 1
+		push_error("VENUE RULES FAIL %s: got %s want %s" % [label, str(got), str(want)])
+
+
+func _initialize() -> void:
+	var venues: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues.json")).venues
+	_eq("game data has only ramen", venues.map(func(venue): return venue.id), ["ramen"])
+	var ramen: Dictionary = venues[0]
+	# Ramen numbers (were constants of ramen_visit_rules.gd).
+	_eq("ramen cap", ramen.max_guests, 3.0)
+	_eq("ramen check", ramen.check_seconds, 5.0)
+	_eq("ramen chance", ramen.chance, 0.25)
+	_eq("ramen gap", ramen.depart_gap_seconds, 30.0)
+	_eq("ramen cooldown", ramen.actor_cooldown_seconds, 120.0)
+	_eq("ramen walk timeout", ramen.walk_timeout_seconds, 45.0)
+	_eq("ramen seats", ramen.interior.seats.size(), 8)
+	_eq("room below cap", Rules.has_room(ramen, 2, 8), true)
+	_eq("cap 3", Rules.has_room(ramen, 3, 8), false)
+	_eq("seats bound the cap", Rules.has_room(ramen, 1, 1), false)
+	_eq("depart ok", Rules.should_depart(ramen, ramen.depart_gap_seconds, INF, 0.0), true)
+	_eq("depart gap", Rules.should_depart(ramen, ramen.depart_gap_seconds - 0.1, INF, 0.0), false)
+	_eq("actor cooldown", Rules.should_depart(ramen, INF, ramen.actor_cooldown_seconds - 0.1, 0.0), false)
+	_eq("chance miss", Rules.should_depart(ramen, INF, INF, ramen.chance), false)
+	_eq("seat first free", Rules.pick_seat([0, 1], 3, 0.0), 2)
+	_eq("seat skips taken", Rules.pick_seat([1], 3, 0.99), 2)
+	_eq("seat full", Rules.pick_seat([0, 1, 2], 3, 0.5), -1)
+	_eq("guest never visited first", Rules.pick_guest([{"index": 4, "last_visit_s": 10.0}, {"index": 2, "last_visit_s": -INF}]), 2)
+	_eq("guest least recent", Rules.pick_guest([{"index": 4, "last_visit_s": 10.0}, {"index": 2, "last_visit_s": 50.0}]), 4)
+	_eq("guest none", Rules.pick_guest([]), -1)
+	_eq("stay min", Rules.stay_seconds(ramen, 0.0), 20.0)
+	_eq("stay max", Rules.stay_seconds(ramen, 1.0), 40.0)
+	# Definition checks: ramen runs; unimplemented or broken definitions are named.
+	_eq("ramen valid", Rules.validate(ramen), "")
+	var browse := ramen.duplicate(true)
+	browse.mode = "browse"
+	_eq("browse not implemented", Rules.validate(browse), "mode browse is not implemented yet")
+	var nap := ramen.duplicate(true)
+	nap.trigger = "long_rest"
+	_eq("long_rest not implemented", Rules.validate(nap), "trigger long_rest is not implemented yet")
+	var odd := ramen.duplicate(true)
+	odd.mode = "teleport"
+	_eq("unknown mode", Rules.validate(odd), "unknown mode teleport")
+	var missing := ramen.duplicate(true)
+	missing.erase("chance")
+	_eq("missing field", Rules.validate(missing), "missing field chance")
+	var no_seats := ramen.duplicate(true)
+	no_seats.interior.seats = []
+	_eq("no seats", Rules.validate(no_seats).is_empty(), false)
+	# Each venue uses its own numbers: a second definition does not change ramen's.
+	var other := ramen.duplicate(true)
+	other.max_guests = 1
+	other.chance = 1.0
+	_eq("other cap 1", Rules.has_room(other, 1, 8), false)
+	_eq("ramen cap unchanged", Rules.has_room(ramen, 1, 8), true)
+	_eq("other always rolls", Rules.should_depart(other, INF, INF, 0.99), true)
+	_eq("ramen chance unchanged", Rules.should_depart(ramen, INF, INF, 0.99), false)
+	if failures > 0:
+		quit(1)
+		return
+	print("VENUE VISIT RULES PASS")
+	quit(0)

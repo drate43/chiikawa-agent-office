@@ -12,4 +12,4 @@
 
 v1의 그림은 팬아트 파생 자료입니다([v1 고지](../../../../../agent-office-next/public/assets/shisa/NOTICE.md)). 비상업 로컬 확인용이며 `generated/`나 앱 릴리스에 옮기지 않습니다.
 
-런타임은 Godot import 리소스(`ramen-interior.png.import`)로 불러옵니다. 스툴 8개 상단 좌표는 빨간 좌석 픽셀을 분석해 `godot/data/ramen_interior.json`에 적었고, 카운터 앞면은 v1의 `ramen-counter` 영역을 같은 그림에서 잘라 손님 위에 다시 그립니다. 사용처는 `godot/scripts/ramen_visits.gd`, 검사는 `godot/tests/test_ramen_interior.gd`입니다.
+런타임은 Godot import 리소스(`ramen-interior.png.import`)로 불러옵니다. 스툴 8개 상단 좌표는 빨간 좌석 픽셀을 분석해 `godot/data/venues.json`에 적었고, 카운터 앞면은 v1의 `ramen-counter` 영역을 같은 그림에서 잘라 손님 위에 다시 그립니다. 사용처는 `godot/scripts/venue_visits.gd`, 검사는 `godot/tests/test_venue_interior.gd`입니다.

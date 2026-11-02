@@ -79,8 +79,8 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			elif world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked):
 				world.house_interior.open()
 				get_viewport().set_input_as_handled()
-			elif not select_actor_at(clicked) and world.ramen_visits.available() and world.ramen_visits.booth_rect().has_point(clicked):
-				world.house_interior.open_ramen()
+			elif not select_actor_at(clicked) and world.venue_visits.venue_at(clicked) != null:
+				world.house_interior.open_venue(world.venue_visits.venue_at(clicked).data.id)
 				get_viewport().set_input_as_handled()
 
 

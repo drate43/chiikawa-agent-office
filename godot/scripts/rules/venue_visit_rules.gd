@@ -1,0 +1,64 @@
+extends RefCounted
+
+# Pure decisions for venue visits: a strolling cast member sometimes walks to a venue booth, sits on one of
+# the painted seats for a while and comes back out. Every number comes from the venue definition
+# (data/venues.json). Caller: scripts/venue_visits.gd. Tests: tests/test_venue_visit_rules.gd,
+# tests/test_venue_interior.gd. Game-only staging, no session state.
+const MODES := ["enter", "browse"]
+const TRIGGERS := ["roam", "long_rest"]
+const IMPLEMENTED_MODES := ["enter"]
+const IMPLEMENTED_TRIGGERS := ["roam"]
+const REQUIRED := ["id", "label", "f2_id", "mode", "trigger", "booth_key", "staff_id", "entrance", "max_guests", "check_seconds", "chance", "depart_gap_seconds", "actor_cooldown_seconds", "stay_seconds", "walk_timeout_seconds", "clip", "clip_variant", "interior"]
+const REQUIRED_INTERIOR := ["room_kind", "caption", "caption_color", "background", "texture", "image_size", "seats", "seat_drop", "front_rect", "guest_scale"]
+
+
+# "" when the definition can run; otherwise why it is skipped.
+static func validate(venue: Dictionary) -> String:
+	for key in REQUIRED:
+		if not venue.has(key):
+			return "missing field %s" % key
+	if not MODES.has(venue.mode):
+		return "unknown mode %s" % venue.mode
+	if not TRIGGERS.has(venue.trigger):
+		return "unknown trigger %s" % venue.trigger
+	if not IMPLEMENTED_MODES.has(venue.mode):
+		return "mode %s is not implemented yet" % venue.mode
+	if not IMPLEMENTED_TRIGGERS.has(venue.trigger):
+		return "trigger %s is not implemented yet" % venue.trigger
+	for key in REQUIRED_INTERIOR:
+		if not venue.interior.has(key):
+			return "missing field interior.%s" % key
+	if venue.entrance.size() != 2 or venue.stay_seconds.size() != 2 or venue.interior.seats.is_empty():
+		return "entrance and stay_seconds need two numbers, interior.seats at least one seat"
+	return ""
+
+
+static func has_room(venue: Dictionary, guest_count: int, seat_count: int) -> bool:
+	return guest_count < mini(int(venue.max_guests), seat_count)
+
+
+static func should_depart(venue: Dictionary, since_last_depart: float, since_actor_visit: float, roll: float) -> bool:
+	return since_last_depart >= float(venue.depart_gap_seconds) and since_actor_visit >= float(venue.actor_cooldown_seconds) and roll < float(venue.chance)
+
+
+# taken: seat indices in use. A random free seat, -1 when all are taken.
+static func pick_seat(taken: Array, seat_count: int, roll: float) -> int:
+	var free: Array = range(seat_count).filter(func(seat): return not taken.has(seat))
+	if free.is_empty():
+		return -1
+	return free[mini(int(roll * free.size()), free.size() - 1)]
+
+
+# candidates: [{index, last_visit_s}]. The one that visited least recently; -1 when empty.
+static func pick_guest(candidates: Array) -> int:
+	var best := -1
+	var best_last := INF
+	for candidate in candidates:
+		if float(candidate.last_visit_s) < best_last:
+			best_last = float(candidate.last_visit_s)
+			best = int(candidate.index)
+	return best
+
+
+static func stay_seconds(venue: Dictionary, roll: float) -> float:
+	return lerpf(float(venue.stay_seconds[0]), float(venue.stay_seconds[1]), clampf(roll, 0.0, 1.0))

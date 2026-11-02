@@ -93,11 +93,12 @@ func open_chiikawa() -> void:
 	_open_room()
 
 
-# The ramen shop shares this room view (camera, focus, Esc); scripts/ramen_visits.gd draws it.
-func open_ramen() -> void:
-	if room.visible or not world.ramen_visits.available():
+# Venues (data/venues.json) share this room view (camera, focus, Esc); scripts/venue_visits.gd draws it.
+func open_venue(id: String) -> void:
+	var venue = world.venue_visits.venue(id)
+	if room.visible or venue == null or not venue.available():
 		return
-	room_kind = "ramen"
+	room_kind = venue.data.interior.room_kind
 	_open_room()
 
 
@@ -116,8 +117,9 @@ func _open_room() -> void:
 	if is_instance_valid(world.explorer.actor):
 		world.explorer.actor.manual_input_suspended = true
 	world.camera_director.drag_camera = false
-	# The ramen picture has dark corners behind the caption.
-	caption.add_theme_color_override("font_color", Color("#fff4da") if room_kind == "ramen" else Color("#4c433b"))
+	# A venue picture can have dark corners behind the caption (caption_color).
+	var venue = world.venue_visits.venue_for_room(room_kind)
+	caption.add_theme_color_override("font_color", Color(String(venue.data.interior.caption_color)) if venue != null else Color("#4c433b"))
 	room.show()
 	back_button.grab_focus()
 
@@ -150,11 +152,12 @@ func _process(_delta: float) -> void:
 		close()
 	queue_redraw()
 	if room.visible:
+		var venue = world.venue_visits.venue_for_room(room_kind)
 		if room_kind == "chiikawa":
 			caption.text = "치이카와 집 · 안쪽\n지금은 아무도 없어요."
-		elif room_kind == "ramen":
-			var count: int = world.ramen_visits.guests.values().filter(func(guest): return guest.phase == "seated").size()
-			caption.text = "라멘 가게 · 안쪽\n" + ("손님 %d명" % count if count > 0 else "지금은 손님이 없어요.")
+		elif venue != null:
+			var count: int = venue.seated_count()
+			caption.text = String(venue.data.interior.caption) + "\n" + ("손님 %d명" % count if count > 0 else "지금은 손님이 없어요.")
 		else:
 			caption.text = "첫 번째 집 · 실내\n명시적 Idle · 휴식 (게임)" if not occupant_key.is_empty() else "첫 번째 집 · 실내\n지금은 빈집입니다."
 		room.queue_redraw()
@@ -166,8 +169,9 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, door + Vector2(-32, 22), "집 보기", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#594333"))
 
 func _draw_room() -> void:
-	if room_kind == "ramen":
-		world.ramen_visits.draw_interior(room)
+	var venue = world.venue_visits.venue_for_room(room_kind)
+	if venue != null:
+		venue.draw_interior(room)
 		return
 	if room_kind == "chiikawa":
 		room.draw_texture_rect(CHIIKAWA_ROOM_TEXTURE, Rect2(Vector2.ZERO, room.size), false)

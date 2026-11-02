@@ -176,7 +176,17 @@ func _visit(event: Dictionary) -> void:
 		var index: int = events._index(String(character))
 		if index < 3 or world.agents[index].visible:
 			continue
+		# A roaming protagonist or an earlier scene's visitor can stand within 96px of every visit clearing, and the
+		# game then skips the visit. Only the pick needs them out of the way, and _start places the cast anyway,
+		# so they step out of sight for the call instead of being moved (moving one blocked a later walk).
+		var points: Array = guests._drop_in_points([String(character)])
+		var blockers: Array = range(world.agents.size()).filter(func(other): return other != index and world.agents[other].visible and points.any(func(point): return point.distance_to(world.agents[other].position) < 96.0))
+		for other in blockers:
+			print("EVENT PERFORMANCE visit %s %s: cast %d stood %.0fpx from a visit clearing" % [event.id, character, other, points.map(func(point): return point.distance_to(world.agents[other].position)).min()])
+			world.agents[other].visible = false
 		var arrived: Array = guests.start_drop_in([character])
+		for other in blockers:
+			world.agents[other].visible = true
 		_check(arrived == [index], event.id + " visitor arrives: " + String(character))
 		for visitor in arrived:
 			guests.drop_ins[visitor].phase = "stay"
