@@ -1952,7 +1952,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "정지한 채 라멘 갑옷 직원 쪽을 바라봅니다. 직원 위치에서 96~240px 안에서만 시작합니다. 모브 구경꾼은 근처에 있으면 붙습니다.",
+      "note": "라멘 갑옷 직원 쪽으로 한 방향으로 다가가 한 번 콩 뛰고 옆으로 천천히 걸어 나갑니다(제자리 좌우 왕복 없음, 부스 그림 앞에서 멈춤). 직원 위치에서 96~240px 안에서만 시작합니다. 모브 구경꾼은 근처에 있으면 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -1977,6 +1977,18 @@
           },
           {
             "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
             "do": "wait",
             "seconds": 0.8
           },
@@ -1984,23 +1996,15 @@
             "who": "lead",
             "do": "walk_to",
             "target": "away",
-            "distance": 44,
-            "timeout": 2.5
-          },
-          {
-            "who": "lead",
-            "do": "face",
-            "target": "staff"
-          },
-          {
-            "who": "lead",
-            "do": "shake",
-            "with_previous": true,
-            "seconds": 0.4
+            "aside": "staff",
+            "distance": 60,
+            "speed_scale": 0.6,
+            "timeout": 3.0
           },
           {
             "who": "mob",
             "do": "say",
+            "with_previous": true,
             "text": "?",
             "seconds": 1.2
           }

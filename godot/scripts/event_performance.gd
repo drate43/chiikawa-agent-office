@@ -51,6 +51,8 @@ static func invalid(event: Dictionary) -> String:
 			return "face cannot target away"
 		if step.do == "walk_to" and (not float(step.get("timeout", 0.0)) > 0.0 or (step.target == "away" and not float(step.get("distance", 0.0)) > 0.0)):
 			return "walk_to needs a timeout (and away a distance): %s" % [step]
+		if step.has("aside") and not (step.do == "walk_to" and step.target == "away" and TARGETS.has(step.aside)):
+			return "aside is an away walk's sideways reference target: %s" % [step]
 		if step.has("offset") and not (step.offset is Array and step.offset.size() == 2):
 			return "offset is [x, y]: %s" % [step]
 		if step.do == "clip" and not (step.get("visual") is Dictionary and (step.visual.has("sheet") or step.visual.has("variant"))):
@@ -110,6 +112,8 @@ func prepare(event: Dictionary, actors: Array, observers: Array, subject: Node2D
 		else:
 			step.actors = slots(step.who).filter(func(slot): return slot < actors.size()).map(func(slot): return actors[slot])
 		step.subject = _target(String(step.get("target", "")), event, actors, mob, subject)
+		if step.has("aside"):
+			step.aside_point = _position(_target(String(step.aside), event, actors, mob, subject), places)
 		if step.do == "walk_to":
 			step.spots = {}
 			for actor in step.actors:
@@ -159,10 +163,13 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 			if other.distance_to(from) > 1.0:
 				away = other.direction_to(from)
 				break
+		var aside: bool = step.get("aside_point", Vector2.INF) != Vector2.INF
+		if aside: # sideways to the reference (V20 leaves the shop front without walking back)
+			away = step.aside_point.direction_to(from).rotated(PI / 2.0)
 		# Away first; turn aside when that side is off the mesh.
-		for direction in [away, away.rotated(PI / 2.0), away.rotated(-PI / 2.0), -away]:
+		for direction in [away, away.rotated(PI / 2.0), away.rotated(-PI / 2.0), -away] if not aside else [away, -away]:
 			var spot: Vector2 = from + direction * float(step.distance)
-			if _spot_free(spot, false):
+			if _spot_free(spot, false) and not (aside and world.ambient_villagers.in_booth(spot, 20.0)):
 				return spot
 		return Vector2.INF
 	var target := _position(step.subject, places)
@@ -170,7 +177,12 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 		return Vector2.INF
 	var spot: Vector2
 	if step.has("fraction"):
-		spot = from.lerp(target, float(step.fraction))
+		var fraction := float(step.fraction)
+		spot = from.lerp(target, fraction)
+		# Shop booth art covers its rect (staff stand inside it): stop at its front, not under the art.
+		while fraction > 0.0 and world.ambient_villagers.in_booth(spot, 20.0):
+			fraction = maxf(0.0, fraction - 0.05)
+			spot = from.lerp(target, fraction)
 	else:
 		# One side per walker: the side nearer its start, kept for its later steps (a circle around stays a circle).
 		if not flips.has(actor):

@@ -73,7 +73,7 @@ zone_info = {
 "mapSignPosition": Vector2(953, 555)
 },
 "east_trail": {
-"leisurePoints": [Vector2(1655, 545), Vector2(1735, 475)],
+"leisurePoints": [Vector2(1655, 545), Vector2(1715, 450)],
 "roadEntry": Vector2(1571, 618),
 "bounds": Rect2(1639, 475, 330, 171),
 "entryPoints": [Vector2(1571, 618)],
