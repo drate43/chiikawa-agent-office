@@ -91,3 +91,17 @@ static func stale_completed(record: Dictionary, now_ms: float) -> bool:
 	var lifecycle := String(record.get("lifecycle", progress.get("lifecycle", "") if progress is Dictionary else ""))
 	var at := float(record.get("lastEventAt", 0))
 	return lifecycle == "completed" and at > 0.0 and now_ms - at > STALE_COMPLETED_MS
+
+
+# Delegation: a main Claude/Codex session whose child sessions (same provider, parentAgentId = its
+# sessionId) are still open and not completed counts as working, so it neither strolls nor naps
+# (docs/CHARACTER_ASSIGNMENT.md). Read-only over the registry records; nothing is written back.
+static func active_children(records: Dictionary, parent: Dictionary) -> int:
+	var id := String(parent.get("sessionId", ""))
+	if id.is_empty() or not String(parent.get("parentAgentId", "")).is_empty() or not parent.get("provider") in ["claude", "codex"]:
+		return 0
+	var count := 0
+	for record in records.values():
+		if record.get("provider") == parent.get("provider") and String(record.get("parentAgentId", "")) == id and record.get("connectionStatus") == "connected" and record.get("lastEvent") != "session_end" and String(record.get("lifecycle", "running")) != "completed":
+			count += 1
+	return count

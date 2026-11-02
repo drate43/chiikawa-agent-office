@@ -112,7 +112,7 @@ func _route_waiting_actor(index: int) -> bool:
 			var point: Vector2 = world.path_graph.get_point_position(point_id)
 			# A lane point inside a booth's counter is off the mesh: the walker flipped left/right every
 			# frame for ~15 s before giving up (docs/AMBIENT_MOTION_AUDIT_2026-10-31.md, 2차 수정).
-			if bounds.has_point(point) and point.distance_to(actor.global_position) > 72.0 and not world.ambient_villagers.in_booth(point, 20.0) and NavigationServer2D.map_get_closest_point(map, point).distance_to(point) <= 8.0:
+			if bounds.has_point(point) and point.distance_to(actor.global_position) > 72.0 and not (world.ambient_villagers != null and world.ambient_villagers.in_booth(point, 20.0)) and NavigationServer2D.map_get_closest_point(map, point).distance_to(point) <= 8.0:
 				destinations.append(point_id)
 	# The lanes now run outside these district bounds, so an empty lane list must not cost a 2 s retry.
 	if destinations.is_empty() or roam_random.randf() < 0.65:
@@ -155,7 +155,7 @@ func _roam_clearing_available(point: Vector2, index: int) -> bool:
 	var map: RID = world.navigation_region.get_navigation_map()
 	if NavigationServer2D.map_get_iteration_id(map) == 0 or NavigationServer2D.map_get_closest_point(map, point).distance_to(point) > 8.0:
 		return false
-	if world.ambient_villagers.in_booth(point, 20.0): # same booth-wall margin as background residents
+	if world.ambient_villagers != null and world.ambient_villagers.in_booth(point, 20.0): # same booth-wall margin as background residents
 		return false
 	for info in world.ZONE_INFO.values():
 		for position: Vector2 in info.get("interactionPositions", []):

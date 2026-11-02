@@ -32,22 +32,22 @@ func _run() -> void:
 	var residents := [resident]
 	for suffix in ["b", "c", "d"]:
 		residents.append(world.resident_manager.orca_residents["orca:ctx_mouse_child_" + suffix])
+	# Residents wear the background resident's gray eight-direction body with a tint no mob uses.
+	var mob_tints := []
+	for definition in world.ambient_villagers.data.residents:
+		mob_tints.append(Color(String(definition.get("body_tint", "#ffffff"))))
 	for index in residents.size():
 		var actor = residents[index]
-		var expected = actor._load_candidate(actor.PAJAMA_RESIDENT_PATHS[index])
-		if actor.placement_index != index or actor.candidate_texture == null or expected == null or actor.candidate_texture.get_image().get_data() != expected.get_image().get_data():
-			_fail("Resident outfit did not follow its placement slot: " + str(index))
+		var frames: SpriteFrames = actor.sprite.sprite_frames
+		if actor.placement_index != index or frames == null or not actor.directional_frames_available or actor.candidate_texture == null:
+			_fail("Resident lost the eight-direction background body: " + str(index))
 			return
-		var outfit: Image = actor.candidate_texture.get_image()
-		if outfit.get_size() != Vector2i(128, 128) or outfit.get_used_rect() != Rect2i(42, 57, 44, 55) or outfit.get_pixel(0, 0).a != 0.0:
-			_fail("Outfit lost transparent padding or foot pivot: " + str(index))
+		if mob_tints.has(actor.sprite.self_modulate) or actor.sprite.self_modulate != Color(actor.RESIDENT_TINTS[index % actor.RESIDENT_TINTS.size()]):
+			_fail("Resident tint is not distinct from background residents: " + str(index))
 			return
-		for y in range(128):
-			for x in range(128):
-				var pixel := outfit.get_pixel(x, y)
-				if pixel.a > 32.0 / 255.0 and pixel.r > 200.0 / 255.0 and pixel.b > 200.0 / 255.0 and pixel.g < 60.0 / 255.0:
-					_fail("Visible magenta chroma-key fringe: " + str(index))
-					return
+		if index > 0 and frames != residents[0].sprite.sprite_frames:
+			_fail("Residents decoded their frames again instead of sharing them")
+			return
 	resident.set_process(false)
 	# Task68: residents walk in from the entrance before showing their observed status.
 	if not _finish_passage(resident, "arriving"):
@@ -56,13 +56,8 @@ func _run() -> void:
 		residents[index].set_process(false)
 		if not _finish_passage(residents[index], "arriving"):
 			return
-	# Both visual branches keep the same Node2D, labels, route speed and hit target.
-	for fallback in [false, true]:
-		if fallback:
-			resident.candidate_texture = resident._load_candidate("res://assets/candidates/resident_mouse_poc/missing.png")
-			if resident.candidate_texture != null:
-				_fail("Missing candidate did not choose the original drawn fallback")
-				return
+	# The body keeps the same labels, route speed and hit target.
+	for fallback in [false]:
 		resident.queue_redraw()
 		resident.set_strolling(false)
 		var start: Vector2 = resident.position
@@ -99,7 +94,7 @@ func _run() -> void:
 			if root.get_texture().get_image().save_png(second_path) != OK:
 				_fail("GUI capture failed: " + second_path)
 				return
-	print("RESIDENT MOUSE POC PASS: four reference-based RGBA outfits, 55px/foot pivot, fringe, missing-file fallback, route speed, click selection, status/greeting labels; synthetic input")
+	print("RESIDENT MOUSE POC PASS: four residents on the shared eight-direction background body with distinct tints, route speed, click selection, status/greeting labels; synthetic input")
 	quit(0)
 
 

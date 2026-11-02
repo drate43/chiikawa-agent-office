@@ -23,6 +23,8 @@ var status_before_bridge_disconnect := ""
 # Game-only staging: nothing here touches registry lifecycle, task progress or restoration credit.
 var long_resting := {}
 var long_rest_walked := {}
+# Main sessions shown as delegating: key -> active child count (AssignmentRules.active_children).
+var delegating := {}
 
 
 func available_cast_index(agent_type: String = "") -> int:
@@ -126,7 +128,7 @@ func tick_orca_completion(delta: float) -> void:
 func tick_long_rest() -> void:
 	var now := Time.get_unix_time_from_system() * 1000.0
 	for key in world.live_sessions.keys():
-		if not live_closing_elapsed.has(key) and AssignmentRules.stale_completed(world.registry.records.get(key, {}), now):
+		if not live_closing_elapsed.has(key) and AssignmentRules.stale_completed(world.registry.records.get(key, {}), now) and _active_children(key) == 0:
 			release_live_session(key)
 	for key in world.live_sessions:
 		var index: int = world.live_sessions[key]
@@ -141,7 +143,7 @@ func tick_long_rest() -> void:
 				if actor.reaction_kind != "nap":
 					actor.show_reaction("nap")
 			continue
-		if live_closing_elapsed.has(key) or not AssignmentRules.long_rest(world.registry.records.get(key, {}), now):
+		if live_closing_elapsed.has(key) or not AssignmentRules.long_rest(world.registry.records.get(key, {}), now) or _active_children(key) > 0:
 			continue
 		# A running village event or guest visit keeps the actor; retry on a later frame.
 		if (world.world_events != null and world.world_events.has_actor(actor)) or world.guest_visitors.momonga_encounter.get("index", -1) == index:
@@ -422,6 +424,57 @@ func release_orca_slot(key: String) -> void:
 
 
 func on_live_session(session: Dictionary) -> void:
+	_apply_live_session(session)
+	# A child's start, work or end can begin or end its main session's delegation.
+	var parent_id := String(session.get("parentAgentId", "")).strip_edges()
+	if not parent_id.is_empty():
+		refresh_delegation("%s:%s" % [session.get("provider", ""), parent_id])
+
+
+func _active_children(key: String) -> int:
+	return AssignmentRules.active_children(world.registry.records, world.registry.records.get(key, {}))
+
+
+# Same waiting signal the stroll uses: idle/turn-ended/unknown and not failed.
+func _live_waiting(session: Dictionary) -> bool:
+	var state := String(session.get("state", "idle"))
+	return String(session.get("lifecycle", "running")) != "failed" and (session.get("lastEvent") in ["session_idle", "turn_completed", "turn_interrupted"] or not world.STATE_ZONES.has(state) or state in ["idle", "unknown"])
+
+
+# A waiting main session with open children is still working: it stays at the existing 검토
+# (reviewing) spot, checking on the work it handed out, instead of strolling or napping.
+# Game-only: the registry record (lifecycle, completion, diary) is left exactly as observed.
+func _show_delegating(key: String, index: int, count: int) -> void:
+	delegating[key] = count
+	world.cast.stop_waiting_roam(index)
+	refresh_label(index, " · 서브 %d개 작업 중" % count)
+	world.controllers[index].request_activity("reviewing", world.agents[index].task_state == "idle" and world.controllers[index].action_point == null)
+
+
+func refresh_delegation(key: String) -> void:
+	if world.live_mode == 1 or not world.live_sessions.has(key) or live_closing_elapsed.has(key) or world.registry.status(key) == "disconnected":
+		return
+	var record: Dictionary = live_records.get(key, {})
+	# A main session doing its own work is driven by its own events.
+	if record.is_empty() or not _live_waiting(record):
+		delegating.erase(key)
+		return
+	var index: int = world.live_sessions[key]
+	var count := _active_children(key)
+	if count > 0:
+		if delegating.get(key, 0) == count:
+			return
+		exit_long_rest(key)
+		_show_delegating(key, index, count)
+	elif delegating.has(key):
+		# Back to the plain waiting judgment (stroll, later the long-rest nap).
+		delegating.erase(key)
+		world.cast.start_waiting_roam(index)
+		refresh_label(index, " · 세션 대기 · 산책")
+	world.overview.refresh_monitor()
+
+
+func _apply_live_session(session: Dictionary) -> void:
 	var key := String(session.get("key", ""))
 	if key.is_empty():
 		return
@@ -543,11 +596,18 @@ func on_live_session(session: Dictionary) -> void:
 		world.registry.records[key]["characterName"] = "%s Agent %d" % [world.agents[index].behavior_profile.display_name, index + 1]
 		refresh_label(index, " · 서브 에이전트" if is_child else " · Live")
 	var state := String(session.get("state", "idle"))
-	if String(session.get("lifecycle", "running")) != "failed" and (session.get("lastEvent") in ["session_idle", "turn_completed", "turn_interrupted"] or not world.STATE_ZONES.has(state) or state in ["idle", "unknown"]):
+	if _live_waiting(session):
+		var children := _active_children(key)
+		if children > 0:
+			_show_delegating(key, index, children)
+			world.overview.refresh_monitor()
+			return
+		delegating.erase(key)
 		world.cast.start_waiting_roam(index)
 		refresh_label(index, " · 세션 대기 · 산책")
 		world.overview.refresh_monitor()
 		return
+	delegating.erase(key)
 	world.cast.stop_waiting_roam(index)
 	if String(session.get("lifecycle", "running")) == "failed":
 		state = "idle"
@@ -598,6 +658,7 @@ func on_bridge_connection(connected: bool) -> void:
 		# The end was already confirmed; an outage only cuts the reward short.
 		for key in live_closing_elapsed.keys():
 			release_live_session(key)
+		delegating.clear()
 		for key in world.live_sessions:
 			exit_long_rest(key)
 			var index: int = world.live_sessions[key]
@@ -622,6 +683,9 @@ func on_live_snapshot(active_keys: Array) -> void:
 			world.cast.stop_waiting_roam(index)
 			world.controllers[index].clear_assignment()
 			refresh_label(index, " · Live 연결 끊김")
+	# Children that vanished from the snapshot no longer hold their main session at work.
+	for key in delegating.keys():
+		refresh_delegation(key)
 	refresh_live_list()
 	world.overview.refresh_monitor()
 
@@ -641,6 +705,7 @@ func refresh_live_list() -> void:
 
 func release_live_session(key: String) -> void:
 	exit_long_rest(key)
+	delegating.erase(key)
 	long_rest_walked.erase(key)
 	reward_return_targets.erase(key)
 	world.riverside.cancel_key(key)

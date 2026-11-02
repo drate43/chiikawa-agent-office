@@ -268,7 +268,13 @@ func claim_observer(origin: Vector2, max_distance: float, limit: int = 1) -> Nod
 		return null
 	var nearest: Node2D
 	var distance := max_distance
-	for actor in actors:
+	# Strolling temporary residents (same actor base) may watch too; work, passage and greetings keep them.
+	var audience: Array = actors.duplicate()
+	var residents: Array = world.resident_manager.orca_residents.values() if world != null and world.get("resident_manager") != null else []
+	for resident in residents:
+		if is_instance_valid(resident) and resident.strolling and resident.passage_phase.is_empty() and not resident.greeting_active and not resident.foraging_enabled:
+			audience.append(resident)
+	for actor in audience:
 		var current_distance: float = actor.global_position.distance_to(origin)
 		if actor.is_visible_in_tree() and actor.yield_target == Vector2.INF and current_distance <= distance and not claimed.has(actor):
 			nearest = actor

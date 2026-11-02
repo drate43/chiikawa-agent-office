@@ -12,6 +12,8 @@ var resident_greeting := {}
 var resident_greeting_seen := {}
 var resident_rewards := {}
 var attention_points := {}
+# Decoded once and shared: every resident wears the same gray background-resident frames.
+var resident_frames: SpriteFrames
 
 
 func resident_greeting_neutral(key: String) -> bool:
@@ -83,7 +85,7 @@ func tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
 			continue
 		var resident = orca_residents[child_key]
 		var index: int = world.orca_slots[parent_key]
-		if not resident.strolling or not resident.route.is_empty() or not world.agents[index].reaction_kind.is_empty():
+		if not resident.strolling or resident.observing or not resident.route.is_empty() or not world.agents[index].reaction_kind.is_empty():
 			continue
 		var destination: Vector2 = world.agents[index].position + Vector2(72, 0)
 		resident.greeting_route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), world.path_graph.get_closest_point(destination))
@@ -304,6 +306,11 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 		resident.passage_route = arrival
 		resident.passage_finished.connect(on_resident_passage_finished.bind(key))
 		world.add_child(resident)
+		resident.ambient = world.ambient_villagers
+		var art: Dictionary = world.ambient_villagers.data.art.duplicate(true)
+		art["frames"] = resident_frames
+		resident.configure_resident_art(art)
+		resident_frames = resident.sprite.sprite_frames
 		resident.ground_motion.connect(world.movement_dust.record_motion)
 		orca_residents[key] = resident
 	var resident = orca_residents[key]

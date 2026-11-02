@@ -169,7 +169,7 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 		# Away first; turn aside when that side is off the mesh.
 		for direction in [away, away.rotated(PI / 2.0), away.rotated(-PI / 2.0), -away] if not aside else [away, -away]:
 			var spot: Vector2 = from + direction * float(step.distance)
-			if _spot_free(spot, false) and not (aside and world.ambient_villagers.in_booth(spot, 20.0)):
+			if _spot_free(spot, false) and not (aside and world.ambient_villagers != null and world.ambient_villagers.in_booth(spot, 20.0)):
 				return spot
 		return Vector2.INF
 	var target := _position(step.subject, places)
@@ -180,7 +180,7 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 		var fraction := float(step.fraction)
 		spot = from.lerp(target, fraction)
 		# Shop booth art covers its rect (staff stand inside it): stop at its front, not under the art.
-		while fraction > 0.0 and world.ambient_villagers.in_booth(spot, 20.0):
+		while fraction > 0.0 and world.ambient_villagers != null and world.ambient_villagers.in_booth(spot, 20.0):
 			fraction = maxf(0.0, fraction - 0.05)
 			spot = from.lerp(target, fraction)
 	else:

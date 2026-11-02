@@ -1,5 +1,8 @@
-extends Node2D
+extends "res://scripts/ambient_villager_actor.gd"
 
+# Local child-worker visitor; independent of the three canon actor slots. It wears the background
+# resident's eight-direction body (sprite, facing, prop poses, observer fields) but keeps its own
+# verified graph routes, so `route`/`pause_remaining` come from the parent and tick() is never used.
 signal passage_finished(phase: String)
 signal ground_motion(actor: Node2D, before: Vector2, after: Vector2, delta: float)
 
@@ -7,23 +10,12 @@ var passage_phase := ""
 var passage_route := PackedVector2Array()
 var passage_paused := false
 
-# Local child-worker visitor; independent of the three canon actor slots.
-const PAJAMA_RESIDENT_PATHS := [
-	"res://assets/candidates/resident_mouse_poc/resident_pajama_lavender_v1.png",
-	"res://assets/candidates/resident_mouse_poc/resident_pajama_lime_v1.png",
-	"res://assets/candidates/resident_mouse_poc/resident_pajama_pink_v1.png",
-	"res://assets/candidates/resident_mouse_poc/resident_pajama_white_v1.png",
-]
-const GRAY_MOB_WALK_PATHS := [
-	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_00.png",
-	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_01.png",
-	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_02.png",
-	"res://assets/candidates/gray_mob_gpt_v2_runtime/walk_s_03.png",
-]
+# Cool tints no background resident uses (data/ambient_villagers.json body_tint); the always-on
+# status label is the session marker, the tint only keeps a crowd readable.
+const RESIDENT_TINTS := ["#cbb8ec", "#a9cdf0"]
+# Interior room still (village_house_interior.gd) and other readers of the old single texture.
 var candidate_texture: Texture2D
-var walk_preview_textures: Array[Texture2D] = []
-var walk_preview_elapsed := 0.0
-var route := PackedVector2Array()
+var ambient: Node2D # world.ambient_villagers: booth test, prop list, observer release
 var zone_name := ""
 var status_label: Label
 var home_index := -1
@@ -34,7 +26,6 @@ var stroll_bounds := Rect2()
 var stroll_anchor := Vector2.ZERO
 var strolling := false
 var stroll_when_arrived := false
-var pause_remaining := 0.0
 var stroll_random := RandomNumberGenerator.new()
 var greeting_active := false
 var greeting_route := PackedVector2Array()
@@ -145,19 +136,12 @@ func _tick_foraging(delta: float) -> void:
 
 
 func _ready() -> void:
-	candidate_texture = _load_candidate(PAJAMA_RESIDENT_PATHS[placement_index % PAJAMA_RESIDENT_PATHS.size()])
-	if placement_index == 0 and OS.get_environment("CHIIKAWA_GRAY_MOB_PREVIEW") == "1":
-		for path in GRAY_MOB_WALK_PATHS:
-			var frame := _load_candidate(path)
-			if frame == null:
-				walk_preview_textures.clear()
-				break
-			walk_preview_textures.append(frame)
-		if walk_preview_textures.size() == GRAY_MOB_WALK_PATHS.size():
-			candidate_texture = walk_preview_textures[0]
+	super._ready()
+	collision_layer = 0 # walks verified graph routes kinematically; never a body others bump into
+	set_process(true)
 	stroll_random.randomize()
 	status_label = Label.new()
-	status_label.position = Vector2(-90, -64)
+	status_label.position = Vector2(-90, -100) # above the 78 px background-resident head
 	status_label.size = Vector2(180, 24)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.add_theme_font_size_override("font_size", 13)
@@ -167,7 +151,7 @@ func _ready() -> void:
 	status_label.add_theme_constant_override("shadow_offset_y", 1)
 	add_child(status_label)
 	greeting_label = Label.new()
-	greeting_label.position = Vector2(-90, -86)
+	greeting_label.position = Vector2(-90, -122)
 	greeting_label.size.x = 180.0
 	greeting_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	greeting_label.add_theme_font_size_override("font_size", 13)
@@ -175,18 +159,23 @@ func _ready() -> void:
 	add_child(greeting_label)
 
 
-func _load_candidate(path: String) -> Texture2D:
-	# Raw local PNG in a .gdignore folder: excluded from imported release assets.
-	var candidate_file := ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(candidate_file):
-		var image := Image.load_from_file(candidate_file)
-		if image != null and not image.is_empty():
-			return ImageTexture.create_from_image(image)
-	return null
+# Called by resident_manager after add_child: the background resident's gray eight-direction art.
+func configure_resident_art(art: Dictionary) -> void:
+	configure_art(art)
+	configure_visual_variant({"body_tint": RESIDENT_TINTS[placement_index % RESIDENT_TINTS.size()]})
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation("idle_S"):
+		candidate_texture = sprite.sprite_frames.get_frame_texture("idle_S", 0)
+
+
+func update_visual() -> void:
+	super.update_visual()
+	sprite.position += body_offset # work/rest bobbing tweens body_offset, as before
 
 
 func set_strolling(enabled: bool) -> void:
 	stroll_when_arrived = enabled
+	if not enabled:
+		_end_stroll_extras()
 	if strolling == enabled:
 		return
 	strolling = enabled
@@ -194,19 +183,25 @@ func set_strolling(enabled: bool) -> void:
 	pause_remaining = stroll_random.randf_range(2.0, 4.0) if enabled else 0.0
 
 
+# Real state (work, passage, greeting, disconnect) always wins over a prop pose or event audience.
+func _end_stroll_extras() -> void:
+	interacting = false
+	interaction_target = Vector2.INF
+	interaction_prop = null
+	if observing and ambient != null:
+		ambient.release_observer(self)
+	observing = false
+
+
 func _process(delta: float) -> void:
 	var ground_before := global_position
 	_advance_movement(delta)
-	if not walk_preview_textures.is_empty():
-		var movement := global_position - ground_before
-		if movement.y > 0.1 and movement.y >= absf(movement.x):
-			walk_preview_elapsed += delta
-		else:
-			walk_preview_elapsed = 0.0
-		var frame_index := int(walk_preview_elapsed * 4.0) % walk_preview_textures.size()
-		if candidate_texture != walk_preview_textures[frame_index]:
-			candidate_texture = walk_preview_textures[frame_index]
-			queue_redraw()
+	velocity = (global_position - ground_before) / delta if delta > 0.0 else Vector2.ZERO
+	if velocity.length_squared() > 1.0 and not interacting: # the arrival step already turned to the prop
+		face_toward(global_position + velocity)
+	elif observing:
+		face_toward(observer_origin)
+	update_visual()
 	ground_motion.emit(self, ground_before, global_position, delta)
 
 
@@ -243,14 +238,18 @@ func _advance_movement(delta: float) -> void:
 		return
 	if stroll_when_arrived and not strolling and route.is_empty():
 		set_strolling(true)
+	# An event audience stands still and watches (ambient_villagers.claim_observer).
+	if strolling and observing:
+		return
 	if strolling and route.is_empty():
 		pause_remaining = maxf(0.0, pause_remaining - delta)
 		if pause_remaining > 0.0:
 			return
-		var direction := Vector2.RIGHT.rotated(stroll_random.randf_range(0.0, TAU))
-		var destination := position + direction * stroll_random.randf_range(24.0, 60.0)
-		destination = stroll_anchor + (destination - stroll_anchor).limit_length(70.0)
-		destination = destination.clamp(stroll_bounds.position, stroll_bounds.end)
+		interacting = false
+		var destination := _stroll_destination()
+		if destination == Vector2.INF:
+			pause_remaining = 1.0
+			return
 		route.append(destination)
 	var remaining := (55.0 if strolling else 105.0) * delta
 	while not route.is_empty() and remaining > 0.0:
@@ -261,19 +260,46 @@ func _advance_movement(delta: float) -> void:
 			route.remove_at(0)
 			if strolling and route.is_empty():
 				pause_remaining = stroll_random.randf_range(2.0, 4.0)
+				_react_to_prop()
 
 
-func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.3))
-	draw_circle(Vector2.ZERO, 17, Color(0.2, 0.3, 0.2, 0.2))
-	draw_set_transform(body_offset)
-	if candidate_texture != null:
-		draw_texture(candidate_texture, Vector2(-64, -112))
+# Short local legs as before, with the background residents' placement rules: never stop inside a
+# shop booth (+20 px, ambient_villagers.in_booth), and now and then walk to a nearby prop to react.
+func _stroll_destination() -> Vector2:
+	interaction_target = Vector2.INF
+	interaction_prop = null
+	if ambient != null and stroll_random.randf() < 0.35:
+		var props := []
+		for approach: Vector2 in ambient.prop_targets:
+			var leg := approach.distance_to(position)
+			if approach.distance_to(stroll_anchor) <= 70.0 and leg <= 60.0 and leg > 12.0 and stroll_bounds.has_point(approach) and not ambient.in_booth(approach, 20.0):
+				props.append(approach)
+		if not props.is_empty():
+			var approach: Vector2 = props[stroll_random.randi_range(0, props.size() - 1)]
+			var prop: Dictionary = ambient.prop_targets[approach]
+			interaction_target = prop.position
+			interaction_kind = prop.kind
+			interaction_prop = prop.get("node")
+			return approach
+	for _attempt in range(6):
+		var direction := Vector2.RIGHT.rotated(stroll_random.randf_range(0.0, TAU))
+		var destination := position + direction * stroll_random.randf_range(24.0, 60.0)
+		destination = stroll_anchor + (destination - stroll_anchor).limit_length(70.0)
+		destination = destination.clamp(stroll_bounds.position, stroll_bounds.end)
+		if ambient == null or not ambient.in_booth(destination, 20.0):
+			return destination
+	return Vector2.INF
+
+
+func _react_to_prop() -> void:
+	if interaction_target == Vector2.INF or position.distance_to(interaction_target) > 105.0:
+		interaction_target = Vector2.INF
 		return
-	draw_rect(Rect2(-13, -32, 26, 29), Color("#82999f"))
-	draw_circle(Vector2(0, -37), 11, Color("#b4c2c6"))
-	draw_circle(Vector2(-4, -38), 1.5, Color("#405359"))
-	draw_circle(Vector2(4, -38), 1.5, Color("#405359"))
-	draw_line(Vector2(-7, -4), Vector2(-7, 0), Color("#647b83"), 5)
-	draw_line(Vector2(7, -4), Vector2(7, 0), Color("#647b83"), 5)
-
+	interacting = true
+	# Background residents linger 5-10 s; a resident on call keeps its usual 2-4 s stop.
+	interaction_duration = pause_remaining
+	face_toward(interaction_target)
+	if is_instance_valid(interaction_prop) and interaction_prop.has_method("react_to_ambient"):
+		interaction_prop.react_to_ambient()
+	interaction_target = Vector2.INF
+	interaction_prop = null

@@ -121,7 +121,7 @@ func _run() -> void:
 	var greeted: bool = await _await_phase(world, "greet")
 	_expect(greeted, "Greeter never waved, phase: %s" % cast.reward_greeting.get("phase", "<ended>"))
 	if greeted:
-		_expect(world.agents[greeter_index].reaction_kind == "social_greet" and world.social_effects[greeter_index].text == "반가워!", "Wave marker/label missing or still tagged")
+		_expect(world.agents[greeter_index].reaction_kind == "social_greet" and world.social_effects[greeter_index].text == String(cast.REWARD_GREET_LINES.get(String(world.agents[greeter_index].behavior_profile.character_id), cast.REWARD_GREET_DEFAULT)), "Wave marker/label missing or still tagged")
 		# The staged mark moves out of the bubble into F2's shared staged section (greeter may have no key).
 		_expect(world.debug_overlay.village_events.any(func(entry): return entry.event_id == "reward_greeting" and entry.status == "반김"), "F2 staged log lost the greeting")
 		var meet_at: Vector2 = cast.reward_greeting.meet_at

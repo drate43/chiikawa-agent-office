@@ -85,11 +85,11 @@ func _ready() -> void:
 
 func configure_art(art: Dictionary) -> void:
 	art_status = String(art.get("status", ""))
-	var frames: SpriteFrames
+	var frames: SpriteFrames = art.get("frames") # already decoded frames shared by temporary residents
 	var resource_path := String(art.get("sprites_resource", ""))
-	if not resource_path.is_empty():
+	if frames == null and not resource_path.is_empty():
 		frames = load(resource_path) as SpriteFrames
-	else:
+	elif frames == null:
 		frames = SpriteFrames.new()
 		frames.remove_animation("default")
 		var animations: Dictionary = art.get("animations", {})

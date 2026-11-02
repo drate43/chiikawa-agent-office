@@ -171,7 +171,7 @@ func _draw_room() -> void:
 	if world.resident_manager.orca_residents.has(occupant_key):
 		var actor = world.resident_manager.orca_residents[occupant_key]
 		if actor.candidate_texture != null:
-			room.draw_texture(actor.candidate_texture, Vector2(480, 246) + actor.body_offset)
+			room.draw_texture(actor.candidate_texture, Vector2(464, 228) + actor.body_offset, actor.sprite.self_modulate) # 160 px frame, foot pivot (80,130) on the cushion
 		else:
 			room.draw_circle(Vector2(544, 330) + actor.body_offset, 20, Color("#82999f"))
 
