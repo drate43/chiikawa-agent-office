@@ -88,6 +88,27 @@
 - 공식 OpenAI·Google 이미지 생성 가이드를 다시 확인해 SE 정지 기준 한 장으로 걷기 한 프레임을 그리게 했습니다. 발 교대는 생겼지만 팔이 거의 그대로라 82점에 머물렀습니다. 정면 보행을 동작 전용 참고로 더하자 열린 C형 팔 선이 재발해 76점이었습니다. **참고 이미지의 역할을 분리해도 연결 구조와 보행 리듬까지 보장하지는 않습니다.** 실패본을 다음 참고로 쓰지 않고, [두 프롬프트와 원본 해시](../art/characters/chiikawa/walk_8dir_sheet_20261027/REPORT.md)를 보관했습니다.
 - Seedance 결제 전 조사: [실제 게임 스프라이트 제작자](https://github.com/buildinpublichub/games-ai-game-spritesheets)는 GPT Images 2.0으로 방향별 기준을 만들고 Seedance 2.0의 이미지→영상으로 걷기를 만든 다음 8~12프레임을 골라 배경 제거·크기·발 기준선을 정렬했습니다. 이는 **한 장의 이미지 생성으로 완성한 사례가 아닙니다.** [Dreamina 공식 안내](https://dreamina.capcut.com/ai-video/image-to-video)는 무료 크레딧과 짧은 동작 시험을 설명하지만, 모델·모드·계정에 따라 기능과 소모 크레딧이 달라집니다. [한국어 요금 페이지](https://dreamina.capcut.com/ko-kr/pricing/dreamina-seedance-price)는 첫 달 할인과 자동 갱신을 안내하며 실제 지역 요금은 결제 화면 확인이 원본입니다. [Dreamina 도움말](https://dreamina.capcut.com/help)은 업로드 자료의 이용 권한을 요구합니다. 따라서 치이카와 기준 이미지가 입력으로 수용되는지 무료 시험하고, 영상에서 닫힌 선·손발 크기·고정 시점·쓸 수 있는 반복 프레임이 유지되는지 확인하기 전에는 유료 플랜의 적합성이 입증되지 않습니다.
 
+## 2026-11-02 · 나머지 6명 `waking_up` 128px 파생 등록, 라멘 직원 후보 검수, 방문 캐스트 간헐 실패 수정
+
+- **사용자 요청:** 앞서 Gemini 웹(`3.1 Pro`)으로 생성한 우사기·모몽가·쿠리만쥬·랏코·시사·카니 6명의 `waking_up` 4프레임 시트(160px)를 128px 파생 시트로 검증·등록해 8명 전원 기상 클립을 완성하고, 라멘 갑옷 직원(흰 두건) 후보의 교체 적합성을 수치로 판단하며, `test_guest_drop_in.gd` 간헐 실패를 해결한 뒤 앱 빌드와 로컬 실행까지 마무리.
+- **시도와 관찰:**
+  - **배경 제거 및 생성 재시도(이전 단계 포함):** 모몽가는 흰 몸과 흰 배경이 점선 털 외곽 틈으로 번져 연두 배경(`#C8F0C8`)으로 재생성해 해결했고, 시사는 눈 위 하트 무늬가 눈 자리에 그려져 눈썹 위 하트로 명시해 재생성했습니다. 랏코는 배경 제거가 흰 목띠까지 지우던 문제를 어두운 외곽선 8px 확장 벽으로 막아 보존했습니다.
+  - **모몽가·쿠리만쥬 스케일 정규화 기준 차이:** 초기 `waking_up/action.json`이 전체 알파 외곽 폭(`y=35..70` alpha>0.5 span: 모몽가 78.5px, 쿠리만쥬 79.0px)으로 `display_scale`을 계산해 두었으나, [`test_momonga_kurimanju_scale_consistency.gd`](../godot/tests/test_momonga_kurimanju_scale_consistency.gd)는 점선 털과 꼬리·소품을 제외한 **연속된 얼굴색 run 중앙값**(모몽가 66.0px → 목표 59.675px, 쿠리만쥬 73.5px → 목표 67.61px)을 기준으로 검사해 모몽가 기상 클립이 64.62px로 실패했습니다.
+  - **라멘 직원(`ramen_armor`) 교체 수치 비교:** 새 후보(`godot/assets/candidates/ramen_armor_headwrap_20261102/ramen_armor.png`, 383×945, 불투명 영역 335×897)는 흰 두건과 올리브 노랑 색감이 공식 원작에 더 가깝습니다. 그러나 `staff_npcs.gd`가 `village_layout.tres`의 `display_size = Vector2(86, 130)`(종횡비 **0.662**) 사각형에 텍스처 전체를 맞춰 그리기 때문에, 여백을 좁게 자른 새 후보(종횡비 **0.405**)를 그대로 넣으면 가로로 **1.54배 늘어나 왜곡**됩니다(표시 폭 48.7px → 75.2px). 또한 선이 기존 포셰트·노동 갑옷보다 가늘어 함께 놓았을 때 굵기가 맞지 않습니다.
+  - **`test_guest_drop_in.gd` 간헐 실패 원인 2가지:**
+    1. 이전 커밋(`27f9996`)에서 라멘 부스 카운터 충돌을 피하려고 `east_trail`의 생활 공터를 `(1735, 475)` → `(1715, 450)`으로 옮겼는데, `east_trail.bounds`가 `Rect2(1639, 475, 330, 171)`이라 `y=450`이 구역 사각형 밖이 되었습니다. 그 결과 방문 캐스트 2명(시사·쿠리만쥬)이 동쪽 산책길 공터 쌍 `(1655, 545)`·`(1715, 450)`에 배치될 때(약 40% 확률) `(1715, 450)`에 선 캐릭터가 `village_world_events.gd` `_place_allowed()`의 구역 검사를 통과하지 못해 모든 방문 사건(`V25`, `E`, `V14`)이 시작되지 않았습니다.
+    2. `guest_visitors.gd` `start_drop_in()`이 무작위 1회 시도로만 캐릭터·공터를 골라, 주인공이 해당 공터 96px 이내에 있을 때 빈 배열 `[]`을 반환했습니다.
+- **확정한 방법과 이유:**
+  - 6명의 128px 파생 시트(`waking_up/sheet.png`)가 4프레임 모두 셀 가장자리 침범 0(`border_nz=0`), 발 기준선 `bot_y=113~114px`(`foot_pivot=[64, 114]`)임을 확인하고 각 캐릭터 `index.json`에 등록했습니다. 모몽가(`display_scale: 0.90416667`)와 쿠리만쥬(`display_scale: 0.91986395`)는 기존 행동 클립과 동일한 얼굴색 연속 폭 기준으로 맞췄습니다.
+  - 라멘 직원 후보는 기존 파일을 건드리지 않고 교체도 보류한 채 후보 폴더와 보고서만 남겼습니다(추후 적용 시 1044×1507 비율의 투명 여백 캔버스에 맞추거나 `display_size`를 함께 조정해야 함).
+  - `_place_allowed()`가 `info.bounds`뿐 아니라 해당 구역 `leisurePoints` 반경 24px 이내도 구역 안으로 인정하도록 수정하고, `start_drop_in()`이 셔플된 공터 쌍과 캐릭터 후보를 순회하도록 고쳐 간헐 실패를 없앴습니다.
+- **근거 파일·해시·테스트:**
+  - 기상 후보 보고서: `godot/assets/candidates/<캐릭터>_waking_up_20261102/REPORT.md` (우사기·모몽가·쿠리만쥬·랏코·시사·카니)
+  - 라멘 직원 보고서: [`godot/assets/candidates/ramen_armor_headwrap_20261102/REPORT.md`](../godot/assets/candidates/ramen_armor_headwrap_20261102/REPORT.md) (`a019a901330ed836…`)
+  - 테스트: `test_character_phase_poses.gd`, `test_sleep_context_art.gd`, `test_reward_greeting.gd`, `test_momonga_kurimanju_scale_consistency.gd`, `test_guest_drop_in.gd`(5회 연속 통과) 및 전체 헤드리스 148/148 통과.
+- **남은 확인:**
+  - 게임 안 실제 GUI에서 8명 기상 재생과 화면 크기(특히 행동 `clip_idle_S` 대비 높이가 +8~10% 큰 시사·치이카와)를 눈으로 확인해야 합니다.
+
 ## 다음 항목 기록 틀
 
 ### YYYY-MM-DD · 대상과 작업
