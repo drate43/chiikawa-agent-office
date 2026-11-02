@@ -12,7 +12,7 @@ func _session(id: String, agent_id: String = "", parent_id: String = "") -> Dict
 		"agentId": agent_id, "parentAgentId": parent_id, "state": "unknown",
 		"currentActivity": "unknown", "lifecycle": "running", "connected": true,
 		"connectionStatus": "connected", "lastEvent": "session_started",
-		"lastEventAt": 1000, "eventSequence": 1}
+		"lastEventAt": Time.get_unix_time_from_system() * 1000.0, "eventSequence": 1}
 
 
 func _expect(condition: bool, message: String) -> void:

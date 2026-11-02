@@ -22,4 +22,4 @@ zone_info = {
 "mapSignPosition": Vector2(2160, 1270)
 }
 }
-links = [["east_trail", "outer_living", Vector2(2300, 450)], ["outer_living", "riverside", Vector2(2070, 1000)]]
+links = [["east_trail", "outer_living", Vector2(2300, 520)], ["outer_living", "riverside", Vector2(2070, 1000)]]
