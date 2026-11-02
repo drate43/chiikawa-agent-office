@@ -118,7 +118,7 @@ func _run() -> void:
 		var sequence: int = world.registry.records[key].eventSequence
 		await _capture("approach-district" if expanded else "approach")
 		await _wait_phase("greet")
-		_check(actor.reaction_kind == "social_acknowledge" and resident.greeting_label.text.contains("게임 연출"), "parent reply")
+		_check(actor.reaction_kind == "social_acknowledge" and resident.greeting_label.text == "안녕하세요!", "parent reply")
 		await _capture("reply-district" if expanded else "reply")
 		for _tick in range(9000):
 			world.agent_slots.on_orca_snapshot([run], "connected")

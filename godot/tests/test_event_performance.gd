@@ -6,7 +6,7 @@ extends SceneTree
 const EventPerformance := preload("res://scripts/event_performance.gd")
 const Variants := preload("res://scripts/rules/event_variant_rules.gd")
 const VARIED := ["C", "D", "V01", "V02", "V03", "V19", "V21", "V24", "V26"] # events with ending variants (at least two besides the base)
-const PROMOTED := ["A", "C", "D", "E", "H", "V01", "V02", "V03", "V04", "V07", "V10", "V15", "V16", "V18", "V19", "V20", "V21", "V22", "V24", "V25", "V26", "V28"]
+const PROMOTED := ["A", "C", "D", "E", "G", "H", "V01", "V02", "V03", "V04", "V06", "V07", "V08", "V09", "V10", "V11", "V12", "V13", "V14", "V15", "V16", "V18", "V19", "V20", "V21", "V22", "V23", "V24", "V25", "V26", "V28", "V29"]
 const UNSCORED := ["codex_surprised", "eating", "hachiware_unique_02"] # registered but never scored (plan, decision 1)
 const STATE_CALLS := ["show_reaction", "play_unique_action", "social_destination", "show_cheer"]
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}

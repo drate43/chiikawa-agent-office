@@ -138,8 +138,13 @@ func _run() -> void:
 	world.agent_slots.on_live_session(_session(2, "unknown", "tool_finished", "running"))
 	_check(not world.district_rest.eligible("codex:district"), "unknown main remains ineligible")
 	var child := {"dispatchId": "task72-child", "parentDispatchId": "task72-parent", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}
-	# Keep the main cast occupied so this case exercises the resident path after child-slot support was added.
-	var run := {"id": "task72-fixture", "workers": [{"dispatchId": "task72-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, {"dispatchId": "task72-occupant", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}, child]}
+	# Fill every cast slot so the child becomes a resident (docs/CHARACTER_ASSIGNMENT.md: residents only when the cast is full).
+	var workers := [{"dispatchId": "task72-parent", "activity": "unknown", "workerState": "ready", "outcome": "in_progress"}]
+	for n in range(world.agents.size()):
+		workers.append({"dispatchId": "task72-occupant-%d" % n, "activity": "unknown", "workerState": "ready", "outcome": "in_progress"})
+	workers.append(child)
+	var run := {"id": "task72-fixture", "workers": workers}
+	world.social_director.social_seen_runs[run.id] = true # Idle occupants would start a run social scene that blocks visits.
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:task72-child"]
 	for frame in range(1200):
@@ -214,6 +219,11 @@ func _run() -> void:
 	child.outcome = "succeeded"
 	child.workerState = "completed"
 	world.agent_slots.on_orca_snapshot([run], "connected")
+	# Confirmed success visits the reward counter before leaving; world._process is off here, so tick it.
+	for frame in range(7200):
+		if resident.passage_phase == "departing": break
+		await physics_frame
+		world.resident_manager.tick_resident_completion(1.0 / 60.0)
 	_check(resident.passage_phase == "departing", "selected map uses real departure")
 	for frame in range(1200):
 		await physics_frame

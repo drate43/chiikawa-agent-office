@@ -8,6 +8,7 @@ extends Node
 const Rules := preload("res://scripts/rules/diary_rules.gd")
 const SHOW_SECONDS := 12.0
 const REGISTRY_POLL_SECONDS := 2.0
+const RESTART_GRACE_SECONDS := 8.0 # let the Bridge replay sessions before the restart summary
 
 var world
 var save_path := ""
@@ -22,6 +23,10 @@ var known_status := {} # registry key -> last seen status
 var poll_remaining := 0.0
 var last_input_at := 0.0
 var last_summary_at := 0.0 # entries up to here were already summarized
+# Last saved entry time when the app started after >= AWAY_MIN_SECONDS; 0 once the restart summary ran.
+# shortcut: a quiet last session makes the gap look longer than the real downtime; save a last-seen time if that matters.
+var restart_since := 0.0
+var started_at := 0.0
 
 
 # Headless runs (tests) stay in memory unless a path is injected, so the user's diary is never touched.
@@ -38,8 +43,12 @@ func _init(owner_world = null, path = null) -> void:
 func configure(path: String) -> void:
 	save_path = path
 	entries = []
+	restart_since = 0.0
+	started_at = _now()
 	if not path.is_empty() and FileAccess.file_exists(path):
 		entries = Rules.prune(Rules.parse(FileAccess.get_file_as_string(path)), _now())
+		if not entries.is_empty() and started_at - float(entries[-1].at) >= Rules.AWAY_MIN_SECONDS:
+			restart_since = float(entries[-1].at)
 
 
 func _ready() -> void:
@@ -167,7 +176,19 @@ func _process(delta: float) -> void:
 		poll_remaining = REGISTRY_POLL_SECONDS
 		if world.get("registry") != null:
 			observe_registry()
+		if restart_since > 0.0 and _now() - started_at >= RESTART_GRACE_SECONDS:
+			show_restart_summary()
 		maybe_recap()
+
+
+# Once per start: what finished or started waiting while the app was closed (no entries, no notice).
+func show_restart_summary() -> void:
+	if restart_since <= 0.0:
+		return
+	var summary := Rules.away_summary(entries, restart_since, _now())
+	restart_since = 0.0
+	if not summary.is_empty():
+		show_notice(summary)
 
 
 # The shared log keeps only its last 20; walk back to the last entry already copied.
@@ -184,15 +205,22 @@ func _copy_new_log_entries(shared_log: Array) -> void:
 			record("event", String(entry.event_id), String(entry.title), entry.characters)
 
 
-# Only transitions seen while running count: the first status of a key (reconnect/history replay) never does.
+# Only transitions seen while running count: the first status of a key (reconnect/history replay) never does,
+# except right after a restart, when a replayed session whose last event came after the saved diary does.
+# Orca's orcaRequiresAction counts as waiting too. One entry per change of a key's status.
 func observe_registry() -> void:
 	for key in world.registry.records.keys():
+		var session: Dictionary = world.registry.records[key]
 		var status: String = world.registry.status(key)
+		if status in ["working", "unknown"] and bool(session.get("orcaRequiresAction", false)):
+			status = "waiting_approval"
 		var before = known_status.get(key)
 		known_status[key] = status
-		if before == null or before == status:
+		if before == status:
 			continue
-		var character := String(world.registry.records[key].get("characterName", ""))
+		if before == null and not (restart_since > 0.0 and float(session.get("lastEventAt", 0)) / 1000.0 > restart_since):
+			continue
+		var character := String(session.get("characterName", ""))
 		if status == "completed":
 			record("done", key, "", [character])
 		elif status == "waiting_approval":

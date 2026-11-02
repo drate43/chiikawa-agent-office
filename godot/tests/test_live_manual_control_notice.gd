@@ -13,7 +13,8 @@ func _run() -> void:
 	world.live_bridge.set_process(false)
 	var notice: Label = main.find_child("ManualControlNotice", true, false)
 	await process_frame
-	if not _expect(not notice.visible and world.agents[0].controlled, "Mock Agent 1 should be controllable without a notice"):
+	# Live mode (default since 03d0963) hides an unassigned Agent 1, so it is neither controllable nor noticed.
+	if not _expect(not notice.visible and not world.agents[0].controlled, "Unassigned Agent 1 needs no notice in Live mode"):
 		return
 	var first := _session("first")
 	world.agent_slots.on_live_session(first)
@@ -24,7 +25,7 @@ func _run() -> void:
 	world.agent_slots.on_live_session(second)
 	world.agent_slots.release_live_session(first.key)
 	await process_frame
-	if not _expect(world.live_sessions.get(second.key) == 1 and world.agents[0].controlled and not notice.visible, "An Agent 2 session must not block Agent 1 controls"):
+	if not _expect(world.live_sessions.get(second.key) == 1 and not notice.visible, "An Agent 2 session must not show the Agent 1 notice"):
 		return
 	world.orca_slots["orca:fixture"] = 0
 	world.agents[0].controlled = false
@@ -36,7 +37,7 @@ func _run() -> void:
 	await process_frame
 	if not _expect(not notice.visible, "Notice must clear after the live assignment is released"):
 		return
-	print("LIVE MANUAL CONTROL NOTICE PASS: mock, Agent 1 Live, Agent 2 Live, Orca slot, release")
+	print("LIVE MANUAL CONTROL NOTICE PASS: unassigned, Agent 1 Live, Agent 2 Live, Orca slot, release")
 	quit(0)
 
 

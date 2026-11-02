@@ -23,7 +23,7 @@ func _run() -> void:
 			push_error("VILLAGE DIARY FAIL: " + failure)
 		quit(1)
 		return
-	print("VILLAGE DIARY PASS: parse/damage recovery, 7-day and count caps, away summary lines, save/load, signal + registry + focus notice, idle-input notice, 10-minute recap, no repeats, scene kept on busy days, F2 list, headless stays in memory")
+	print("VILLAGE DIARY PASS: parse/damage recovery, 7-day and count caps, away summary lines, save/load, signal + registry + focus notice, idle-input notice, 10-minute recap, no repeats, scene kept on busy days, F2 list, Orca requires-action, restart summary once, headless stays in memory")
 	quit(0)
 
 
@@ -173,6 +173,40 @@ func _live() -> void:
 	var text: String = world.debug_overlay.body.get_parsed_text()
 	_expect(text.contains("마을 그림일기") and text.contains("우사기가 맡은 일을 끝냈대요"), "F2 does not list the diary")
 	world.debug_overlay.toggle()
+	# Orca needs-action alert: one attention entry per change, never on first sight.
+	diary.entries.clear()
+	world.registry.records["diary:orca"] = {"provider": "orca", "lifecycle": "running", "currentActivity": "coding", "characterName": "하치와레", "connectionStatus": "connected", "orcaRequiresAction": false}
+	diary.observe_registry()
+	world.registry.records["diary:orca"]["orcaRequiresAction"] = true
+	diary.observe_registry()
+	diary.observe_registry()
+	_expect(diary.entries.size() == 1 and diary.entries[0].kind == "attention" and diary.entries[0].names == ["하치와레"], "Orca requires-action not recorded once: %s" % [diary.entries])
+	world.registry.records.erase("diary:orca")
+	# Restart: saved diary 10 minutes old -> one summary of sessions replayed with a later last event.
+	var stamp: float = Time.get_unix_time_from_system()
+	var saved := FileAccess.open(path, FileAccess.WRITE)
+	saved.store_string(JSON.stringify([{"at": stamp - 600.0, "kind": "event", "id": "C", "title": "산책", "names": ["치이카와"]}]))
+	saved.close()
+	diary.configure(path)
+	_expect(is_equal_approx(diary.restart_since, stamp - 600.0), "restart gap not detected")
+	world.registry.records["diary:late"] = {"provider": "claude", "lifecycle": "completed", "currentActivity": "idle", "characterName": "우사기", "connectionStatus": "connected", "lastEventAt": (stamp - 60.0) * 1000.0}
+	world.registry.records["diary:old"] = {"provider": "claude", "lifecycle": "completed", "currentActivity": "idle", "characterName": "모몽가", "connectionStatus": "connected", "lastEventAt": (stamp - 900.0) * 1000.0}
+	diary.notice.hide()
+	diary.observe_registry()
+	diary.show_restart_summary()
+	_expect(diary.notice.visible and diary.notice_label.text.begins_with("자리 비운 10분 동안") and diary.notice_label.text.contains("우사기가 맡은 일을 끝냈대요") and not diary.notice_label.text.contains("모몽가"), "restart summary wrong: " + diary.notice_label.text)
+	diary.notice.hide()
+	diary.show_restart_summary()
+	_expect(not diary.notice.visible and diary.restart_since == 0.0, "restart summary shown twice")
+	saved = FileAccess.open(path, FileAccess.WRITE)
+	saved.store_string(JSON.stringify([{"at": stamp - 60.0, "kind": "event", "id": "C", "title": "산책", "names": []}]))
+	saved.close()
+	diary.configure(path)
+	_expect(diary.restart_since == 0.0, "short gap armed a restart summary")
+	diary.configure("")
+	_expect(diary.restart_since == 0.0, "first run armed a restart summary")
+	world.registry.records.erase("diary:late")
+	world.registry.records.erase("diary:old")
 	main.queue_free()
 	await process_frame
 	live_finished = true

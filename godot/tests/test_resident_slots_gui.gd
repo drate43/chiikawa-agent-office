@@ -15,19 +15,19 @@ func _run() -> void:
 	world.control_panel.update_village_panels()
 	for _frame in range(5):
 		await physics_frame
-	var workers := [
-		{"dispatchId": "ctx_gui_parent", "taskId": "task_main", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
-		{"dispatchId": "ctx_gui_main_2", "taskId": "task_main", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
-		{"dispatchId": "ctx_gui_main_3", "taskId": "task_main", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
-		{"dispatchId": "ctx_gui_child", "parentDispatchId": "ctx_gui_parent", "taskId": "task_child", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"},
-	]
+	# Fill every cast slot so the child becomes a resident (docs/CHARACTER_ASSIGNMENT.md: residents only when the cast is full).
+	var workers := [{"dispatchId": "ctx_gui_parent", "taskId": "task_main", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"}]
+	for n in range(world.agents.size() - 1):
+		workers.append({"dispatchId": "ctx_gui_main_%d" % (n + 2), "taskId": "task_main", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+	workers.append({"dispatchId": "ctx_gui_child", "parentDispatchId": "ctx_gui_parent", "taskId": "task_child", "agent": "codex", "workerState": "ready", "outcome": "in_progress", "activity": "unknown"})
+	var child_index := workers.size() - 1
 	var run := {"id": "run_resident_gui_fixture", "derivedStatus": "running", "tasks": [
 		{"id": "task_main", "title": "확인된 주 작업", "status": "dispatched"},
 		{"id": "task_child", "title": "확인된 자식 작업", "status": "dispatched"}], "workers": workers}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var child_key := "orca:ctx_gui_child"
-	if world.orca_slots.size() != 3 or world.agents.size() != 3 or not world.resident_manager.orca_residents.has(child_key):
-		_fail("Three main Worker slots and one independent resident did not appear")
+	if world.orca_slots.size() != world.agents.size() or not world.resident_manager.orca_residents.has(child_key):
+		_fail("Full main Worker cast and one independent resident did not appear")
 		return
 	var resident = world.resident_manager.orca_residents[child_key]
 	resident.stroll_random.seed = 44
@@ -58,10 +58,10 @@ func _run() -> void:
 		return
 	if not await _capture("/private/tmp/chiikawa-resident-slots-detail.png"):
 		return
-	workers[3]["workerState"] = "succeeded"
-	workers[3]["outcome"] = "succeeded"
+	workers[child_index]["workerState"] = "succeeded"
+	workers[child_index]["outcome"] = "succeeded"
 	world.agent_slots.on_orca_snapshot([run], "connected")
-	if world.resident_manager.orca_residents.has(child_key) or world.orca_slots.size() != 3 or world.registry.status(child_key) != "completed":
+	if world.resident_manager.orca_residents.has(child_key) or world.orca_slots.size() != world.agents.size() or world.registry.status(child_key) != "completed":
 		_fail("Confirmed child outcome did not remove only the resident")
 		return
 	world.monitor_panel.hide()

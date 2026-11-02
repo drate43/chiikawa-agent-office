@@ -618,7 +618,7 @@
       "zones": [
         "hamlet"
       ],
-      "duration_seconds": 5,
+      "duration_seconds": 7,
       "cooldown_seconds": 720,
       "max_distance": 160,
       "min_distance": 96,
@@ -644,7 +644,59 @@
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "",
-      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다."
+      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…?",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 1.6
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "기분 탓인가…",
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "H",
@@ -1408,7 +1460,66 @@
       "staging": "game_reconstruction",
       "note": "213화 소바를 라멘 그림으로 대체합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "rakko_v1_ramen"
+            },
+            "seconds": 3.0
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "꼬르륵…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "with_previous": true,
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "rakko_v1_ramen"
+            },
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.3
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "…",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V07",
@@ -1533,7 +1644,42 @@
       "staging": "game_reconstruction",
       "note": "",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_snack"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.3
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "하아…",
+            "canon": "verified",
+            "seconds": 1.5
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_snack"
+            },
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V09",
@@ -1544,7 +1690,7 @@
         "rest",
         "outer_living"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 7,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -1561,7 +1707,53 @@
       "staging": "game_reconstruction",
       "note": "단것을 좋아한다는 설정만 공식 인터뷰 기준입니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "rakko_v1_dessert"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "…꿀꺽",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "rakko_v1_dessert"
+            },
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V10",
@@ -1705,7 +1897,7 @@
         "central",
         "east_trail"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 7,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -1722,7 +1914,57 @@
       "staging": "game_reconstruction",
       "note": "모브 구경꾼은 근처에 있을 때만 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "resting",
+              "variant": "momonga_v1_tail"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "mob"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "봐봐!",
+            "canon": "verified",
+            "seconds": 1.2
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "더 봐!",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V12",
@@ -1735,7 +1977,7 @@
         "hamlet",
         "central"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 10,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -1752,7 +1994,95 @@
       "note": "304화. 공부 구역 밖에서만 쓰며 책 모양은 확인하지 못했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
-      "reaction_mark": "?"
+      "reaction_mark": "?",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "speed_scale": 0.6,
+            "timeout": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "with_previous": true,
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "with_previous": true,
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "봐봐!",
+            "canon": "verified",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "와아…",
+            "canon": "verified",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "with_previous": true,
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 1.0
+          }
+        ]
+      }
     },
     {
       "id": "V13",
@@ -1778,7 +2108,41 @@
       "staging": "game_reconstruction",
       "note": "",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "resting",
+              "variant": "kani_v1_rice_ball"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "resting",
+              "variant": "kani_v1_rice_ball"
+            },
+            "seconds": 2.0
+          }
+        ]
+      }
     },
     {
       "id": "V14",
@@ -1805,7 +2169,54 @@
       "staging": "game_reconstruction",
       "note": "라멘집 조수 설정만 공식 소개 기준입니다. 출입구 회피는 공통 장소 조건(68px)을 따릅니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "shisa_v1_noodles"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "우레시사…!",
+            "canon": "verified",
+            "seconds": 1.5
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "shisa_v1_noodles"
+            },
+            "seconds": 1.5
+          }
+        ]
+      }
     },
     {
       "id": "V15",
@@ -2556,7 +2967,7 @@
         "rest",
         "hamlet"
       ],
-      "duration_seconds": 4,
+      "duration_seconds": 5,
       "cooldown_seconds": 1800,
       "max_distance": 160,
       "min_distance": 96,
@@ -2583,7 +2994,45 @@
       "staging": "game_reconstruction",
       "note": "아침에만 혼자 하품하고 팔을 들어 기지개를 켭니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_yawn_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "후아…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.3
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          }
+        ]
+      }
     },
     {
       "id": "V24",
@@ -3219,7 +3668,7 @@
       "zones": [
         "hamlet"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 7,
       "cooldown_seconds": 2400,
       "max_distance": 160,
       "min_distance": 96,
@@ -3248,7 +3697,60 @@
       "note": "349화 밤늦게 공부하다 노래를 들음(소개문 기준). 공부 구역 밖 hamlet에서만, 무세션일 때만 시작합니다. 악몽 줄거리는 뺐습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
-      "reaction_mark": "?"
+      "reaction_mark": "?",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_lookup_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…?",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_chiikawa_lookup_20261031/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 1.6
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "와아…",
+            "canon": "verified",
+            "seconds": 1.2
+          }
+        ]
+      }
     }
   ],
   "retry_seconds": 1

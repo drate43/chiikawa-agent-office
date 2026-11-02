@@ -25,7 +25,7 @@
 
 | 파일 | 책임 | 연결 방식 |
 | --- | --- | --- |
-| `camera_director.gd` | 휠 줌·드래그·`0` 배율 초기화, Follow, Quick Focus, `G` 그룹 카메라, `T` 자동 투어, 소셜 장면 강조, 화면 밖 동료 표시 | 자식 Node, 월드가 `_process`·입력·시그널 전달 |
+| `camera_director.gd` | 휠·핀치(`InputEventMagnifyGesture`) 줌·드래그·두 손가락 이동(`InputEventPanGesture`, 감도·방향은 `PAN_GESTURE_SPEED`)·`zoom_by`/`fit_world`(미니맵 버튼 공용)·`0` 배율 초기화, Follow, Quick Focus, `G` 그룹 카메라, `T` 자동 투어, 소셜 장면 강조, 화면 밖 동료 표시 | 자식 Node, 월드가 `_process`·입력·시그널 전달 |
 | `guest_visitors.gd` | 캐스트 등록 캐릭터의 중복 손님 생성을 차단하며, 명시적 legacy fixture에서만 쿠리만쥬·시사·모몽가 방문/만남 연출과 이름표·대사 겹침 처리 | 자식 Node, 월드가 `_process`·`update_momonga_speech_labels()` 호출 |
 | `mock_demo.gd` | 컨트롤 패널의 Mock 소셜 데모·마을 작업 시연(`mock_demo_*`, Esc 중단), 자동 Mock 시나리오 순환(`scenario_remaining`) | 자식 Node, 월드가 `_process`·`tick_scenario`·Esc 입력 전달 |
 | `behavior_styles.gd` + `godot/data/behavior_styles.json` | 성격(cautious·cheerful·energetic)별 동작 수치·켜고 끄는 기능. 새 성격은 JSON에 같은 키를 모두 넣어 추가(`test_behavior_styles.gd`가 키 누락 검사) | 정적 조회 `BehaviorStyles.value(style, key)` |
@@ -48,7 +48,7 @@
 | `village_house_interior.gd` | 오두막 실내 보기 | 자식 Node2D, 월드 `_input`이 Esc 전달 |
 | `community_restoration.gd` + `godot/data/restoration_stages.json` | 공동 쉼터 가상 복원의 다단계 진척. 단계 수·필요 누적 완료 수·이름·축하 문구는 JSON이 원본이고, Orca 성공과 최상위 Claude·Codex 세션 완료를 가중 없이 한 수로 셉니다(세션당 1회, 이 프로세스에서 활동을 먼저 본 뒤 완료). `user://` JSON에 기여 ID를 저장하고 손상 파일은 `.corrupt`로 옮기며 v1 `.cfg`를 이전합니다. 단계가 오르면 `stage_advanced` 시그널 | RefCounted, `configure()`, Claude·Codex 입력은 월드가 Bridge `session_update` 뒤에 `observe_session` 호출. [기록](TASK80_COMMUNITY_RESTORATION.md) |
 | `restoration_site.gd` | 기본 지도 휴식 공간 옆의 복원 현장 표식(단계별 도형·기존 벤치 그림 겹치기, 단계 이름과 다음 단계까지의 수)과 단계 상승 축하(상태 줄 문구·F2 마을 사건 기록·짧은 튀김 연출). 확장 지도에서는 숨기고 기존 쉼터가 단계 이름을 표시 | 자식 Node2D(월드 변수 `restoration_site`), 자체 `_process` |
-| `village_minimap.gd` | 미니맵 그리기와 지도 클릭·드래그 입력을 카메라 이동으로 전달. 관람 모드에서도 표시하고 Mock 시연·조작 안내 중에는 숨김 | CanvasLayer 자식, 자체 `_process`·`_input` |
+| `village_minimap.gd` | 미니맵 그리기와 지도 클릭·드래그 입력을 카메라 이동으로 전달, 현재 화면 사각형 표시, 지도 아래 −·+·전체 보기 버튼(한계 배율에서 비활성). 관람 모드에서도 표시하고 Mock 시연·조작 안내 중에는 숨김 | CanvasLayer 자식, 자체 `_process`·`_input` |
 | `village_day_night.gd` | 게임 시간 낮·밤 색 | 자식 Node, `configure()` |
 | `village_movement_dust.gd`, `village_art.gd`, `district_signs.gd` | 이동 먼지, 지형 그림, 구역별 표지판 | 자식 노드 |
 | `actor_visibility.gd` | 에이전트별 표시·숨기기(`hidden`, `toggle`, `is_hidden`, `is_actor_hidden`)와 `V` 입력. 숨긴 액터의 `visible`만 바꾸고 카메라(`T`·`G`·Quick Focus)·미니맵·먼지·Live 목록 눈 아이콘이 이 모듈에 묻습니다 | 자식 Node, 월드 `_unhandled_input`이 `handle_unhandled_input` 호출, 자체 `_process` |

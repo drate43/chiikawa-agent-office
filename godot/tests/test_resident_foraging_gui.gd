@@ -14,10 +14,12 @@ func _run() -> void:
 	for _frame in range(5):
 		await physics_frame
 	var child := {"dispatchId": "forage_gui_child", "parentDispatchId": "forage_gui_parent", "workerState": "ready", "activity": "researching"}
-	var run := {"id": "forage_gui_fixture", "workers": [
-		{"dispatchId": "forage_gui_parent", "workerState": "ready", "activity": "researching"},
-		{"dispatchId": "forage_gui_two", "workerState": "ready", "activity": "researching"},
-		{"dispatchId": "forage_gui_three", "workerState": "ready", "activity": "researching"}, child]}
+	# Fill every cast slot so the child becomes a resident (docs/CHARACTER_ASSIGNMENT.md: residents only when the cast is full).
+	var workers := [{"dispatchId": "forage_gui_parent", "workerState": "ready", "activity": "researching"}]
+	for n in range(world.agents.size() - 1):
+		workers.append({"dispatchId": "forage_gui_main_%d" % n, "workerState": "ready", "activity": "researching"})
+	workers.append(child)
+	var run := {"id": "forage_gui_fixture", "workers": workers}
 	world.agent_slots.on_orca_snapshot([run], "connected")
 	var resident = world.resident_manager.orca_residents["orca:forage_gui_child"]
 	world.camera.zoom = Vector2.ONE * 1.45
@@ -36,7 +38,7 @@ func _run() -> void:
 			await _capture("work")
 			worked = true
 			break
-	assert(captured_move and worked and world.orca_slots.size() == 3)
+	assert(captured_move and worked and world.orca_slots.size() == world.agents.size())
 	var bush = resident.foraging_point
 	child.activity = "unknown"
 	world.agent_slots.on_orca_snapshot([run], "connected")

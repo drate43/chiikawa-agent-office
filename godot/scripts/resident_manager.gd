@@ -6,6 +6,9 @@ extends Node
 # actor itself is temporary_resident.gd.
 const ResidentRules := preload("res://scripts/rules/resident_rules.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
+# Bubbles without the "(게임 연출)" tag; the F2 staged log keeps it. Reply text stays unique so cleanup only clears its own bubble.
+const RESIDENT_GREET_BUBBLE := "안녕하세요!"
+const PARENT_REPLY_BUBBLE := "어서 와!"
 var world: Node2D
 var orca_residents := {}
 var resident_greeting := {}
@@ -68,10 +71,10 @@ func tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
 			resident_greeting.phase = "greet"
 			resident_greeting.remaining = 1.5
 			resident.status_label.hide()
-			resident.greeting_label.text = "안녕하세요! (게임 연출)"
+			resident.greeting_label.text = RESIDENT_GREET_BUBBLE
 			world.agents[index].face_toward(resident.global_position)
 			world.agents[index].show_reaction("social_acknowledge")
-			world.social_effects[index].text = "화답 (게임 연출)"
+			world.social_effects[index].text = PARENT_REPLY_BUBBLE
 			world.debug_overlay.log_staged(child_key, "부모 에이전트에게 인사 (게임 연출)")
 			world.debug_overlay.log_staged(parent_key, "임시 주민 인사에 화답 (게임 연출)")
 		return
@@ -103,7 +106,7 @@ func end_resident_greeting() -> void:
 	if resident_greeting.phase == "greet":
 		if world.agents[index].reaction_kind == "social_acknowledge":
 			world.agents[index].clear_reaction()
-		if world.social_effects[index].text == "화답 (게임 연출)":
+		if world.social_effects[index].text == PARENT_REPLY_BUBBLE:
 			world.social_effects[index].text = ""
 	var child_key: String = resident_greeting.child
 	if orca_residents.has(child_key):

@@ -114,7 +114,7 @@ func _run() -> void:
 			return
 		if world.resident_manager.resident_greeting.get("phase") == "greet":
 			break
-	if world.resident_manager.resident_greeting.get("phase") != "greet" or moving_ticks < 2 or not resident.greeting_label.text.contains("게임 연출") or world.agents[world.orca_slots[PARENT]].reaction_kind != "social_acknowledge":
+	if world.resident_manager.resident_greeting.get("phase") != "greet" or moving_ticks < 2 or resident.greeting_label.text != "안녕하세요!" or world.agents[world.orca_slots[PARENT]].reaction_kind != "social_acknowledge":
 		_fail("Child did not walk near its parent and receive a safe social reply")
 		return
 	if world.agents.size() != world.CHARACTER_CAST.size() or world.registry.records[CHILD].currentActivity != "unknown" or world.registry.records[PARENT].currentActivity != "unknown":
