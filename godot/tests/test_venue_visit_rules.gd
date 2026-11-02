@@ -14,7 +14,7 @@ func _eq(label: String, got: Variant, want: Variant) -> void:
 
 func _initialize() -> void:
 	var venues: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues.json")).venues
-	_eq("game data has only ramen", venues.map(func(venue): return venue.id), ["ramen"])
+	_eq("game data venues", venues.map(func(venue): return venue.id), ["ramen", "pochette"])
 	var ramen: Dictionary = venues[0]
 	# Ramen numbers (were constants of ramen_visit_rules.gd).
 	_eq("ramen cap", ramen.max_guests, 3.0)
@@ -43,7 +43,20 @@ func _initialize() -> void:
 	_eq("ramen valid", Rules.validate(ramen), "")
 	var browse := ramen.duplicate(true)
 	browse.mode = "browse"
-	_eq("browse not implemented", Rules.validate(browse), "mode browse is not implemented yet")
+	_eq("browse implemented", Rules.validate(browse), "")
+	# Browse (pochette): no interior needed, the cap is its spot count, its own stay range.
+	var pochette: Dictionary = venues[1]
+	_eq("pochette valid", Rules.validate(pochette), "")
+	_eq("pochette is browse without interior", [pochette.mode, pochette.has("interior")], ["browse", false])
+	_eq("browse spots = cap", Rules.spots(pochette), 1)
+	_eq("enter spots = seats", Rules.spots(ramen), 8)
+	_eq("browse cap 1", Rules.has_room(pochette, 1, Rules.spots(pochette)), false)
+	_eq("browse room", Rules.has_room(pochette, 0, Rules.spots(pochette)), true)
+	_eq("browse stay min", Rules.stay_seconds(pochette, 0.0), 8.0)
+	_eq("browse stay max", Rules.stay_seconds(pochette, 1.0), 15.0)
+	var no_room := ramen.duplicate(true)
+	no_room.erase("interior")
+	_eq("enter needs interior", Rules.validate(no_room), "missing field interior")
 	var nap := ramen.duplicate(true)
 	nap.trigger = "long_rest"
 	_eq("long_rest not implemented", Rules.validate(nap), "trigger long_rest is not implemented yet")

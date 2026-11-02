@@ -3,7 +3,7 @@ extends SceneTree
 # outside the booth and on the mesh, walk -> hidden -> seated -> back out, guest cap, immediate release on a
 # real state change or a nap, no stall/flip after leaving, the room view at 900x600 and 1440x810, all eight
 # eating clips (same checks as the former test_ramen_interior.gd). Then a test-only second venue (TEST_SHOP,
-# not in the game data) runs from data alone next to ramen, and unimplemented mode/trigger are skipped.
+# not in the game data) runs from data alone next to ramen, and the unimplemented trigger is skipped.
 const MAX_FLIPS_PER_5S := 6
 const CAST := ["chiikawa", "hachiware", "usagi", "momonga", "kurimanju", "rakko", "shisa", "kani"]
 var failures := 0
@@ -212,16 +212,13 @@ func _run() -> void:
 	# 10. F2 log has the visits.
 	var logged: Array = world.debug_overlay.village_events.filter(func(event): return event.event_id == "ramen_visit")
 	_check(logged.size() >= 4, "ramen_visit rows in F2 log (%d)" % logged.size())
-	# 11. Unimplemented mode/trigger are reported and skipped; a second venue runs from data alone.
+	# 11. The unimplemented trigger is reported and skipped (browse is implemented: test_venue_browse.gd); a second venue runs from data alone.
 	var loaded: int = world.venue_visits.venues.size()
-	var browse: Dictionary = TEST_SHOP.duplicate(true)
-	browse.id = "browse_shop"
-	browse.mode = "browse"
 	var nap: Dictionary = TEST_SHOP.duplicate(true)
 	nap.id = "nap_shop"
 	nap.trigger = "long_rest"
-	world.venue_visits.load_venues([browse, nap])
-	_check(world.venue_visits.venues.size() == loaded and world.venue_visits.venue("browse_shop") == null and world.venue_visits.venue("nap_shop") == null, "unimplemented mode/trigger skipped")
+	world.venue_visits.load_venues([nap])
+	_check(world.venue_visits.venues.size() == loaded and world.venue_visits.venue("nap_shop") == null, "unimplemented trigger skipped")
 	world.venue_visits.load_venues([TEST_SHOP.duplicate(true)])
 	var shop = world.venue_visits.venue("test_shop")
 	_check(shop != null and shop.available(), "second venue loaded from data")

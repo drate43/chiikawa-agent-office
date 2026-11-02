@@ -181,7 +181,7 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 		# Away first; turn aside when that side is off the mesh.
 		for direction in [away, away.rotated(PI / 2.0), away.rotated(-PI / 2.0), -away] if not aside else [away, -away]:
 			var spot: Vector2 = from + direction * float(step.distance)
-			if _spot_free(spot, false) and not (aside and world.ambient_villagers != null and world.ambient_villagers.in_booth(spot, 20.0)):
+			if _spot_free(spot, false):
 				return spot
 		return Vector2.INF
 	var target := _position(step.subject, places)
@@ -201,12 +201,19 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 			flips[actor] = 1.0 if from.x >= target.x else -1.0
 		var offset := Vector2(float(step.get("offset", [0, 0])[0]) * flips[actor], float(step.get("offset", [0, 0])[1]))
 		spot = target + offset
+		# V19's staff+(0,-100) was 56 px inside the pochette booth art: keep going the same way past its wall.
+		while offset != Vector2.ZERO and offset.length() < 400.0 and world.ambient_villagers != null and world.ambient_villagers.in_booth(spot, 20.0):
+			offset += offset.normalized() * 8.0
+			spot = target + offset
 	return spot if _spot_free(spot, step.target != "staff") else Vector2.INF
 
 
 func _spot_free(spot: Vector2, avoid_staff: bool) -> bool:
 	var map: RID = world.navigation_region.get_navigation_map()
 	if NavigationServer2D.map_get_closest_point(map, spot).distance_to(spot) > SPOT_TOLERANCE:
+		return false
+	# Offset/away spots near a booth landed under its art (pochette front, 2026-11-02 3차 수정).
+	if world.ambient_villagers != null and world.ambient_villagers.in_booth(spot, 20.0):
 		return false
 	for info in world.ZONE_INFO.values():
 		for point: Vector2 in info.get("interactionPositions", []) + info.get("entryPoints", []):

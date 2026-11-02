@@ -1,14 +1,15 @@
 extends RefCounted
 
-# Pure decisions for venue visits: a strolling cast member sometimes walks to a venue booth, sits on one of
-# the painted seats for a while and comes back out. Every number comes from the venue definition
-# (data/venues.json). Caller: scripts/venue_visits.gd. Tests: tests/test_venue_visit_rules.gd,
+# Pure decisions for venue visits: a strolling cast member sometimes walks to a venue booth and either sits on
+# one of the painted seats inside (mode enter) or stands at the shop front looking at the stall (mode browse)
+# for a while, then strolls on. Every number comes from the venue definition
+# (data/venues.json). Caller: scripts/venue_visits.gd. Tests: tests/test_venue_visit_rules.gd, tests/test_venue_browse.gd,
 # tests/test_venue_interior.gd. Game-only staging, no session state.
 const MODES := ["enter", "browse"]
 const TRIGGERS := ["roam", "long_rest"]
-const IMPLEMENTED_MODES := ["enter"]
+const IMPLEMENTED_MODES := ["enter", "browse"]
 const IMPLEMENTED_TRIGGERS := ["roam"]
-const REQUIRED := ["id", "label", "f2_id", "mode", "trigger", "booth_key", "staff_id", "entrance", "max_guests", "check_seconds", "chance", "depart_gap_seconds", "actor_cooldown_seconds", "stay_seconds", "walk_timeout_seconds", "clip", "clip_variant", "interior"]
+const REQUIRED := ["id", "label", "f2_id", "mode", "trigger", "booth_key", "staff_id", "entrance", "max_guests", "check_seconds", "chance", "depart_gap_seconds", "actor_cooldown_seconds", "stay_seconds", "walk_timeout_seconds", "clip", "clip_variant"]
 const REQUIRED_INTERIOR := ["room_kind", "caption", "caption_color", "background", "texture", "image_size", "seats", "seat_drop", "front_rect", "guest_scale"]
 
 
@@ -25,12 +26,23 @@ static func validate(venue: Dictionary) -> String:
 		return "mode %s is not implemented yet" % venue.mode
 	if not IMPLEMENTED_TRIGGERS.has(venue.trigger):
 		return "trigger %s is not implemented yet" % venue.trigger
+	if venue.entrance.size() != 2 or venue.stay_seconds.size() != 2:
+		return "entrance and stay_seconds need two numbers"
+	if venue.mode == "browse":
+		return "" # stands outside at the entrance: no interior
+	if not venue.has("interior"):
+		return "missing field interior"
 	for key in REQUIRED_INTERIOR:
 		if not venue.interior.has(key):
 			return "missing field interior.%s" % key
-	if venue.entrance.size() != 2 or venue.stay_seconds.size() != 2 or venue.interior.seats.is_empty():
-		return "entrance and stay_seconds need two numbers, interior.seats at least one seat"
+	if venue.interior.seats.is_empty():
+		return "interior.seats needs at least one seat"
 	return ""
+
+
+# Places a guest can take: painted seats inside (enter), or the guest cap itself at the shop front (browse).
+static func spots(venue: Dictionary) -> int:
+	return int(venue.max_guests) if venue.mode == "browse" else venue.interior.seats.size()
 
 
 static func has_room(venue: Dictionary, guest_count: int, seat_count: int) -> bool:

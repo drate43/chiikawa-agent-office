@@ -495,8 +495,14 @@ func _begin_yield(other: CharacterBody2D, direction: Vector2, side_offset: Vecto
 		var candidate := NavigationServer2D.map_get_closest_point(map, global_position + offset)
 		if candidate.distance_to(global_position + offset) > 8.0:
 			continue
+		var pass_target := NavigationServer2D.map_get_closest_point(map, other.global_position + direction * 72.0 + offset)
+		# The mesh runs under a shop booth's art in front of its counter: a sidestep that ends there or cuts
+		# across its corner reads as walking into the shop (docs/AMBIENT_MOTION_AUDIT_2026-10-31.md, 3차 수정).
+		var ambient = get_parent().get("ambient_villagers") if get_parent() != null else null
+		if ambient != null and (ambient.in_booth(candidate, 20.0) or ambient.in_booth(pass_target, 20.0) or range(1, 10).any(func(step): return ambient.in_booth(global_position.lerp(candidate, step / 10.0), 0.0) or ambient.in_booth(candidate.lerp(pass_target, step / 10.0), 0.0))):
+			continue
 		yield_target = candidate
-		yield_pass_target = NavigationServer2D.map_get_closest_point(map, other.global_position + direction * 72.0 + offset)
+		yield_pass_target = pass_target
 		yield_seconds = 0.0
 		navigation_agent.target_position = yield_target
 		return true

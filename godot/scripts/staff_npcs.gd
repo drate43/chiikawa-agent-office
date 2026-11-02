@@ -10,6 +10,15 @@ const LOOKS := {
 	"ramen_armor": {"body": Color("#ead84a"), "dark": Color("#73622e"), "light": Color("#fff078")},
 }
 const GESTURE_SECONDS := 1.0
+# Code motion for staff with a single still picture (no `poses`): tidying sway, a side step and back, a look
+# around (left/right flip). Staff with pose pictures (labor_armor) keep only their pose cycle and bob.
+const SWAY_RADIANS := 0.06
+const SWAY_SECONDS := 3.2 # one left-right-left cycle
+const STEP_PIXELS := 12.0
+const STEP_EVERY_SECONDS := 9.0 # the last STEP_SECONDS of each cycle step out and back
+const STEP_SECONDS := 1.6
+const LOOK_EVERY_SECONDS := 6.5 # the last LOOK_SECONDS of each cycle face the other way
+const LOOK_SECONDS := 1.2
 
 var world: Node2D
 var figures := {}
@@ -25,11 +34,23 @@ class Figure extends Node2D:
 	var bob := 0.0
 	var gesture := 0.0
 	var gestures_played := 0
+	var motion_elapsed := 0.0
+	var sway := 0.0
+	var step := 0.0
+	var flipped := false
 	var idle_tween: Tween
 	var gesture_tween: Tween
 
 	func _process(delta: float) -> void:
 		idle_elapsed += delta
+		if pose_textures.is_empty():
+			motion_elapsed += delta # own clock: idle_elapsed restarts after each gesture
+			var t := motion_elapsed
+			sway = sin(t * TAU / SWAY_SECONDS) * SWAY_RADIANS
+			var step_phase := (fmod(t, STEP_EVERY_SECONDS) - (STEP_EVERY_SECONDS - STEP_SECONDS)) / STEP_SECONDS
+			step = sin(clampf(step_phase, 0.0, 1.0) * PI) * STEP_PIXELS
+			flipped = fmod(t, LOOK_EVERY_SECONDS) >= LOOK_EVERY_SECONDS - LOOK_SECONDS
+			queue_redraw()
 		if gesture_tween != null and gesture_tween.is_running():
 			return
 		var next_pose := "paper" if fmod(idle_elapsed, 8.0) >= 6.0 and pose_textures.has("paper") else "idle"
@@ -41,7 +62,7 @@ class Figure extends Node2D:
 		if texture != null:
 			var current_texture: Texture2D = pose_textures.get(pose, texture)
 			var size := display_size if display_size != Vector2.ZERO else current_texture.get_size()
-			draw_set_transform(Vector2(0, -bob), gesture * 0.07, Vector2.ONE)
+			draw_set_transform(Vector2(step, -bob), gesture * 0.07 + sway, Vector2(-1.0 if flipped else 1.0, 1.0))
 			draw_texture_rect(current_texture, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			return

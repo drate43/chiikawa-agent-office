@@ -61,7 +61,32 @@ func _run() -> void:
 				sampled += 1
 				_check(not ambient.in_booth(spot, 20.0), "V20 spot %s from %s inside the booth" % [spot, from])
 	_check(sampled > 20, "fixture: V20 spots sampled (%d)" % sampled)
-	# 4. Three protagonists roaming from the ramen front for 60 s: no in-place left/right flipping.
+	# 4. A sidestep around another walker (mock_agent._begin_yield) never ends under a booth or cuts its corner;
+	# event spots (offset/away) refuse booth points too (3차 수정).
+	_check(not performance._spot_free(booth_point, false), "event spot inside the booth accepted")
+	var other = world.agents[1]
+	var yields := 0
+	for booth in world.get_node("DistrictScenery").booths:
+		var area: Rect2 = booth.rect.grow(80.0)
+		for x in range(int(area.position.x), int(area.end.x), 12):
+			for y in range(int(area.position.y), int(area.end.y), 12):
+				var from := Vector2(x, y)
+				if ambient.in_booth(from, 0.0) or NavigationServer2D.map_get_closest_point(map, from).distance_to(from) > 2.0:
+					continue
+				actor.position = from
+				for direction: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+					other.position = from + direction * 90.0
+					actor.yield_target = Vector2.INF
+					if actor._begin_yield(other, direction, direction.rotated(PI / 2.0) * 64.0):
+						yields += 1
+						for t in range(11):
+							var point: Vector2 = from.lerp(actor.yield_target, t / 10.0)
+							var passing: Vector2 = actor.yield_target.lerp(actor.yield_pass_target, t / 10.0)
+							_check(not ambient.in_booth(point, 0.0) and not ambient.in_booth(passing, 0.0), "sidestep from %s via %s to %s enters a booth" % [from, actor.yield_target, actor.yield_pass_target])
+	actor.yield_target = Vector2.INF
+	actor.yield_pass_target = Vector2.INF
+	_check(yields > 50, "fixture: sidesteps sampled near booths (%d)" % yields)
+	# 5. Three protagonists roaming from the ramen front for 60 s: no in-place left/right flipping.
 	cast.roam_random.seed = 11
 	for index in range(3):
 		world.agents[index].position = staff + Vector2(-120 + index * 120, 110)
@@ -70,9 +95,14 @@ func _run() -> void:
 	var last := [0, 0, 0]
 	var windows := [[], [], []]
 	var worst := 0
+	var booth_frames := 0
 	for frame in range(60 * 60):
 		await physics_frame
 		for index in range(3):
+			if ambient.in_booth(world.agents[index].position, 0.0):
+				booth_frames += 1
+				if booth_frames <= 3:
+					print("CAST BOOTH STALL GUARD in booth: agent %d at %s route=%s yield=%s" % [index, world.agents[index].position, world.agents[index].route, world.agents[index].yield_target])
 			var facing: String = world.agents[index].facing
 			var side := 1 if facing.contains("E") else -1 if facing.contains("W") else 0
 			if side != 0 and last[index] != 0 and side != last[index]:
@@ -82,6 +112,7 @@ func _run() -> void:
 			windows[index] = windows[index].filter(func(f): return frame - f < 300)
 			worst = maxi(worst, windows[index].size())
 	_check(worst <= MAX_FLIPS_PER_5S, "cast flipped left/right %d times within 5 s" % worst)
-	print("CAST BOOTH STALL GUARD %s: v20_spots=%d worst_flips_5s=%d failures=%d" % ["PASS" if failures == 0 else "FAIL", sampled, worst, failures])
+	_check(booth_frames == 0, "cast stood under a booth's art for %d frames" % booth_frames)
+	print("CAST BOOTH STALL GUARD %s: v20_spots=%d worst_flips_5s=%d booth_frames=%d failures=%d" % ["PASS" if failures == 0 else "FAIL", sampled, worst, booth_frames, failures])
 	main.free()
 	quit(1 if failures else 0)

@@ -1,13 +1,16 @@
 extends Node
 
 # Venue visits (game-only staging): a strolling cast member (cast_director.waiting_roam, not working)
-# sometimes walks to a venue booth door, disappears inside, plays its venue clip on a painted seat for a while
-# and comes back out at the door to stroll on. The interior is the venue picture shown by the house interior
-# room (village_house_interior.gd, room_kind from the venue). Any real state change, event, scene, greeting or
-# nap takes the guest back at once (release). Places: data/venues.json, one entry per venue; decisions and
+# sometimes walks to a venue booth door. mode enter: disappears inside, plays its venue clip on a painted seat
+# for a while and comes back out at the door; the interior is the venue picture shown by the house interior
+# room (village_house_interior.gd, room_kind from the venue). mode browse: stays visible at the shop front,
+# facing the stall with a small hop while the staff waves, then strolls on. Any real state change, event,
+# scene, greeting or nap takes the guest back at once (release); a browsing guest stays visible, so an event
+# may pick it and wins. Places: data/venues.json, one entry per venue; decisions and
 # validation: rules/venue_visit_rules.gd. Mobs are out of scope (their booth avoidance stays as it is).
 # set_process(false) stops every venue (one _process drives them all).
 const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
+const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const DATA_PATH := "res://data/venues.json"
 
 var world
@@ -40,7 +43,7 @@ func venue(id: String) -> Venue:
 
 func venue_for_room(room_kind: String) -> Venue:
 	for candidate in venues:
-		if candidate.data.interior.room_kind == room_kind:
+		if candidate.data.get("interior", {}).get("room_kind", "") == room_kind:
 			return candidate
 	return null
 
@@ -48,7 +51,7 @@ func venue_for_room(room_kind: String) -> Venue:
 # Available venue whose booth contains the world point, or null.
 func venue_at(point: Vector2) -> Venue:
 	for candidate in venues:
-		if candidate.available() and candidate.booth_rect().has_point(point):
+		if candidate.data.has("interior") and candidate.available() and candidate.booth_rect().has_point(point):
 			return candidate
 	return null
 
@@ -80,7 +83,7 @@ class Venue extends RefCounted:
 	var world
 	var data: Dictionary
 	var texture: Texture2D
-	var guests := {} # agent index -> {phase: "walk" | "seated", seat, remaining, clip_time}
+	var guests := {} # agent index -> {phase: "walk" | "seated" (enter, hidden) | "browse" (visible), seat, remaining, clip_time}
 	var last_visit_s := {} # agent index -> seconds
 	var last_depart_s := -INF
 	var check_remaining: float
@@ -89,7 +92,8 @@ class Venue extends RefCounted:
 		visits = owner_visits
 		world = owner_visits.world
 		data = definition
-		texture = load(String(data.interior.texture))
+		if data.has("interior"):
+			texture = load(String(data.interior.texture))
 		check_remaining = float(data.check_seconds)
 
 	func entrance() -> Vector2:
@@ -127,7 +131,7 @@ class Venue extends RefCounted:
 			var guest: Dictionary = guests[index]
 			var actor: CharacterBody2D = world.agents[index] if index < world.agents.size() else null
 			# Taken over: real state change, event, scene, greeting, nap, roam restarted by someone else, shown by someone else.
-			if actor == null or not available() or not _free(index) or world.cast.waiting_roam.has(index) or actor.visible != (guest.phase == "walk"):
+			if actor == null or not available() or not _free(index) or world.cast.waiting_roam.has(index) or actor.visible != (guest.phase != "seated") or (guest.phase == "browse" and not actor.route.is_empty()):
 				release(index)
 				continue
 			guest.remaining -= delta
@@ -136,7 +140,7 @@ class Venue extends RefCounted:
 					release(index) # someone else gave it a new route
 				elif actor.route.is_empty():
 					if actor.global_position.distance_to(entrance()) <= ARRIVE_DISTANCE:
-						_enter(index)
+						_arrive(index)
 					else:
 						_leave(index, "입구에 못 감")
 				elif guest.remaining <= 0.0:
@@ -152,7 +156,7 @@ class Venue extends RefCounted:
 
 	# One roll: picks the least recent visitor among paused strollers and sends it to the door.
 	func try_depart(force: bool = false) -> int:
-		if not available() or not Rules.has_room(data, guests.size(), data.interior.seats.size()):
+		if not available() or not Rules.has_room(data, guests.size(), Rules.spots(data)):
 			return -1
 		for guest in guests.values():
 			if guest.phase == "walk":
@@ -174,7 +178,7 @@ class Venue extends RefCounted:
 		if index < 0:
 			return -1
 		var taken := guests.values().map(func(guest): return guest.seat)
-		var seat := Rules.pick_seat(taken, data.interior.seats.size(), visits.random.randf())
+		var seat := Rules.pick_seat(taken, Rules.spots(data), visits.random.randf())
 		var actor: CharacterBody2D = world.agents[index]
 		world.cast.stop_waiting_roam(index)
 		var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.global_position), world.path_graph.get_closest_point(entrance()))
@@ -187,24 +191,34 @@ class Venue extends RefCounted:
 		world.debug_overlay.log_village_event(data.f2_id, "%s에 감" % data.label, [_character(index)], "출발")
 		return index
 
-	func _enter(index: int) -> void:
+	# At the door: enter hides inside on a seat; browse stands there facing the stall with one small hop.
+	func _arrive(index: int) -> void:
 		var actor: CharacterBody2D = world.agents[index]
 		actor.route.clear()
 		actor.velocity = Vector2.ZERO
 		actor.face_toward(booth_rect().get_center())
-		_set_inside(actor, true)
-		guests[index].phase = "seated"
 		guests[index].remaining = Rules.stay_seconds(data, visits.random.randf())
 		if world.staff_npcs.figures.has(String(data.staff_id)):
 			world.staff_npcs.gesture(String(data.staff_id))
+		if data.mode == "browse":
+			guests[index].phase = "browse"
+			# Same lift hop as the social greet (cast_director._reward_greeting_wave); no bubble, so no tag issue.
+			var style: String = world.controllers[index].style
+			var tween: Tween = world.create_tween()
+			tween.tween_property(actor, "social_lift", float(BehaviorStyles.value(style, "social_lift")), float(BehaviorStyles.value(style, "social_lift_seconds")))
+			tween.tween_property(actor, "social_lift", 0.0, 0.25)
+			world.debug_overlay.log_village_event(data.f2_id, "%s 앞에서 구경" % data.label, [_character(index)], "구경")
+			return
+		_set_inside(actor, true)
+		guests[index].phase = "seated"
 		world.debug_overlay.log_village_event(data.f2_id, "%s에 들어감" % data.label, [_character(index)], "착석", "자리 %d" % (int(guests[index].seat) + 1))
 
 	# Natural end (or a walk that could not reach the door): back out at the door and stroll on.
 	func _leave(index: int, reason: String) -> void:
-		var was_seated := seated(index)
+		var phase: String = guests[index].phase
 		guests.erase(index)
 		_set_inside(world.agents[index], false)
-		world.debug_overlay.log_village_event(data.f2_id, ("%s에서 나옴" if was_seated else "%s 방문 취소") % data.label, [_character(index)], "종료" if reason.is_empty() else "중단", reason)
+		world.debug_overlay.log_village_event(data.f2_id, ("%s에서 나옴" if phase == "seated" else "%s 구경 끝" if phase == "browse" else "%s 방문 취소") % data.label, [_character(index)], "종료" if reason.is_empty() else "중단", reason)
 		world.cast.start_waiting_roam(index)
 
 	# Someone else took the actor: show it again at the door (where it stood) and leave its control to that owner.
