@@ -104,6 +104,29 @@ func _run() -> void:
 	var stroller_index: int = world.live_sessions[stroller.key]
 	await _frames(4)
 	_expect(cast.waiting_roam.has(stroller_index), "Stroller not roaming")
+	world.social_effects[stroller_index].text = ""
+	_expect(world.input_router.tap_actor_at(world.agents[stroller_index].global_position + Vector2(0, -48)), "Double-click tap on roaming character did not react")
+	var stroller_cid := String(world.agents[stroller_index].behavior_profile.character_id)
+	_expect(world.social_effects[stroller_index].text == String(cast.TAP_REACT_LINES.get(stroller_cid, "!")) and world.agents[stroller_index].reaction_kind.is_empty(), "Tap reaction line or state neutrality wrong")
+	world.social_effects[stroller_index].text = ""
+	var working := stroller.duplicate(true)
+	working.eventSequence = sequence + 1
+	sequence += 1
+	working.state = "coding"
+	working.currentActivity = "coding"
+	working.lifecycle = "running"
+	working.lastEvent = "tool_start"
+	world.agent_slots.on_live_session(working)
+	var finished_turn := working.duplicate(true)
+	finished_turn.eventSequence = sequence + 1
+	sequence += 1
+	finished_turn.state = "idle"
+	finished_turn.currentActivity = "completed"
+	finished_turn.lifecycle = "completed"
+	finished_turn.lastEvent = "turn_completed"
+	world.agent_slots.on_live_session(finished_turn)
+	_expect(world.social_effects[stroller_index].text == String(cast.TURN_DONE_LINES.get(stroller_cid, "!")) and world.agents[stroller_index].reaction_kind.is_empty() and cast.waiting_roam.has(stroller_index), "Turn-done moment missing or broke roaming")
+	world.social_effects[stroller_index].text = ""
 	cast.reward_greeting_last_s = -INF
 	var done := _complete_worker(world, "greet_worker")
 	for _frame in range(240):

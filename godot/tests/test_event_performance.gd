@@ -5,7 +5,7 @@ extends SceneTree
 # when a spot is off the mesh, and the legacy glance for invalid steps. Every ending variant is checked and played.
 const EventPerformance := preload("res://scripts/event_performance.gd")
 const Variants := preload("res://scripts/rules/event_variant_rules.gd")
-const VARIED := ["D", "V03", "V26"] # events with ending variants (at least two besides the base)
+const VARIED := ["C", "D", "V01", "V02", "V03", "V19", "V21", "V24", "V26"] # events with ending variants (at least two besides the base)
 const PROMOTED := ["A", "C", "D", "E", "H", "V01", "V02", "V03", "V04", "V07", "V10", "V15", "V16", "V18", "V19", "V20", "V21", "V22", "V24", "V25", "V26", "V28"]
 const UNSCORED := ["codex_surprised", "eating", "hachiware_unique_02"] # registered but never scored (plan, decision 1)
 const STATE_CALLS := ["show_reaction", "play_unique_action", "social_destination", "show_cheer"]
@@ -104,6 +104,10 @@ func _data() -> void:
 	_check(not EventPerformance.invalid(bad).is_empty(), "witness step without witnesses is rejected")
 	var timing := {"performance": {"steps": [{"who": "lead", "do": "wait", "seconds": 1.0}, {"who": "lead", "do": "wait", "seconds": 2.0, "with_previous": true}, {"who": "lead", "do": "hop", "count": 2}]}}
 	_check(is_equal_approx(EventPerformance.planned_seconds(timing), 2.0 + EventPerformance.HOP_SECONDS * 2.0), "with_previous steps overlap in the planned length")
+	var by_actor_ok := {"witnesses": [], "performance": {"steps": [{"who": "lead", "do": "say", "text_by_actor": {"hachiware": "힘내!", "usagi": "야하!", "chiikawa": "후!"}, "seconds": 1.0}]}}
+	_check(EventPerformance.invalid(by_actor_ok).is_empty(), "text_by_actor is valid for say steps")
+	var by_actor_bad := {"witnesses": [], "performance": {"steps": [{"who": "lead", "do": "say", "text_by_actor": {"usagi": ""}, "seconds": 1.0}]}}
+	_check(not EventPerformance.invalid(by_actor_bad).is_empty(), "empty text_by_actor entry is rejected")
 	var source := FileAccess.get_file_as_string("res://scripts/event_performance.gd")
 	for call in STATE_CALLS:
 		_check(not source.contains(call), "event_performance.gd never touches " + call)
@@ -208,7 +212,15 @@ func _start(id: String) -> bool:
 
 
 func _labels(steps: Array) -> Array:
-	return steps.filter(func(step): return step.do == "say").map(func(step): return String(step.text))
+	var out: Array = []
+	for step in steps:
+		if step.do == "say":
+			if step.has("text"):
+				out.append(String(step.text))
+			if step.get("text_by_actor") is Dictionary:
+				for val in step.text_by_actor.values():
+					out.append(String(val))
+	return out
 
 
 func _variant_ids(event: Dictionary) -> Array:
@@ -389,3 +401,6 @@ func _legacy_fallback() -> void:
 	_check(events.try_start("V01") and not events.active.has("performance") and events.active.phase == "anticipation", "invalid steps fall back to the legacy glance")
 	first.do = "clip"
 	events.cancel_all("fixture")
+	var perf = EventPerformance.new(events)
+	var v18_say: Dictionary = _event("V18").performance.steps[3]
+	_check(perf._say_text(world.agents[0], v18_say) == "후!" and perf._say_text(world.agents[1], v18_say) == "힘내!" and perf._say_text(world.agents[2], v18_say) == "야하!", "V18 resolves lead-specific lines per character")

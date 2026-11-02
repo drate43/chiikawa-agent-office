@@ -568,6 +568,7 @@ func _apply_live_session(session: Dictionary) -> void:
 	# Only an observed running/waiting -> failed change counts; a first sight or a repeated snapshot never does.
 	var failed_now: bool = live_records.has(key) and live_records[key].get("lifecycle", "running") != "failed" and session.get("lifecycle") == "failed"
 	var previous_activity: String = String(live_records.get(key, {}).get("state", "unknown"))
+	var turn_done_now: bool = live_records.has(key) and previous_activity in world.STATE_ZONES and previous_activity not in ["idle", "unknown", "waiting_approval"] and (session.get("lastEvent") == "turn_completed" or String(session.get("lifecycle", "")) == "completed")
 	live_records[key] = session
 	refresh_live_list()
 	if world.live_mode == 1:
@@ -604,6 +605,8 @@ func _apply_live_session(session: Dictionary) -> void:
 			return
 		delegating.erase(key)
 		world.cast.start_waiting_roam(index)
+		if turn_done_now:
+			world.cast.show_turn_done(index)
 		refresh_label(index, " · 세션 대기 · 산책")
 		world.overview.refresh_monitor()
 		return

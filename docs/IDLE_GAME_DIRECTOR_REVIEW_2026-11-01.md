@@ -445,3 +445,13 @@ B·V05는 수면 중이라 움직이면 취소되므로(`requires_sleep`) say·w
 - 사용자가 실제로 세션을 얼마나 자주 닫는지. 맞이·보수 장면의 빈도가 여기에 달려 있습니다.
 - 그림일기 "done" 누락은 코드 타이밍으로 추론한 가설입니다. Bridge가 실제로 보내는 갱신 간격은 보지 않았습니다(포트 8765는 금지 범위입니다).
 - D의 바뀐 대사 "더 들려주겠나."가 말풍선 폭(156px) 안에 한 줄로 들어가는지.
+
+## 5차 후속 구현 요약 (2026-11-02)
+
+5차 재채점의 남은 약점 ①~⑤를 모두 반영했습니다.
+
+- **① 턴 완료 순간 한 박자 기쁨(`show_turn_done`)**: Live 세션에서 작업 중이던 캐릭터가 `turn_completed` 또는 `lifecycle == "completed"`로 산책 대기로 전환될 때(`agent_slots.gd`), 상태를 바꾸지 않는 `social_lift` 콩 뛰기와 캐릭터별 한마디(`TURN_DONE_LINES`, 치이카와 `"후…"`, 하치와레 `"됐다!"`, 우사기 `"야하!"` 등)를 1.5초 표시하고 F2 연출 기록에 남깁니다(`cast_director.gd`).
+- **② 고빈도 기본 캐스트 사건 6종 결말 변주 확장**: `C`, `V01`, `V02`, `V19`, `V21`, `V24`에 각 2개씩 변주를 추가해 변주 지원 사건이 3건→9건(총 27가지 결말)으로 늘었습니다(`world_events.json`, `test_event_performance.gd` 919개 검사 통과).
+- **③ 캐릭터 더블클릭 반응(`tap_actor_at` / `tap_agent`)**: 캐릭터를 마우스 왼쪽 더블클릭하면 단일 클릭 선택 동작을 깨지 않고 상태를 건드리지 않는 짧은 콩 뛰기와 캐릭터별 반응 대사(`TAP_REACT_LINES`)가 표시됩니다(`input_router.gd`, `cast_director.gd`, `test_reward_greeting.gd`).
+- **④ 리드별 대사(`text_by_actor`)**: `event_performance.gd`의 `say` 스텝에 `text_by_actor` 사전을 지원하고, V18에서 하치와레 `"힘내!"`, 우사기 `"야하!"`, 치이카와 `"후!"`로 분기했습니다.
+- **⑤ 그림일기 `session_update` 즉시 관찰**: 2초 폴링 사이에 지나갈 수 있는 추정 완료(`IDLE_AFTER_COMPLETION_MS`)를 놓치지 않도록 `village_diary.gd`가 `live_bridge.session_update` 시그널에서도 즉시 `observe_registry()`를 호출합니다(`test_village_diary.gd`).

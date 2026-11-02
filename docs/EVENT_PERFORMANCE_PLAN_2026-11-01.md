@@ -12,6 +12,8 @@
 
 4차(2026-11-02)는 방치형 디렉터 4차 재채점의 약점 ① 결말 변주입니다. `performance.variants`(선택)에 `{id, weight, from, steps}`를 두면 기본 스텝 `steps[0, from)` 뒤에 변주 스텝을 이어 붙이고(`from`이 0이면 전체 대체), 기본 스텝은 가중치 1의 후보 `base`가 됩니다. 시작할 때 `rules/event_variant_rules.gd`의 `pick`이 가중치로 하나를 고르되, 그 사건에서 직전에 쓴 변주는 건너뜁니다(`village_world_events.gd`의 `last_variant`, 난수는 `variant_roll`로 주입). 변주 목록이 하나라도 틀리면 기본 스텝만 쓰고, 스키마 검증(`invalid`)에 걸린 변주는 후보에서 빠집니다. F2 공용 연출 목록의 시작 기록 사유 칸에 `변주 <id>`가 남고(세션 귀속 사건은 연출 기록 끝에 붙습니다), 그림일기는 제목만 받으므로 문구가 바뀌지 않습니다. 변주를 넣은 사건은 D(박수 `clap`, 같이 흥얼거리기 `hum_along`), V03(`uraa`, 김빠짐 `fizzle`), V26(겁먹어 못 움직임 `too_scared`, 냉큼 달려감 `dash_off`)이고 길이 상한은 바꾸지 않았습니다. 변주 대사도 원작 확인 없는 자리표시입니다. 테스트는 변주마다 최악 길이·스키마·연결 시트를 검사하고, 모든 변주를 실제 지도에서 끝까지 돌려 복원을 확인합니다(`test_event_performance.gd`, 순수 함수는 `test_event_variant_rules.gd`).
 
+5차(2026-11-02)는 방치형 디렉터 5차 재채점의 약점 ②·④를 반영했습니다. ① 고정 주인공만으로 자주 발생하는 기본 캐스트 사건 6건(`C`: `what_thinking`·`stroll_off`, `V01`: `shy_step_back`·`listen_quietly`, `V02`: `stay_full`·`uraa_hop`, `V19`: `admire_stay`·`hesitate_back`, `V21`: `breeze_stay`·`nod_together`, `V24`: `usagi_dash`·`dizzy_stop`)에 각 2개씩 결말 변주를 추가해 변주 사건이 총 9건(결말 27종)이 됐습니다. ② `event_performance.gd`의 `say` 스텝에 선택 필드 `text_by_actor`(`{character_id: text}`)를 지원해, 리드 후보가 여럿인 V18에서 하치와레는 `"힘내!"`, 우사기는 `"야하!"`, 치이카와는 `"후!"`를 말하도록 나눴습니다(`test_event_performance.gd` 919개 검사 통과).
+
 ## 권장안
 
 **사건에 선택 필드 `performance.steps`(순서대로 실행하는 연출 스텝 목록)를 추가하고, 새 모듈 `scripts/event_performance.gd`가 이 스텝을 실행합니다. 이 필드가 없는 사건은 지금의 3단계(anticipation → action → response) 그대로 둡니다.** 1차로 10건을 승격합니다(아래 「승격 상위 10건」).

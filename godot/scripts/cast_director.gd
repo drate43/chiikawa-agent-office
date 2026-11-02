@@ -11,6 +11,8 @@ const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 # Greeting bubble per character; quiet or cry-only characters get their canon sound (docs/CANON_LINES_CHECK_2026-11-02.md).
 const REWARD_GREET_LINES := {"usagi": "야하!", "chiikawa": "와아…", "kurimanju": "!"}
 const REWARD_GREET_DEFAULT := "반가워!"
+const TURN_DONE_LINES := {"chiikawa": "후—", "hachiware": "다 했다!", "usagi": "야하!", "momonga": "흥!", "kurimanju": "하아…", "rakko": "좋아.", "shisa": "해냈어요!", "kani": "!"}
+const TAP_REACT_LINES := {"chiikawa": "와아…", "hachiware": "헤헤…", "usagi": "야하!", "momonga": "봐봐!", "kurimanju": "하아…", "rakko": "흠.", "shisa": "네!", "kani": "!"}
 const RewardGreetingRules := preload("res://scripts/rules/reward_greeting_rules.gd")
 const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
 const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
@@ -885,3 +887,49 @@ func on_resource_available(_interaction_id: String) -> void:
 		var controller = world.controllers[index]
 		if controller.waiting_for_resource and controller.action_point == null and controller.agent_activity in ["coding", "researching", "debugging"] and controller.pending_activity.is_empty():
 			route_agent_state(index, controller.agent_activity)
+
+
+func show_turn_done(index: int) -> void:
+	_play_brief_moment(index, TURN_DONE_LINES, "!", "턴 완료 한 박자 (게임 연출)")
+
+
+func tap_agent(index: int) -> bool:
+	if index < 0 or index >= world.agents.size():
+		return false
+	var actor: CharacterBody2D = world.agents[index]
+	if not actor.visible or actor.sleeping:
+		return false
+	if world.world_events != null and not world.world_events.active.is_empty():
+		for participant in world.world_events.active.get("participants", []):
+			if participant.actor == actor:
+				return false
+	actor.face_toward(actor.global_position + Vector2(0, 32))
+	if actor.task_state != "idle":
+		world.debug_overlay.log_staged(world.actor_keys[index], "캐릭터 터치 시선 반응 (게임 연출)")
+		return true
+	return _play_brief_moment(index, TAP_REACT_LINES, "!", "캐릭터 터치 반응 (게임 연출)")
+
+
+func _play_brief_moment(index: int, lines: Dictionary, default_line: String, staged_note: String) -> bool:
+	if index < 0 or index >= world.agents.size() or index >= world.social_effects.size():
+		return false
+	var actor: CharacterBody2D = world.agents[index]
+	if not actor.visible or actor.sleeping or not world.social_effects[index].text.is_empty():
+		return false
+	if world.world_events != null and not world.world_events.active.is_empty():
+		for participant in world.world_events.active.get("participants", []):
+			if participant.actor == actor:
+				return false
+	var character_id := String(actor.behavior_profile.character_id) if actor.behavior_profile != null else ""
+	var line := String(lines.get(character_id, default_line))
+	world.social_effects[index].text = line
+	var style: String = world.controllers[index].style
+	var tween: Tween = world.create_tween()
+	tween.tween_property(actor, "social_lift", float(BehaviorStyles.value(style, "social_lift")), float(BehaviorStyles.value(style, "social_lift_seconds")))
+	tween.tween_property(actor, "social_lift", 0.0, 0.25)
+	tween.tween_interval(1.0)
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(world) and index < world.social_effects.size() and world.social_effects[index].text == line:
+			world.social_effects[index].text = "")
+	world.debug_overlay.log_staged(world.actor_keys[index], staged_note)
+	return true

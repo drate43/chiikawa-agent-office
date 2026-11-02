@@ -51,6 +51,13 @@ func _connect_events() -> void:
 	if world != null and world.get("world_events") != null and world.world_events.has_signal("world_event_started"):
 		world.world_events.world_event_started.connect(_on_world_event_started)
 		uses_event_signal = true
+	if world != null and world.get("live_bridge") != null and world.live_bridge.has_signal("session_update"):
+		world.live_bridge.session_update.connect(_on_session_update)
+
+
+func _on_session_update(_session: Dictionary) -> void:
+	if world != null and world.get("registry") != null:
+		observe_registry()
 
 
 func _on_world_event_started(event_id, participants, text) -> void:

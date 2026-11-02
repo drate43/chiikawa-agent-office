@@ -57,11 +57,23 @@ static func invalid(event: Dictionary) -> String:
 			return "offset is [x, y]: %s" % [step]
 		if step.do == "clip" and not (step.get("visual") is Dictionary and (step.visual.has("sheet") or step.visual.has("variant"))):
 			return "clip needs a sheet or variant visual: %s" % [step]
-		if step.do == "say" and String(step.get("text", "")).is_empty():
+		if step.do == "say" and not _has_say_text(step):
 			return "say needs text: %s" % [step]
 		if step.do in ["clip", "say", "wait", "shake"] and not float(step.get("seconds", 0.0)) > 0.0:
 			return "%s needs seconds: %s" % [step.do, step]
 	return ""
+
+
+static func _has_say_text(step: Dictionary) -> bool:
+	if not String(step.get("text", "")).is_empty():
+		return true
+	var by_actor = step.get("text_by_actor")
+	if not by_actor is Dictionary or by_actor.is_empty():
+		return false
+	for value in by_actor.values():
+		if not value is String or String(value).is_empty():
+			return false
+	return true
 
 
 # Participant slots a step addresses (0 lead, 1 witness).
@@ -283,7 +295,7 @@ func _start_group() -> void:
 						else:
 							actor.observer_origin = point # observing residents turn to this every tick
 				"say":
-					_say(actor, String(step.text))
+					_say(actor, _say_text(actor, step))
 				"hop":
 					var body := _body(actor)
 					var tween: Tween = world.create_tween()
@@ -316,7 +328,16 @@ func _end(step: Dictionary) -> void:
 		if step.do == "clip":
 			events._hide_visual(_participant(actor))
 		else:
-			_unsay(actor, String(step.text))
+			_unsay(actor, _say_text(actor, step))
+
+
+func _say_text(actor: Node2D, step: Dictionary) -> String:
+	var by_actor = step.get("text_by_actor")
+	if by_actor is Dictionary and world.agents.has(actor):
+		var character_id := String(actor.behavior_profile.character_id)
+		if by_actor.has(character_id):
+			return String(by_actor[character_id])
+	return String(step.get("text", ""))
 
 
 func _body(actor: Node2D) -> Node2D:

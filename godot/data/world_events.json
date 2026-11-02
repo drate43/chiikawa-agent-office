@@ -211,6 +211,70 @@
             },
             "seconds": 2.0
           }
+        ],
+        "variants": [
+          {
+            "id": "what_thinking",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "무슨 생각해?",
+                "seconds": 1.4
+              },
+              {
+                "who": "lead",
+                "do": "face",
+                "with_previous": true,
+                "target": "witness"
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "…?",
+                "seconds": 1.2
+              },
+              {
+                "who": "witness",
+                "do": "hop",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "stroll_off",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "face",
+                "target": "witness"
+              },
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 1
+              },
+              {
+                "who": "witness",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 64,
+                "speed_scale": 0.8,
+                "timeout": 2.2
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "!",
+                "seconds": 1.0
+              }
+            ]
+          }
         ]
       }
     },
@@ -820,6 +884,80 @@
             "text": "♪",
             "seconds": 1.5
           }
+        ],
+        "variants": [
+          {
+            "id": "shy_step_back",
+            "weight": 1,
+            "from": 7,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "좋은 노래네!",
+                "seconds": 1.4
+              },
+              {
+                "who": "lead",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 56,
+                "speed_scale": 1.1,
+                "timeout": 2.0
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "…헤헤.",
+                "seconds": 1.2
+              }
+            ]
+          },
+          {
+            "id": "listen_quietly",
+            "weight": 1,
+            "from": 7,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "clip",
+                "visual": {
+                  "sheet": {
+                    "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+                    "columns": 4,
+                    "cell_size": 160,
+                    "fps": 2.5,
+                    "scale": 1.0,
+                    "foot_pivot": [
+                      80,
+                      130
+                    ]
+                  }
+                },
+                "seconds": 1.5
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "with_previous": true,
+                "text": "더 해줘!",
+                "seconds": 1.5
+              },
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 1
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "와아…",
+                "seconds": 1.2
+              }
+            ]
+          }
         ]
       }
     },
@@ -914,6 +1052,71 @@
             "do": "face",
             "with_previous": true,
             "target": "witness"
+          }
+        ],
+        "variants": [
+          {
+            "id": "stay_full",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "…흐응.",
+                "canon": "verified",
+                "seconds": 1.4
+              },
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 2
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "와아…",
+                "seconds": 1.4
+              },
+              {
+                "who": "both",
+                "do": "wait",
+                "seconds": 1.0
+              }
+            ]
+          },
+          {
+            "id": "uraa_hop",
+            "weight": 1,
+            "from": 4,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "hop",
+                "count": 3
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "with_previous": true,
+                "text": "우라!",
+                "canon": "verified",
+                "seconds": 1.4
+              },
+              {
+                "who": "lead",
+                "do": "shake",
+                "seconds": 0.4
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "…!",
+                "seconds": 1.2
+              }
+            ]
           }
         ]
       }
@@ -1838,6 +2041,11 @@
             "do": "say",
             "with_previous": true,
             "text": "!!",
+            "text_by_actor": {
+              "hachiware": "힘내!",
+              "usagi": "야하!",
+              "chiikawa": "후!"
+            },
             "seconds": 1.5
           }
         ]
@@ -1919,6 +2127,52 @@
             "target": "away",
             "distance": 50,
             "timeout": 1.5
+          }
+        ],
+        "variants": [
+          {
+            "id": "admire_stay",
+            "weight": 1,
+            "from": 3,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 2
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "와아…",
+                "seconds": 1.4
+              },
+              {
+                "who": "lead",
+                "do": "wait",
+                "seconds": 1.0
+              }
+            ]
+          },
+          {
+            "id": "hesitate_back",
+            "weight": 1,
+            "from": 3,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "…!",
+                "seconds": 1.1
+              },
+              {
+                "who": "lead",
+                "do": "walk_to",
+                "target": "away",
+                "distance": 50,
+                "timeout": 1.5
+              }
+            ]
           }
         ]
       }
@@ -2088,6 +2342,68 @@
               "variant": "waiting"
             },
             "seconds": 2.5
+          }
+        ],
+        "variants": [
+          {
+            "id": "breeze_stay",
+            "weight": 1,
+            "from": 2,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "시원하네…",
+                "seconds": 1.4
+              },
+              {
+                "who": "lead",
+                "do": "face",
+                "target": "witness"
+              },
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 1
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "와아…",
+                "seconds": 1.2
+              }
+            ]
+          },
+          {
+            "id": "nod_together",
+            "weight": 1,
+            "from": 2,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "…",
+                "seconds": 1.2
+              },
+              {
+                "who": "witness",
+                "do": "face",
+                "target": "lead"
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "with_previous": true,
+                "text": "가자!",
+                "seconds": 1.2
+              },
+              {
+                "who": "both",
+                "do": "hop",
+                "count": 1
+              }
+            ]
           }
         ]
       }
@@ -2422,6 +2738,63 @@
             "do": "say",
             "text": "♪",
             "seconds": 1.5
+          }
+        ],
+        "variants": [
+          {
+            "id": "usagi_dash",
+            "weight": 1,
+            "from": 7,
+            "steps": [
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "야하!",
+                "canon": "verified",
+                "seconds": 1.2
+              },
+              {
+                "who": "witness",
+                "do": "walk_to",
+                "with_previous": true,
+                "target": "away",
+                "distance": 90,
+                "speed_scale": 1.8,
+                "timeout": 1.8
+              },
+              {
+                "who": "lead",
+                "do": "face",
+                "with_previous": true,
+                "target": "witness"
+              }
+            ]
+          },
+          {
+            "id": "dizzy_stop",
+            "weight": 1,
+            "from": 7,
+            "steps": [
+              {
+                "who": "lead",
+                "do": "shake",
+                "seconds": 0.5
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "with_previous": true,
+                "text": "와아…",
+                "seconds": 1.2
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "text": "우라!",
+                "canon": "verified",
+                "seconds": 0.8
+              }
+            ]
           }
         ]
       }

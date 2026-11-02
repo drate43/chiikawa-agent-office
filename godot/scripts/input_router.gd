@@ -63,6 +63,13 @@ func handle_unhandled_input(event: InputEvent) -> void:
 	if world.mock_demo.handle_unhandled_input(event):
 		return
 	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
+			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
+			if not world.get_node("VillageArt").chiikawa_home_rect().has_point(clicked) and not (world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked)):
+				if tap_actor_at(clicked):
+					world.camera_director.left_click_ready = false
+					get_viewport().set_input_as_handled()
+					return
 		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and world.camera_director.left_click_ready:
 			world.camera_director.left_click_ready = false
 			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
@@ -103,6 +110,23 @@ func select_actor_at(world_position: Vector2) -> bool:
 		return false
 	select_agent(closest)
 	return true
+
+
+func tap_actor_at(world_position: Vector2) -> bool:
+	var closest := -1
+	var distance := 58.0
+	for index in range(world.agents.size()):
+		if world.actor_visibility.is_hidden(world.actor_keys[index]) or not world.agents[index].visible:
+			continue
+		var candidate: Vector2 = world.agents[index].global_position + Vector2(0, -48)
+		var measured: float = candidate.distance_to(world_position)
+		if measured < distance:
+			distance = measured
+			closest = index
+	if closest < 0:
+		return false
+	select_agent(closest)
+	return world.cast.tap_agent(closest)
 
 
 func select_agent(index: int) -> void:

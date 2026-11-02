@@ -119,6 +119,12 @@ func _live() -> void:
 	world.registry.records["diary:s1"]["lifecycle"] = "completed"
 	diary.observe_registry()
 	_expect(diary.entries.size() == 2 and diary.entries[-1].kind == "done" and diary.entries[-1].names == ["우사기"], "completion not recorded")
+	world.registry.records["diary:s1"]["lifecycle"] = "running"
+	diary._on_session_update({})
+	world.registry.records["diary:s1"]["lifecycle"] = "completed"
+	diary._on_session_update({})
+	_expect(diary.entries.size() == 3 and diary.entries[-1].kind == "done" and diary.entries[-1].names == ["우사기"], "session_update hook did not observe registry immediately")
+	diary.entries.pop_back()
 	world.registry.records.erase("diary:s1")
 	diary.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	diary.away_since -= 400.0

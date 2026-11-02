@@ -110,6 +110,24 @@
   - 게임 안 실제 GUI에서 8명 기상 재생과 화면 크기(특히 행동 `clip_idle_S` 대비 높이가 +8~10% 큰 시사·치이카와)를 눈으로 확인해야 합니다.
   - `node tools/build_local_app.mjs`가 만드는 `dist/Chiikawa Agent Office Dev.app`에 Node.js 24, `Godot.app`, `bridge/`(`ws` 포함), `godot/`(스크립트·씬·월드·데이터·에셋·`.godot` 캐시, 단 개인 토큰·`raw/`·에디터 캐시 제외)를 모두 내장해, 레포 밖으로 `.app`만 옮겨도 외부 설치 없이 단독 실행되도록 보완했습니다(외부 경로에서 실행될 때는 `~/Library/Application Support/Chiikawa Agent Office Dev/bridge.token`을 생성해 사용).
 
+## 2026-11-02 · 로컬 앱 번들(.app) 용량 축소(1.1GB → 241MB, zip 129MB) 및 방치형 5차 후속 구현
+
+- **사용자 요청:** 1.1GB에 달하는 `dist/Chiikawa Agent Office Dev.app` 번들 용량을 공유 가능하도록 대폭 줄이고, 남은 방치형 디렉터 5차 후속 과제(고빈도 사건 변주, 턴 완료 한 박자 기쁨, 캐릭터 더블클릭 반응, 리드별 대사, 일기 즉시 관찰)를 질문 없이 끝까지 진행해 문서·앱 빌드·실행까지 마무리.
+- **시도와 관찰:**
+  - **번들 용량 분석(총 1.1GB):** ① `Godot.app/Contents/MacOS/Godot` 유니버설 바이너리(arm64 + x86_64)가 `339MB`, ② `godot/assets/candidates/` 전체 복사본이 미사용 시안까지 포함해 `404MB` + `.godot/imported/`가 `216MB`(총 `620MB`), ③ 내장 `node` 바이너리가 `128MB`를 차지했습니다.
+  - **`action_clips` 상대 경로 주의:** `godot/assets/candidates/*_action_clips/index.json`이 가리키는 각 `action.json`의 `sheet_path`는 `"res://..."`가 아니라 `action.json` 기준 상대 경로(`"sheet.png"`)로 적혀 있어, `join(dirname(clipRel), clip.sheet_path)`로 풀어야 번들 안에서 행동 클립 시트가 누락되지 않습니다.
+  - **raw `.png` vs `.ctex` 로딩 방식 차이:** `Image.load_from_file`이나 `FileAccess.file_exists`로 읽는 에셋(행동 클립 `sheet.png`, `world_events.json` 시트, `cast_director.gd`의 `momonga_ground_walk_context_v1` 및 쓰기 시트)은 원본 `.png`만 있으면 되고 `.godot/imported/*.ctex`가 필요 없습니다. 반대로 `ResourceLoader.load`로 읽는 에셋은 `.png.import`와 해당 `.ctex`만 있으면 원본 `.png` 없이 로드됩니다.
+  - **단일 클릭 vs 더블클릭:** `test_momonga_labels.gd`가 단일 클릭(`select_actor_at`) 직후 `social_effects[0]` 라벨이 바뀌지 않는 것을 검사하므로, 캐릭터 터치 반응은 더블클릭(`event.double_click` → `tap_actor_at`)에 연결해야 기존 선택 UX와 테스트를 모두 보존합니다.
+- **확정한 방법과 이유:**
+  - `tools/build_local_app.mjs`에서 ① `lipo -thin arm64` + `strip -x` + `codesign --force --sign -`로 Godot 실행 파일을 `339MB → 163MB`로 줄이고, ② 런타임 스크립트·씬·데이터·`index.json`·`action.json`에서 실제로 참조하는 `candidates/` 에셋만 추적해 raw 전용과 import 전용으로 중복 제거(`620MB → 78MB`)했으며, ③ `128MB` 내장 `node` 바이너리를 빼고 시스템 Node(`homebrew`·`nvm`·`volta`·`asdf`·`PATH`) 자동 탐색 후 없을 때만 Godot 단독 실행으로 폴백하게 했습니다. 그 결과 `.app`은 **`241MB`**, 공유용 `dist/Chiikawa Agent Office Dev.zip`은 **`129MB`**로 줄었습니다.
+  - 방치형 5차 후속으로 ① 고빈도 기본 캐스트 사건 6종(`C`·`V01`·`V02`·`V19`·`V21`·`V24`)에 결말 변주 2개씩 추가(총 9종 27결말), ② `event_performance.gd`에 `text_by_actor` 지원 추가 및 `V18` 리드별 대사 분기, ③ `village_diary.gd`에 `live_bridge.session_update` 즉시 관찰 연결, ④ `cast_director.gd`·`agent_slots.gd`·`input_router.gd`에 상태를 바꾸지 않는 턴 완료 한 박자 기쁨(`show_turn_done`)과 더블클릭 반응(`tap_actor_at` / `tap_agent`)을 구현했습니다.
+- **근거 파일·해시·테스트:**
+  - 번들 스크립트: [`tools/build_local_app.mjs`](../tools/build_local_app.mjs)
+  - 연출·반응·일기: [`godot/data/world_events.json`](../godot/data/world_events.json), [`godot/scripts/event_performance.gd`](../godot/scripts/event_performance.gd), [`godot/scripts/cast_director.gd`](../godot/scripts/cast_director.gd), [`godot/scripts/agent_slots.gd`](../godot/scripts/agent_slots.gd), [`godot/scripts/input_router.gd`](../godot/scripts/input_router.gd), [`godot/scripts/village_diary.gd`](../godot/scripts/village_diary.gd)
+  - 테스트: `test_event_performance.gd`(919 checks, 0 failures), `test_reward_greeting.gd`, `test_village_diary.gd`, `test_momonga_labels.gd`, `test_live_agent_slots.gd`, `test_world_event_expansion.gd`(6961 checks, 0 failures), `/private/tmp/test-portable-app` 격리 번들 실행 통과.
+- **남은 확인:**
+  - GUI에서 더블클릭 반응과 턴 완료 말풍선 타이밍, 신규 6종 변주 연출을 눈으로 확인하면 좋습니다.
+
 ## 다음 항목 기록 틀
 
 ### YYYY-MM-DD · 대상과 작업
