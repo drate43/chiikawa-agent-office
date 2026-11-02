@@ -5,6 +5,11 @@ extends Node
 const CameraMath := preload("res://scripts/rules/camera_math.gd")
 const OrcaRules := preload("res://scripts/rules/orca_rules.gd")
 const TOUR_DWELL_SECONDS := 10.0
+const ZOOM_STEP := 1.12
+const ZOOM_MAX := 1.55
+# macOS sends trackpad scroll as PanGesture with delta = scroll points * 0.03; ~33 restores 1:1 finger travel.
+# Direction follows Godot's 2D editor (camera moves along +delta), which already carries the OS natural-scroll setting.
+const PAN_GESTURE_SPEED := 32.0
 var world: Node2D
 var drag_camera := false
 var left_press_pending := false
@@ -104,17 +109,7 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 		var focus_owner := get_viewport().gui_get_focus_owner()
 		if world.control_panel.controls_help.visible or (focus_owner != null and focus_owner != monitor_panel.agent_list):
 			return true
-		world.explorer.follow_camera = false
-		stop_auto_camera_tour(false)
-		exit_group_camera(false)
-		if focus_tween != null:
-			focus_tween.kill()
-		follow_selected = false
-		monitor_panel.follow_button.set_pressed_no_signal(false)
-		camera.position = Vector2(world.world_size) / 2.0
-		camera.zoom = Vector2.ONE * minf(world.get_viewport_rect().size.x / world.world_size.x, world.get_viewport_rect().size.y / world.world_size.y) * 0.96
-		camera.reset_smoothing()
-		camera.force_update_scroll()
+		fit_world()
 		get_viewport().set_input_as_handled()
 		return true
 	if event is InputEventMouseButton:
@@ -139,13 +134,18 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 				_begin_manual_drag()
 			return true
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			stop_auto_camera_tour(false)
-			exit_group_camera(false)
-			var step := 1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12
-			var fit_width_zoom := world.get_viewport_rect().size.x / float(world.world_size.x)
-			var scale_value := clampf(camera.zoom.x * step, minf(0.8, fit_width_zoom), 1.55)
-			camera.zoom = Vector2.ONE * scale_value
+			zoom_by(ZOOM_STEP if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / ZOOM_STEP)
 			return true
+	elif event is InputEventGesture and _pointer_over_ui():
+		# MOUSE_FILTER_STOP blocks wheel clicks but lets gestures fall through, so panels must swallow them here.
+		return true
+	elif event is InputEventMagnifyGesture:
+		zoom_by(event.factor)
+		return true
+	elif event is InputEventPanGesture:
+		_begin_manual_drag()
+		camera.global_position = clamp_to_world(camera.global_position + event.delta * PAN_GESTURE_SPEED / camera.zoom)
+		return true
 	elif event is InputEventMouseMotion:
 		if left_press_pending:
 			if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
@@ -161,6 +161,53 @@ func handle_unhandled_input(event: InputEvent) -> bool:
 			camera.position -= event.relative / camera.zoom
 			return true
 	return false
+
+
+func _pointer_over_ui() -> bool:
+	var control := get_viewport().gui_get_hovered_control()
+	while control != null:
+		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
+			return true
+		control = control.get_parent_control()
+	return false
+
+
+# Wheel, pinch and the minimap +/- buttons share these limits; Follow is kept, tour/group stop.
+func zoom_limits() -> Vector2:
+	# Fit-width is the floor; the old minf(0.8, fit) only differed above 1638px wide, where it showed empty edges.
+	var low := world.get_viewport_rect().size.x / float(world.world_size.x)
+	return Vector2(low, maxf(low, ZOOM_MAX))
+
+
+func zoom_by(factor: float) -> void:
+	stop_auto_camera_tour(false)
+	exit_group_camera(false)
+	var limits := zoom_limits()
+	world.camera.zoom = Vector2.ONE * clampf(world.camera.zoom.x * factor, limits.x, limits.y)
+
+
+# F key and the minimap fit button.
+func fit_world() -> void:
+	world.explorer.follow_camera = false
+	stop_auto_camera_tour(false)
+	exit_group_camera(false)
+	if focus_tween != null:
+		focus_tween.kill()
+	follow_selected = false
+	world.monitor_panel.follow_button.set_pressed_no_signal(false)
+	world.camera.position = Vector2(world.world_size) / 2.0
+	world.camera.zoom = Vector2.ONE * minf(world.get_viewport_rect().size.x / world.world_size.x, world.get_viewport_rect().size.y / world.world_size.y) * 0.96
+	world.camera.reset_smoothing()
+	world.camera.force_update_scroll()
+
+
+func clamp_to_world(target: Vector2) -> Vector2:
+	var half_view: Vector2 = world.get_viewport_rect().size / (world.camera.zoom * 2.0)
+	var world_size: Vector2 = Vector2(world.world_size)
+	return Vector2(
+		clampf(target.x, half_view.x, maxf(half_view.x, world_size.x - half_view.x)),
+		clampf(target.y, half_view.y, maxf(half_view.y, world_size.y - half_view.y))
+	)
 
 
 func _begin_manual_drag() -> void:
@@ -223,12 +270,7 @@ func focus_map_point(target: Vector2) -> void:
 	drag_camera = false
 	follow_selected = false
 	world.monitor_panel.follow_button.set_pressed_no_signal(false)
-	var half_view: Vector2 = world.get_viewport_rect().size / (world.camera.zoom * 2.0)
-	var world_size: Vector2 = Vector2(world.world_size)
-	world.camera.global_position = Vector2(
-		clampf(target.x, half_view.x, maxf(half_view.x, world_size.x - half_view.x)),
-		clampf(target.y, half_view.y, maxf(half_view.y, world_size.y - half_view.y))
-	)
+	world.camera.global_position = clamp_to_world(target)
 	world.camera.reset_smoothing()
 	world.camera.force_update_scroll()
 

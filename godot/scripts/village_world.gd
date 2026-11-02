@@ -167,10 +167,11 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	# Keep the normal app window on the primary screen; preview scripts choose their own size.
+	# Open the normal app window at ~88% of the primary screen (never below the old 1440x810 cap);
+	# preview scripts and --resolution runs differ from the project default and are left alone.
 	if DisplayServer.get_name() != "headless" and get_window().size == Vector2i(1440, 810):
 		var usable := DisplayServer.screen_get_usable_rect(DisplayServer.SCREEN_PRIMARY)
-		var window_size := Vector2i(mini(1440, usable.size.x - 48), mini(810, usable.size.y - 48))
+		var window_size := Vector2i(maxi(int(usable.size.x * 0.88), mini(1440, usable.size.x - 48)), maxi(int(usable.size.y * 0.88), mini(810, usable.size.y - 48)))
 		if window_size.x >= 640 and window_size.y >= 480:
 			get_window().size = window_size
 			get_window().position = usable.position + (usable.size - window_size) / 2
@@ -301,7 +302,8 @@ func _ready() -> void:
 	camera.limit_bottom = world_size.y
 	camera.position = world_size / 2.0
 	# Keep the whole map height visible when the app opens on a shorter display.
-	camera.zoom = Vector2.ONE * minf(camera.zoom.x, get_viewport_rect().size.y / float(world_size.y))
+	# A window wider than the map at that zoom fills the width instead of showing empty edges.
+	camera.zoom = Vector2.ONE * maxf(minf(camera.zoom.x, get_viewport_rect().size.y / float(world_size.y)), get_viewport_rect().size.x / float(world_size.x))
 	get_viewport().size_changed.connect(control_panel.resize_ui)
 	control_panel.resize_ui()
 	live_bridge = LIVE_BRIDGE.new()

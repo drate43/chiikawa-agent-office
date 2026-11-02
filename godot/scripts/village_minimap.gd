@@ -3,19 +3,44 @@ extends Control
 var world
 var dragging := false
 var ui_collapsed := false
+var zoom_in_button: Button
+var zoom_out_button: Button
 
 
 func _ready() -> void:
 	name = "VillageMinimap"
-	size = Vector2(244, 181)
+	size = Vector2(244, 211)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	clip_contents = true
+	# Zoom row under the legend, outside map_rect so map clicks and button clicks never overlap.
+	var row := HBoxContainer.new()
+	row.position = Vector2(10, 180)
+	row.size = Vector2(size.x - 20.0, 26)
+	add_child(row)
+	zoom_out_button = _zoom_button(row, "ZoomOutButton", "−", "축소 (휠 아래 · 핀치 인)", func() -> void: world.camera_director.zoom_by(1.0 / world.camera_director.ZOOM_STEP))
+	zoom_in_button = _zoom_button(row, "ZoomInButton", "+", "확대 (휠 위 · 핀치 아웃)", func() -> void: world.camera_director.zoom_by(world.camera_director.ZOOM_STEP))
+	_zoom_button(row, "ZoomFitButton", "전체 보기", "전체 지도 화면에 맞추기 (F)", world.camera_director.fit_world).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _zoom_button(row: HBoxContainer, button_name: String, label: String, tooltip: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.text = label
+	button.tooltip_text = tooltip
+	button.custom_minimum_size = Vector2(36, 26)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	row.add_child(button)
+	return button
 
 
 func _process(_delta: float) -> void:
 	visible = not ui_collapsed and world.mock_demo.mock_demo_phase.is_empty() and not world.control_panel.controls_help.visible
 	if visible:
+		var limits: Vector2 = world.camera_director.zoom_limits()
+		zoom_in_button.disabled = world.camera.zoom.x >= limits.y - 0.001
+		zoom_out_button.disabled = world.camera.zoom.x <= limits.x + 0.001
 		queue_redraw()
 
 

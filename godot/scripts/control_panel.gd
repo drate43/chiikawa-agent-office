@@ -371,7 +371,7 @@ func setup_controls_help() -> void:
 	guide.name = "Guide"
 	guide.add_theme_font_size_override("font_size", 14)
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide.text = "P  체험 캐릭터 등장 / 종료\nWASD / 방향키  체험 캐릭터 걷기 (체험 전에는 Mock Agent 1)\nC  체험 캐릭터 다시 따라가기\nT  배정 Live Worker 자동 투어 / 이전 카메라 복원 (10초)\nH  마을 관람 / 패널 복원\nF  전체 지도 화면에 맞추기\n0  배율 초기화 (그룹 해제, 위치·Follow 유지)\nG  같은 Run 배정 캐릭터 그룹 보기 / 이전 카메라 복원\n[ / ]  Live 목록의 이전 / 다음 에이전트\n휠  확대·축소 (UI 위에서는 스크롤)\n가운데 / 오른쪽 드래그  카메라 이동\n미니맵 클릭 / 드래그  원하는 위치로 화면 이동\n캐릭터 클릭  상세 정보 열기\n목록 클릭  상세 + Quick Focus (배정 캐릭터로 이동)\n미배정 Worker는 상세만 표시\n선택한 캐릭터 따라가기  이동 후에도 추적\nV  선택한 에이전트 숨김 / 표시 (Live 목록 행의 눈 아이콘 클릭도 같음)\nF2  선택한 에이전트의 이벤트·애니메이션 디버그 패널\nH·T·G·V·F·F2·[ / ]는 다른 UI 조작 중에는 제한됩니다.\n[ / ]는 모니터의 Live 목록이 보일 때만 동작합니다.\n캐릭터 말풍선 대사는 게임 연출이며 실제 작업 상태가 아닙니다(구분은 F2 디버그 패널)."
+	guide.text = "P  체험 캐릭터 등장 / 종료\nWASD / 방향키  체험 캐릭터 걷기 (체험 전에는 Mock Agent 1)\nC  체험 캐릭터 다시 따라가기\nT  배정 Live Worker 자동 투어 / 이전 카메라 복원 (10초)\nH  마을 관람 / 패널 복원\nF  전체 지도 화면에 맞추기\n0  배율 초기화 (그룹 해제, 위치·Follow 유지)\nG  같은 Run 배정 캐릭터 그룹 보기 / 이전 카메라 복원\n[ / ]  Live 목록의 이전 / 다음 에이전트\n휠 · 핀치 · 지도 아래 − +  확대·축소 (UI 위에서는 스크롤)\n가운데·오른쪽 드래그 / 두 손가락 밀기  카메라 이동\n미니맵 클릭 / 드래그  원하는 위치로 화면 이동\n캐릭터 클릭  상세 정보 열기\n목록 클릭  상세 + Quick Focus (배정 캐릭터로 이동)\n미배정 Worker는 상세만 표시\n선택한 캐릭터 따라가기  이동 후에도 추적\nV  선택한 에이전트 숨김 / 표시 (Live 목록 행의 눈 아이콘 클릭도 같음)\nF2  선택한 에이전트의 이벤트·애니메이션 디버그 패널\nH·T·G·V·F·F2·[ / ]는 다른 UI 조작 중에는 제한됩니다.\n[ / ]는 모니터의 Live 목록이 보일 때만 동작합니다.\n캐릭터 말풍선 대사는 게임 연출이며 실제 작업 상태가 아닙니다(구분은 F2 디버그 패널)."
 	layout.add_child(guide)
 	# Wrapping updates the minimum height after the container has its final width.
 	controls_help.minimum_size_changed.connect(resize_ui.call_deferred)
