@@ -39,7 +39,7 @@ func apply() -> void:
 		if not world.registry.records.has(key):
 			hidden.erase(key)
 	for index in range(world.agents.size()):
-		world.agents[index].visible = not hidden.has(world.actor_keys[index])
+		world.agents[index].visible = not hidden.has(world.actor_keys[index]) and not world.ramen_visits.seated(index)
 	for key in world.resident_manager.orca_residents:
 		world.resident_manager.orca_residents[key].visible = not hidden.has(key) and not world.house_interior.owns(key)
 

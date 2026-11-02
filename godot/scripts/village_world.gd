@@ -53,6 +53,7 @@ var _user_scope := ProjectSettings.globalize_path("res://").sha256_text() + ("_h
 # Keep the existing filename so saved map choices survive this GUI change.
 var map_settings_path := "user://dev_map_%s.cfg" % _user_scope
 var house_interior: Node2D
+var ramen_visits: Node
 var district_rest: Node2D
 var restoration_site: Node2D
 var restoration = preload("res://scripts/community_restoration.gd").new()
@@ -231,6 +232,10 @@ func _ready() -> void:
 	house_interior.world = self
 	house_interior.name = "HouseInterior"
 	add_child(house_interior)
+	ramen_visits = preload("res://scripts/ramen_visits.gd").new()
+	ramen_visits.world = self
+	ramen_visits.name = "RamenVisits"
+	add_child(ramen_visits)
 	camera_director = CAMERA_DIRECTOR.new()
 	camera_director.world = self
 	camera_director.name = "CameraDirector"

@@ -46,6 +46,7 @@ func _run() -> void:
 	events = world.world_events
 	events.variant_roll = func() -> float: return roll
 	world.guest_visitors.drop_in_remaining = 1e9 # only the visits this test starts
+	world.ramen_visits.set_process(false) # a seated ramen guest is hidden and cannot be staged here
 	for _frame in range(30):
 		await physics_frame
 	for id in PROMOTED:

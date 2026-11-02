@@ -548,6 +548,7 @@ func assign_agent_state(agent_index: int, new_state: String, visit_manager: bool
 		world.world_events.cancel_actor(world.agents[agent_index], "activity_changed")
 	if reward_greeting.get("index", -1) == agent_index:
 		end_reward_greeting(false)
+	world.ramen_visits.release(agent_index)
 	stop_waiting_roam(agent_index)
 	if visit_manager and new_state in MANAGER_VISIT_ACTIVITIES and (world.controllers[agent_index].agent_activity != new_state or world.agents[agent_index].task_state == "idle"):
 		requested_manager_visits[agent_index] = new_state

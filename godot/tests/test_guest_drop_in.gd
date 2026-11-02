@@ -52,6 +52,7 @@ func _run() -> void:
 	var events = world.world_events
 	guests.drop_in_remaining = 1.0e9
 	events.attempt_remaining = 1.0e9
+	world.ramen_visits.set_process(false) # a seated ramen guest is hidden and would change _castable()
 	var records: Dictionary = world.registry.records.duplicate(true)
 	_check(world.live_mode == 0 and guests.drop_ins.is_empty(), "Live 0 starts without visitors")
 	var before := _castable()
