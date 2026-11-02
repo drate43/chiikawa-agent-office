@@ -1,15 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { access, chmod, cp, mkdir, readdir, realpath, rm, utimes, writeFile } from "node:fs/promises";
+import { access, chmod, cp, mkdir, readdir, readFile, realpath, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const godotDir = resolve(root, "godot");
 const app = resolve(root, "dist/Chiikawa Agent Office Dev.app");
+const zip = resolve(root, "dist/Chiikawa Agent Office Dev.zip");
 const contents = resolve(app, "Contents");
 const macOS = resolve(contents, "MacOS");
 const resources = resolve(contents, "Resources");
 const executable = resolve(macOS, "Chiikawa Agent Office Dev");
-const node = process.execPath;
 const godot = process.env.CHIIKAWA_GODOT_BIN ?? spawnSync("which", ["godot"], { encoding: "utf8" }).stdout.trim();
 
 if (!godot) throw Error("Godot must be installed and available on PATH (or set CHIIKAWA_GODOT_BIN).");
@@ -18,43 +19,214 @@ async function exists(path) {
   try { await access(path); return true; } catch { return false; }
 }
 
+async function isFile(path) {
+  try { return (await stat(path)).isFile(); } catch { return false; }
+}
+
 await rm(app, { recursive: true, force: true });
+await rm(zip, { force: true });
 await mkdir(macOS, { recursive: true });
 await mkdir(resources, { recursive: true });
 
-// Bundle Node and Godot binaries so the .app runs on another Mac without installing Node or Godot.
-await cp(node, resolve(macOS, "node"));
-await chmod(resolve(macOS, "node"), 0o755);
+// 1. Bundle Godot.app thinned to current architecture and stripped of debug symbols (~161 MB vs 339 MB).
 const realGodot = await realpath(godot);
 const godotAppDir = resolve(dirname(realGodot), "../..");
+const bundledGodotApp = resolve(resources, "Godot.app");
+const bundledGodotBin = resolve(bundledGodotApp, "Contents/MacOS/Godot");
 if (godotAppDir.endsWith(".app") && await exists(resolve(godotAppDir, "Contents/Info.plist"))) {
-  await cp(godotAppDir, resolve(resources, "Godot.app"), { recursive: true });
+  await cp(godotAppDir, bundledGodotApp, { recursive: true });
 } else {
-  await mkdir(resolve(resources, "Godot.app/Contents/MacOS"), { recursive: true });
-  await cp(realGodot, resolve(resources, "Godot.app/Contents/MacOS/Godot"));
-  await chmod(resolve(resources, "Godot.app/Contents/MacOS/Godot"), 0o755);
+  await mkdir(dirname(bundledGodotBin), { recursive: true });
+  await cp(realGodot, bundledGodotBin);
+}
+await chmod(bundledGodotBin, 0o755);
+const arch = process.arch === "arm64" ? "arm64" : "x86_64";
+const thinOut = `${bundledGodotBin}.${arch}`;
+if (spawnSync("lipo", ["-thin", arch, bundledGodotBin, "-output", thinOut]).status === 0) {
+  await rm(bundledGodotBin, { force: true });
+  await cp(thinOut, bundledGodotBin);
+  await rm(thinOut, { force: true });
+}
+spawnSync("strip", ["-x", bundledGodotBin]);
+spawnSync("codesign", ["--force", "--sign", "-", bundledGodotApp]);
+
+// 2. Collect exact runtime-used assets and classify raw FileAccess vs ResourceLoader (.import + .ctex).
+const rawOnlyFiles = new Set([
+  "assets/candidates/chiikawa_idle_front_v1/chiikawa_idle_S_00.png",
+  "assets/candidates/codex_minipet_pack/manifest.json",
+  "assets/candidates/usagi_codex_side_scale_v1/manifest.json",
+]);
+
+for (const m of (await readFile(resolve(godotDir, "data/world_events.json"), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+  rawOnlyFiles.add(m[1]);
 }
 
-// Bundle runtime project files (excluding private tokens, raw sources, tests, and editor plugins).
-const bundledGodot = resolve(resources, "godot");
-await mkdir(bundledGodot, { recursive: true });
-await cp(resolve(root, "godot/project.godot"), resolve(bundledGodot, "project.godot"));
-if (await exists(resolve(root, "godot/icon.svg"))) {
-  await cp(resolve(root, "godot/icon.svg"), resolve(bundledGodot, "icon.svg"));
-  if (await exists(resolve(root, "godot/icon.svg.import"))) {
-    await cp(resolve(root, "godot/icon.svg.import"), resolve(bundledGodot, "icon.svg.import"));
+const ambientTxt = await readFile(resolve(godotDir, "data/ambient_villagers.json"), "utf8");
+for (const m of ambientTxt.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+  const rel = m[1];
+  rawOnlyFiles.add(rel);
+  if (rel.endsWith(".json") && await isFile(resolve(godotDir, rel))) {
+    const manifest = JSON.parse(await readFile(resolve(godotDir, rel), "utf8"));
+    for (const anim of Object.values(manifest.animations ?? {})) {
+      for (const frame of anim.frames ?? []) {
+        rawOnlyFiles.add(join(dirname(rel), frame));
+      }
+    }
   }
 }
-for (const dir of ["scripts", "scenes", "world", "data", "assets", ".godot"]) {
-  const src = resolve(root, "godot", dir);
+
+for (const m of (await readFile(resolve(godotDir, "scripts/guest_visitors.gd"), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+  rawOnlyFiles.add(m[1]);
+}
+
+const cast8 = ["chiikawa", "hachiware", "usagi", "momonga", "kurimanju", "rakko", "shisa", "kani"];
+for (const character of cast8) {
+  for (const file of ["idle.png", "running_right.png", "running_left.png"]) {
+    rawOnlyFiles.add(join("assets/candidates/codex_minipet_pack", character, file));
+  }
+}
+
+for (const dirRel of [
+  "assets/candidates/usagi_codex_side_scale_v1",
+  "assets/candidates/momonga_ground_walk_context_v1",
+  "assets/candidates/momonga_front_back_walk_context_v1",
+  "assets/candidates/rakko_front_back_walk_context_v1",
+  "assets/candidates/shisa_side_walk_context_v2",
+]) {
+  for (const file of await readdir(resolve(godotDir, dirRel))) {
+    if ((file.endsWith(".png") || file.endsWith(".json")) && !file.includes("source_spritesheet") && !file.includes("contact")) {
+      rawOnlyFiles.add(join(dirRel, file));
+    }
+  }
+}
+
+for (const dir of await readdir(resolve(godotDir, "assets/candidates"))) {
+  if (!dir.endsWith("_action_clips")) continue;
+  const idxRel = join("assets/candidates", dir, "index.json");
+  const idxFull = resolve(godotDir, idxRel);
+  if (!await isFile(idxFull)) continue;
+  rawOnlyFiles.add(idxRel);
+  const idx = JSON.parse(await readFile(idxFull, "utf8"));
+  for (const rel of idx.clips ?? []) {
+    const clipRel = join("assets/candidates", dir, rel);
+    const clipFull = resolve(godotDir, clipRel);
+    if (await isFile(clipFull)) {
+      rawOnlyFiles.add(clipRel);
+      const clip = JSON.parse(await readFile(clipFull, "utf8"));
+      if (clip.sheet_path) {
+        const sheetRel = clip.sheet_path.startsWith("res://")
+          ? clip.sheet_path.slice("res://".length)
+          : join(dirname(clipRel), clip.sheet_path);
+        rawOnlyFiles.add(sheetRel);
+      }
+    }
+  }
+}
+
+const importedFiles = new Set();
+async function scanForImported(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (full.endsWith("scripts/sprite_studio")) continue;
+      await scanForImported(full);
+    } else if (/\.(gd|tscn|tres)$/.test(entry.name)) {
+      if (["action_clips.gd", "cast_director.gd", "guest_visitors.gd", "village_explorer_actor.gd", "village_world_events.gd", "ambient_villagers.gd"].includes(entry.name)) continue;
+      const txt = await readFile(full, "utf8");
+      for (const m of txt.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+        if (await isFile(resolve(godotDir, m[1]))) importedFiles.add(m[1]);
+      }
+    }
+  }
+}
+await scanForImported(resolve(godotDir, "scripts"));
+await scanForImported(resolve(godotDir, "scenes"));
+await scanForImported(resolve(godotDir, "world"));
+
+for (const m of (await readFile(resolve(godotDir, "data/district_scenery.json"), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+  if (await isFile(resolve(godotDir, m[1]))) importedFiles.add(m[1]);
+}
+for (const file of await readdir(resolve(godotDir, "assets/candidates/chiikawa_user_sheet"))) {
+  if (/^(idle|walk)_[NESW]{1,2}\.png$/.test(file)) {
+    importedFiles.add(join("assets/candidates/chiikawa_user_sheet", file));
+  }
+}
+for (const rel of Array.from(importedFiles)) {
+  const full = resolve(godotDir, rel);
+  if (/\.(tres|tscn)$/.test(rel) && await isFile(full)) {
+    const txt = await readFile(full, "utf8");
+    for (const m of txt.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+      if (await isFile(resolve(godotDir, m[1]))) importedFiles.add(m[1]);
+    }
+  }
+}
+
+// 3. Populate slimmed Contents/Resources/godot directory.
+const bundledGodot = resolve(resources, "godot");
+await mkdir(bundledGodot, { recursive: true });
+const projectCfg = (await readFile(resolve(godotDir, "project.godot"), "utf8")).replace(/\[editor_plugins\][\s\S]*?(?=\n\[|$)/, "");
+await writeFile(resolve(bundledGodot, "project.godot"), projectCfg);
+
+const ctexFiles = new Set();
+if (await isFile(resolve(godotDir, "icon.svg"))) {
+  await cp(resolve(godotDir, "icon.svg"), resolve(bundledGodot, "icon.svg"));
+  if (await isFile(resolve(godotDir, "icon.svg.import"))) {
+    const impPath = resolve(godotDir, "icon.svg.import");
+    await cp(impPath, resolve(bundledGodot, "icon.svg.import"));
+    for (const m of (await readFile(impPath, "utf8")).matchAll(/res:\/\/\.godot\/imported\/([^\s"'\)\]]+)/g)) {
+      ctexFiles.add(m[1]);
+    }
+  }
+}
+
+for (const dir of ["scripts", "scenes", "world", "data"]) {
+  const src = resolve(godotDir, dir);
   if (!await exists(src)) continue;
   await cp(src, resolve(bundledGodot, dir), {
     recursive: true,
-    filter: path => !path.endsWith("/.agent_bridge_token") && !path.includes("/raw/") && !path.includes("/.godot/editor")
+    filter: path => !path.endsWith("/scripts/sprite_studio") && !path.includes("/scripts/sprite_studio/")
   });
 }
 
-// Bundle Bridge and log forwarders.
+for (const rel of rawOnlyFiles) {
+  const src = resolve(godotDir, rel);
+  if (!await isFile(src)) continue;
+  const dst = resolve(bundledGodot, rel);
+  await mkdir(dirname(dst), { recursive: true });
+  await cp(src, dst);
+}
+
+for (const rel of importedFiles) {
+  const src = resolve(godotDir, rel);
+  if (!await isFile(src)) continue;
+  const dst = resolve(bundledGodot, rel);
+  await mkdir(dirname(dst), { recursive: true });
+  const impSrc = `${src}.import`;
+  if (await isFile(impSrc)) {
+    await cp(impSrc, `${dst}.import`);
+    for (const m of (await readFile(impSrc, "utf8")).matchAll(/res:\/\/\.godot\/imported\/([^\s"'\)\]]+)/g)) {
+      ctexFiles.add(m[1]);
+    }
+    if (!rel.endsWith(".png")) {
+      await cp(src, dst);
+    }
+  } else {
+    await cp(src, dst);
+  }
+}
+
+const bundledImported = resolve(bundledGodot, ".godot/imported");
+await mkdir(bundledImported, { recursive: true });
+for (const meta of ["uid_cache.bin", "global_script_class_cache.cfg"]) {
+  const src = resolve(godotDir, ".godot", meta);
+  if (await isFile(src)) await cp(src, resolve(bundledGodot, ".godot", meta));
+}
+for (const ctex of ctexFiles) {
+  const src = resolve(godotDir, ".godot/imported", ctex);
+  if (await isFile(src)) await cp(src, resolve(bundledImported, ctex));
+}
+
+// 4. Bundle Bridge and log forwarders.
 await mkdir(resolve(resources, "bridge/node_modules"), { recursive: true });
 for (const file of await readdir(resolve(root, "bridge"))) {
   if ((file.endsWith(".ts") && !file.startsWith("test_")) || file === "package.json") {
@@ -83,6 +255,7 @@ await writeFile(resolve(contents, "Info.plist"), `<?xml version="1.0" encoding="
 
 await writeFile(executable, `#!/bin/sh
 set -eu
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$HOME/.asdf/shims:$PATH"
 app_contents=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 repo_dir=$(CDPATH= cd -- "$app_contents/../.." 2>/dev/null && pwd -P || true)
 if [ -n "$repo_dir" ] && [ -f "$repo_dir/tools/launch_local.mjs" ] && [ -f "$repo_dir/godot/project.godot" ]; then
@@ -94,16 +267,27 @@ else
   export CHIIKAWA_BRIDGE_TOKEN_PATH="\${CHIIKAWA_BRIDGE_TOKEN_PATH:-$support_dir/bridge.token}"
   export CHIIKAWA_ORCA_HISTORY_PATH="\${CHIIKAWA_ORCA_HISTORY_PATH:-$support_dir/orca_history.json}"
 fi
-if [ -z "\${CHIIKAWA_NODE_BIN:-}" ]; then
-  if [ -x "$app_contents/MacOS/node" ]; then CHIIKAWA_NODE_BIN="$app_contents/MacOS/node"; else CHIIKAWA_NODE_BIN="node"; fi
-fi
 if [ -z "\${CHIIKAWA_GODOT_BIN:-}" ]; then
   if [ -x "$app_contents/Resources/Godot.app/Contents/MacOS/Godot" ]; then CHIIKAWA_GODOT_BIN="$app_contents/Resources/Godot.app/Contents/MacOS/Godot"; else CHIIKAWA_GODOT_BIN="godot"; fi
 fi
-export CHIIKAWA_NODE_BIN CHIIKAWA_GODOT_BIN
-exec "$CHIIKAWA_NODE_BIN" "$project_dir/tools/launch_local.mjs" "$@"
+if [ -z "\${CHIIKAWA_NODE_BIN:-}" ]; then
+  if command -v node >/dev/null 2>&1; then
+    CHIIKAWA_NODE_BIN=$(command -v node)
+  elif [ -d "$HOME/.nvm/versions/node" ]; then
+    latest_nvm=$(ls -1d "$HOME/.nvm/versions/node"/*/bin/node 2>/dev/null | tail -n 1 || true)
+    if [ -n "$latest_nvm" ] && [ -x "$latest_nvm" ]; then CHIIKAWA_NODE_BIN="$latest_nvm"; fi
+  fi
+fi
+export CHIIKAWA_NODE_BIN="\${CHIIKAWA_NODE_BIN:-}" CHIIKAWA_GODOT_BIN
+if [ -n "$CHIIKAWA_NODE_BIN" ] && [ -x "$CHIIKAWA_NODE_BIN" ]; then
+  exec "$CHIIKAWA_NODE_BIN" "$project_dir/tools/launch_local.mjs" "$@"
+else
+  exec "$CHIIKAWA_GODOT_BIN" --path "$project_dir/godot" "$@"
+fi
 `);
 await chmod(executable, 0o755);
 const now = new Date();
 await utimes(app, now, now);
+spawnSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip]);
 console.log(`Built self-contained local app: ${app}`);
+console.log(`Built shareable zip archive: ${zip}`);
