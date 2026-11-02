@@ -34,5 +34,6 @@
     "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
     "source_sha256": "cdcca9ab39790c0255e7a86ed50a989339f21a5506bb7008bc95fd8932d45ce3"
   },
-  "display_scale": 0.74
+  "display_scale": 0.74,
+  "furniture_in_art": true
 }

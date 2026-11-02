@@ -29,5 +29,6 @@
   "production_record": "art/characters/shisa/study_context_v1/",
   "temporary_source": "Generated Shisa studying/writing keypose; no furniture; game reconstruction",
   "display_scale": 0.796112,
-  "body_height": 84
+  "body_height": 84,
+  "furniture_in_art": true
 }

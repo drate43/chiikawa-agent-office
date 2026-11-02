@@ -38,5 +38,6 @@
 		"target_head_width": 67.61,
 		"source_sheet_sha256": "780842081b05bb1233f0e5f8c25736d4781f2618abe8381adda5bb16012be197",
 		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
-	}
+	},
+	"furniture_in_art": true
 }

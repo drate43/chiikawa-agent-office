@@ -31,5 +31,6 @@
   "temporary_source": "agent-office-next v1 clip kani/book (helpers row 3)",
   "v1_clip_id": "book",
   "version": 1,
-  "display_scale": 0.916667
+  "display_scale": 0.916667,
+  "furniture_in_art": true
 }

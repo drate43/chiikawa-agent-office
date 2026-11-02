@@ -1,0 +1,115 @@
+{
+  "character_id": "hachiware",
+  "action": "gathering",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "canon_status": "invented",
+  "staging": "game_reconstruction",
+  "source_raw": "raw/gathering_hachiware_gemini_try2.png",
+  "source_sha256": "37e90d1f84e6116bc46cfa0a8990160707261bf250d9a86d664162bef6bc9a1b",
+  "idle_frame_source": "res://assets/candidates/hachiware_action_clips/idle/sheet.png",
+  "idle_frame_sha256": "ce6c035e1c7c81133f641e006dacad8863541e92b1cb4d0d7a2a666b301f1f6d",
+  "frame_order": [
+    "idle (same character, pixels unchanged)",
+    "reach and pick a berry",
+    "hold the picked berry",
+    "idle (same character, pixels unchanged)"
+  ],
+  "foot_alignment": "keypose feet bottom row (bush excluded) placed on y=130 in the 160 cell, same as the idle frame",
+  "keypose": [
+    {
+      "key": 0,
+      "scale": 0.28321678321678323,
+      "src_head_width": 286,
+      "src_feet_bottom_row": 657,
+      "offset": [
+        0,
+        -56
+      ]
+    },
+    {
+      "key": 1,
+      "scale": 0.28027681660899656,
+      "src_head_width": 289,
+      "src_feet_bottom_row": 659,
+      "offset": [
+        10,
+        -55
+      ]
+    }
+  ],
+  "sheet_160_sha256": "aa12cb3a0cede95942f855dec4b90c95c191ed67684d711e97d33a4f19a46d14",
+  "sheet_128_sha256": "d964c50760f91f0caaed0c8b5f79f4ed22b3b785145909114f3294fae95ad424",
+  "head_roi_median_128": 81.5,
+  "display_scale": 0.944785,
+  "frames": [
+    {
+      "frame": 0,
+      "bbox_160": [
+        40,
+        45,
+        122,
+        131
+      ],
+      "bbox_128": [
+        24,
+        29,
+        106,
+        115
+      ],
+      "cropped_nonzero_alpha_pixels": 0,
+      "head_roi_width_128": 82
+    },
+    {
+      "frame": 1,
+      "bbox_160": [
+        20,
+        33,
+        136,
+        137
+      ],
+      "bbox_128": [
+        4,
+        17,
+        120,
+        121
+      ],
+      "cropped_nonzero_alpha_pixels": 0,
+      "head_roi_width_128": 81
+    },
+    {
+      "frame": 2,
+      "bbox_160": [
+        20,
+        34,
+        130,
+        137
+      ],
+      "bbox_128": [
+        4,
+        18,
+        114,
+        121
+      ],
+      "cropped_nonzero_alpha_pixels": 0,
+      "head_roi_width_128": 81
+    },
+    {
+      "frame": 3,
+      "bbox_160": [
+        40,
+        45,
+        122,
+        131
+      ],
+      "bbox_128": [
+        24,
+        29,
+        106,
+        115
+      ],
+      "cropped_nonzero_alpha_pixels": 0,
+      "head_roi_width_128": 82
+    }
+  ]
+}

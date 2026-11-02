@@ -1,37 +1,45 @@
 {
+  "version": 1,
+  "character_id": "hachiware",
   "action_id": "gathering",
   "behavior": "gathering",
-  "canon_status": "inspired",
-  "character_id": "hachiware",
   "directions": [
     "S"
   ],
-  "distribution_allowed": false,
+  "frames_per_direction": 4,
+  "fps": 2.5,
+  "frame_size": 128,
   "foot_pivot": [
     64,
     114
   ],
-  "fps": 1.159,
-  "frame_durations_ms": [
-    900.0,
-    1000.0,
-    650.0,
-    900.0
-  ],
-  "frame_size": 128,
-  "frames_per_direction": 4,
   "loop_policy": "loop",
+  "canon_status": "invented",
   "original_reference_url": "",
+  "distribution_allowed": false,
   "representative_picture": true,
   "sheet_path": "sheet.png",
-  "sheet_sha256": "3c418d53ea3915c2bfc9bc98651d750d6244d87bc34d14a8b8db69b544bd6fe1",
-  "temporary_source": "agent-office-next v1 clip hachi/look-around (field-friends row 3)",
-  "version": 1,
+  "sheet_sha256": "d964c50760f91f0caaed0c8b5f79f4ed22b3b785145909114f3294fae95ad424",
+  "visual_score": 81,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/hachiware_gathering_20261102/",
+  "temporary_source": "Gemini web one-action berry gathering keyposes (reach, hold) with preserved same-character idle return (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_v1_lookaround.png",
+    "sha256": "3c418d53ea3915c2bfc9bc98651d750d6244d87bc34d14a8b8db69b544bd6fe1",
+    "source": "agent-office-next v1 clip hachi/look-around (field-friends row 3)",
+    "note": "kept for reference, not loaded"
+  },
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/hachiware_gathering_20261102/sheet.png",
+    "sheet_sha256": "aa12cb3a0cede95942f855dec4b90c95c191ed67684d711e97d33a4f19a46d14",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.944785,
   "scale_normalization": {
-    "source_head_width_px": 77.0,
+    "source_head_width_px": 81.5,
     "target_runtime_head_width_px": 77,
     "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
-    "source_sha256": "3c418d53ea3915c2bfc9bc98651d750d6244d87bc34d14a8b8db69b544bd6fe1"
-  },
-  "display_scale": 1.0
+    "source_sha256": "d964c50760f91f0caaed0c8b5f79f4ed22b3b785145909114f3294fae95ad424"
+  }
 }

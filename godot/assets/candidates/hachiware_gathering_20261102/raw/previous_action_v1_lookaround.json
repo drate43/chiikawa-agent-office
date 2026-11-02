@@ -1,0 +1,37 @@
+{
+  "action_id": "gathering",
+  "behavior": "gathering",
+  "canon_status": "inspired",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.159,
+  "frame_durations_ms": [
+    900.0,
+    1000.0,
+    650.0,
+    900.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 4,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "3c418d53ea3915c2bfc9bc98651d750d6244d87bc34d14a8b8db69b544bd6fe1",
+  "temporary_source": "agent-office-next v1 clip hachi/look-around (field-friends row 3)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 77.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "3c418d53ea3915c2bfc9bc98651d750d6244d87bc34d14a8b8db69b544bd6fe1"
+  },
+  "display_scale": 1.0
+}

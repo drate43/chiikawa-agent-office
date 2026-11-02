@@ -43,5 +43,6 @@
       "body_height": 72
     },
     "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
-  }
+  },
+  "furniture_in_art": true
 }
