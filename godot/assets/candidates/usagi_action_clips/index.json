@@ -5,6 +5,7 @@
     "context_studying/exam.json",
     "context_studying/sticker.json",
     "context_sleeping/action.json",
+    "waking_up/action.json",
     "codex_surprised/action.json",
     "codex_disappointed/action.json",
     "codex_idle/action.json",

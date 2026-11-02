@@ -1,0 +1,77 @@
+{
+  "character_id": "rakko",
+  "action_id": "rakko_waking_up",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/waking_up_rakko_gemini_try2.png",
+  "source_sha256": "1e09d5d1897a4d9e627be01d39c2c1ca2c54d63adc26276aff3c7c4af3bd5c96",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/rakko_waking_up_20261102/sheet.png",
+  "sheet_sha256": "dee37258382d9246857357f4519539cc18d02f5a9e42683dcfd6035f32a5ab22",
+  "cell_size": 160,
+  "columns": 4,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale": 0.21203438395415472,
+  "target_head_width": 74,
+  "head_width_spread": 0.0,
+  "frames": [
+    {
+      "frame": 0,
+      "bbox": [
+        41,
+        36,
+        124,
+        133
+      ],
+      "head_width": 75,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 1,
+      "bbox": [
+        41,
+        36,
+        126,
+        133
+      ],
+      "head_width": 75,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 2,
+      "bbox": [
+        40,
+        36,
+        124,
+        133
+      ],
+      "head_width": 75,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 3,
+      "bbox": [
+        40,
+        38,
+        124,
+        133
+      ],
+      "head_width": 75,
+      "removed_pixels": 0,
+      "touches_edge": false
+    }
+  ]
+}

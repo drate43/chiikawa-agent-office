@@ -1,0 +1,14 @@
+Please generate an image. Create a game sprite sheet of ONLY the same small cream lion-dog-like character (Shisa) shown in the reference image, performing ONE small action: just waking up after a nap while standing - drowsy, rubbing one eye, blinking, then fully awake.
+
+The reference image is the existing game sprite: copy its exact line style, colors, face size, cheek blush marks and body proportions. Identity features to keep in every frame: an orange flame-like mane around the head, two small orange heart-shaped marks above the eyes, two small ears, round cream body, short arms, short round feet. The two orange heart marks sit ABOVE the eyes like eyebrows in every frame and never replace the eyes; the eyes are separate and drawn below the hearts (closed lines, half-open, or small round black eyes). Both hearts keep the same size and position in all four frames. Do not copy any prop the reference is holding; the hands are empty.
+
+Reading order (left-to-right, top-to-bottom):
+1. Standing front-facing, eyes closed as sleepy flat lines, small relaxed mouth, arms hanging down, body slightly slumped.
+2. Rubbing one closed eye with one short arm, the other arm down, sleepy face.
+3. Arm back down, eyes half open and blinking, small open mouth, still a bit sleepy.
+4. Fully awake: eyes open as in the reference image, small closed mouth, arms beside the body.
+No pillow, no bed, no blanket, no "zzz", no props.
+
+Layout: exactly FOUR full-body frames in a perfectly regular 2-column by 2-row grid on one square canvas. Every cell has one whole character, front-facing, centered, the same size, and both feet on the same baseline.
+
+Strict rules: keep the orange mane and the two heart marks. Exactly two arms and two feet. One continuous, fully closed dark outline around the whole silhouette with no gaps, no breaks, no sketchy double lines. Flat fill colors exactly as the reference image, with no grey smudges, no stains, no shading, no texture. Keep the same head size and body proportions as the reference in all four frames; do not make the body longer, rounder or chubbier. Background: one flat pure white color (#FFFFFF) everywhere, no grid lines, no borders, no shadow, no floor, no text, no sparkles, no motion lines, no other characters. Leave wide empty margins so no ear, hand, tail or foot touches a cell edge. Square image, 2x2 sheet.

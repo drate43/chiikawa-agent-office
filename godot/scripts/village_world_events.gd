@@ -99,8 +99,10 @@ func _place_allowed(actor: Node2D, event: Dictionary, sleep_existing: bool = fal
 	var position: Vector2 = actor.global_position
 	var in_zone := false
 	for zone in event.zones:
-		if world.ZONE_INFO.has(zone) and world.ZONE_INFO[zone].bounds.has_point(position):
-			in_zone = true
+		if world.ZONE_INFO.has(zone):
+			var info: Dictionary = world.ZONE_INFO[zone]
+			if info.bounds.has_point(position) or info.get("leisurePoints", []).any(func(point: Vector2): return position.distance_to(point) <= 24.0):
+				in_zone = true
 	if not in_zone:
 		return false
 	for zone in world.ZONE_INFO:

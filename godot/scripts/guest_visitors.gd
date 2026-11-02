@@ -423,24 +423,45 @@ func _entry_points() -> Array:
 # Returns the indices that arrived; tests name characters, the timer picks at random.
 func start_drop_in(characters: Array = []) -> Array:
 	var indices: Array = characters.map(func(character): return _cast_index(String(character)))
-	if indices.is_empty():
+	var entries := _entry_points()
+	if not entries.is_empty() and indices.is_empty():
+		var candidates: Array = []
 		var pairs := _drop_in_pairs().filter(func(pair): return pair.all(_drop_in_free))
 		var free := range(world.agents.size()).filter(_drop_in_free)
-		if not pairs.is_empty() and drop_in_random.randf() < drop_in_pair_chance:
-			indices = pairs[drop_in_random.randi_range(0, pairs.size() - 1)]
-		elif not free.is_empty():
-			indices = [free[drop_in_random.randi_range(0, free.size() - 1)]]
-	var entries := _entry_points()
+		pairs.shuffle()
+		free.shuffle()
+		var prefer_pairs: bool = not pairs.is_empty() and drop_in_random.randf() < drop_in_pair_chance
+		for group in ([pairs, free.map(func(i): return [i])] if prefer_pairs else [free.map(func(i): return [i]), pairs]):
+			for candidate in group:
+				candidates.append(candidate)
+		for candidate in candidates:
+			var added := _start_drop_in_indices(candidate, entries)
+			if not added.is_empty():
+				return added
+		return []
 	if indices.is_empty() or not indices.all(_drop_in_free) or entries.is_empty():
 		return []
+	return _start_drop_in_indices(indices, entries)
+
+
+func _start_drop_in_indices(indices: Array, entries: Array) -> Array:
 	var names: Array = indices.map(func(index): return String(world.agents[index].behavior_profile.character_id))
 	var points := _drop_in_points(names)
+	var start_points := points.duplicate()
+	start_points.shuffle()
 	var destinations: Array = []
-	for index in indices:
-		var destination := _pick_point(index, points, Vector2.INF if destinations.is_empty() else destinations[0])
-		if destination == Vector2.INF:
-			return []
-		destinations.append(destination)
+	for first in start_points:
+		if not world.cast._roam_clearing_available(first, indices[0]):
+			continue
+		if indices.size() == 1:
+			destinations = [first]
+			break
+		var second := _pick_point(indices[1], points, first)
+		if second != Vector2.INF:
+			destinations = [first, second]
+			break
+	if destinations.size() != indices.size():
+		return []
 	var entry: Vector2 = entries[drop_in_random.randi_range(0, entries.size() - 1)]
 	for slot in range(indices.size()):
 		var index: int = indices[slot]

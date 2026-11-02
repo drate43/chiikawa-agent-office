@@ -1,0 +1,77 @@
+{
+  "character_id": "kurimanju",
+  "action_id": "kurimanju_waking_up",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/waking_up_kurimanju_gemini_try1.png",
+  "source_sha256": "2423cc07f24fb44a892ce0ef6f4e6eb0ccd02bcd01fbdc2fd7c8c5f53a509925",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/kurimanju_waking_up_20261102/sheet.png",
+  "sheet_sha256": "6fdd6b403424c2e89ed3193ecc7733e1ae77d3df6b94087993398883b8a2925e",
+  "cell_size": 160,
+  "columns": 4,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale": 0.21293800539083557,
+  "target_head_width": 79,
+  "head_width_spread": 0.0125,
+  "frames": [
+    {
+      "frame": 0,
+      "bbox": [
+        38,
+        34,
+        122,
+        132
+      ],
+      "head_width": 80,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 1,
+      "bbox": [
+        38,
+        34,
+        122,
+        132
+      ],
+      "head_width": 80,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 2,
+      "bbox": [
+        38,
+        37,
+        122,
+        133
+      ],
+      "head_width": 79,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 3,
+      "bbox": [
+        39,
+        37,
+        122,
+        133
+      ],
+      "head_width": 79,
+      "removed_pixels": 0,
+      "touches_edge": false
+    }
+  ]
+}

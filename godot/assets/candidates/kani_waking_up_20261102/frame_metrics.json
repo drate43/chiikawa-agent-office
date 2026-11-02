@@ -1,0 +1,77 @@
+{
+  "character_id": "kani",
+  "action_id": "kani_waking_up",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/waking_up_kani_gemini_try1.png",
+  "source_sha256": "64d0419e136563edceb94261bec7810d1a65cc0711948746765d42ffc1514b07",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/kani_waking_up_20261102/sheet.png",
+  "sheet_sha256": "35329ea2ff024e7445c2ff5344dc575653cd2ce47316ba01b947a8d5d8117ecb",
+  "cell_size": 160,
+  "columns": 4,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale": 0.1956521739130435,
+  "target_head_width": 72,
+  "head_width_spread": 0.0136986301369863,
+  "frames": [
+    {
+      "frame": 0,
+      "bbox": [
+        42,
+        41,
+        119,
+        132
+      ],
+      "head_width": 73,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 1,
+      "bbox": [
+        42,
+        41,
+        119,
+        132
+      ],
+      "head_width": 72,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 2,
+      "bbox": [
+        42,
+        42,
+        119,
+        133
+      ],
+      "head_width": 72,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 3,
+      "bbox": [
+        42,
+        42,
+        119,
+        133
+      ],
+      "head_width": 73,
+      "removed_pixels": 0,
+      "touches_edge": false
+    }
+  ]
+}

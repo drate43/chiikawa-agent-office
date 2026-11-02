@@ -1,25 +1,41 @@
 {
-	"action_id": "waking_up",
-	"behavior": "waking_up",
-	"canon_status": "invented",
-	"character_id": "usagi",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 3.125,
-	"frame_size": 128.0,
-	"frames_per_direction": 1.0,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"reused_from_manifest": "idle/action.json",
-	"sheet_path": "../idle/sheet.png",
-	"sheet_sha256": "fb4b2d70ae24cb896a3da934950c8d1c31d817a507d7a23490645bebc0f9ab16",
-	"temporary_source": "Same-character temporary picture reused from idle/action.json (agent-office-next v1 clip usagi/signature-reaction (personality-friends row 2))",
-	"version": 1
+  "version": 1,
+  "character_id": "usagi",
+  "action_id": "waking_up",
+  "behavior": "waking_up",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 3.125,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "once",
+  "minimum_duration": 1.28,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "ef90ab00171219811c1cb7bba627acb9d68bbf1e86f3918127e5a8e1bbdae221",
+  "visual_score": 85,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/usagi_waking_up_20261102/",
+  "temporary_source": "Gemini web same-character wake-up keyposes (unapproved local candidate); game reconstruction",
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/usagi_waking_up_20261102/sheet.png",
+    "sheet_sha256": "1df3ff84ad4e20ed5b9ab6afb3226aa380293c49cf26820ab6a04c6b2f6c4520",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 1.152211,
+  "scale_normalization": {
+    "source_head_width_px": 57.0,
+    "target_runtime_head_width_px": 65.676,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "ef90ab00171219811c1cb7bba627acb9d68bbf1e86f3918127e5a8e1bbdae221"
+  }
 }

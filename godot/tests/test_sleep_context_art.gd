@@ -32,7 +32,7 @@ func _run() -> void:
 		actor.set_sleeping(false)
 		actor.play_unique_action("waking_up")
 		actor._physics_process(0.15)
-		var wake_prefix := "clip_waking_up_" if String(actor.behavior_profile.character_id) in ["chiikawa", "hachiware"] else "idle_"
+		var wake_prefix := "clip_waking_up_"
 		if actor.unique_action != "waking_up" or not String(actor.sprite.animation).begins_with(wake_prefix):
 			return _fail(String(actor.behavior_profile.character_id) + " did not return to its own wake motion")
 	print("SLEEP CONTEXT ART PASS: eight same-character sleeping images and wake transitions")

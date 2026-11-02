@@ -11,8 +11,8 @@ func _initialize() -> void:
 				push_error(character + " missing " + action)
 				quit(1)
 				return
-		# Only chiikawa/hachiware have dedicated wake art; the rest keep the motion fallback (docs/CHARACTER_PHASE_POSES.md).
-		var wake := "clip_waking_up_S" if character in ["chiikawa", "hachiware"] else ""
+		# All 8 characters have dedicated wake art (docs/CHARACTER_PHASE_POSES.md).
+		var wake := "clip_waking_up_S"
 		if clips.animation_for("sleeping", "S") != "clip_context_sleeping_S" or clips.animation_for("waking_up", "S") != wake:
 			push_error(character + " must use its sleeping image and expected wake art: " + wake)
 			quit(1)

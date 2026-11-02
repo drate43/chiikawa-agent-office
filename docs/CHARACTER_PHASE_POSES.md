@@ -11,7 +11,7 @@
 | 실패·시험 실패 | 각 캐릭터의 `codex_minipet_pack/<캐릭터>/failed.png` 8프레임 |
 | 활동 미관측(`unknown`) | 각 캐릭터의 `codex_minipet_pack/<캐릭터>/idle.png` 6프레임 |
 | 휴식 | 기존 같은 캐릭터의 휴식 또는 식사 후보 |
-| 수면·기상 | 8명 모두 전용 `context_sleeping` 후보를 사용합니다. 기상은 치이카와·하치와레만 전용 `waking_up` 4프레임 후보(채점 84점, 160px 후보를 128px로 무손실 크롭)를 쓰고, 나머지 6명은 기존 정지 프레임의 Godot 모션을 사용합니다. |
+| 수면·기상 | 8명 모두 전용 `context_sleeping` 후보를 사용합니다. 기상도 8명 모두 전용 `waking_up` 4프레임 후보(160px 후보를 128px로 무손실 크롭: 치이카와 84·하치와레 84·우사기 85·모몽가 83·쿠리만쥬 83·랏코 78(조건부)·시사 84·카니 85)를 사용합니다. |
 
 개별 행동 후보의 실제 선택과 대체 관계는 각 `godot/assets/candidates/<캐릭터>_action_clips/index.json` 및 해당 `action.json`이 원본입니다. 각 Codex 후보 메타데이터에 경로와 SHA-256을 기록했습니다. 미니펫 원본 및 프레임 변환 근거는 [SOURCE.md](../godot/assets/candidates/codex_minipet_pack/SOURCE.md)에 있습니다.
 
@@ -53,7 +53,7 @@
 - `unknown`만 `codex_idle`을 직접 조회합니다. 일반 `idle`은 휴식 지점의 `resting` 또는 음식이 보일 때 `eating`을 쓰고, 지점이 없으면 기존 `idle_<방향>`을 씁니다. 즉 `codex_idle` 등록이 일반 idle 전체에 적용된다는 뜻은 아닙니다.
 - 승인 대기는 `approval_wait` 반응을 통해 표의 `waiting` 클립을 조회합니다. 완료는 `receive_reward` 작업 클립을 사용합니다.
 - 확인된 테스트 성공은 표의 `celebrating`을 조회합니다. 치이카와·하치와레·우사기는 캐릭터 고유 `unique_03` 재생이 우선할 수 있습니다. 확인된 테스트 실패는 `codex_disappointed`, 전체 작업 실패의 `startled`는 `codex_surprised`를 조회하며, 둘 다 해당 캐릭터의 Codex `failed.png`를 씁니다.
-- 수면은 `clip_context_sleeping_S`, 기상은 치이카와·하치와레가 `clip_waking_up_S`(1.6초), 나머지는 기존 `idle_<방향>` 모션을 사용합니다. 활동 요청 시 기상 연출이 적용되지만 이미 이동 중이면 이동이 우선할 수 있습니다.
+- 수면은 `clip_context_sleeping_S`, 기상은 8명 모두 `clip_waking_up_S`(치이카와·하치와레 1.6초, 나머지 6명 1.28초)를 사용합니다. 활동 요청 시 기상 연출이 적용되지만 이미 이동 중이면 이동이 우선할 수 있습니다.
 
 ## 임시 후보 기준과 수면 검증
 

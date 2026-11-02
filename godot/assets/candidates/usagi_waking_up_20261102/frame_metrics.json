@@ -1,0 +1,77 @@
+{
+  "character_id": "usagi",
+  "action_id": "usagi_waking_up",
+  "status": "unapproved_temporary_candidate",
+  "approval_label": "미승인 로컬 후보(Gemini 웹 생성)",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "Gemini web (gemini.google.com, mode 3.1 Pro)",
+  "source_path": "raw/waking_up_usagi_gemini_try1.png",
+  "source_sha256": "68fa7be5e18826f0a71ba87444ef4b042e6527f25ad56787b7807dc1ee23a018",
+  "source_grid": [
+    2,
+    2
+  ],
+  "sheet_path": "res://assets/candidates/usagi_waking_up_20261102/sheet.png",
+  "sheet_sha256": "1df3ff84ad4e20ed5b9ab6afb3226aa380293c49cf26820ab6a04c6b2f6c4520",
+  "cell_size": 160,
+  "columns": 4,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "uniform_scale": 0.19718309859154928,
+  "target_head_width": 56,
+  "head_width_spread": 0.017543859649122806,
+  "frames": [
+    {
+      "frame": 0,
+      "bbox": [
+        47,
+        46,
+        112,
+        133
+      ],
+      "head_width": 57,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 1,
+      "bbox": [
+        47,
+        46,
+        112,
+        133
+      ],
+      "head_width": 57,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 2,
+      "bbox": [
+        48,
+        45,
+        113,
+        132
+      ],
+      "head_width": 56,
+      "removed_pixels": 0,
+      "touches_edge": false
+    },
+    {
+      "frame": 3,
+      "bbox": [
+        48,
+        45,
+        113,
+        132
+      ],
+      "head_width": 56,
+      "removed_pixels": 0,
+      "touches_edge": false
+    }
+  ]
+}

@@ -1,33 +1,41 @@
 {
-	"action_id": "waking_up",
-	"behavior": "waking_up",
-	"canon_status": "invented",
-	"character_id": "kurimanju",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 1.159,
-	"frame_size": 128.0,
-	"frames_per_direction": 4.0,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"reused_from_manifest": "kurimanju_v1_look_around/action.json",
-	"sheet_path": "../kurimanju_v1_look_around/sheet.png",
-	"sheet_sha256": "5cc0b8e20260112f0de6599e14aeeeed229c2fa6fd36239b7850f90942d9a861",
-	"temporary_source": "Same-character temporary picture reused from kurimanju_v1_look_around/action.json (agent-office-next v1 clip kuri/look-around (field-seniors row 1))",
-	"version": 1,
-	"display_scale": 0.93902439,
-	"scale_normalization": {
-		"reference": "kurimanju_startup_idle_S",
-		"source_head_width": 71.5,
-		"target_head_width": 67.61,
-		"source_sheet_sha256": "5cc0b8e20260112f0de6599e14aeeeed229c2fa6fd36239b7850f90942d9a861",
-		"note": "Fixed startup display scale; compressed or side pose retains its proportions."
-	}
+  "version": 1,
+  "character_id": "kurimanju",
+  "action_id": "waking_up",
+  "behavior": "waking_up",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 3.125,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "once",
+  "minimum_duration": 1.28,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "3c5cdfc18a7c3398333b9db9068622a067d02a4e626caaf014eb9526dbfe0df7",
+  "visual_score": 83,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/kurimanju_waking_up_20261102/",
+  "temporary_source": "Gemini web same-character wake-up keyposes (unapproved local candidate); game reconstruction",
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/kurimanju_waking_up_20261102/sheet.png",
+    "sheet_sha256": "6fdd6b403424c2e89ed3193ecc7733e1ae77d3df6b94087993398883b8a2925e",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.91986395,
+  "scale_normalization": {
+    "reference": "kurimanju_startup_idle_S",
+    "source_head_width": 73.5,
+    "target_head_width": 67.61,
+    "source_sheet_sha256": "3c5cdfc18a7c3398333b9db9068622a067d02a4e626caaf014eb9526dbfe0df7",
+    "note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+  }
 }

@@ -1,25 +1,42 @@
 {
-	"action_id": "waking_up",
-	"behavior": "waking_up",
-	"canon_status": "invented",
-	"character_id": "rakko",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 1.159,
-	"frame_size": 128.0,
-	"frames_per_direction": 4.0,
-	"loop_policy": "once",
-	"original_reference_url": "",
-	"representative_picture": true,
-	"reused_from_manifest": "rakko_v1_look_around/action.json",
-	"sheet_path": "../rakko_v1_look_around/sheet.png",
-	"sheet_sha256": "9f012badf658114c410f08debbe84fa144c2b9d68f0efb9eb050ff8969ff556c",
-	"temporary_source": "Same-character temporary picture reused from rakko_v1_look_around/action.json (agent-office-next v1 clip rakko/look-around (field-seniors row 3))",
-	"version": 1
+  "version": 1,
+  "character_id": "rakko",
+  "action_id": "waking_up",
+  "behavior": "waking_up",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 3.125,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "once",
+  "minimum_duration": 1.28,
+  "canon_status": "invented",
+  "original_reference_url": "",
+  "distribution_allowed": false,
+  "representative_picture": false,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "2cc25b408f4cc83ff59449bd7da117a0222b02ff2596eb05a23100e7b65bf6cf",
+  "visual_score": 78,
+  "visual_score_minimum": 75,
+  "production_record": "res://assets/candidates/rakko_waking_up_20261102/",
+  "temporary_source": "Gemini web same-character wake-up keyposes (unapproved local candidate); game reconstruction",
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/rakko_waking_up_20261102/sheet.png",
+    "sheet_sha256": "dee37258382d9246857357f4519539cc18d02f5a9e42683dcfd6035f32a5ab22",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.930456,
+  "scale_normalization": {
+    "source_head_width_px": 74.5,
+    "target_runtime_head_width_px": 69.319,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "2cc25b408f4cc83ff59449bd7da117a0222b02ff2596eb05a23100e7b65bf6cf"
+  },
+  "visual_score_note": "75-79 conditional pass: features intact, no critical defect (see production_record REPORT.md)"
 }

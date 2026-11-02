@@ -52,7 +52,7 @@ func _run() -> void:
     if absf(median - target) > 0.6:
      push_error("Head width %s live=%s measured=%.2f target=%.2f" % [animation, live, median, target]); quit(1); return
     checked += 1
- if checked != 90:
+ if checked != 94:
   push_error("Unexpected action clip coverage: %d" % checked); quit(1); return
  print("MOMONGA/KURIMANJU ACTION SCALE PASS: %d startup/live clips, all rendered frames, uniform clip scales" % checked)
  quit()

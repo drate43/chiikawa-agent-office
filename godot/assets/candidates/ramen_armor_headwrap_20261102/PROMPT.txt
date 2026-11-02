@@ -1,0 +1,7 @@
+Please generate an image. Draw ONE full-body front-facing standing figure of the same armored character shown in the reference image (the ramen shop armor from Chiikawa), as a clean game character sprite.
+
+Keep exactly the reference identity: a full suit of muted olive-yellow armor (dull mustard / olive yellow, NOT bright lemon yellow), a WHITE cloth head wrap (white bandana-like hood) covering the top of the round helmet, the dark visor slit with the white grille mouth plate below it, round shoulder plates, belt, faulds, knee plates and simple boots. Same proportions as the reference: round head, sturdy body, arms hanging at the sides with relaxed fists, feet slightly apart.
+
+Style: thick, clean, continuous dark brown outline; flat fill colors with at most one soft darker olive tone for the inner armor seams; no gradients, no texture, no shine highlights. Simple and readable at small size.
+
+Background: one flat pure white color (#FFFFFF) everywhere, no shadow, no floor, no text, no logo, no other characters, no props. The whole figure is centered with wide empty margins so the head wrap, hands and feet never touch the edge. Portrait-friendly square image with one figure only.
