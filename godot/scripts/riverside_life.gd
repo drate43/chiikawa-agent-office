@@ -1,5 +1,6 @@
 extends Node2D
 
+const RoutePlanner := preload("res://scripts/route_planner.gd")
 const WATER_TEXTURE := preload("res://assets/candidates/village_life_generated_v1/reed_pool.png")
 const WOOD_STEP_TEXTURE := preload("res://assets/candidates/village_bench_canon_style_v1/bench.png")
 const PANTRY_BASKET_TEXTURE := preload("res://assets/candidates/village_pantry_basket_20261030/basket.png")
@@ -92,8 +93,7 @@ func start(key: String) -> bool:
 
 func _move(destination: Vector2) -> void:
 	var actor = visit.actor
-	var graph: AStar2D = world.path_graph
-	var route := graph.get_point_path(graph.get_closest_point(actor.position), graph.get_closest_point(destination))
+	var route := RoutePlanner.plan_to(world.path_graph, actor.position, destination)
 	route.append(destination)
 	if visit.index >= 0:
 		actor.assign_task("idle", route)

@@ -1,5 +1,7 @@
 extends Node
 
+const RoutePlanner := preload("res://scripts/route_planner.gd")
+
 # Base and expanded village map selection.
 # Shrinking waits until every actor walked back inside the base bounds (`tick_pending_shrink`).
 # The shared state (`expanded_map`, `pending_existing_map`, `world_size`, `map_settings_path`, `map_comparison` widget) stays on the world.
@@ -57,7 +59,7 @@ func return_outside_actors() -> void:
 			continue
 		if actor in world.resident_manager.orca_residents.values() and not actor.passage_phase.is_empty():
 			continue
-		var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.zone_ids.east_trail)
+		var route: PackedVector2Array = RoutePlanner.plan(world.path_graph, actor.position, world.zone_ids.east_trail)
 		if actor is CharacterBody2D:
 			actor.assign_task(actor.task_state, route)
 		else:

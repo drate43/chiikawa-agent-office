@@ -2,6 +2,7 @@ extends Node
 
 # Owns the local PoC visitors: the Kurimanju rest guest, debug Shisa and Momonga demos,
 # and their encounter with an idle companion. World state is read through `world`.
+const RoutePlanner := preload("res://scripts/route_planner.gd")
 const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const FRAME_GEOMETRY := preload("res://scripts/frame_geometry.gd")
 const CAST_DIRECTOR := preload("res://scripts/cast_director.gd")
@@ -243,7 +244,7 @@ func tick_momonga_encounter(delta: float) -> void:
 			return
 		var guest := encounter_guest()
 		var destination: Vector2 = guest.position + Vector2(-140 if guest == shisa_guest else -90, 0)
-		var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
+		var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.position, destination, RoutePlanner.stroll_seed(world, actor))
 		route.append(destination)
 		# Release the old rest reservation; normal idle navigation restores it afterward.
 		world.controllers[index].clear_assignment()
@@ -279,7 +280,7 @@ func tick_momonga_encounter(delta: float) -> void:
 				actor.clear_reaction()
 				world.social_effects[index].text = ""
 				var origin: Vector2 = momonga_encounter.origin
-				var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(origin))
+				var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.position, origin, RoutePlanner.stroll_seed(world, actor))
 				route.append(origin)
 				actor.assign_task("idle", route)
 			else:
@@ -412,7 +413,7 @@ func _pick_point(index: int, points: Array, near: Vector2 = Vector2.INF) -> Vect
 
 func _walk(index: int, destination: Vector2) -> void:
 	var actor = world.agents[index]
-	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
+	var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.position, destination, RoutePlanner.stroll_seed(world, actor))
 	route.append(destination)
 	actor.assign_task("idle", route)
 

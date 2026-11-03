@@ -1,14 +1,18 @@
 extends RefCounted
 
 # Plays an event's optional performance.steps (docs/EVENT_PERFORMANCE_PLAN_2026-11-01.md) with state-neutral
-# means only: idle routes, the event overlay, Tweens on sprite offsets and cue labels. The real-state guard in
+# means only: idle routes, the event overlay, Tweens on sprite offsets and cue labels, and its own creature prop. The real-state guard in
 # village_world_events.gd stays as strict as before; this file never touches the fields that guard reads.
 
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
-const WHO := ["lead", "witness", "mob", "mob2", "both"] # mob2: the second resident of a mob pair (V17)
-const DO := ["walk_to", "clip", "hop", "shake", "face", "say", "wait"]
-const TARGETS := ["lead", "witness", "mob", "staff", "worker", "away", "stage"] # stage: event.stage_point (village_world_events._stage_points)
+const WHO := ["lead", "witness", "mob", "mob2", "both", "creature"] # mob2: the second resident of a mob pair (V17)
+const DO := ["walk_to", "clip", "hop", "shake", "face", "say", "wait", "appear", "vanish"]
+const TARGETS := ["lead", "witness", "mob", "staff", "worker", "away", "stage", "creature"] # stage: event.stage_point (village_world_events._stage_points)
 const MOB_DO := ["face", "say"]
+# creature: a scene-owned prop (event.creature.sheet, V30) inside the zone stage's bounds. It only fades in, slides by
+# Tween, shakes and fades out: no navigation, reservation or real state; stop() frees it. Others may only face it.
+const CREATURE_DO := ["appear", "walk_to", "shake", "vanish"]
+const CREATURE_TARGETS := ["stage", "lead", "witness"]
 const HOP_SECONDS := 0.45
 const HOP_HEIGHT := 12.0
 const SPOT_TOLERANCE := 8.0
@@ -26,6 +30,7 @@ var speeds := {} # actor -> original move_speed
 var labels: Array = [] # [label, text] this performance wrote
 var mob_labels: Array = []
 var walking := {} # actor -> step
+var creature: Node2D # the event creature while it exists (foot point; its sprite is the only child)
 
 
 func _init(p_events) -> void:
@@ -41,11 +46,27 @@ static func invalid(event: Dictionary) -> String:
 	var has_witness: bool = not event.get("witnesses", []).is_empty() or event.get("witness_any", false)
 	if event.has("stage") and not Rules.stage_invalid(event.stage).is_empty():
 		return Rules.stage_invalid(event.stage)
+	var appeared := false
 	for step in steps:
 		if not step is Dictionary or not WHO.has(step.get("who")) or not DO.has(step.get("do")):
 			return "unknown who/do: %s" % [step]
 		if step.who in ["mob", "mob2"] and not MOB_DO.has(step.do):
 			return "mob only faces or speaks: %s" % [step]
+		if step.who == "creature":
+			var sheet = event.get("creature", {}).get("sheet") if event.get("creature") is Dictionary else null
+			if not sheet is Dictionary or not ["path", "columns", "cell_size", "fps", "foot_pivot"].all(func(key): return sheet.has(key)):
+				return "creature steps need event.creature.sheet: %s" % [step]
+			if not event.get("stage", {}).has("zone"):
+				return "creature steps need a zone stage: %s" % [step]
+			if not CREATURE_DO.has(step.do) or (step.do == "walk_to" or step.do == "appear") and not CREATURE_TARGETS.has(step.get("target")):
+				return "creature only appears/walks to stage, lead or witness, shakes or vanishes: %s" % [step]
+			if step.do != "appear" and not appeared:
+				return "creature step before it appears: %s" % [step]
+			appeared = step.do != "vanish" and (appeared or step.do == "appear")
+		elif step.do in ["appear", "vanish"] or (step.get("target") == "creature" and step.do != "face"):
+			return "only the creature appears or vanishes; others only face it: %s" % [step]
+		if step.get("target") == "creature" and not event.has("creature"):
+			return "creature target without an event creature: %s" % [step]
 		if step.who in ["witness", "both"] and not has_witness:
 			return "witness step without a witness: %s" % [step]
 		if step.do in ["walk_to", "face"] and not TARGETS.has(step.get("target")):
@@ -64,7 +85,7 @@ static func invalid(event: Dictionary) -> String:
 			return "clip needs a sheet or variant visual: %s" % [step]
 		if step.do == "say" and not _has_say_text(step):
 			return "say needs text: %s" % [step]
-		if step.do in ["clip", "say", "wait", "shake"] and not float(step.get("seconds", 0.0)) > 0.0:
+		if step.do in ["clip", "say", "wait", "shake", "appear", "vanish"] and not float(step.get("seconds", 0.0)) > 0.0:
 			return "%s needs seconds: %s" % [step.do, step]
 	return ""
 
@@ -120,17 +141,30 @@ func prepare(event: Dictionary, actors: Array, observers: Array, subject: Node2D
 	for actor in actors:
 		places[actor] = actor.global_position
 	var flips := {}
+	var creature_at := Vector2.INF # the creature's planned foot point so far
+	var bounds: Rect2 = world.ZONE_INFO[event.stage.zone].bounds if event.get("stage", {}).has("zone") and world.ZONE_INFO.has(event.stage.zone) else Rect2()
 	groups.clear()
 	for source in event.performance.steps:
 		var step: Dictionary = source.duplicate(true)
+		step.subject = creature_at if step.get("target") == "creature" else _target(String(step.get("target", "")), event, actors, mob, subject)
+		if step.who == "creature":
+			step.actors = [] # driven by _creature_step, never by the walking/route code below
+			step.sheet = event.creature.sheet
+			if step.do in ["appear", "walk_to"]:
+				# A fixed offset (no side flip) inside the stage zone: a prop on the zone's own ground, no mesh needed.
+				var base := _position(step.subject, places)
+				var offset := Vector2(float(step.get("offset", [0, 0])[0]), float(step.get("offset", [0, 0])[1]))
+				creature_at = base + offset if base != Vector2.INF else Vector2.INF
+				if creature_at == Vector2.INF or not bounds.has_point(creature_at):
+					return false
+				step.spot = creature_at
 		# A missing optional resident (V03) simply skips its steps.
-		if step.who == "mob":
+		elif step.who == "mob":
 			step.actors = [mob] if mob != null else []
 		elif step.who == "mob2":
 			step.actors = [observers[1]] if observers.size() > 1 else []
 		else:
 			step.actors = slots(step.who).filter(func(slot): return slot < actors.size()).map(func(slot): return actors[slot])
-		step.subject = _target(String(step.get("target", "")), event, actors, mob, subject)
 		if step.has("aside"):
 			step.aside_point = _position(_target(String(step.aside), event, actors, mob, subject), places)
 		if step.do == "walk_to":
@@ -254,7 +288,7 @@ func tick(delta: float) -> String:
 		delta = 0.0
 		var finished := true
 		for step in groups[group]:
-			if step.do == "walk_to":
+			if step.do == "walk_to" and step.who != "creature": # the creature's slide is timed like a clip
 				for actor in step.actors:
 					if is_same(walking.get(actor), step) and actor.route.is_empty():
 						_arrived(actor, step)
@@ -286,6 +320,8 @@ func _start_group() -> void:
 	if group >= groups.size():
 		return
 	for step in groups[group]:
+		if step.who == "creature":
+			_creature_step(step)
 		for actor in step.actors:
 			if not is_instance_valid(actor):
 				continue
@@ -326,6 +362,40 @@ func _start_group() -> void:
 						tween.tween_property(body, "offset:x", (4.0 if _turn % 2 == 0 else -4.0) / body.scale.x, 0.05)
 						tween.tween_property(body, "offset:x", 0.0, 0.05)
 					_keep(tween, body)
+
+
+func _creature_step(step: Dictionary) -> void:
+	if step.do == "appear":
+		if not is_instance_valid(creature):
+			creature = Node2D.new()
+			creature.name = "EventCreature"
+			creature.add_child(events.sheet_sprite(step.sheet, true))
+			world.agents[0].get_parent().add_child(creature) # the cast's layer, so it sorts with them
+		creature.position = step.spot
+		creature.modulate.a = 0.0
+		creature.show()
+	if not is_instance_valid(creature):
+		return
+	var sprite: AnimatedSprite2D = creature.get_child(0)
+	var tween: Tween = world.create_tween()
+	match String(step.do):
+		"appear", "walk_to":
+			# The stand-in sheet walks west; flip it to face where it goes (appear: toward the lead's planned spot).
+			var toward: Vector2 = step.spot if step.do == "walk_to" else _position(step.subject, {})
+			if toward != Vector2.INF and absf(toward.x - creature.position.x) > 1.0:
+				sprite.flip_h = toward.x > creature.position.x
+			if step.do == "appear":
+				tween.tween_property(creature, "modulate:a", 1.0, float(step.seconds))
+			else:
+				tween.tween_property(creature, "position", step.spot, float(step.timeout))
+		"shake":
+			for turn in range(maxi(1, int(float(step.seconds) / 0.1))):
+				tween.tween_property(sprite, "offset:x", (4.0 if turn % 2 == 0 else -4.0) / sprite.scale.x, 0.05)
+				tween.tween_property(sprite, "offset:x", 0.0, 0.05)
+		"vanish":
+			tween.tween_property(creature, "modulate:a", 0.0, float(step.seconds))
+			tween.tween_callback(creature.hide)
+	_keep(tween, sprite)
 
 
 func _arrived(actor: Node2D, step: Dictionary) -> void:
@@ -426,4 +496,9 @@ func stop() -> void:
 		if is_instance_valid(label):
 			label.queue_free()
 	mob_labels.clear()
+	if is_instance_valid(creature):
+		if creature.get_parent() != null:
+			creature.get_parent().remove_child(creature) # gone from the tree now, freed at frame end
+		creature.queue_free()
+	creature = null
 	group = groups.size()

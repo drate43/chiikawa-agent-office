@@ -1,5 +1,6 @@
 extends Node2D
 
+const RoutePlanner := preload("res://scripts/route_planner.gd")
 const Actor := preload("res://scripts/ambient_villager_actor.gd")
 const DATA_PATH := "res://data/ambient_villagers.json"
 var world
@@ -194,8 +195,7 @@ func _process(delta: float) -> void:
 				actor.interaction_target = prop.get("position", Vector2.INF)
 				actor.interaction_kind = prop.get("kind", "")
 				actor.interaction_prop = prop.get("node")
-				var graph: AStar2D = world.path_graph
-				var route := graph.get_point_path(graph.get_closest_point(actor.global_position), graph.get_closest_point(destination))
+				var route := RoutePlanner.plan_to(world.path_graph, actor.global_position, destination, RoutePlanner.stroll_seed(world, actor))
 				route.append(destination)
 				actor.assign_route(route)
 		actor.tick(delta)
@@ -315,8 +315,7 @@ func claim_for_visit(actor: Node2D, venue_id: String, target: Vector2) -> bool:
 	actor.interaction_target = Vector2.INF
 	actor.interaction_prop = null
 	actor.pause_remaining = 0.0
-	var graph: AStar2D = world.path_graph
-	var route := graph.get_point_path(graph.get_closest_point(actor.global_position), graph.get_closest_point(target))
+	var route := RoutePlanner.plan_to(world.path_graph, actor.global_position, target, RoutePlanner.stroll_seed(world, actor))
 	route.append(target)
 	actor.assign_route(route)
 	return true

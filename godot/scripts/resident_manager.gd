@@ -4,6 +4,7 @@ extends Node
 # hamlet entry/exit passage, district home assignment and the resident greeting. Deciding who
 # is a resident (parentDispatchId / parentAgentId matching) is agent_slots.gd; the resident
 # actor itself is temporary_resident.gd.
+const RoutePlanner := preload("res://scripts/route_planner.gd")
 const ResidentRules := preload("res://scripts/rules/resident_rules.gd")
 const TEMPORARY_RESIDENT := preload("res://scripts/temporary_resident.gd")
 # Bubbles without the "(게임 연출)" tag; the F2 staged log keeps it. Reply text stays unique so cleanup only clears its own bubble.
@@ -91,7 +92,7 @@ func tick_resident_greeting(delta: float, allow_start: bool = true) -> void:
 		if not resident.strolling or resident.observing or not resident.route.is_empty() or not world.agents[index].reaction_kind.is_empty():
 			continue
 		var destination: Vector2 = world.agents[index].position + Vector2(72, 0)
-		resident.greeting_route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), world.path_graph.get_closest_point(destination))
+		resident.greeting_route = RoutePlanner.plan_to(world.path_graph, resident.position, destination)
 		resident.greeting_route.append(destination)
 		resident.greeting_active = true
 		resident_greeting_seen[seen_key] = true
@@ -118,7 +119,7 @@ func end_resident_greeting() -> void:
 		resident.set_strolling(false)
 		resident.zone_name = "hamlet"
 		var home_id: int = world.zone_ids["hamlet"] if resident.home_index < 0 else world.path_graph.get_closest_point(resident.stroll_anchor)
-		resident.route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), home_id)
+		resident.route = RoutePlanner.plan(world.path_graph, resident.position, home_id)
 		resident.route.append(resident.stroll_anchor)
 		resident.stroll_when_arrived = true
 	resident_greeting.clear()
@@ -167,7 +168,7 @@ func relocate_resident_homes(expanded: bool) -> void:
 		resident.set_strolling(false)
 		resident.stroll_when_arrived = false
 		resident.route.clear()
-		resident.passage_route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), world.path_graph.get_closest_point(resident.stroll_anchor))
+		resident.passage_route = RoutePlanner.plan_to(world.path_graph, resident.position, resident.stroll_anchor)
 		resident.passage_route.append(resident.stroll_anchor)
 		resident.passage_phase = "relocating"
 		resident.passage_paused = false
@@ -182,7 +183,7 @@ func resident_passage(position: Vector2, arriving: bool) -> PackedVector2Array:
 	for entry: Vector2 in world.ZONE_INFO["hamlet"].get("entryPoints", []):
 		var start := entry if arriving else position
 		var destination := position if arriving else entry
-		var passage: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(start), world.path_graph.get_closest_point(destination))
+		var passage: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, start, destination)
 		if passage.is_empty():
 			continue
 		passage.insert(0, start)
@@ -365,7 +366,7 @@ func update_orca_resident(key: String, lifecycle: String, activity: String) -> v
 	var destination_id: int = world.zone_ids[zone_name]
 	if zone_name == "hamlet" and resident.home_index >= 0:
 		destination_id = world.path_graph.get_closest_point(destination)
-	resident.route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), destination_id)
+	resident.route = RoutePlanner.plan(world.path_graph, resident.position, destination_id)
 	resident.route.append(destination)
 
 
@@ -417,7 +418,7 @@ func tick_resident_completion(delta: float) -> void:
 				if not point.reserve(resident.get_instance_id(), "completed"): continue
 				state.point = point
 				state.phase = "approach"
-				resident.passage_route = world.path_graph.get_point_path(world.path_graph.get_closest_point(resident.position), world.zone_ids.central)
+				resident.passage_route = RoutePlanner.plan(world.path_graph, resident.position, world.zone_ids.central)
 				resident.passage_route.append(point.action_position)
 				resident.passage_phase = "reward_approach"
 				resident.passage_paused = false

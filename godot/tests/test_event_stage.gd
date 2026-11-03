@@ -43,12 +43,14 @@ func _run() -> void:
 	world.venue_visits.set_process(false)
 	for _frame in range(30):
 		await physics_frame
-	_check(events.catalog.events.filter(func(item): return item.has("stage")).map(func(item): return item.id) == STAGED, "only V06 and V14 carry a stage")
+	_check(events.catalog.events.filter(func(item): return item.has("stage") and item.stage.has("venue")).map(func(item): return item.id) == STAGED, "only V06 and V14 carry a venue stage")
+	_check(events.catalog.events.filter(func(item): return item.has("stage") and item.stage.has("zone")).map(func(item): return item.id) == ["V30"], "only V30 carries a zone stage")
 	for expanded in [false, true]:
 		world.map_switcher.apply_map_comparison(expanded, false)
 		for _frame in range(10):
 			await physics_frame
 		_spots(expanded)
+		_zone_spots(expanded)
 	await _runtime()
 	events.cancel_all("test_end")
 	main.free()
@@ -66,6 +68,14 @@ func _schema() -> void:
 	_check(not EventPerformance.invalid({"witnesses": [], "performance": {"steps": steps}}).is_empty(), "a stage walk without a stage is invalid")
 	_check(not EventPerformance.invalid({"witnesses": [], "stage": {"venue": "ramen", "offsets": [[10, 0]]}, "performance": {"steps": steps}}).is_empty(), "a bad stage makes the steps invalid (legacy glance)")
 	_check(EventPerformance.invalid({"witnesses": [], "stage": good, "performance": {"steps": steps}}).is_empty(), "a stage walk with a stage is valid")
+	# Zone form (V30): absolute points, kept only inside the zone's bounds.
+	var zone := {"zone": "battle", "points": [[1430, 712], [1460, 716]]}
+	_check(Rules.stage_invalid(zone).is_empty(), "a zone and points are valid")
+	_check(Rules.zone_stage_spots(zone, Rect2(1329, 703, 456, 256)) == [Vector2(1430, 712), Vector2(1460, 716)], "zone spots are the points in order")
+	_check(Rules.zone_stage_spots({"zone": "battle", "points": [[1430, 690], [1460, 716]]}, Rect2(1329, 703, 456, 256)) == [Vector2(1460, 716)], "a point outside the zone bounds is dropped")
+	for bad in [{"zone": ""}, {"zone": "battle"}, {"zone": "battle", "points": []}, {"zone": "battle", "points": [[1]]}, {"zone": "battle", "points": [["a", 0]]}, {"zone": "battle", "venue": "ramen", "points": [[1, 2]]}, {"zone": 3, "points": [[1, 2]]}]:
+		_check(not Rules.stage_invalid(bad).is_empty(), "rejected zone stage %s" % [bad])
+	_check(EventPerformance.invalid({"witnesses": [], "stage": zone, "performance": {"steps": steps}}).is_empty(), "a stage walk with a zone stage is valid")
 
 
 func _path_distance(point: Vector2) -> float:
@@ -95,6 +105,29 @@ func _spots(expanded: bool) -> void:
 			if id == "V06":
 				var witness: Vector2 = spot + Vector2(-60, 80) # offset [60, 80] for a witness coming from the west
 				_check(check._spot_free(witness, true) and witness.distance_to(venue.entrance()) >= 96.0, where + " witness spot %s is free" % witness)
+
+
+# V30's battle north strip on both maps (2026-11-03: the strip, the hamlet -> east trail road above it and the work
+# slots are the same on the expanded map, so one point list serves both). Points pass the walk-spot rules, stay off
+# the road, clear the ramen door and leave room for the witness beside the lead.
+func _zone_spots(expanded: bool) -> void:
+	var label := ("expanded" if expanded else "base") + " V30 "
+	var event := _event("V30")
+	var bounds: Rect2 = world.ZONE_INFO.battle.bounds
+	_check(bounds == Rect2(1329, 703, 456, 256), label + "battle bounds %s" % bounds)
+	var spots: Array = Rules.zone_stage_spots(event.stage, bounds)
+	_check(spots.size() == event.stage.points.size(), label + "every point inside the battle bounds")
+	var check = EventPerformance.new(events)
+	var door: Vector2 = world.venue_visits.venue("ramen").entrance()
+	for spot: Vector2 in spots:
+		var where: String = label + str(spot)
+		_check(check._spot_free(spot, true), where + " passes the walk-spot rules")
+		_check(spot.y < 751.0, where + " is on the north strip")
+		_check(_path_distance(spot) >= 38.0, where + " stays off the road (%.0f px)" % _path_distance(spot))
+		_check(spot.distance_to(door) >= 2.0 * Rules.STAGE_DOOR_GAP, where + " is far from the ramen door")
+		_check(check._spot_free(spot + Vector2(56, 0), true) or check._spot_free(spot - Vector2(56, 0), true), where + " has a free witness side")
+		for point: Vector2 in world.ZONE_INFO.battle.interactionPositions:
+			_check(point.distance_to(spot) >= EventPerformance.SPOT_CLEARANCE, where + " keeps 68 px from work slot %s" % point)
 
 
 func _put(index: int, position: Vector2) -> void:

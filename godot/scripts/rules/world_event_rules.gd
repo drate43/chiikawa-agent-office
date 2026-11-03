@@ -96,12 +96,23 @@ static func segment_distance(point: Vector2, start: Vector2, end: Vector2) -> fl
 	return point.distance_to(Geometry2D.get_closest_point_to_segment(point, start, end))
 
 
-# Optional event "stage" (V14/V06 ramen front): {"venue": venue id, "offsets": [[dx, dy], ...]} from that venue's
-# entrance, in preference order. Each spot keeps the venue-guest door gap (venue_visits: no one within 96 px).
+# Optional event "stage", in preference order. Either {"venue": venue id, "offsets": [[dx, dy], ...]} from that
+# venue's entrance (V14/V06 ramen front; each spot keeps the venue-guest door gap, no one within 96 px), or
+# {"zone": zone id, "points": [[x, y], ...]} absolute spots inside that zone's bounds (V30 battle north strip).
 const STAGE_DOOR_GAP := 96.0
 
 
 static func stage_invalid(stage) -> String:
+	if stage is Dictionary and stage.has("zone"):
+		if not stage.zone is String or String(stage.zone).is_empty() or stage.has("venue"):
+			return "stage.zone must be a zone id (and no venue)"
+		var points = stage.get("points")
+		if not points is Array or points.is_empty():
+			return "stage.points must be a non-empty list"
+		for point in points:
+			if not point is Array or point.size() != 2 or not point.all(func(value): return typeof(value) in [TYPE_INT, TYPE_FLOAT]):
+				return "stage point is [x, y]: %s" % [point]
+		return ""
 	if not stage is Dictionary or not stage.get("venue") is String or String(stage.venue).is_empty():
 		return "stage.venue must be a venue id"
 	var offsets = stage.get("offsets")
@@ -117,3 +128,16 @@ static func stage_invalid(stage) -> String:
 
 static func stage_spots(stage: Dictionary, entrance: Vector2) -> Array:
 	return stage.offsets.map(func(offset): return entrance + Vector2(float(offset[0]), float(offset[1])))
+
+
+# Zone stage spots that lie inside the zone's bounds (a point outside them is dropped, not moved).
+static func zone_stage_spots(stage: Dictionary, bounds: Rect2) -> Array:
+	return stage.points.map(func(point): return Vector2(float(point[0]), float(point[1]))).filter(func(spot: Vector2): return bounds.has_point(spot))
+
+
+# A zone is quiet when no work slot there is reserved and nobody is doing or about to do that zone's work
+# (activity_zones: debugging -> battle). Real work always wins over a staged scene.
+static func zone_busy(zone: String, reserved_by: Array, activities: Array, activity_zones: Dictionary) -> bool:
+	if reserved_by.any(func(owner): return int(owner) != -1):
+		return true
+	return activities.any(func(activity): return not String(activity).is_empty() and activity_zones.get(activity) == zone)

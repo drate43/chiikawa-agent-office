@@ -15,6 +15,7 @@ extends Node
 # mob_entrances spot, browses there, hides inside on a free seat and is drawn there behind the counter, playing the venue's mob_clip (ramen: eat_S) or its standing frame, then strolls on. The cast comes first: a departing cast guest sends a mob out when the venue would be full and
 # never waits for a mob walker; an event wanting a visiting mob takes it (ambient_villagers.claim_observer).
 # set_process(false) stops every venue (one _process drives them all).
+const RoutePlanner := preload("res://scripts/route_planner.gd")
 const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
@@ -236,7 +237,7 @@ class Venue extends RefCounted:
 		var seat := Rules.pick_seat(taken, Rules.spots(data), visits.random.randf())
 		var actor: CharacterBody2D = world.agents[index]
 		world.cast.stop_waiting_roam(index)
-		var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.global_position), world.path_graph.get_closest_point(entrance()))
+		var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.global_position, entrance())
 		route.append(entrance())
 		world.controllers[index].clear_assignment()
 		actor.assign_task("idle", route)

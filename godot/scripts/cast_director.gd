@@ -6,6 +6,8 @@ extends Node
 # Walk art lives in cast_art.gd, the reward greeting in cast_reward_greeting.gd (world.cast_greeting) and the
 # home spot choice in rules/home_spot_rules.gd; the names below that forward to them are kept because
 # venue_visits.gd, agent_slots.gd and many tests read them as world.cast.<name>.
+const RoutePlanner := preload("res://scripts/route_planner.gd")
+const RouteVarietyRules := preload("res://scripts/rules/route_variety_rules.gd")
 const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
@@ -104,7 +106,6 @@ func stop_waiting_roam(index: int) -> void:
 
 func _route_waiting_actor(index: int) -> bool:
 	var actor: CharacterBody2D = world.agents[index]
-	var origin_id: int = world.path_graph.get_closest_point(actor.global_position)
 	var map: RID = world.navigation_region.get_navigation_map()
 	var destinations: Array[int] = []
 	for zone_name in ["hamlet", "east_trail", "riverside", "rest"]:
@@ -124,7 +125,7 @@ func _route_waiting_actor(index: int) -> bool:
 					clearings.append(point)
 		if not clearings.is_empty():
 			var destination: Vector2 = clearings[roam_random.randi_range(0, clearings.size() - 1)]
-			var route: PackedVector2Array = world.path_graph.get_point_path(origin_id, world.path_graph.get_closest_point(destination))
+			var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.global_position, destination, RoutePlanner.stroll_seed(world, actor))
 			route.append(destination)
 			waiting_roam[index]["clearing"] = true
 			actor.assign_task("idle", route)
@@ -135,7 +136,7 @@ func _route_waiting_actor(index: int) -> bool:
 	for _attempt in range(mini(8, destinations.size())):
 		var target_id: int = destinations[roam_random.randi_range(0, destinations.size() - 1)]
 		var destination: Vector2 = world.path_graph.get_point_position(target_id)
-		var route: PackedVector2Array = world.path_graph.get_point_path(origin_id, target_id)
+		var route: PackedVector2Array = RoutePlanner.plan(world.path_graph, actor.global_position, target_id, RoutePlanner.stroll_seed(world, actor))
 		if route.is_empty():
 			continue
 		var occupied := false
@@ -382,12 +383,10 @@ func route_agent_state(agent_index: int, new_state: String, next_point: bool = f
 			action_point.visual_offset = action_point.action_position + Vector2(10, 2) - action_point.global_position
 			action_point.z_index = 2
 		action_point.queue_redraw()
-	var from_id: int = world.path_graph.get_closest_point(agent.position)
 	var target_id: int = world.zone_ids[zone_name]
-	var route: PackedVector2Array = world.path_graph.get_point_path(from_id, target_id)
-	# Already picking in the forest: walk straight to the next bush. The graph only has the forest entrance node, so the
-	# graph route sent the gatherer back out to the entrance after every berry.
-	if zone_name == "forest" and world.ZONE_INFO[zone_name]["bounds"].has_point(agent.position):
+	var route: PackedVector2Array = RoutePlanner.plan(world.path_graph, agent.position, target_id)
+	# Already working in the zone: walk straight to the next slot instead of out to the entrance node and back.
+	if RouteVarietyRules.inside_zone_skip(zone_name, world.ZONE_INFO[zone_name]["bounds"], agent.position):
 		route = PackedVector2Array()
 	while not route.is_empty() and route[-1].distance_to(world.ZONES[zone_name]) <= 80.0:
 		route.remove_at(route.size() - 1)
@@ -447,16 +446,16 @@ func walk_home(agent_index: int) -> Vector2:
 	var destination := HomeSpotRules.pick(world.ZONE_INFO.hamlet.interactionPositions, agent_index, taken)
 	home_spots[agent_index] = destination
 	world.controllers[agent_index].clear_assignment()
-	actor.assign_task("idle", _home_route(actor.position, destination))
+	actor.assign_task("idle", _home_route(actor.position, destination, RoutePlanner.stroll_seed(world, actor)))
 	return destination
 
 
 # Road graph to the hamlet, then the door. From inside the hamlet the mesh path goes door to door directly:
 # the closest road point is north of the houses, and the detour there and back stalled walkers.
-func _home_route(from: Vector2, to: Vector2) -> PackedVector2Array:
+func _home_route(from: Vector2, to: Vector2, seed: int = -1) -> PackedVector2Array:
 	var route := PackedVector2Array()
 	if not world.ZONE_INFO.hamlet.bounds.has_point(from):
-		route = world.path_graph.get_point_path(world.path_graph.get_closest_point(from), world.path_graph.get_closest_point(to))
+		route = RoutePlanner.plan_to(world.path_graph, from, to, seed)
 	route.append(to)
 	return route
 
@@ -467,7 +466,7 @@ func _begin_manager_visit(agent_index: int, activity: String) -> bool:
 	var actor: CharacterBody2D = world.agents[agent_index]
 	var board: Vector2 = world.ZONE_INFO.central.requestBoard.position
 	var stand_at := board + Vector2((agent_index % 3 - 1) * 40, 40)
-	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.zone_ids.central)
+	var route: PackedVector2Array = RoutePlanner.plan(world.path_graph, actor.position, world.zone_ids.central)
 	while not route.is_empty() and route[-1].distance_to(world.ZONES.central) <= 80.0:
 		route.remove_at(route.size() - 1)
 	route.append(stand_at)

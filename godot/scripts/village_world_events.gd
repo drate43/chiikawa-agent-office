@@ -145,6 +145,8 @@ func _assets_ready(event: Dictionary, indices: Array) -> bool:
 		if event.visuals.has(character) and not _visual_ready(actor, event.visuals[character]):
 			return false
 	if event.has("performance") and EventPerformance.invalid(event).is_empty():
+		if event.has("creature") and not FileAccess.file_exists(event.creature.sheet.path):
+			return false
 		for step in event.performance.steps:
 			if step.do == "clip":
 				for slot in EventPerformance.slots(step.who):
@@ -279,6 +281,8 @@ func try_start(event_id: String) -> bool:
 	var day_key := Rules.day_key(event, game_day, local_date.call())
 	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (not day_key.is_empty() and daily_used.get(event_id, "") == day_key):
 		return false
+	if event.has("zone_quiet") and _zone_busy(String(event.zone_quiet)):
+		return false
 	var sleep: bool = event.get("requires_sleep", false)
 	var octants: Array = event.get("actor_motion_octants", [])
 	var passing: String = event.get("witness_passing", "")
@@ -333,7 +337,13 @@ func try_start(event_id: String) -> bool:
 	var variant := {}
 	var staged := event
 	if event.has("performance") and EventPerformance.invalid(event).is_empty():
-		var usable: Array = Variants.candidates(event.performance).filter(func(candidate): return EventPerformance.invalid(_with_steps(event, candidate.steps)).is_empty())
+		# A variant with "lead" plays only when that character leads (V30 usagi_rush).
+		var lead_id: String = String(world.agents[indices[0]].behavior_profile.character_id) if not indices.is_empty() else ""
+		var only_for := {}
+		for entry in event.performance.get("variants", []):
+			if entry is Dictionary and entry.has("lead"):
+				only_for[entry.get("id")] = String(entry.lead)
+		var usable: Array = Variants.candidates(event.performance).filter(func(candidate): return EventPerformance.invalid(_with_steps(event, candidate.steps)).is_empty() and only_for.get(candidate.id, lead_id) == lead_id)
 		variant = Variants.pick(usable, String(last_variant.get(event_id, "")), float(variant_roll.call()))
 		staged = _with_steps(event, variant.steps)
 	if not _assets_ready(staged, indices):
@@ -343,7 +353,7 @@ func try_start(event_id: String) -> bool:
 	var performance: RefCounted
 	if staged.has("performance") and EventPerformance.invalid(staged).is_empty() and "navigation_region" in world:
 		var stage_points := _stage_points(staged, indices, observers)
-		if stage_points == [Vector2.INF] and staged.has("stage"): # its venue is not on this map: play where the lead stands
+		if stage_points == [Vector2.INF] and staged.has("stage"): # its venue/zone is not on this map: play where the lead stands
 			staged = _with_steps(staged, staged.performance.steps.filter(func(step): return step.get("target") != "stage"))
 		# The first stage spot every walk reaches; none free (a guest at the door, someone standing there) waits.
 		for point in stage_points:
@@ -417,19 +427,38 @@ func try_start(event_id: String) -> bool:
 	return true
 
 
-# Free stage spots in preference order; [Vector2.INF] when the event has no stage or its venue is unavailable.
-# Reads venue_visits only. A spot keeps the walk-spot rules (mesh, booth+20, slots, staff) and, like a venue
+# Real work in a zone_quiet zone (read only): any reserved slot there, or any controller doing or about to do its work.
+func _zone_busy(zone: String) -> bool:
+	var reserved: Array = world.interactions.get(zone, []).map(func(slot): return slot.reserved_by)
+	var activities: Array = []
+	for controller in world.controllers:
+		activities.append(controller.agent_activity)
+		activities.append(controller.pending_activity)
+	return Rules.zone_busy(zone, reserved, activities, world.LAYOUT.activity_zones)
+
+
+# Free stage spots in preference order; [Vector2.INF] when the event has no stage or its venue/zone is unavailable.
+# Reads venue_visits / ZONE_INFO only. A spot keeps the walk-spot rules (mesh, booth+20, slots, staff) and, like a venue
 # door, nobody but this scene within 96 px; a venue guest still walking to its door defers the start.
 func _stage_points(event: Dictionary, indices: Array, observers: Array) -> Array:
-	var venue = world.venue_visits.venue(String(event.stage.venue)) if event.has("stage") and world.get("venue_visits") != null else null
-	if venue == null or not venue.available():
+	if not event.has("stage"):
 		return [Vector2.INF]
-	if (venue.guests.values() + venue.mob_guests.values()).any(func(guest): return guest.phase == "walk"):
-		return []
+	var spots: Array
+	if event.stage.has("zone"): # a zone stage reads ZONE_INFO only; a zone missing from this map plays in place
+		if not world.ZONE_INFO.has(event.stage.zone):
+			return [Vector2.INF]
+		spots = Rules.zone_stage_spots(event.stage, world.ZONE_INFO[event.stage.zone].bounds)
+	else:
+		var venue = world.venue_visits.venue(String(event.stage.venue)) if world.get("venue_visits") != null else null
+		if venue == null or not venue.available():
+			return [Vector2.INF]
+		if (venue.guests.values() + venue.mob_guests.values()).any(func(guest): return guest.phase == "walk"):
+			return []
+		spots = Rules.stage_spots(event.stage, venue.entrance())
 	var scene: Array = indices.map(func(index): return world.agents[index]) + observers
 	var others: Array = world.agents + world.resident_manager.orca_residents.values() + (world.ambient_villagers.actors if world.ambient_villagers != null else [])
 	var check := EventPerformance.new(self)
-	return Rules.stage_spots(event.stage, venue.entrance()).filter(func(spot: Vector2): return check._spot_free(spot, true) and not others.any(func(other): return is_instance_valid(other) and not scene.has(other) and other.is_visible_in_tree() and other.global_position.distance_to(spot) < Rules.STAGE_DOOR_GAP))
+	return spots.filter(func(spot: Vector2): return check._spot_free(spot, true) and not others.any(func(other): return is_instance_valid(other) and not scene.has(other) and other.is_visible_in_tree() and other.global_position.distance_to(spot) < Rules.STAGE_DOOR_GAP))
 
 
 func _with_steps(event: Dictionary, steps: Array) -> Dictionary:
@@ -467,25 +496,12 @@ func _show_visual(participant: Dictionary, visual: Dictionary) -> void:
 	if visual.is_empty():
 		return
 	var actor = participant.actor
-	var overlay := AnimatedSprite2D.new()
-	var factor: float = actor.display_scale
+	var overlay: AnimatedSprite2D
 	if visual.has("sheet"):
-		var sheet: Dictionary = visual.sheet
-		var texture := ImageTexture.create_from_image(Image.load_from_file(sheet.path))
-		var frames := SpriteFrames.new()
-		frames.set_animation_speed("default", float(sheet.fps))
-		frames.set_animation_loop("default", false)
-		var cell: int = int(sheet.cell_size)
-		for index in range(int(sheet.columns)):
-			var frame := AtlasTexture.new()
-			frame.atlas = texture
-			frame.region = Rect2(index * cell, 0, cell, cell)
-			frames.add_frame("default", frame)
-		overlay.sprite_frames = frames
-		factor = float(sheet.get("scale", 1.0))
-		overlay.position = (Vector2(cell * 0.5, cell * 0.5) - Vector2(float(sheet.foot_pivot[0]), float(sheet.foot_pivot[1]))) * factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
-		overlay.play("default")
+		overlay = sheet_sprite(visual.sheet, false)
 	else:
+		overlay = AnimatedSprite2D.new()
+		var factor: float = actor.display_scale
 		var animation := _animation(actor, visual)
 		overlay.sprite_frames = actor.sprite.sprite_frames
 		if actor.clips.display_scales.has(animation):
@@ -493,11 +509,33 @@ func _show_visual(participant: Dictionary, visual: Dictionary) -> void:
 		elif actor.clips.body_heights.has(animation):
 			factor = FrameGeometry.TARGET_BODY_HEIGHT / float(actor.clips.body_heights[animation])
 		overlay.position = FrameGeometry.SPRITE_OFFSET * factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
+		overlay.scale = Vector2.ONE * factor
 		overlay.play(animation)
-	overlay.scale = Vector2.ONE * factor
 	actor.add_child(overlay)
 	actor.sprite.visible = false
 	participant.overlay = overlay
+
+
+# A one-row sheet ({path, columns, cell_size, fps, scale, foot_pivot}) as a sprite whose foot pivot sits on its
+# parent's origin. Event overlays play it once; the event creature (event_performance.gd) loops it.
+static func sheet_sprite(sheet: Dictionary, loop: bool) -> AnimatedSprite2D:
+	var overlay := AnimatedSprite2D.new()
+	var texture := ImageTexture.create_from_image(Image.load_from_file(sheet.path))
+	var frames := SpriteFrames.new()
+	frames.set_animation_speed("default", float(sheet.fps))
+	frames.set_animation_loop("default", loop)
+	var cell: int = int(sheet.cell_size)
+	for index in range(int(sheet.columns)):
+		var frame := AtlasTexture.new()
+		frame.atlas = texture
+		frame.region = Rect2(index * cell, 0, cell, cell)
+		frames.add_frame("default", frame)
+	overlay.sprite_frames = frames
+	var factor := float(sheet.get("scale", 1.0))
+	overlay.position = (Vector2(cell * 0.5, cell * 0.5) - Vector2(float(sheet.foot_pivot[0]), float(sheet.foot_pivot[1]))) * factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
+	overlay.scale = Vector2.ONE * factor
+	overlay.play("default")
+	return overlay
 
 
 func _process(delta: float) -> void:
@@ -523,6 +561,9 @@ func _process(delta: float) -> void:
 		cancel_all("map_changed")
 		return
 	var event: Dictionary = active.event
+	if event.has("zone_quiet") and _zone_busy(String(event.zone_quiet)):
+		cancel_all("zone_work") # checked before the participants: a lead called to work is zone work too
+		return
 	for participant in active.participants:
 		if not is_instance_valid(participant.actor) or participant.index >= world.agents.size() or world.agents[participant.index] != participant.actor:
 			cancel_all("actor_replaced")

@@ -3933,6 +3933,309 @@
           }
         ]
       }
+    },
+    {
+      "id": "V30",
+      "title": "토벌 숲 가장자리의 들짐승",
+      "actor": [
+        "usagi",
+        "chiikawa",
+        "hachiware"
+      ],
+      "lead": "chiikawa|hachiware|usagi",
+      "witnesses": [
+        "hachiware",
+        "usagi",
+        "chiikawa"
+      ],
+      "zones": [
+        "hamlet",
+        "east_trail"
+      ],
+      "duration_seconds": 14,
+      "cooldown_seconds": 1800,
+      "max_distance": 320,
+      "min_distance": 64,
+      "visuals": {},
+      "visual_optional": true,
+      "stage": {
+        "zone": "battle",
+        "points": [
+          [
+            1430,
+            712
+          ],
+          [
+            1460,
+            716
+          ]
+        ]
+      },
+      "zone_quiet": "battle",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/ambient_gray_walk_w_20261029/sheet.png",
+          "columns": 4,
+          "cell_size": 160,
+          "fps": 5,
+          "scale": 0.8,
+          "foot_pivot": [
+            80,
+            130
+          ]
+        }
+      },
+      "mob_observer": "optional",
+      "once_per_day": true,
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "https://animeanime.jp/article/2026/08/09/101886.html",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "가상 연출입니다. 주인공 후보는 목록 순서로 고르므로 우사기를 앞에 두어, 우사기가 쉬고 있으면 우사기가 이끌고 1/3 확률로 혼자 돌진 결말(usagi_rush, 우사기 리드 전용)이 나옵니다. 실제 디버깅 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않습니다. 치이카와들이 풀 뽑기·토벌로 생활한다는 설정(소개 기사)만 근거이고, 토벌 숲 모양·괴물 모양·의뢰 흐름·부상·보수는 넣지 않았습니다. 무대는 토벌 숲 북쪽 띠(stage.zone battle, 작업 자리 68px 밖)이며, 토벌 숲에 예약된 작업 자리가 있거나 누구든 디버깅 중·디버깅 예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet). 훈련 표적·작업 자리·게시판·보수 창구와 hunting·celebrating·surprised·disappointed 클립은 쓰지 않습니다. 짐승(creature)은 사건이 만든 소품이며 그림이 없어 회색 모브 서쪽 걷기 시트를 임시로 씁니다(교체 지점: creature.sheet.path). 새 대사(앗…!·같이 가자!·휴우…·♪·…!·?)는 원작 확인 없는 자리표시입니다. cooldown 1800·weight 0.5·once_per_day는 근거 없는 임시값입니다. 낮(phase day)에만 시작해 저녁·밤 희귀 장면(V04·V05)의 짧은 창과 겹치지 않게 했습니다(시드 40개 모의에서 phase 없이 V04 출현일 201→170, day 한정 201→192).",
+      "asset_review": "미승인 로컬 후보 재사용(회색 모브 서쪽 걷기 시트를 짐승 자리표시로 씀)이며 공식 자료·릴리스 승인 에셋이 아니고 짐승 그림도 아닙니다.",
+      "weight": 0.5,
+      "performance": {
+        "steps": [
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              0,
+              62
+            ],
+            "seconds": 0.5
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "with_previous": true,
+            "target": "creature"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "앗…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "같이 가자!",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 6.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "timeout": 6.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "with_previous": true,
+            "count": 2
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 0.8
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.3
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              0,
+              150
+            ],
+            "timeout": 0.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.4
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          }
+        ],
+        "variants": [
+          {
+            "id": "creature_near",
+            "weight": 1,
+            "from": 12,
+            "steps": [
+              {
+                "who": "creature",
+                "do": "walk_to",
+                "target": "stage",
+                "offset": [
+                  0,
+                  36
+                ],
+                "timeout": 0.8
+              },
+              {
+                "who": "both",
+                "do": "shake",
+                "seconds": 0.4
+              },
+              {
+                "who": "both",
+                "do": "say",
+                "with_previous": true,
+                "text": "…!",
+                "seconds": 0.8
+              },
+              {
+                "who": "lead",
+                "do": "walk_to",
+                "target": "stage",
+                "offset": [
+                  0,
+                  -16
+                ],
+                "timeout": 1.5
+              },
+              {
+                "who": "witness",
+                "do": "walk_to",
+                "with_previous": true,
+                "target": "stage",
+                "offset": [
+                  56,
+                  -16
+                ],
+                "timeout": 1.5
+              },
+              {
+                "who": "creature",
+                "do": "vanish",
+                "seconds": 0.4
+              },
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "휴우…",
+                "seconds": 0.8
+              }
+            ]
+          },
+          {
+            "id": "usagi_rush",
+            "weight": 1,
+            "from": 12,
+            "lead": "usagi",
+            "steps": [
+              {
+                "who": "lead",
+                "do": "say",
+                "text": "야하!",
+                "canon": "verified",
+                "seconds": 0.8
+              },
+              {
+                "who": "lead",
+                "do": "walk_to",
+                "with_previous": true,
+                "target": "stage",
+                "offset": [
+                  0,
+                  28
+                ],
+                "speed_scale": 1.8,
+                "timeout": 1.2
+              },
+              {
+                "who": "creature",
+                "do": "shake",
+                "seconds": 0.3
+              },
+              {
+                "who": "creature",
+                "do": "walk_to",
+                "target": "stage",
+                "offset": [
+                  0,
+                  170
+                ],
+                "timeout": 0.6
+              },
+              {
+                "who": "creature",
+                "do": "vanish",
+                "seconds": 0.3
+              },
+              {
+                "who": "lead",
+                "do": "hop",
+                "count": 2
+              },
+              {
+                "who": "witness",
+                "do": "say",
+                "with_previous": true,
+                "text": "…!",
+                "seconds": 0.8
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "retry_seconds": 1

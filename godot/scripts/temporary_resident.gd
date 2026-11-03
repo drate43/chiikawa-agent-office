@@ -12,6 +12,7 @@ var passage_paused := false
 
 # Cool tints no background resident uses (data/ambient_villagers.json body_tint); the always-on
 # status label is the session marker, the tint only keeps a crowd readable.
+const RoutePlanner := preload("res://scripts/route_planner.gd")
 const RESIDENT_TINTS := ["#cbb8ec", "#a9cdf0"]
 # Interior room still (village_house_interior.gd) and other readers of the old single texture.
 var candidate_texture: Texture2D
@@ -105,7 +106,7 @@ func _tick_foraging(delta: float) -> void:
 			if is_instance_valid(point) and point.reserve(get_instance_id(), resource_activity):
 				foraging_point = point
 				point.cycle_completed.connect(_on_forage_cycle)
-				route = foraging_graph.get_point_path(foraging_graph.get_closest_point(position), forest_zone_id)
+				route = RoutePlanner.plan(foraging_graph, position, forest_zone_id)
 				route.append(point.action_position)
 				break
 		if foraging_point == null:

@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Phase-1 (V01-V21) and phase-2 (V22-V29 minus V27) events: start, finish, yield to real state, cooldown, selection policy and data.
+# Phase-1 (V01-V21), phase-2 (V22-V29 minus V27) and phase-3 (V30) events: start, finish, yield to real state, cooldown, selection policy and data.
 const Base := preload("res://tests/test_world_events.gd")
 const Events := preload("res://scripts/village_world_events.gd")
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
@@ -13,6 +13,7 @@ const FIXED := ["chiikawa", "hachiware", "usagi"] # cast_director FIXED_PROTAGON
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
 # Phase-2 events whose art passed review and is connected (V27 is on canon hold; rejected art stays out).
 const PHASE_TWO := ["V22", "V23", "V24", "V25", "V26", "V28", "V29"]
+const PHASE_THREE := ["V30"] # 2026-11-03 battle-edge creature: zone stage, zone_quiet, scene-owned prop (test_event_creature.gd)
 var checks := 0
 var failures := 0
 var mobs: Array = []
@@ -39,7 +40,8 @@ class World extends Node:
 	var pending_existing_map := false
 	var world_size := Vector2i(2048, 1152)
 	var ZONE_INFO := {}
-	var LAYOUT := {"staff": [{"id": "pochette_armor", "position": Vector2(200, 340)}, {"id": "ramen_armor", "position": Vector2(200, 340)}]}
+	var interactions := {} # zone -> work slots; V30's zone_quiet reads reserved_by only
+	var LAYOUT := {"staff": [{"id": "pochette_armor", "position": Vector2(200, 340)}, {"id": "ramen_armor", "position": Vector2(200, 340)}], "activity_zones": {"debugging": "battle"}}
 	var paths: Array = []
 	var social_effects: Array[Label] = []
 	func _confirmed_live_npc_idle(_index: int) -> bool:
@@ -117,6 +119,8 @@ func _setup(event: Dictionary) -> void:
 	_reset()
 	if event.has("phase"):
 		world.day_night.phase = PHASE_SAMPLE[event.phase]
+	# The previous fixture's phase (V29 night before V30 morning) must not read as a new game day.
+	events.previous_day_phase = world.day_night.phase
 	if event.actor is String and event.actor == "mob":
 		mobs[0].position = Vector2(200, 200)
 		mobs[1].position = Vector2(300, 200)
@@ -185,8 +189,8 @@ func _run() -> void:
 	world.add_child(events)
 	var original: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_events.json"))
 	var added: Array = events.catalog.events.filter(func(item): return String(item.id).begins_with("V"))
-	var phase_two: Array = added.filter(func(item): return int(String(item.id).substr(1)) >= 22)
-	_check(events.catalog.events.size() == 29 + PHASE_TWO.size() and added.size() == 21 + PHASE_TWO.size(), "catalog holds the original eight, 21 phase-1 and the connected phase-2 events")
+	var phase_two: Array = added.filter(func(item): return int(String(item.id).substr(1)) >= 22 and not PHASE_THREE.has(item.id))
+	_check(events.catalog.events.size() == 29 + PHASE_TWO.size() + PHASE_THREE.size() and added.size() == 21 + PHASE_TWO.size() + PHASE_THREE.size(), "catalog holds the original eight, 21 phase-1, the connected phase-2 and the phase-3 events")
 	_check(added.slice(0, 21).map(func(item): return item.id) == range(1, 22).map(func(n): return "V%02d" % n), "phase-1 ids V01-V21 in order")
 	_check(phase_two.map(func(item): return item.id) == PHASE_TWO, "connected phase-2 ids: " + str(phase_two.map(func(item): return item.id)))
 	_check(not added.any(func(item): return item.id == "V27"), "V27 (canon on hold) is not added")
