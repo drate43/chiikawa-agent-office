@@ -36,6 +36,7 @@ const UNIQUE_POSES := {
 const UNIQUE_SECONDS := 0.7
 
 @export var move_speed := 125.0
+var pace := 1.0 # per-trip stroll speed factor (0.92-1.08); work trips stay 1.0
 @export var action_manifest: Resource
 @export var behavior_profile: Resource
 
@@ -252,6 +253,9 @@ func assign_task(new_state: String, new_route: PackedVector2Array) -> void:
 	task_state = new_state
 	route = new_route
 	route_index = 0
+	var trips := int(get_meta("pace_trips", 0))
+	set_meta("pace_trips", trips + 1)
+	pace = 1.0 + float((hash([String(name), trips]) & 0x7fffffff) % 17 - 8) / 100.0 if new_state == "idle" else 1.0
 	stalled_seconds = 0.0
 	repath_attempts = 0
 	progress_waypoint = Vector2.INF
@@ -305,7 +309,7 @@ func _physics_process(delta: float) -> void:
 				yield_seconds = 0.0
 				navigation_agent.target_position = yield_target if yield_target != Vector2.INF else route[route_index]
 			var next_position := navigation_agent.get_next_path_position()
-			velocity = global_position.direction_to(next_position) * move_speed
+			velocity = global_position.direction_to(next_position) * move_speed * pace
 		else:
 			velocity = Vector2.ZERO
 	elif social_destination != Vector2.INF and task_state == "idle":
@@ -382,11 +386,13 @@ func _physics_process(delta: float) -> void:
 		if sprite.sprite_frames.has_animation(animation):
 			if sprite.animation != animation or not sprite.is_playing():
 				sprite.play(animation)
+			sprite.speed_scale = pace
 		else:
 			sprite.play("idle_" + facing if sprite.sprite_frames.has_animation("idle_" + facing) else "idle_S")
 		sprite.position = _base_sprite_position()
 		sprite.scale = _base_sprite_scale()
 	else:
+		sprite.speed_scale = 1.0 # the stroll pace only applies to the walk clip
 		if unique_action != "":
 			_play_unique_action_pose()
 		elif sleeping:
