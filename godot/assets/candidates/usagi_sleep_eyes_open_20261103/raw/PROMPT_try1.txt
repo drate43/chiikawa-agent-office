@@ -1,0 +1,9 @@
+Please generate an image. Redraw the FIRST reference image (a cream-colored rabbit character lying down asleep, Chiikawa style) almost exactly as it is, with ONE change only: the eyes.
+
+Keep identical to the first image: the same lying-down sleeping pose, the same body shape, size and proportions, the same position and angle of the head, the same two long ears with pink insides lying back in the same shape and angle, the same front paw and back foot, the same cream fill color, the same pink blush marks, the same small mouth, the same dark brown outline thickness. Do not make the head bigger or the body rounder. Same overall height-to-width ratio as the first image.
+
+The ONE change: the eyes are OPEN instead of closed. This rabbit sleeps with its eyes open. Replace the two closed curved eye lines with two small, round, solid black dot eyes exactly like the eyes in the SECOND reference image (same small size, same spacing, each with one tiny white highlight dot at the upper side). The eyes look blank and dazed, staring into nothing, as if asleep with eyes open. No eyelids, no eyebrows, no tears, no sweat drops.
+
+Do not add anything else: no pillow, no blanket, no bed, no "Z" or sleep symbols, no bubbles, no text, no letters, no sparkles, no shadow, no floor line, no other characters, no props.
+
+Flat fill colors like the reference, no shading, no gradients, no texture. One continuous closed dark brown outline around the figure. Background: one flat pale mint green color (#C8F0C8) everywhere behind the figure, no grid, no border. Leave wide empty margins so nothing touches the image edge.

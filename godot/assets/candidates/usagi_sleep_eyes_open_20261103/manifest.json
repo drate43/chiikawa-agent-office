@@ -1,0 +1,57 @@
+{
+  "character_id": "usagi",
+  "action_id": "usagi_sleeping_eyes_open_s",
+  "animation": "sleeping_S",
+  "behavior": "sleeping",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "invented",
+  "canon_note": "User: usagi sleeps with eyes open in canon. Only the eyes changed from usagi_sleep_context_v1 (closed -> open dot eyes); the lying pose itself is still a game reconstruction.",
+  "generator": "gemini.google.com web, mode 3.1 Pro (button 'Pro'), ego-browser task space 'usagi sleep eyes open 1103', 2026-11-03 16:36 KST",
+  "conversation_url": "https://gemini.google.com/app/ada54cb60c518402",
+  "generations": {
+    "success": 1,
+    "retry": 0,
+    "discarded": 0
+  },
+  "references": [
+    {
+      "role": "pose, size, ears, colors",
+      "path": "res://assets/candidates/usagi_sleep_context_v1/sleeping_S_0.png",
+      "sha256": "330ab361ac9a8ecf30439459231372b35ddd59a2dde36e3487e8e895647e49d1",
+      "upload": "raw/ref_sleep_pose.png (bbox crop, 6x nearest on white)"
+    },
+    {
+      "role": "eye shape",
+      "path": "art/characters/usagi/sleep_context_v1/idle_reference.png",
+      "sha256": "e55dee8f08182c3d5a376e5dcd758a5a711af5486ce778df1f2eafb6700b1ff8",
+      "upload": "raw/ref_idle_eyes.png (bbox crop, 6x nearest on white)"
+    }
+  ],
+  "frame_size": [128, 128],
+  "foot_pivot": [64, 114],
+  "body_bbox": [20, 48, 108, 114],
+  "display_scale": 1.0,
+  "postprocess": "raw/postprocess.py: green-dominant mint background and two fringe passes removed, largest figure kept (watermark star dropped), no painted pixels, one uniform scale 0.10514 = current body width 88 px, bottom on y=114, same horizontal centre; alpha < 64 cleared",
+  "score": {
+    "identity": 18,
+    "body": 25,
+    "pose": 21,
+    "line_color": 13,
+    "game_size": 10,
+    "total": 87,
+    "eyes_open": true
+  },
+  "files": {
+    "sleeping_S_0.png": "dd7a36c817a6fcc808d361581f7618df09622e80e3bdcb83a93c2c6493ed4b93",
+    "raw/usagi_sleep_eyes_gemini_try1.png": "5437e39078b0fb3ac3f343493d7cddeebc80aadf6a379294d74095d5db98c5bc",
+    "raw/ref_sleep_pose.png": "7c8257d745b20c855540f4735ffa96757e2caf1ad47b6422355f8d09c849d2cb",
+    "raw/ref_idle_eyes.png": "85c72ab0c9355efcbbf71355d937b4034a09bb7157e0e89331d5afd562ef4cf5",
+    "raw/PROMPT_try1.txt": "2e8552eb1cf41a8a10743044000d5296d1eb6a554931fcac46b3dceb3e8d1531",
+    "raw/postprocess.py": "5dc713829aea26d30526d1c68cae9fdf5d41624de3af8f8ca16392542ed9b21d",
+    "raw/postprocess_try1.json": "ad03214fced8e90d1e39bbaf14ac9658e755c25384bea7ff666be488e6d55f62",
+    "raw/preview_compare_1x.png": "cc0c732fcede9903847ce68654b9280dc9074b2f4c70b067bedab7500daf4468",
+    "raw/preview_compare_3x.png": "ffb3fe5757906d9ada55914da7787f8034e27ee6c3f28e014829d1d711696b81"
+  }
+}
