@@ -143,8 +143,11 @@ await scanForImported(resolve(godotDir, "scripts"));
 await scanForImported(resolve(godotDir, "scenes"));
 await scanForImported(resolve(godotDir, "world"));
 
-for (const m of (await readFile(resolve(godotDir, "data/district_scenery.json"), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
-  if (await isFile(resolve(godotDir, m[1]))) importedFiles.add(m[1]);
+// Pictures named only in data files (shop and house interiors) never appear in a .gd, so scan them too.
+for (const dataFile of ["district_scenery.json", "venues.json", "house_interiors.json"]) {
+  for (const m of (await readFile(resolve(godotDir, "data", dataFile), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+    if (await isFile(resolve(godotDir, m[1]))) importedFiles.add(m[1]);
+  }
 }
 for (const file of await readdir(resolve(godotDir, "assets/candidates/chiikawa_user_sheet"))) {
   if (/^(idle|walk)_[NESW]{1,2}\.png$/.test(file)) {
