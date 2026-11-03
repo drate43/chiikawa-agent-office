@@ -409,9 +409,9 @@ func try_start(event_id: String) -> bool:
 	if recent.size() > 5:
 		recent.pop_front()
 	lead_started[lead] = clock
-	if active.shared_village_log:
-		world.debug_overlay.log_village_event(event_id, event.title, active.characters, "시작", variant_note)
-	else:
+	# Every event shows in the F2 village list; one led by a session's character also stays in that session's own timeline.
+	world.debug_overlay.log_village_event(event_id, event.title, active.characters, "시작", variant_note)
+	if not active.shared_village_log:
 		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)" + ("" if variant_note.is_empty() else " · " + variant_note))
 	world_event_started.emit(event_id, characters, event.title)
 	return true
@@ -607,8 +607,7 @@ func _finish(resume: bool, reason: String, changed_actor: Node2D = null) -> void
 			# A walk that never arrived is the performance's own miss, not a real change: stroll on.
 			if (resume or unchanged_companion or reason == "performance_walk_timeout") and same_actor and _eligible(participant.index) and participant.actor.route.is_empty():
 				world.cast.start_waiting_roam(participant.index)
-	if previous.shared_village_log:
-		world.debug_overlay.log_village_event(previous.id, previous.event.title, previous.characters, "종료" if resume else "중단", "" if resume else reason)
-	else:
+	world.debug_overlay.log_village_event(previous.id, previous.event.title, previous.characters, "종료" if resume else "중단", "" if resume else reason)
+	if not previous.shared_village_log:
 		var key: String = previous.participants[0].state.key
 		world.debug_overlay.log_staged(key, previous.event.title + (" 종료 (게임 연출)" if resume else " 중단 (게임 연출): " + reason))

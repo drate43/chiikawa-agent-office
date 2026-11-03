@@ -324,7 +324,7 @@ func _run() -> void:
 			_pair("chiikawa", "hachiware")
 			_record(provider)
 			_check(events.try_start("C"), provider + " explicit idle allowed")
-			_check(world.debug_overlay.village_events.is_empty() and world.debug_overlay.entries.size() == 1, provider + " event stays in its selected session log")
+			_check(world.debug_overlay.village_events.size() == 1 and world.debug_overlay.village_events[0].status == "시작" and world.debug_overlay.entries.size() == 1, provider + " event is in its selected session log and the F2 village list")
 			var record: Dictionary = world.registry.records[world.actor_keys[0]]
 			record[field] = {"currentActivity": "coding", "lifecycle": "completed", "connectionStatus": "disconnected", "lastEvent": "session_end", "orcaRequiresAction": true}[field]
 			var latest: Dictionary = world.registry.duplicate(true)
