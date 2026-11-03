@@ -174,6 +174,11 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	# Dock/window icon (the .icns only covers Finder and Launchpad). Raw file: the build copies it next to the project.
+	if DisplayServer.get_name() != "headless":
+		var icon := Image.load_from_file(ProjectSettings.globalize_path("res://app_icon.png"))
+		if icon != null:
+			DisplayServer.set_icon(icon)
 	# Open the normal app window at WINDOW_FILL of the primary screen (never below the old 1440x810 cap) and
 	# scale the whole view with the window; preview scripts and --resolution runs differ from the project
 	# default and are left alone.

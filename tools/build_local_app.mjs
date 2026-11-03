@@ -243,6 +243,10 @@ for (const file of ["launch_local.mjs", "forward_codex_logs.ts", "forward_claude
   await cp(resolve(root, "tools", file), resolve(resources, "tools", file));
 }
 
+// Finder/Launchpad icon (art/app_icon/AppIcon.icns) and the picture the game sets as its Dock icon at run time.
+await cp(resolve(root, "art/app_icon/AppIcon.icns"), resolve(resources, "AppIcon.icns"));
+await cp(resolve(godotDir, "app_icon.png"), resolve(bundledGodot, "app_icon.png"));
+
 await writeFile(resolve(contents, "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -250,6 +254,7 @@ await writeFile(resolve(contents, "Info.plist"), `<?xml version="1.0" encoding="
   <key>CFBundleName</key><string>Chiikawa Dev</string>
   <key>CFBundleDisplayName</key><string>Chiikawa Agent Office Dev</string>
   <key>CFBundleExecutable</key><string>Chiikawa Agent Office Dev</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>NSHighResolutionCapable</key><true/>
