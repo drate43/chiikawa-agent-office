@@ -576,7 +576,9 @@ func _play_sleep_pose() -> void:
 	if not clip.is_empty() and sprite.sprite_frames.has_animation(clip):
 		if sprite.animation != clip:
 			sprite.play(clip)
-		sprite.position = _base_sprite_position()
+		# 1-frame art: breathe by bobbing position only (test_sleep_context_art guards scale against stretching)
+		var breath := sin(Time.get_ticks_msec() / 1000.0 * TAU / 4.0 + float(get_instance_id() % 7))
+		sprite.position = _base_sprite_position() + Vector2(0, -0.6 * (breath + 1.0))
 		sprite.scale = _base_sprite_scale()
 		sprite.rotation = 0.0
 		return
