@@ -45,6 +45,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		dragging = false
+	if caption != null and caption.text != _caption_text():
+		_update_caption()
 	if collapsed and target.visible:
 		collapsed = false
 		if target == world.minimap:
@@ -89,8 +91,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		dragging = false
 
 
+# A hover-folded minimap shows only this bar, so the bar says how to open it.
+func _caption_text() -> String:
+	if target == world.minimap and target.hover_fold and not target.expanded:
+		return title + "  ·  올리면 펼침"
+	return title + "  ·  드래그하여 이동"
+
+
 func _update_caption() -> void:
-	caption.text = title + "  ·  드래그하여 이동"
+	if caption == null:
+		return # restore_panel_state can toggle before this handle's _ready (the CanvasLayer is not ready yet); _ready draws it
+	caption.text = _caption_text()
 	collapse_button.text = "□" if collapsed else "−"
 	collapse_button.tooltip_text = "펼치기" if collapsed else "접기"
 	tooltip_text = "제목 표시줄을 드래그하여 이동"

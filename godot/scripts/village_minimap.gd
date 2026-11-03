@@ -39,6 +39,7 @@ func _zoom_button(button_name: String, label: String, tooltip: String, action: C
 	button.tooltip_text = tooltip
 	button.custom_minimum_size = Vector2(BUTTON_SIZE, BUTTON_SIZE)
 	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_color_override("font_disabled_color", Color("#304e35", 0.4)) # a disabled button keeps a faint, readable label
 	button.pressed.connect(action)
 	button_column.add_child(button)
 	return button
@@ -47,9 +48,10 @@ func _zoom_button(button_name: String, label: String, tooltip: String, action: C
 func _process(_delta: float) -> void:
 	visible = not ui_collapsed and world.mock_demo.mock_demo_phase.is_empty() and not world.control_panel.controls_help.visible
 	if visible and hover_fold:
-		# Visible parts while folded: the title bar strip and the button column.
-		var triggers := [Rect2(Vector2.ZERO, Vector2(size.x, MAP_TOP - 10.0)), button_column.get_rect().grow(4.0)]
+		# Folded, only the title bar strip shows (the buttons are hidden), so it is the one hover target.
+		var triggers := [Rect2(Vector2.ZERO, Vector2(size.x, MAP_TOP - 10.0))]
 		expanded = HUD_DOCK_RULES.minimap_expanded(expanded, get_local_mouse_position(), triggers, Rect2(Vector2.ZERO, size))
+	button_column.visible = expanded
 	if visible:
 		var limits: Vector2 = world.camera_director.zoom_limits()
 		zoom_in_button.disabled = world.camera.zoom.x >= limits.y - 0.001
@@ -118,9 +120,7 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	if not expanded:
-		# Folded: only a backing for the button column under the title bar.
-		draw_style_box(_panel_style(), Rect2(Vector2(button_column.position.x - 6.0, 0.0), Vector2(size.x - button_column.position.x + 6.0, button_column.get_rect().end.y + 6.0)))
-		return
+		return # folded: the title bar handle alone is visible
 	draw_style_box(_panel_style(), Rect2(Vector2.ZERO, size))
 	draw_rect(map_rect(), Color("#d5e3bd"))
 	var zone_colors := {

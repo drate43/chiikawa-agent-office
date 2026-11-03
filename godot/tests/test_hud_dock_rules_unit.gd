@@ -32,7 +32,7 @@ func _initialize() -> void:
 	var triggers := [Rect2(0, 0, 280, 30), Rect2(234, 43, 46, 112)]
 	_check(not HudDockRules.minimap_expanded(false, Vector2(100, 100), triggers, panel), "folded map area does not open on its own")
 	_check(HudDockRules.minimap_expanded(false, Vector2(100, 10), triggers, panel), "bar hover opens")
-	_check(HudDockRules.minimap_expanded(false, Vector2(250, 60), triggers, panel), "button column hover opens")
+	_check(HudDockRules.minimap_expanded(false, Vector2(250, 60), triggers, panel), "a trigger rect opens (the minimap now passes only the bar)")
 	_check(HudDockRules.minimap_expanded(true, Vector2(100, 100), triggers, panel), "open map stays open on the map")
 	_check(not HudDockRules.minimap_expanded(true, Vector2(300, 100), triggers, panel), "leaving the panel folds it")
 	if failures > 0:

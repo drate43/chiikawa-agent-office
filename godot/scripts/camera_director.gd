@@ -174,8 +174,9 @@ func _pointer_over_ui() -> bool:
 
 # Wheel, pinch and the minimap +/- buttons share these limits; Follow is kept, tour/group stop.
 func zoom_limits() -> Vector2:
-	# Fit-width is the floor; the old minf(0.8, fit) only differed above 1638px wide, where it showed empty edges.
-	var low := world.get_viewport_rect().size.x / float(world.world_size.x)
+	# The floor is the F/전체 fit (whole map with a small margin), so the opening view and fit_world are never below it and the − button works.
+	var view := world.get_viewport_rect().size
+	var low := minf(view.x / float(world.world_size.x), view.y / float(world.world_size.y)) * 0.96
 	return Vector2(low, maxf(low, ZOOM_MAX))
 
 

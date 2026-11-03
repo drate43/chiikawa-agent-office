@@ -114,6 +114,8 @@ func _run() -> void:
 	var before_folded_click: Vector2 = world.camera.global_position
 	map._input(click)
 	_check(not map.dragging and world.camera.global_position == before_folded_click, "folded map ignores clicks")
+	map.button_column.visible = map.expanded # what _process does; a folded map shows only its title bar
+	_check(not map.button_column.visible, "folded map hides the zoom buttons")
 	map.hover_fold = false
 	map.expanded = true
 	if DisplayServer.get_name() != "headless":

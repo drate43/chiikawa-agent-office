@@ -48,7 +48,7 @@ func _run() -> void:
 		failures.append("World wheel did not zoom camera")
 	for index in range(20):
 		await _wheel(world_point, MOUSE_BUTTON_WHEEL_DOWN)
-	var fit_width_zoom: float = root.size.x / float(world.world_size.x)
+	var fit_width_zoom: float = world.camera_director.zoom_limits().x
 	if not is_equal_approx(world.camera.zoom.x, fit_width_zoom):
 		failures.append("World wheel did not fit the map width")
 	world.camera.zoom = Vector2.ONE

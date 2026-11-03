@@ -385,6 +385,10 @@ func route_agent_state(agent_index: int, new_state: String, next_point: bool = f
 	var from_id: int = world.path_graph.get_closest_point(agent.position)
 	var target_id: int = world.zone_ids[zone_name]
 	var route: PackedVector2Array = world.path_graph.get_point_path(from_id, target_id)
+	# Already picking in the forest: walk straight to the next bush. The graph only has the forest entrance node, so the
+	# graph route sent the gatherer back out to the entrance after every berry.
+	if zone_name == "forest" and world.ZONE_INFO[zone_name]["bounds"].has_point(agent.position):
+		route = PackedVector2Array()
 	while not route.is_empty() and route[-1].distance_to(world.ZONES[zone_name]) <= 80.0:
 		route.remove_at(route.size() - 1)
 	if zone_name == "meadow":
