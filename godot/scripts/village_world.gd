@@ -345,10 +345,18 @@ func _ready() -> void:
 	status_label.add_theme_color_override("font_shadow_color", Color("#f8f4dd"))
 	status_label.add_theme_constant_override("shadow_offset_x", 1)
 	status_label.add_theme_constant_override("shadow_offset_y", 1)
+	var status_pill := StyleBoxFlat.new() # semi-transparent pill so the line stays readable over signs and art
+	status_pill.bg_color = Color("#fff9eb", 0.78)
+	status_pill.set_corner_radius_all(12)
+	status_pill.set_content_margin_all(4)
+	status_pill.content_margin_left = 10
+	status_pill.content_margin_right = 10
+	status_label.add_theme_stylebox_override("normal", status_pill)
 	var settings := ConfigFile.new()
 	if settings.load(map_settings_path) == OK and settings.get_value("village", "map", "base") == "expanded_candidate":
 		map_switcher.apply_map_comparison(true, false)
-	status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화\n휠: 확대·축소 · 오른쪽 드래그: 이동 · 왼쪽 아래 미니맵: 위치 이동"
+	status_label.text = "F1: 조작 안내 · H: 마을 보기 · 0: 배율 초기화"
+	last_input_msec = Time.get_ticks_msec() # opening the app counts as input, so the HUD shows for its first seconds
 	queue_redraw()
 	for frame in range(4):
 		await get_tree().physics_frame

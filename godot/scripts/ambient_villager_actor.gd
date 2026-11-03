@@ -59,6 +59,7 @@ var interaction_target := Vector2.INF
 var interacting := false
 var interaction_kind := ""
 var interaction_prop: Node2D
+var pose_animation := "" # venue_visits mob_clip (e.g. eat_S): played instead of idle while standing; cleared by ambient_villagers.release_from_visit
 var interaction_duration := 0.0
 var sprite_base_position := Vector2.ZERO
 var sprite_base_scale := Vector2.ONE
@@ -203,6 +204,8 @@ func face_toward(point: Vector2) -> void:
 
 func update_visual() -> void:
 	var animation := ("walk_" if velocity.length_squared() > 1.0 else "idle_") + facing
+	if not pose_animation.is_empty() and velocity.length_squared() <= 1.0 and not observing:
+		animation = pose_animation
 	var available := sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation) and sprite.sprite_frames.get_frame_count(animation) > 0
 	unsupported_motion = not available
 	# Never slide a front still sideways or count it as directional walking. Until the

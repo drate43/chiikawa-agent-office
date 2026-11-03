@@ -1,0 +1,11 @@
+Please generate an image. Create a small game sprite sheet of ONLY the same small background character shown in the reference image (a faceless anonymous grey-blue resident from a Chiikawa-style village game). Copy its exact outline style, flat grey-blue color (#A9C1CF), body shape and proportions.
+
+Identity features to keep in every frame: one round soft grey-blue body that is head and body in one, two small round ears on top, NO face at all (no eyes, no mouth, no blush; the front stays a plain flat grey-blue), two short stubby arms, two short round feet. Thick dark brown outline.
+
+Action: standing and eating ramen. Draw exactly THREE full-body keyframes side by side in one row (left, middle, right), all front-facing (facing the viewer), all exactly the same size and body proportions as the reference, all feet on the same baseline, evenly spaced with wide gaps:
+1. Left: holding one small plain white ramen bowl with both stubby hands in front of the lower body, bowl tilted slightly toward the viewer so a few pale yellow noodles show inside.
+2. Middle: holding the same bowl lifted up in front of the face area with both hands, as if drinking the soup from the bowl (the bowl covers the lower half of the front).
+3. Right: same as left, bowl back down in front of the lower body, the body squashed a tiny bit lower and wider as if happily chewing, plus two tiny short curved "nom" motion lines beside the head.
+The bowl is small: narrower than half the body width. No chopsticks, no steam, no spoon, no table, no counter.
+
+Strict rules: exactly two arms and two feet per frame, one bowl per frame. One continuous, fully closed dark brown outline around each figure, no gaps, no sketchy double lines. Flat fill colors as the reference, no shading, no gradients, no texture. Keep the overall height-to-width ratio of each keyframe like the reference; do not make the body taller. Background: one flat pale mint green color (#C8F0C8) everywhere (green only behind the figures), no grid lines, no borders, no shadow, no floor, no text, no labels, no sparkles, no other characters. Leave wide empty margins so nothing touches the image edge.

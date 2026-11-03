@@ -2,8 +2,9 @@ extends SceneTree
 # Mob guests (guest_kinds "mob" in data/venues.json, scripts/venue_visits.gd + ambient_villagers.claim_for_visit):
 # spots pass the resident rules on both maps; pochette: a nearby background resident walks to its own spot, stands
 # still facing the booth while the staff waves, then strolls on; an event prefers a free resident and takes a
-# visiting one only when none is free (visit released); ramen: hides at the door (no collision), drawn on a stool in
-# the room view, comes back out; the cast comes first (a cast departure sends the mob out); 60 s of busy visits
+# visiting one only when none is free (visit released); ramen (mob_clip eat_S): eats standing at its spot outside the
+# booth, visible, the clip advancing, pose cleared at the end or by an event; residents without the clip are not
+# picked; the cast comes first (a cast departure sends the mob out); 60 s of busy visits
 # leave no resident flipping, stuck with a route or inside a booth; F2 rows.
 const MAX_FLIPS_PER_5S := 6
 var failures := 0
@@ -105,6 +106,7 @@ func _run() -> void:
 	if not shop.mob_guests.is_empty() and await _wait_phase(shop, mob, "browse"):
 		_check(mob.is_visible_in_tree() and mob.position.distance_to(_spot(shop)) <= 24.0, "browsing at its spot %s" % mob.position)
 		_check(figures.pochette_armor.node.gestures_played == waves + 1, "staff waves at the mob")
+		_check(world.debug_overlay.village_events.any(func(event): return event.event_id == "pochette_mob_visit" and event.status == "구경"), "F2 has the pochette browse row")
 		_check(mob.facing in ["E", "SE"], "faces the booth, got %s" % mob.facing)
 		var at: Vector2 = mob.position
 		var facing: String = mob.facing
@@ -147,21 +149,47 @@ func _run() -> void:
 		shop.release(lead)
 		world.cast.stop_waiting_roam(lead)
 		world.agents[lead].position = Vector2(200, 1180)
-	# 6. Ramen: hides at the door with no collision, seated on a stool in the room view, comes back out.
+	# 6. Ramen (mob_clip eat_S): eats standing at its spot, visible with collision, outside booth+20, never inside the
+	# room; the clip runs and stays put; at the end the pose is cleared and it strolls on. A resident whose art has no
+	# eat_S (pointed ears) is never picked.
+	_check(ramen.data.get("mob_clip", "") == "eat_S", "ramen mob_clip is eat_S")
+	_check(mob.sprite.sprite_frames.has_animation("eat_S") and mob.sprite.sprite_frames.get_frame_count("eat_S") >= 4, "gray resident art has the eat_S clip")
+	var eared = ambient.actors[1]
+	_check(not eared.sprite.sprite_frames.has_animation("eat_S"), "pointed-ear art has no eat_S")
+	_stage(ramen, eared, Vector2(-200, 60))
+	_check(ramen.try_depart_mob(true) == null and not ambient.visiting.has(eared), "a resident without eat_S is not sent to ramen")
 	_stage(ramen, mob, Vector2(-200, 60))
-	if ramen.try_depart_mob(true) == mob and await _wait_phase(ramen, mob, "seated"):
-		_check(not mob.visible and mob.collision_layer == 0, "seated mob hidden, out of the way")
-		_check(ramen.seated_count() == 1 and int(ramen.mob_guests[mob].seat) >= 0, "mob holds a stool")
-		_check(ambient.claim_observer(mob.global_position, 50.0) == null, "hidden mob is never an event watcher")
-		world.house_interior.open_venue("ramen")
-		await process_frame
-		await process_frame
-		_check(world.house_interior.room.visible and world.house_interior.caption.text.contains("손님 1명"), "room view counts the mob guest: %s" % world.house_interior.caption.text)
-		world.house_interior.close()
+	var ramen_waves: int = figures.ramen_armor.node.gestures_played if figures.has("ramen_armor") else 0
+	if ramen.try_depart_mob(true) == mob and await _wait_phase(ramen, mob, "eat"):
+		_check(mob.visible and mob.collision_layer == 8, "eating mob stays visible with collision")
+		_check(mob.position.distance_to(_spot(ramen)) <= 24.0 and not ambient.in_booth(mob.position, 20.0), "eats at its spot outside booth+20: %s" % mob.position)
+		_check(not ramen.booth_rect().grow(20.0).has_point(mob.position), "outside the ramen booth rect+20 %s" % ramen.booth_rect())
+		_check(ramen.seated_count() == 0, "no stool taken")
+		_check(world.debug_overlay.village_events.any(func(event): return event.event_id == "ramen_mob_visit" and event.status == "먹음"), "F2 has the ramen eat row")
+		_check(not figures.has("ramen_armor") or figures.ramen_armor.node.gestures_played == ramen_waves + 1, "ramen staff waves at the mob")
+		var at: Vector2 = mob.position
+		var frames_seen := {}
+		var stayed := true
+		ramen.mob_guests[mob].remaining = 4.0
+		for frame in range(60 * 3):
+			await physics_frame
+			stayed = stayed and mob.position.distance_to(at) <= 2.0 and mob.sprite.animation == "eat_S" and mob.sprite.visible
+			frames_seen[mob.sprite.frame] = true
+		_check(stayed and ramen.mob_guests.has(mob), "plays eat_S standing still for 3 s")
+		_check(frames_seen.size() >= 4, "the eat clip advances (%d frames seen)" % frames_seen.size())
 		ramen.mob_guests[mob].remaining = 0.01
 		await _frames(3)
-		_check(mob.visible and mob.collision_layer == 8 and not ramen.mob_guests.has(mob), "mob came back out")
-		_check(mob.position.distance_to(_spot(ramen)) <= 24.0, "came out at its door")
+		_check(not ramen.mob_guests.has(mob) and not ambient.visiting.has(mob) and mob.pose_animation.is_empty(), "eating ended, pose cleared")
+		await _frames(2)
+		_check(mob.sprite.animation != "eat_S", "back to idle/walk art after eating, got %s" % mob.sprite.animation)
+	# 6b. An event takes an eating mob: pose cleared at once (release_from_visit).
+	_stage(ramen, mob, Vector2(-200, 60))
+	if ramen.try_depart_mob(true) == mob and await _wait_phase(ramen, mob, "eat"):
+		var picked = ambient.claim_observer(_spot(ramen), 80.0)
+		_check(picked == mob and mob.pose_animation.is_empty(), "event takes the eating mob and clears the pose")
+		await _frames(2)
+		_check(not ramen.mob_guests.has(mob) and mob.sprite.animation != "eat_S", "eat visit released for the event")
+		ambient.release_observer(mob)
 	# 7. 60 s with every resident visible and visits rolling every check: no flip storm, no stall with a route, no
 	# booth stay; at most max_mob_guests per venue at once.
 	for actor in ambient.actors:
@@ -224,9 +252,9 @@ func _run() -> void:
 	await _frames(3)
 	_check(ambient.visiting.is_empty() and shop.mob_guests.is_empty() and ramen.mob_guests.is_empty(), "map change released visits")
 	_check(ambient.actors.all(func(actor): return actor.collision_layer == 8), "collision restored after the map change")
-	# 9. F2 rows.
+	# 9. F2 rows (browse/eat rows are checked where they happen: the log keeps only the last MAX_ENTRIES).
 	var rows: Array = world.debug_overlay.village_events.filter(func(event): return event.event_id in ["pochette_mob_visit", "ramen_mob_visit"])
-	_check(rows.any(func(event): return event.status == "구경") and rows.any(func(event): return event.status == "착석"), "F2 has mob browse and seat rows")
+	_check(not rows.any(func(event): return event.event_id == "ramen_mob_visit" and event.status == "착석"), "ramen mobs never sit inside")
 	print("VENUE MOBS %s: busy_departs=%d worst_flips_5s=%d longest_still=%.1fs booth_still_frames=%d booth_walk_frames=%d f2_rows=%d failures=%d" % ["PASS" if failures == 0 else "FAIL", departs, worst, longest_still / 60.0, booth_frames, booth_walk_frames, rows.size(), failures])
 	main.free()
 	quit(1 if failures else 0)

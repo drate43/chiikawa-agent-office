@@ -120,6 +120,19 @@ func _initialize() -> void:
 	for key in Rules.REQUIRED_MOB:
 		cast_only.erase(key)
 	_eq("cast only needs no mob fields", Rules.validate(cast_only), "")
+	# mob_clip names an animation of the default resident art; its frames are 160 px cells with feet on the shared
+	# pivot row (bottom of the gray idle frame), so the eating mob neither jumps nor shrinks against idle.
+	var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ambient_villagers.json")).art
+	_eq("ramen mob clip", ramen.get("mob_clip", ""), "eat_S")
+	_eq("pochette has no mob clip", venues[1].has("mob_clip"), false)
+	var idle := Image.new()
+	idle.load_png_from_buffer(FileAccess.get_file_as_bytes(String(art.animations.idle_S[0])))
+	for path in art.animations.get(String(ramen.get("mob_clip", "")), []):
+		var frame := Image.new()
+		_eq("eat frame loads %s" % path, frame.load_png_from_buffer(FileAccess.get_file_as_bytes(String(path))), OK)
+		_eq("eat frame size %s" % path, frame.get_size(), Vector2i(160, 160))
+		_eq("eat frame feet %s" % path, frame.get_used_rect().end.y, idle.get_used_rect().end.y)
+	_eq("eat clip frames", art.animations.get("eat_S", []).size() >= 4, true)
 	if failures > 0:
 		quit(1)
 		return

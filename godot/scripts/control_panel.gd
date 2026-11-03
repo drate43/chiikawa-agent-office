@@ -5,7 +5,20 @@ extends Node
 # attention_panel, agent_select, ...) stay on the world; this node owns the controls host/panel and F1 help.
 const AGENT_MONITOR := preload("res://scripts/agent_monitor_panel.gd")
 const FLOATING_HANDLE := preload("res://scripts/floating_panel_handle.gd")
+const HUD_IDLE_RULES := preload("res://scripts/rules/hud_idle_rules.gd")
+const HUD_DOCK_RULES := preload("res://scripts/rules/hud_dock_rules.gd")
 var world: Node2D
+# Folded dockable panel -> [position, user_moved] from before it went to the top-right dock.
+var docked_from := {}
+# Panel layout file; empty (headless) means no load or save. Set in setup_panel_handles.
+var panel_state_path := ""
+var panel_state_saved := {}
+# HUD auto-hide; off in headless runs so existing tests see the HUD as before (test_hud_autohide.gd turns it on).
+var hud_autohide := DisplayServer.get_name() != "headless"
+var hud_alpha := 1.0
+var status_alpha := 1.0
+var status_text_seen := ""
+var status_changed_msec := 0
 var controls_host: ScrollContainer
 var controls_panel: PanelContainer
 var controls_help: PanelContainer
@@ -271,6 +284,118 @@ func _process(_delta: float) -> void:
 		var blocked: bool = world.live_sessions.values().has(0) or world.orca_slots.values().has(0)
 		if manual_control_notice.visible != blocked:
 			manual_control_notice.visible = blocked
+	tick_dock()
+	tick_hud(_delta, Time.get_ticks_msec())
+
+
+# Right-side panels and the overview fold into a top-right dock instead of leaving their bar in place.
+func dock_panels() -> Array[Control]:
+	return [controls_host, world.monitor_panel, world.overview_panel]
+
+
+func tick_dock() -> void:
+	if floating_handles.is_empty():
+		return
+	var slot := 0
+	var changed := false
+	for panel in dock_panels():
+		var handle = floating_handles[panel]
+		if handle.collapsed:
+			if not docked_from.has(panel):
+				docked_from[panel] = [panel.position, handle.user_moved]
+				changed = true
+			# Dragging a docked bar moves its hidden panel; snap it back so the dock stays put.
+			panel.position = HUD_DOCK_RULES.dock_position(slot, world.get_viewport_rect().size, handle.size.x)
+			slot += 1
+		elif docked_from.has(panel):
+			panel.position = docked_from[panel][0]
+			handle.user_moved = docked_from[panel][1]
+			docked_from.erase(panel)
+			changed = true
+	if changed:
+		resize_ui()
+	save_panel_state()
+
+
+# Panels whose fold state and dragged position survive a restart (audit ④ E).
+func saved_panels() -> Array[Control]:
+	return [controls_host, world.monitor_panel, world.overview_panel, world.minimap]
+
+
+func panel_state() -> Dictionary:
+	var state := {}
+	for panel in saved_panels():
+		var handle = floating_handles[panel]
+		var moved: bool = docked_from[panel][1] if docked_from.has(panel) else handle.user_moved
+		var position: Vector2 = docked_from[panel][0] if docked_from.has(panel) else panel.position
+		state[panel.name] = {"collapsed": handle.collapsed, "position": position if moved else null}
+	return state
+
+
+func save_panel_state() -> void:
+	if panel_state_path.is_empty():
+		return
+	for panel in saved_panels():
+		if floating_handles[panel].dragging:
+			return
+	var state := panel_state()
+	if state == panel_state_saved:
+		return
+	panel_state_saved = state
+	var saved := ConfigFile.new()
+	saved.load(panel_state_path) # keeps the other sections (bubble mode, map) of the shared settings file
+	for key in state:
+		saved.set_value("panels", key, state[key])
+	if saved.save(panel_state_path) != OK:
+		push_warning("패널 배치를 저장하지 못했습니다.")
+
+
+# Applies the saved layout; false when there is none (first run).
+func restore_panel_state() -> bool:
+	var saved := ConfigFile.new()
+	if panel_state_path.is_empty() or saved.load(panel_state_path) != OK or not saved.has_section("panels"):
+		return false
+	for panel in saved_panels():
+		var entry: Variant = saved.get_value("panels", panel.name, {})
+		if not entry is Dictionary:
+			continue
+		var handle = floating_handles[panel]
+		var position: Variant = HUD_DOCK_RULES.saved_position(entry.get("position"))
+		if position != null:
+			panel.position = position
+			handle.user_moved = true
+		if entry.get("collapsed", false) == true and not handle.collapsed:
+			handle._toggle_collapsed()
+	panel_state_saved = panel_state()
+	return true
+
+
+# The one list of auto-hidden HUD. Never add the attention notice, F1 help, F2 debug or the away diary:
+# they are opened on purpose or must stay readable (docs/UX_PANEL_AUDIT_2026-11-03.md ④ A).
+func autohide_nodes() -> Array[Control]:
+	var nodes: Array[Control] = [controls_host, world.monitor_panel, world.overview_panel, world.minimap]
+	for panel in nodes.duplicate():
+		if floating_handles.has(panel):
+			nodes.append(floating_handles[panel])
+	return nodes
+
+
+func tick_hud(delta: float, now_msec: int) -> void:
+	if world.status_label.text != status_text_seen:
+		status_text_seen = world.status_label.text
+		status_changed_msec = now_msec
+		world.status_label.reset_size() # the pill background hugs the text
+	if not hud_autohide:
+		return
+	var input_idle: float = (now_msec - world.last_input_msec) / 1000.0
+	hud_alpha = HUD_IDLE_RULES.step_alpha(hud_alpha, input_idle, delta)
+	for node in autohide_nodes():
+		node.modulate.a = hud_alpha
+		# A fully transparent HUD must not catch clicks meant for the map it no longer covers.
+		node.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if hud_alpha <= 0.0 else Control.MOUSE_BEHAVIOR_INHERITED
+	# Event messages share the status line, so it fades only when both its text and the input are stale.
+	status_alpha = HUD_IDLE_RULES.step_alpha(status_alpha, minf(input_idle, (now_msec - status_changed_msec) / 1000.0), delta)
+	world.status_label.modulate.a = status_alpha
 
 
 func setup_monitor() -> void:
@@ -371,7 +496,7 @@ func setup_controls_help() -> void:
 	guide.name = "Guide"
 	guide.add_theme_font_size_override("font_size", 14)
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide.text = "P  체험 캐릭터 등장 / 종료\nWASD / 방향키  체험 캐릭터 걷기 (체험 전에는 Mock Agent 1)\nC  체험 캐릭터 다시 따라가기\nT  배정 Live Worker 자동 투어 / 이전 카메라 복원 (10초)\nH  마을 관람 / 패널 복원\nF  전체 지도 화면에 맞추기\n0  배율 초기화 (그룹 해제, 위치·Follow 유지)\nG  같은 Run 배정 캐릭터 그룹 보기 / 이전 카메라 복원\n[ / ]  Live 목록의 이전 / 다음 에이전트\n휠 · 핀치 · 지도 아래 − +  확대·축소 (UI 위에서는 스크롤)\n가운데·오른쪽 드래그 / 두 손가락 밀기  카메라 이동\n미니맵 클릭 / 드래그  원하는 위치로 화면 이동\n캐릭터 클릭  상세 정보 열기\n목록 클릭  상세 + Quick Focus (배정 캐릭터로 이동)\n미배정 Worker는 상세만 표시\n선택한 캐릭터 따라가기  이동 후에도 추적\nV  선택한 에이전트 숨김 / 표시 (Live 목록 행의 눈 아이콘 클릭도 같음)\nF2  선택한 에이전트의 이벤트·애니메이션 디버그 패널\nH·T·G·V·F·F2·[ / ]는 다른 UI 조작 중에는 제한됩니다.\n[ / ]는 모니터의 Live 목록이 보일 때만 동작합니다.\n캐릭터 말풍선 대사는 게임 연출이며 실제 작업 상태가 아닙니다(구분은 F2 디버그 패널)."
+	guide.text = "P  체험 캐릭터 등장 / 종료\nWASD / 방향키  체험 캐릭터 걷기 (체험 전에는 Mock Agent 1)\nC  체험 캐릭터 다시 따라가기\nT  배정 Live Worker 자동 투어 / 이전 카메라 복원 (10초)\nH  마을 관람 / 패널 복원\nF  전체 지도 화면에 맞추기\n0  배율 초기화 (그룹 해제, 위치·Follow 유지)\nG  같은 Run 배정 캐릭터 그룹 보기 / 이전 카메라 복원\n[ / ]  Live 목록의 이전 / 다음 에이전트\n휠 · 핀치 · 미니맵 옆 + −  확대·축소 (UI 위에서는 스크롤)\n가운데·오른쪽 드래그 / 두 손가락 밀기  카메라 이동\n미니맵 클릭 / 드래그  원하는 위치로 화면 이동\n캐릭터 클릭  상세 정보 열기\n목록 클릭  상세 + Quick Focus (배정 캐릭터로 이동)\n미배정 Worker는 상세만 표시\n선택한 캐릭터 따라가기  이동 후에도 추적\nV  선택한 에이전트 숨김 / 표시 (Live 목록 행의 눈 아이콘 클릭도 같음)\nF2  선택한 에이전트의 이벤트·애니메이션 디버그 패널\nH·T·G·V·F·F2·[ / ]는 다른 UI 조작 중에는 제한됩니다.\n[ / ]는 모니터의 Live 목록이 보일 때만 동작합니다.\n캐릭터 말풍선 대사는 게임 연출이며 실제 작업 상태가 아닙니다(구분은 F2 디버그 패널)."
 	layout.add_child(guide)
 	# Wrapping updates the minimum height after the container has its final width.
 	controls_help.minimum_size_changed.connect(resize_ui.call_deferred)
@@ -396,6 +521,12 @@ func setup_panel_handles() -> void:
 		handle.world = world
 		world.get_node("../CanvasLayer").add_child(handle)
 		floating_handles[item[0]] = handle
+	# Interactive runs restore the saved layout; the first run starts with the controls panel folded (audit ⑤ ⑦).
+	# Headless keeps the layout in memory and the panel open for tests.
+	if hud_autohide:
+		panel_state_path = world.map_settings_path
+		if not restore_panel_state():
+			floating_handles[controls_host]._toggle_collapsed()
 
 
 func is_panel_moved(panel: Control) -> bool:
@@ -403,6 +534,8 @@ func is_panel_moved(panel: Control) -> bool:
 
 
 func _place_panel(panel: Control, default_position: Vector2) -> void:
+	if docked_from.has(panel): # tick_dock owns a docked panel's position
+		return
 	if not is_panel_moved(panel):
 		panel.position = default_position
 		return
@@ -426,15 +559,17 @@ func toggle_controls_help() -> void:
 
 func resize_ui() -> void:
 	var viewport_size := world.get_viewport_rect().size
+	# Right-side panels open below the docked bars.
+	var top: float = HUD_DOCK_RULES.panel_top(docked_from.size())
 	if world.minimap != null:
 		_place_panel(world.minimap, Vector2(12.0, maxf(88.0, viewport_size.y - world.minimap.size.y - 16.0)))
 	if controls_host != null:
-		controls_host.size = Vector2(minf(290.0, viewport_size.x - 24.0), maxf(180.0, viewport_size.y - 32.0))
-		_place_panel(controls_host, Vector2(maxf(12.0, viewport_size.x - 306.0), 16.0))
-	world.status_label.size.x = maxf(140.0, viewport_size.x - 440.0)
+		controls_host.size = Vector2(minf(290.0, viewport_size.x - 24.0), maxf(180.0, viewport_size.y - top - 16.0))
+		_place_panel(controls_host, Vector2(maxf(12.0, viewport_size.x - 306.0), top))
+	world.status_label.reset_size()
 	if world.monitor_panel != null:
-		world.monitor_panel.size = Vector2(minf(390.0, viewport_size.x - 24.0), maxf(180.0, viewport_size.y - 32.0))
-		_place_panel(world.monitor_panel, Vector2(maxf(12.0, viewport_size.x - 406.0), 16.0))
+		world.monitor_panel.size = Vector2(minf(390.0, viewport_size.x - 24.0), maxf(180.0, viewport_size.y - top - 16.0))
+		_place_panel(world.monitor_panel, Vector2(maxf(12.0, viewport_size.x - 406.0), top))
 	if world.overview_panel != null:
 		world.overview_panel.size.x = minf(270.0, viewport_size.x - 24.0)
 		_place_panel(world.overview_panel, Vector2(12.0, 88.0))

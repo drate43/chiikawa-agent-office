@@ -1,0 +1,52 @@
+{
+  "character_id": "gray",
+  "action_id": "mob_ramen_eat_s",
+  "animation": "eat_S",
+  "behavior": "eating",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "game_reconstruction",
+  "generator": "gemini.google.com web, mode 3.1 Pro (button 'Pro'), ego-browser task space 'mob ramen eat 1103', 2026-11-03",
+  "conversation_url": "https://gemini.google.com/app/abcdaa35ef9188b5",
+  "generations": {
+    "success": 1,
+    "retry": 0,
+    "discarded": 0
+  },
+  "reference": {
+    "path": "res://assets/candidates/ambient_gray_walk_s_20261029/frame_00.png",
+    "sha256": "2848546b6f7b3e3bbd7c5d44654fbfef8258577edb8bff9d7c82a274f9315f0e",
+    "upload": "raw/mob_ref.png (6x nearest crop on white)"
+  },
+  "columns": 4,
+  "cell_size": 160,
+  "frame_count": 4,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 1.0,
+  "frame_order": [
+    "hold",
+    "drink",
+    "hold",
+    "chew"
+  ],
+  "postprocess": "raw/postprocess.py: green-dominant background and two fringe passes removed, three largest figures kept (motion lines and watermark star dropped), no painted pixels, one uniform scale 0.21024 = idle body height 78 px, feet on idle bottom y=131, head-top centre on the idle head centre",
+  "files": {
+    "sheet.png": "587389057816144b2e3cee489d5809578049f65d8b992e96f6dea9bac077cc60",
+    "frame_00.png": "4bf54824ff548fc4e01f9f4dbbab833e063f28691ee223ad6912de8d5012d723",
+    "frame_01.png": "beb0668bd249e23250b289c97b4b5ebf90006492d3bfaea5b2cd6c3a2107bdb6",
+    "frame_02.png": "4bf54824ff548fc4e01f9f4dbbab833e063f28691ee223ad6912de8d5012d723",
+    "frame_03.png": "396a43abf70268d2a8d9a39f093387356a988a6ac3d782ecc86e405bf02a3884",
+    "contact.png": "714f4574cb3e8c6a240fab24285fabd4a731d13bac9482986c790f860b6c19bd",
+    "PROMPT.txt": "ff9634bc372840e4cd919132638f5c5a2bc1bdb92c1f85d31d3c6d1549d6b7ee",
+    "raw/mob_ref.png": "88e1cd47cca3b84a90ca32594bd521c81e58fd4dae2567b2913a450415a45fbf",
+    "raw/mob_ramen_gemini_try1.png": "cb5485466278ee7efce046261ff8bd392b2fe97d262e6af49f8e7d271daa066c",
+    "raw/postprocess.py": "20e59539622a8259e1b8a63279083af5ae1eb097a276f602f57c2fbf9bc2aae9",
+    "raw/postprocess_try1.json": "b8018ba32ba522377bcbd236b10f4e1e2caf6cf197e92c6a84a8d314a536876a",
+    "raw/preview_game_size_1x.png": "5df3a237c41df0443b565d37955a26a1373e6cfe694ce1034eb8964d41036c31",
+    "raw/preview_game_size_x2.png": "868fb52d7d26c819023300a6c179d38f1f8068fa7ca7bb93764fd6c2f6055d7b"
+  }
+}

@@ -12,8 +12,8 @@ extends Node
 # Places: data/venues.json, one entry per venue; decisions and
 # validation: rules/venue_visit_rules.gd. guest_kinds "mob": a free background resident (ambient_villagers.gd) near the
 # venue also visits now and then, so a shop looks used while every session works or naps: it walks to its own
-# mob_entrances spot, browses there or hides inside on a free seat (drawn with its standing frame behind the counter),
-# then strolls on. The cast comes first: a departing cast guest sends a mob out when the venue would be full and
+# mob_entrances spot, browses there, eats there standing with the venue's mob_clip (ramen: eat_S, never hidden), or
+# without a mob_clip hides inside on a free seat (drawn with its standing frame behind the counter), then strolls on. The cast comes first: a departing cast guest sends a mob out when the venue would be full and
 # never waits for a mob walker; an event wanting a visiting mob takes it (ambient_villagers.claim_observer).
 # set_process(false) stops every venue (one _process drives them all).
 const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
@@ -125,7 +125,7 @@ class Venue extends RefCounted:
 	var last_depart_s := -INF
 	var check_remaining: float
 	var marks: Node2D # long_rest: nap bubble and name at each sleeper's door
-	var mob_guests := {} # ambient actor -> {phase: "walk" | "browse" | "seated", seat, spot, remaining, clip_time}
+	var mob_guests := {} # ambient actor -> {phase: "walk" | "browse" | "eat" | "seated", seat, spot, remaining, clip_time}
 	var last_mob_visit_s := {} # ambient actor -> seconds
 	var last_mob_depart_s := -INF
 
@@ -270,6 +270,9 @@ class Venue extends RefCounted:
 				var mob: Node2D = ambient.actors[index]
 				if spots.has(index) or ambient.visiting.has(mob) or ambient.claimed.has(mob) or mob.observing or mob.interacting or mob.yield_target != Vector2.INF or ambient.pending_spawns.has(mob) or not mob.is_visible_in_tree():
 					continue
+				# mob_clip: only residents whose art has the clip (the gray body; pointed/drooped-ear art has none).
+				if data.has("mob_clip") and (mob.sprite.sprite_frames == null or not mob.sprite.sprite_frames.has_animation(String(data.mob_clip))):
+					continue
 				if mob.global_position.distance_to(spot) > float(data.mob_pick_distance) or (not force and now - float(last_mob_visit_s.get(mob, -INF)) < float(data.mob_cooldown_seconds)):
 					continue
 				if not _mob_spot_clear(spot, mob):
@@ -323,11 +326,11 @@ class Venue extends RefCounted:
 						_leave_mob(mob, "입구에 못 감")
 				elif guest.remaining <= 0.0:
 					_leave_mob(mob, "가는 길 시간 초과")
-			elif guest.phase == "browse" and mob.global_position.distance_to(guest.spot) > ARRIVE_DISTANCE * 2.0:
+			elif guest.phase in ["browse", "eat"] and mob.global_position.distance_to(guest.spot) > ARRIVE_DISTANCE * 2.0:
 				_leave_mob(mob, "비켜 섬") # stepped aside for a passer-by (ambient yield): the browse is over
 			else:
 				guest.clip_time += delta
-				if guest.phase == "browse":
+				if guest.phase in ["browse", "eat"]:
 					mob.pause_remaining = maxf(mob.pause_remaining, 0.5) # stands facing the stall, no new leg
 				if guest.remaining <= 0.0:
 					_leave_mob(mob, "")
@@ -340,6 +343,14 @@ class Venue extends RefCounted:
 		guest.remaining = Rules.stay_seconds(data, visits.random.randf())
 		if world.staff_npcs.figures.has(String(data.staff_id)):
 			world.staff_npcs.gesture(String(data.staff_id))
+		if data.has("mob_clip"):
+			# Eats standing at its spot, visible, collision kept; ambient_villagers.release_from_visit clears the pose.
+			guest.phase = "eat"
+			mob.pause_remaining = guest.remaining
+			mob.pose_animation = String(data.mob_clip)
+			mob.update_visual()
+			world.debug_overlay.log_village_event(_mob_f2(), "%s 앞에서 먹음" % data.label, [String(mob.name)], "먹음")
+			return
 		if data.mode == "browse" or int(guest.seat) < 0:
 			guest.phase = "browse"
 			mob.pause_remaining = guest.remaining
@@ -353,7 +364,7 @@ class Venue extends RefCounted:
 		var phase: String = mob_guests[mob].phase
 		mob_guests.erase(mob)
 		world.ambient_villagers.release_from_visit(mob)
-		world.debug_overlay.log_village_event(_mob_f2(), ("%s에서 나옴" if phase == "seated" else "%s 구경 끝" if phase == "browse" else "%s 방문 취소") % data.label, [String(mob.name)], "종료" if reason.is_empty() else "중단", reason)
+		world.debug_overlay.log_village_event(_mob_f2(), ("%s에서 나옴" if phase == "seated" else "%s 구경 끝" if phase == "browse" else "%s 앞에서 다 먹음" if phase == "eat" else "%s 방문 취소") % data.label, [String(mob.name)], "종료" if reason.is_empty() else "중단", reason)
 
 	# Someone else holds it now (event, map change): forget it; the ambient manager already let the visit go.
 	func _drop_mob(mob) -> void:
@@ -411,16 +422,18 @@ class Venue extends RefCounted:
 			return true
 		var actor: CharacterBody2D = world.agents[index]
 		var spot: Vector2 = world.cast.home_spots.get(index, Vector2.INF)
-		# A nap elsewhere (the second long rest naps in place) is not a home sleep.
-		if spot == Vector2.INF or actor.global_position.distance_to(spot) > ARRIVE_DISTANCE or visits.has_guest(index) or not _home_ok(index):
+		if spot == Vector2.INF or visits.has_guest(index) or not _home_ok(index):
 			return false
 		var reason := ""
-		if world.ambient_villagers.in_booth(spot, 20.0):
+		# The walk home gave up (mock_agent clears a route after SteeringRules.MAX_REPATHS): nap where it stopped.
+		if actor.global_position.distance_to(spot) > ARRIVE_DISTANCE:
+			reason = "집 지점에 못 감"
+		elif world.ambient_villagers.in_booth(spot, 20.0):
 			reason = "집 지점이 부스 안"
 		elif NavigationServer2D.map_get_closest_point(world.navigation_region.get_navigation_map(), spot).distance_to(spot) > 8.0:
 			reason = "집 지점이 길 밖"
 		if not reason.is_empty():
-			world.debug_overlay.log_village_event(data.f2_id, "문 앞에서 낮잠", [_character(index)], "폴백", reason)
+			world.debug_overlay.log_village_event(data.f2_id, "그 자리에서 낮잠" if reason == "집 지점에 못 감" else "문 앞에서 낮잠", [_character(index)], "폴백", reason)
 			return false
 		_set_inside(actor, true)
 		guests[index] = {"phase": "seated", "seat": -1, "spot": spot, "remaining": 0.0, "clip_time": 0.0}

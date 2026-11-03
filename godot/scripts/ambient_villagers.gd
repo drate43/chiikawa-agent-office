@@ -336,5 +336,6 @@ func release_from_visit(actor: Node2D) -> void:
 	visiting.erase(actor)
 	if is_instance_valid(actor):
 		set_visit_inside(actor, false)
+		actor.pose_animation = ""
 		actor.assign_route(PackedVector2Array())
 		actor.pause_remaining = minf(actor.pause_remaining, 1.0)

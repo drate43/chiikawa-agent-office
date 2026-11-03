@@ -1,10 +1,10 @@
 extends SceneTree
 
 # House interiors (data/house_interiors.json, scripts/village_house_interior.gd): every entry's picture loads at
-# its image_size with the bed point inside it; a click on the painted Chiikawa home / Hachiware cave opens that
-# room (empty bed: no sleeper), Esc closes it and restores the camera; while venue_visits keeps the owner napping
-# inside (home_sleep) the room shows it on the bed; a nap mark of a character without its own picture opens the
-# shared hut with that sleeper; the bed point lands inside the letterboxed picture at 900x600 and 1440x810;
+# its image_size with the floor sleep_spot inside it; a click on the painted Chiikawa home / Hachiware cave opens that
+# room (empty sleep spot: no sleeper), Esc closes it and restores the camera; while venue_visits keeps the owner napping
+# inside (home_sleep) the room shows it on its floor sleep spot; a nap mark of a character without its own picture opens the
+# shared hut with that sleeper; the sleep spot lands inside the letterboxed picture at 900x600 and 1440x810;
 # the session registry never changes.
 var failures := 0
 var world
@@ -53,7 +53,7 @@ func _nap(index: int) -> Vector2:
 func _feet(house: Dictionary, room_size: Vector2) -> Vector2:
 	var image := Vector2(float(house.image_size[0]), float(house.image_size[1]))
 	var scale := minf(room_size.x / image.x, room_size.y / image.y)
-	return (room_size - image * scale) * 0.5 + Vector2(float(house.bed[0]), float(house.bed[1])) * scale
+	return (room_size - image * scale) * 0.5 + Vector2(float(house.sleep_spot[0]), float(house.sleep_spot[1])) * scale
 
 
 func _run() -> void:
@@ -75,7 +75,7 @@ func _run() -> void:
 	for house in interior.houses.values():
 		var texture: Texture2D = house.texture
 		_check(texture != null and texture.get_size() == Vector2(float(house.image_size[0]), float(house.image_size[1])), "%s picture size" % house.id)
-		_check(Rect2(Vector2.ZERO, texture.get_size()).has_point(Vector2(float(house.bed[0]), float(house.bed[1]))), "%s bed inside picture" % house.id)
+		_check(Rect2(Vector2.ZERO, texture.get_size()).has_point(Vector2(float(house.sleep_spot[0]), float(house.sleep_spot[1]))), "%s sleep_spot inside picture" % house.id)
 		_check(float(house.sleeper_scale) > 0.0, "%s sleeper_scale" % house.id)
 		for owner in house.owners:
 			_check(cast_ids.has(owner), "%s owner %s is a cast character" % [house.id, owner])
@@ -104,32 +104,32 @@ func _run() -> void:
 				_click(rect.get_center())
 				await _frames(2)
 				_check(interior.room.visible and interior.room_kind == id, "%s opens on click (%s, expanded=%s)" % [id, size, expanded])
-				_check(interior.sleeper_index() == -1 and interior.caption.text.contains("아무도 없어요"), "%s empty bed" % id)
+				_check(interior.sleeper_index() == -1 and interior.caption.text.contains("아무도 없어요"), "%s empty sleep spot" % id)
 				_check(interior.room.size == Vector2(size), "room fills the %s window" % size)
 				var feet := _feet(interior.houses[id], interior.room.size)
-				_check(Rect2(Vector2.ZERO, interior.room.size).grow(-2).has_point(feet), "%s bed on screen at %s" % [id, size])
+				_check(Rect2(Vector2.ZERO, interior.room.size).grow(-2).has_point(feet), "%s sleep spot on screen at %s" % [id, size])
 				_escape()
 				await _frames(2)
 				_check(not interior.room.visible and world.camera.position == camera_before, "%s Esc closes and restores the camera" % id)
 
-			# Owners napping inside show on their beds.
+			# Owners napping inside show on their floor sleep spots.
 			var chiikawa_spot := _nap(0)
 			_nap(1)
 			interior.open_house("chiikawa_home")
 			await _frames(2)
-			_check(interior.sleeper_index() == 0 and interior.caption.text.contains("자는 중"), "napping Chiikawa on its bed")
+			_check(interior.sleeper_index() == 0 and interior.caption.text.contains("자는 중"), "napping Chiikawa on its sleep spot")
 			interior.close()
 			_click(art.call("_hachiware_cave_rect").get_center())
 			await _frames(2)
 			_check(interior.room_kind == "hachiware_cave" and interior.sleeper_index() == 1, "napping Hachiware in the cave")
 			interior.close()
 			_check(world.venue_visits.home_sleeper_at(chiikawa_spot + Vector2(40, -90)) == 0, "Chiikawa nap mark found")
-			# Usagi has no picture: its nap mark opens the hut with Usagi on the bed.
+			# Usagi has no picture: its nap mark opens the hut with Usagi on the floor.
 			var usagi_spot := _nap(2)
 			_click(usagi_spot + Vector2(40, -90))
 			await _frames(2)
 			_check(interior.room.visible and interior.room_kind == "hut" and interior.sleeper_index() == 2, "Usagi nap mark opens the hut with Usagi")
-			# Woken (venue released it): the hut bed is empty again.
+			# Woken (venue released it): the hut sleep spot is empty again.
 			world.venue_visits.venue("home_sleep").guests.erase(2)
 			_check(interior.sleeper_index() == -1, "hut empty after Usagi wakes")
 			interior.close()

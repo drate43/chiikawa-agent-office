@@ -100,6 +100,22 @@ func _run() -> void:
 	world.control_panel.controls_help.hide()
 	await process_frame
 	_check(map.visible, "help close restores map")
+	var buttons: Array[Rect2] = []
+	for button_name in ["ZoomInButton", "ZoomOutButton", "ZoomFitButton"]:
+		buttons.append(map.find_child(button_name, true, false).get_global_rect())
+	_check(buttons.all(func(rect: Rect2) -> bool: return rect.size == Vector2(32, 32) and is_equal_approx(rect.position.x, buttons[0].position.x)), "zoom buttons are a 32x32 column")
+	_check(buttons[0].end.y <= buttons[1].position.y and buttons[0].position.x >= map_bounds.position.x + map.map_rect().end.x, "column runs down, right of the map")
+	# Interactive runs start folded; a folded map ignores clicks until the mouse opens it.
+	_check(not map.hover_fold and map.expanded, "headless keeps the map open")
+	map.hover_fold = true
+	map.expanded = false
+	click.pressed = true
+	click.position = map_bounds.position + map.world_to_map(Vector2(300, 300))
+	var before_folded_click: Vector2 = world.camera.global_position
+	map._input(click)
+	_check(not map.dragging and world.camera.global_position == before_folded_click, "folded map ignores clicks")
+	map.hover_fold = false
+	map.expanded = true
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		var path := "/private/tmp/chiikawa-minimap-900x600.png"

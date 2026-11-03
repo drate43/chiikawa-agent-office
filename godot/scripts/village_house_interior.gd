@@ -3,7 +3,7 @@ extends Node2D
 const HOUSES_PATH := "res://data/house_interiors.json"
 
 # Resident lodging still belongs to one existing cottage: its resident remains at the doorstep.
-# Hamlet homes (data/house_interiors.json) are read-only room views: the bed shows the owner only while
+# Hamlet homes (data/house_interiors.json) are read-only room views: the floor sleep spot shows the owner only while
 # venue_visits keeps it napping inside (home_sleep); nothing here changes session or actor state.
 var world: Node2D
 var occupant_key := ""
@@ -254,7 +254,7 @@ func _cushion_style() -> StyleBoxFlat:
 	return style
 
 
-# Picture letterboxed in the room (aspect kept); the sleeper's sleeping clip with its feet on the bed point.
+# Picture letterboxed in the room (aspect kept); the sleeper's sleeping clip with its feet on the floor sleep_spot (no bed).
 func _draw_house(house: Dictionary) -> void:
 	room.draw_rect(Rect2(Vector2.ZERO, room.size), Color(String(house.background)))
 	var image := Vector2(float(house.image_size[0]), float(house.image_size[1]))
@@ -273,7 +273,7 @@ func _draw_house(house: Dictionary) -> void:
 	var texture := frames.get_frame_texture(animation, frame)
 	# display_scale keeps the characters' relative sizes, as in the village and the ramen room.
 	var size: Vector2 = texture.get_size() * float(actor.clips.display_scales.get(animation, 1.0)) * float(house.sleeper_scale) * scale
-	var feet := origin + Vector2(float(house.bed[0]), float(house.bed[1])) * scale
+	var feet := origin + Vector2(float(house.sleep_spot[0]), float(house.sleep_spot[1])) * scale
 	room.draw_set_transform(feet, 0.0, Vector2(-1.0 if house.flip else 1.0, 1.0))
 	room.draw_texture_rect(texture, Rect2(-Vector2(0.5, 114.0 / 128.0) * size, size), false) # foot pivot (64, 114) of the 128 px clips
 	room.draw_set_transform(Vector2.ZERO)

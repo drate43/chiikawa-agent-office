@@ -21,6 +21,21 @@
       "SW": "res://assets/candidates/ambient_gray_walk_sw_20261029/source.json"
     },
     "animations": {
+      "eat_S": [
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_00.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_00.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_00.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_01.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_01.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_01.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_01.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_02.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_02.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_03.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_03.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_03.png",
+        "res://assets/candidates/mob_ramen_eating_20261103/frame_03.png"
+      ],
       "idle_S": [
         "res://assets/candidates/ambient_gray_walk_s_20261029/frame_00.png"
       ],

@@ -255,6 +255,8 @@ func _run() -> void:
 		await _frames(3)
 		_check(world.agents[odd].sleeping and world.agents[odd].visible and not _home().guests.has(odd) and world.debug_overlay.village_events.back().reason == "집 지점이 부스 안", "booth home spot did not fall back to the door nap: %s" % [world.debug_overlay.village_events.back()])
 		world.cast.home_spots.erase(odd)
+		# With its extra walk home still unused it would walk home and get a spot (test_session_long_rest.gd).
+		slots.long_rest_walked[homes_ok[2]] = true
 		world.agents[odd].position = odd_spot
 		world.agents[odd].set_sleeping(false)
 		await _frames(3)

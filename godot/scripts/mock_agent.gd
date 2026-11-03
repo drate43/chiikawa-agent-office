@@ -5,20 +5,21 @@ signal navigation_failed
 signal ground_motion(actor: Node2D, before: Vector2, after: Vector2, delta: float)
 signal delivery_reached
 
-const DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
+# Cast actor node: route following and sidestepping, clip choice and sprite poses, action point binding.
+# Decisions live in rules/steering_rules.gd and rules/actor_pose_rules.gd; overlays and fallback motion
+# tracks are drawn and built by agent_art.gd. The public names below stay here for callers and tests.
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const ActionClips := preload("res://scripts/action_clips.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
-const REWARD_BASKET_TEXTURE := preload("res://assets/candidates/village_pantry_basket_20261030/basket.png")
+const SteeringRules := preload("res://scripts/rules/steering_rules.gd")
+const ActorPoseRules := preload("res://scripts/rules/actor_pose_rules.gd")
+const AgentArt := preload("res://scripts/agent_art.gd")
+const DIRECTIONS := SteeringRules.DIRECTIONS
 const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
 const GRASS_PULL_PREVIEW := "grass_pull_N_preview"
 const GRASS_PULL_FINAL := "grass_pull_N"
-const ACTION_MARKERS := {
-	"hunting": ["prepare", "attack", "react"],
-	"studying": ["open_book", "page_turn", "think"],
-	"exam": ["exam_start", "writing", "waiting"],
-}
+const ACTION_MARKERS := AgentArt.ACTION_MARKERS
 const UNIQUE_POSES := {
 	"grass_pull_hard": [Vector2(0, -12), -0.17, 0.11],
 	"waking_up": [Vector2(0, -11), 0.09, 0.08],
@@ -130,12 +131,12 @@ func _ready() -> void:
 	hunting_weapon_visual.name = "HuntingWeapon"
 	hunting_weapon_visual.z_index = 1
 	add_child(hunting_weapon_visual)
-	hunting_weapon_visual.draw.connect(_draw_hunting_weapon)
+	hunting_weapon_visual.draw.connect(func() -> void: AgentArt.draw_weapon(hunting_weapon_visual, hunting_weapon_pose()))
 	gathering_visual = Node2D.new()
 	gathering_visual.name = "GatheringVisual"
 	gathering_visual.z_index = 2
 	add_child(gathering_visual)
-	gathering_visual.draw.connect(_draw_gathering_visual)
+	gathering_visual.draw.connect(func() -> void: AgentArt.draw_gathered_berry(gathering_visual, gathering_effect_pose()))
 	carry_visual = Node2D.new()
 	carry_visual.name = "TravelProp"
 	carry_visual.z_index = 0
@@ -287,8 +288,7 @@ func _physics_process(delta: float) -> void:
 		velocity = manual_direction * move_speed
 	elif route_index < route.size():
 		var waypoint: Vector2 = route[route_index]
-		var waypoint_radius := 12.0 if waypoint == delivery_waypoint else 48.0 if route_index < route.size() - 1 else 12.0
-		if global_position.distance_to(waypoint) <= waypoint_radius:
+		if global_position.distance_to(waypoint) <= SteeringRules.waypoint_radius(waypoint == delivery_waypoint, route_index >= route.size() - 1):
 			if waypoint == delivery_waypoint:
 				delivery_waypoint = Vector2.INF
 				delivery_pause_remaining = 0.4
@@ -299,7 +299,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				navigation_agent.target_position = route[route_index]
 		if route_index < route.size():
-			if yield_target != Vector2.INF and global_position.distance_to(yield_target) < 8.0:
+			if yield_target != Vector2.INF and global_position.distance_to(yield_target) < SteeringRules.YIELD_REACHED:
 				yield_target = yield_pass_target
 				yield_pass_target = Vector2.INF
 				yield_seconds = 0.0
@@ -323,19 +323,10 @@ func _physics_process(delta: float) -> void:
 		for other in get_tree().get_nodes_in_group("village_agents"):
 			if other == self or other.route.is_empty() or other.get_instance_id() >= get_instance_id():
 				continue
-			var toward_other: Vector2 = other.global_position - global_position
-			var distance_to_other := toward_other.length()
-			if distance_to_other >= 116.0 or distance_to_other <= 65.0:
+			var side_offset := SteeringRules.head_on_offset(velocity, other.velocity, other.global_position - global_position)
+			if side_offset == Vector2.ZERO:
 				continue
-			if velocity.dot(toward_other) <= 0.0 or other.velocity.dot(toward_other) >= 0.0:
-				continue
-			if velocity.normalized().dot(other.velocity.normalized()) >= 0.25:
-				continue
-			var direction := velocity.normalized()
-			var side_offset := direction.rotated(PI / 2.0) * 64.0
-			if side_offset.dot(toward_other) > 0.0:
-				side_offset = -side_offset
-			if _begin_yield(other, direction, side_offset):
+			if _begin_yield(other, velocity.normalized(), side_offset):
 				velocity = global_position.direction_to(navigation_agent.get_next_path_position()) * move_speed
 				break
 
@@ -348,19 +339,19 @@ func _physics_process(delta: float) -> void:
 		var distance := global_position.distance_to(waypoint)
 		if yield_target != Vector2.INF:
 			yield_seconds += delta
-			if yield_seconds > 1.2:
+			if yield_seconds > SteeringRules.YIELD_TIMEOUT:
 				yield_target = Vector2.INF
 				yield_pass_target = Vector2.INF
 				navigation_agent.target_position = waypoint
 				progress_distance = distance
 				stalled_seconds = 0.0
-		elif waypoint != progress_waypoint or distance < progress_distance - 2.0:
+		elif SteeringRules.made_progress(waypoint, distance, progress_waypoint, progress_distance):
 			progress_waypoint = waypoint
 			progress_distance = distance
 			stalled_seconds = 0.0
 		else:
 			stalled_seconds += delta
-		if stalled_seconds > 1.2:
+		if stalled_seconds > SteeringRules.STALL_SECONDS:
 			stalled_seconds = 0.0
 			progress_distance = distance
 			repath_attempts += 1
@@ -369,15 +360,12 @@ func _physics_process(delta: float) -> void:
 			for other in get_tree().get_nodes_in_group("village_agents"):
 				if other == self or (not other.route.is_empty() and other.get_instance_id() >= get_instance_id()):
 					continue
-				var toward_other: Vector2 = other.global_position - global_position
-				if toward_other.length() < 80.0 and toward_other.dot(direction) > 0.0:
+				if SteeringRules.blocks_path(other.global_position - global_position, direction):
 					blocking_agent = other
 					break
 			if blocking_agent != null:
-				var side := 1.0 if repath_attempts % 2 == 1 else -1.0
-				var side_offset := direction.rotated(PI / 2.0) * 64.0 * side
-				_begin_yield(blocking_agent, direction, side_offset)
-			if repath_attempts <= 12:
+				_begin_yield(blocking_agent, direction, SteeringRules.stall_offset(direction, repath_attempts))
+			if repath_attempts <= SteeringRules.MAX_REPATHS:
 				navigation_agent.target_position = yield_target if yield_target != Vector2.INF else route[route_index]
 			else:
 				route.clear()
@@ -389,8 +377,7 @@ func _physics_process(delta: float) -> void:
 	if velocity.length_squared() > 1.0:
 		_stop_action_motion()
 		sprite.rotation = 0.0
-		var octant := posmod(roundi(wrapf(velocity.angle(), 0.0, TAU) / (PI / 4.0)), 8)
-		facing = DIRECTIONS[octant]
+		facing = SteeringRules.facing_for(velocity)
 		var animation := "walk_" + facing
 		if sprite.sprite_frames.has_animation(animation):
 			if sprite.animation != animation or not sprite.is_playing():
@@ -451,10 +438,8 @@ func _physics_process(delta: float) -> void:
 					sprite.rotation = 0.0
 					if active_action_type == "gathering":
 						action_clock += delta
-						var gathering_phase := fmod(action_clock, 2.4) / 2.4
-						var direction := signf(active_action_point.global_position.x - global_position.x)
-						if direction == 0.0:
-							direction = 1.0
+						var gathering_phase := fmod(action_clock, ActorPoseRules.GATHER_CYCLE) / ActorPoseRules.GATHER_CYCLE
+						var direction := ActorPoseRules.side_toward(active_action_point.global_position.x - global_position.x)
 						var lean := sin(clampf(gathering_phase / 0.5, 0.0, 1.0) * PI)
 						sprite.position.x += direction * lean * 3.0
 						sprite.rotation = direction * lean * 0.035
@@ -493,13 +478,11 @@ func _begin_yield(other: CharacterBody2D, direction: Vector2, side_offset: Vecto
 			continue
 		var map := navigation_agent.get_navigation_map()
 		var candidate := NavigationServer2D.map_get_closest_point(map, global_position + offset)
-		if candidate.distance_to(global_position + offset) > 8.0:
+		if candidate.distance_to(global_position + offset) > SteeringRules.SNAP_TOLERANCE:
 			continue
-		var pass_target := NavigationServer2D.map_get_closest_point(map, other.global_position + direction * 72.0 + offset)
-		# The mesh runs under a shop booth's art in front of its counter: a sidestep that ends there or cuts
-		# across its corner reads as walking into the shop (docs/AMBIENT_MOTION_AUDIT_2026-10-31.md, 3차 수정).
+		var pass_target := NavigationServer2D.map_get_closest_point(map, other.global_position + direction * SteeringRules.PASS_AHEAD + offset)
 		var ambient = get_parent().get("ambient_villagers") if get_parent() != null else null
-		if ambient != null and (ambient.in_booth(candidate, 20.0) or ambient.in_booth(pass_target, 20.0) or range(1, 10).any(func(step): return ambient.in_booth(global_position.lerp(candidate, step / 10.0), 0.0) or ambient.in_booth(candidate.lerp(pass_target, step / 10.0), 0.0))):
+		if ambient != null and SteeringRules.sidestep_enters_booth(global_position, candidate, pass_target, Callable(ambient, "in_booth")):
 			continue
 		yield_target = candidate
 		yield_pass_target = pass_target
@@ -522,30 +505,13 @@ func _play_grass_pull_preview() -> void:
 
 
 func two_pose_action_motion(animation: String, phase: float) -> Dictionary:
-	var character := String(behavior_profile.character_id) if behavior_profile != null else ""
-	var supported := active_action_type == "hunting" and character in ["chiikawa", "hachiware", "usagi"] and sprite.sprite_frames.get_frame_count(animation) == 2
-	supported = supported or (active_action_type == "exam" and character == "hachiware" and sprite.sprite_frames.get_frame_count(animation) == 2)
-	supported = supported or (active_action_type == "receive_reward" and character in ["hachiware", "usagi", "momonga", "kurimanju", "rakko"])
-	if not supported:
-		return {}
-	var points: Array[Vector2]
-	var angles: Array[float]
-	if active_action_type == "hunting":
-		var direction := signf(active_action_point.global_position.x - global_position.x)
-		if direction == 0.0:
-			direction = 1.0
-		points = [Vector2.ZERO, Vector2(-direction * 2.0, 0), Vector2(direction * 5.0, 0), Vector2.ZERO]
-		angles = [0.0, -direction * 0.025, direction * 0.05, 0.0]
-	elif active_action_type == "exam":
-		points = [Vector2.ZERO, Vector2(1.5, 1.0), Vector2(-1.5, 1.0), Vector2.ZERO]
-		angles = [0.0, 0.018, -0.018, 0.0]
-	else:
-		points = [Vector2.ZERO, Vector2(0, 2.0), Vector2(0, -3.0), Vector2.ZERO]
-		angles = [0.0, 0.035, -0.025, 0.0]
-	var progress := clampf(phase, 0.0, 1.0) * 3.0
-	var index := mini(floori(progress), 2)
-	var weight := progress - float(index)
-	return {"position": points[index].lerp(points[index + 1], weight), "rotation": lerpf(angles[index], angles[index + 1], weight)}
+	var frame_count := sprite.sprite_frames.get_frame_count(animation) if sprite.sprite_frames.has_animation(animation) else 0
+	var target_dx: float = active_action_point.global_position.x - global_position.x if active_action_point != null else 0.0
+	return ActorPoseRules.action_motion(active_action_type, _character_id(), frame_count, target_dx, phase)
+
+
+func _character_id() -> String:
+	return String(behavior_profile.character_id) if behavior_profile != null else ""
 
 
 func _arrive() -> void:
@@ -560,8 +526,7 @@ func face_toward(target: Vector2) -> void:
 	var direction := global_position.direction_to(target)
 	if direction.length_squared() < 0.001:
 		return
-	var octant := posmod(roundi(wrapf(direction.angle(), 0.0, TAU) / (PI / 4.0)), 8)
-	facing = DIRECTIONS[octant]
+	facing = SteeringRules.facing_for(direction)
 
 
 func show_reaction(kind: String) -> void:
@@ -573,19 +538,7 @@ func show_reaction(kind: String) -> void:
 
 
 func two_pose_reaction_motion(animation: String, kind: String, elapsed: float) -> Dictionary:
-	var character := String(behavior_profile.character_id) if behavior_profile != null else ""
-	var waiting := kind == "approval_wait" and character == "hachiware" and animation.begins_with("clip_waiting_")
-	var idle := kind == "idle" and character in ["kurimanju", "rakko"] and animation.begins_with("clip_codex_idle_")
-	var failed := kind in ["startled", "test_failed"] and character in ["kurimanju", "rakko"] and (animation.begins_with("clip_codex_surprised_") or animation.begins_with("clip_codex_disappointed_"))
-	var passed := kind == "test_passed" and character == "hachiware" and animation.begins_with("clip_celebrating_")
-	if waiting or idle:
-		var sway := sin(elapsed * TAU / 2.4)
-		return {"position": Vector2(0, -1.5 * (sway + 1.0) * 0.5), "rotation": sway * 0.02}
-	if failed or passed:
-		var t := clampf(elapsed / 0.9, 0.0, 1.0)
-		var pulse := sin(t * PI)
-		return {"position": Vector2(0, (-3.5 if passed else 2.5) * pulse), "rotation": (-0.045 if failed else 0.035) * pulse}
-	return {}
+	return ActorPoseRules.reaction_motion(animation, kind, elapsed, _character_id())
 
 
 func play_unique_action(action_id: String) -> void:
@@ -673,138 +626,26 @@ func clear_reaction() -> void:
 func hunting_weapon_pose() -> Dictionary:
 	if active_action_type != "hunting" or active_action_point == null or active_action_point.animation_state != "working" or bool(clips.weapon_animations.get(String(sprite.animation), false)):
 		return {}
-	var hand := Vector2(34, -38)
-	var target: Vector2 = active_action_point.global_position - global_position
-	var direction := (target - hand).normalized()
-	var side := Vector2(-direction.y, direction.x)
-	var phase: float = clampf((active_action_point.motion_phase - 0.25) / 0.65, 0.0, 1.0)
-	var thrust := sin(phase * PI)
-	var distance := hand.distance_to(target)
-	var reach := lerpf(maxf(28.0, distance * 0.35), maxf(28.0, distance - 14.0), thrust)
-	var junction := hand + direction * reach
-	var fork := PackedVector2Array()
-	if bool(BehaviorStyles.value(behavior_style, "hunts_with_weapon_sweep")):
-		# The V1 sasumata opens toward the target, rather than a circle around its face.
-		for point in [Vector2(-10, 16), Vector2(-10, 7), Vector2(-6, 0), Vector2(6, 0), Vector2(10, 7), Vector2(10, 16)]:
-			fork.append(junction + side * point.x + direction * point.y)
-	return {"start": hand - direction * 18.0, "end": junction, "fork": fork, "color": BehaviorStyles.color(behavior_style, "weapon_color")}
-
-
-func _draw_hunting_weapon() -> void:
-	var pose := hunting_weapon_pose()
-	if pose.is_empty():
-		return
-	var ink := Color("#514335")
-	hunting_weapon_visual.draw_line(pose.start, pose.end, ink, 6.0, true)
-	hunting_weapon_visual.draw_line(pose.start, pose.end, pose.color, 3.5, true)
-	if not pose.fork.is_empty():
-		hunting_weapon_visual.draw_polyline(pose.fork, ink, 6.0, true)
-		hunting_weapon_visual.draw_polyline(pose.fork, pose.color, 3.5, true)
+	var sweep := bool(BehaviorStyles.value(behavior_style, "hunts_with_weapon_sweep"))
+	return ActorPoseRules.weapon_pose(active_action_point.global_position - global_position, active_action_point.motion_phase, sweep, BehaviorStyles.color(behavior_style, "weapon_color"))
 
 
 func gathering_effect_pose() -> Dictionary:
 	if active_action_type != "gathering" or active_action_point == null or active_action_point.animation_state != "working" or velocity.length_squared() > 1.0 or unique_action != "" or sleeping:
 		return {}
-	var phase := fmod(action_clock, 2.4) / 2.4
-	var direction := signf(active_action_point.global_position.x - global_position.x)
-	if direction == 0.0:
-		direction = 1.0
-	var reach := Vector2(direction * 35.0, -26.0)
-	var hand := Vector2(direction * 27.0, -27.0)
-	var inspect := Vector2(direction * 31.0, -27.0)
-	var basket := Vector2(direction * 31.0, -17.0)
-	if phase < 0.25:
-		return {"stage": "reach", "position": reach}
-	if phase < 0.5:
-		return {"stage": "pick", "position": reach.lerp(hand, (phase - 0.25) * 4.0)}
-	if phase < 0.75:
-		return {"stage": "inspect", "position": hand.lerp(inspect, (phase - 0.5) * 4.0)}
-	return {"stage": "deposit", "position": inspect.lerp(basket, (phase - 0.75) * 4.0)}
-
-
-func _draw_gathering_visual() -> void:
-	var pose := gathering_effect_pose()
-	if pose.is_empty() or pose.stage == "reach":
-		return
-	var at: Vector2 = pose.position
-	gathering_visual.draw_circle(at, 2.8, Color("#75413a"))
-	gathering_visual.draw_circle(at, 2.0, Color("#d85e58"))
-	gathering_visual.draw_circle(at + Vector2(-0.6, -0.7), 0.6, Color("#ffe8cc"))
+	return ActorPoseRules.gathering_stage(action_clock, active_action_point.global_position.x - global_position.x)
 
 
 func _draw_travel_prop() -> void:
 	if active_action_point != null and active_action_point.animation_state == "working" and carry_transfer_remaining == 0.0:
 		return
-	var kind := carry_kind
-	if kind.is_empty():
-		return
-	var side := -1.0 if facing in ["W", "NW", "SW", "N", "NE"] else 1.0
-	var bob := sin(Time.get_ticks_msec() * 0.008) * 1.5 if velocity.length_squared() > 1.0 else 0.0
-	var pos := Vector2(side * 27.0, -20.0 + bob)
-	var scale_value := maxf(0.2, carry_transfer_remaining / 0.4) if carry_transfer_remaining > 0.0 else 1.0
-	carry_visual.draw_set_transform(pos + Vector2(0, 10.0 * (1.0 - scale_value)), 0.0, Vector2.ONE * scale_value)
-	var ink := Color("#6c543e")
-	if kind == "berries":
-		var wrap := PackedVector2Array([Vector2(-10, -1), Vector2(-6, 8), Vector2(6, 8), Vector2(10, -1), Vector2(3, 2), Vector2(-3, 2)])
-		carry_visual.draw_colored_polygon(wrap, Color("#f4e7bf"))
-		carry_visual.draw_polyline(wrap + PackedVector2Array([wrap[0]]), ink, 1.5)
-		for berry in [Vector2(-5, -3), Vector2(1, -5), Vector2(6, -2)]:
-			carry_visual.draw_circle(berry, 3.0, Color("#d97670"))
-	elif kind == "reward":
-		carry_visual.draw_circle(Vector2(0, -3), 6.0, Color("#efc774"))
-		carry_visual.draw_texture_rect(REWARD_BASKET_TEXTURE, Rect2(-15, -12, 30, 23), false)
-	elif kind in ["weed", "weed_tool"]:
-		for tip in [Vector2(-7, -12), Vector2(0, -15), Vector2(7, -11)]:
-			carry_visual.draw_line(Vector2(0, 7), tip, Color("#5e985e"), 2.0)
-		if kind == "weed":
-			carry_visual.draw_line(Vector2(-5, 2), Vector2(5, 2), Color("#b58c5d"), 3.0)
-	else:
-		carry_visual.draw_rect(Rect2(-10, -9, 20, 17), Color("#fff5db"))
-		carry_visual.draw_rect(Rect2(-10, -9, 20, 17), ink, false, 1.5)
-		match kind:
-			"book":
-				carry_visual.draw_line(Vector2(0, -7), Vector2(0, 7), ink, 1.0)
-				carry_visual.draw_line(Vector2(-7, -3), Vector2(-2, -3), Color("#78a778"), 1.2)
-			"paper":
-				for y in [-4, 0, 4]:
-					carry_visual.draw_line(Vector2(-6, y), Vector2(6, y), Color("#8a9ba2"), 1.0)
-			"sticker":
-				carry_visual.draw_circle(Vector2.ZERO, 5.0, Color("#eaa86b"))
-			"staff":
-				carry_visual.draw_line(Vector2(-7, 6), Vector2(7, -7), Color("#7796bd"), 2.5)
-	carry_visual.draw_set_transform(Vector2.ZERO)
+	AgentArt.draw_travel_prop(carry_visual, carry_kind, facing, velocity.length_squared() > 1.0, carry_transfer_remaining)
 
 
 func _draw() -> void:
 	if hunting_weapon_visual != null:
 		hunting_weapon_visual.queue_redraw()
-	if reaction_kind.is_empty():
-		return
-	var color := Color("#f2d872")
-	if reaction_kind == "test_passed":
-		color = Color("#71bd78")
-	elif reaction_kind == "test_failed":
-		color = Color("#d77770")
-	elif reaction_kind == "thought":
-		color = Color("#b9cceb")
-	elif reaction_kind == "notice":
-		color = Color("#f6e8a7")
-	elif reaction_kind == "approval_wait":
-		color = Color("#9cc3e8")
-	elif reaction_kind == "startled":
-		color = Color("#e58f6a")
-	elif reaction_kind == "nap":
-		color = Color("#d9d2ef")
-	draw_circle(Vector2(35, -92), 9.0, color)
-	if reaction_kind == "nap":
-		draw_string(ThemeDB.fallback_font, Vector2(30, -87), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#5b4f86"))
-	draw_circle(Vector2(24, -82), 3.0, color)
-	if reaction_kind == "approval_wait":
-		for dot in [-5, 0, 5]:
-			draw_circle(Vector2(35 + dot, -92), 1.4, Color("#3f5f86"))
-	elif reaction_kind == "startled":
-		draw_line(Vector2(35, -98), Vector2(35, -92), Color("#7a3a22"), 2.0)
-		draw_circle(Vector2(35, -88), 1.3, Color("#7a3a22"))
+	AgentArt.draw_reaction_bubble(self, reaction_kind)
 
 
 func _play_placeholder_action(delta: float) -> void:
@@ -856,52 +697,8 @@ func _base_sprite_position() -> Vector2:
 
 
 func _build_action_motions() -> void:
-	var library := AnimationLibrary.new()
 	var style := String(behavior_profile.personality) if behavior_profile != null else "cautious"
-	for action in ["grass_pull", "hunting", "studying", "exam"]:
-		var animation := Animation.new()
-		animation.length = 1.25
-		animation.loop_mode = Animation.LOOP_LINEAR
-		var position_track := animation.add_track(Animation.TYPE_VALUE)
-		animation.track_set_path(position_track, NodePath("Sprite:position"))
-		var rotation_track := animation.add_track(Animation.TYPE_VALUE)
-		animation.track_set_path(rotation_track, NodePath("Sprite:rotation"))
-		var scale_track := animation.add_track(Animation.TYPE_VALUE)
-		animation.track_set_path(scale_track, NodePath("Sprite:scale"))
-		var poses: Array[Vector2] = BehaviorStyles.vectors(style, action + "_poses")
-		var tilts: Array = BehaviorStyles.value(style, action + "_tilts")
-		for index in range(4):
-			var at := animation.length * float(index) / 3.0
-			animation.track_insert_key(position_track, at, _base_sprite_position() + poses[index])
-			animation.track_insert_key(rotation_track, at, float(tilts[index]))
-			animation.track_insert_key(scale_track, at, _base_sprite_scale())
-		library.add_animation(style + "_" + action, animation)
-		if ACTION_MARKERS.has(action):
-			for index in range(3):
-				_add_stage_motion(library, style + "_" + action + "_" + ACTION_MARKERS[action][index], poses[index], poses[index + 1], float(tilts[index]), float(tilts[index + 1]))
-		if action == "exam":
-			_add_stage_motion(library, style + "_exam_pass", Vector2.ZERO, Vector2(0, -8), 0.0, -0.06)
-			_add_stage_motion(library, style + "_exam_fail", Vector2.ZERO, Vector2(0, 4), 0.0, 0.08)
-	action_motion.add_animation_library("actions", library)
-
-
-func _add_stage_motion(library: AnimationLibrary, name: String, from_pos: Vector2, to_pos: Vector2, from_tilt: float, to_tilt: float) -> void:
-	var animation := Animation.new()
-	animation.length = 0.6
-	animation.loop_mode = Animation.LOOP_LINEAR
-	var position_track := animation.add_track(Animation.TYPE_VALUE)
-	animation.track_set_path(position_track, NodePath("Sprite:position"))
-	var rotation_track := animation.add_track(Animation.TYPE_VALUE)
-	animation.track_set_path(rotation_track, NodePath("Sprite:rotation"))
-	var scale_track := animation.add_track(Animation.TYPE_VALUE)
-	animation.track_set_path(scale_track, NodePath("Sprite:scale"))
-	for index in range(4):
-		var at := animation.length * float(index) / 3.0
-		var end_pose := index in [1, 2]
-		animation.track_insert_key(position_track, at, _base_sprite_position() + (to_pos if end_pose else from_pos))
-		animation.track_insert_key(rotation_track, at, to_tilt if end_pose else from_tilt)
-		animation.track_insert_key(scale_track, at, _base_sprite_scale())
-	library.add_animation(name, animation)
+	action_motion.add_animation_library("actions", AgentArt.build_action_library(style, _base_sprite_position(), _base_sprite_scale()))
 
 
 func _play_action_motion() -> void:

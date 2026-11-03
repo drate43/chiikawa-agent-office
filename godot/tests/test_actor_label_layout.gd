@@ -82,6 +82,15 @@ func _run() -> void:
 		_check(not world.agent_badges[1].text.is_empty(), "critical status retained: " + case)
 		_check(world.agent_labels[1].text == world.overview.actor_label_layout[1].name, "critical name retained: " + case)
 		_check(_overlaps(world) == 0 and _body_overlaps(world) == 0, "critical layout clears labels and faces: " + case)
+	# A session merely waiting for its next prompt is routine: crowded, it folds to the name.
+	var waiting: Dictionary = records[world.actor_keys[1]].duplicate(true)
+	waiting.lifecycle = "waiting"
+	waiting.currentActivity = "idle"
+	waiting.lastEvent = "session_idle"
+	world.registry.records[world.actor_keys[1]] = waiting
+	world.overview.refresh_overview()
+	_check(world.agent_badges[1].text.is_empty() and not world.agent_labels[1].text.is_empty(), "crowded waiting session folds to its name")
+	_check(_overlaps(world) == 0 and _body_overlaps(world) == 0, "waiting fold clears labels and faces")
 	world.registry.records = records.duplicate(true)
 	world.agent_labels[2].hide()
 	world.agent_badges[2].hide()

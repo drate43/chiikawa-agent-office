@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Long rest (docs/SESSION_PRESENCE_PLAN_2026-10-31.md 5절): an open session idle past 15 min walks
-# home once, naps with a dimmed name tag and "쉬는 중 · N분째" detail; real activity, approval,
+# home on every long rest and naps inside (one extra walk if pulled away, then an F2 fallback nap in place), with a dimmed name tag and "쉬는 중 · N분째" detail; real activity, approval,
 # disconnect and end take over at once. The clock is injected through the record's lastEventAt.
 const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 const MINUTE := 60.0 * 1000.0
@@ -95,7 +95,7 @@ func _run() -> void:
 	var record_before: Dictionary = world.registry.records[idle.key].duplicate(true)
 	await _frames(2)
 	_expect(slots.long_resting.has(idle.key) and not world.cast.waiting_roam.has(index), "Long idle did not leave the stroll for home")
-	_expect(not world.agents[index].route.is_empty() and slots.long_rest_walked.has(idle.key), "Long idle did not walk home")
+	_expect(not world.agents[index].route.is_empty() and not slots.long_rest_walked.has(idle.key), "Long idle did not walk home (or used up its extra walk)")
 	_expect(world.agent_labels[index].self_modulate.a < 0.9 and world.agent_labels[index].text.contains("쉬는 중"), "Name tag not dimmed / labeled: " + world.agent_labels[index].text)
 	var arrived: bool = await _walk_until_home(world, index)
 	await _frames(3)
@@ -113,6 +113,26 @@ func _run() -> void:
 	slots.on_live_session(world.registry.records[idle.key].duplicate(true))
 	await _frames(2)
 	_expect(slots.long_resting.has(idle.key) and world.agents[index].sleeping, "A repeated snapshot woke the long rest")
+	_expect(world.venue_visits.seated(index), "First long rest did not sleep inside the home")
+
+	# Pulled away mid-rest (event or greeting style): one extra walk home, then inside again.
+	var central: Vector2 = world.ZONES.central
+	world.venue_visits.release(index)
+	world.agents[index].position = central
+	world.agents[index].set_sleeping(false)
+	await _frames(2)
+	_expect(not world.agents[index].route.is_empty() and slots.long_rest_walked.has(idle.key), "Rest pulled away from home did not walk home again")
+	arrived = await _walk_until_home(world, index)
+	await _frames(3)
+	_expect(arrived and world.agents[index].sleeping and world.venue_visits.seated(index), "Extra walk home did not end inside")
+	# Extra walk used up (e.g. the walk gave up twice): naps where it stopped, F2 home_sleep 폴백.
+	world.venue_visits.release(index)
+	world.agents[index].position = central
+	world.agents[index].set_sleeping(false)
+	await _frames(3)
+	var last_row: Dictionary = world.debug_overlay.village_events.back()
+	_expect(world.agents[index].route.is_empty() and world.agents[index].sleeping and world.agents[index].visible and not world.venue_visits.seated(index), "Used-up walk did not nap in place")
+	_expect(last_row.event_id == "home_sleep" and last_row.reason == "집 지점에 못 감", "No F2 fallback row for the nap away from home: %s" % [last_row])
 
 	# New tool activity: leaves home for the work zone at once.
 	var work := _session("claude", "sleepy", "tool_started", "coding", "running", 0.0)
@@ -120,11 +140,25 @@ func _run() -> void:
 	_expect(not slots.long_resting.has(idle.key) and not world.controllers[index].long_rest and world.agent_labels[index].self_modulate.a == 1.0, "New work did not end the rest immediately")
 	_expect(world.controllers[index].agent_activity == "coding" and not world.agents[index].sleeping, "New work did not send the character to work")
 
-	# Long idle again: rests in place, no second walk home.
+	# Long idle again: walks home again (every long rest, not once per session); new work cancels the walk at once.
 	var again := _session("claude", "sleepy", "session_idle", "idle", "waiting", 20.0)
 	slots.on_live_session(again.duplicate(true))
 	await _frames(2)
-	_expect(slots.long_resting.has(idle.key) and world.agents[index].route.is_empty(), "Second long rest walked home again")
+	_expect(slots.long_resting.has(idle.key) and not world.agents[index].route.is_empty(), "Second long rest did not walk home")
+	slots.on_live_session(_session("claude", "sleepy", "tool_started", "coding", "running", 0.0))
+	_expect(not slots.long_resting.has(idle.key) and world.controllers[index].agent_activity == "coding" and not world.agents[index].sleeping, "New work did not cancel the walk home")
+	slots.on_live_session(_session("claude", "sleepy", "session_idle", "idle", "waiting", 20.0))
+	await _frames(2)
+	_expect(slots.long_resting.has(idle.key) and not world.agents[index].route.is_empty(), "Third long rest did not walk home")
+	arrived = await _walk_until_home(world, index)
+	await _frames(3)
+	_expect(arrived and world.agents[index].sleeping and world.venue_visits.seated(index), "Repeated long rest did not sleep inside the home")
+	# Rest resumed while standing at the home spot: no walk, straight back inside.
+	slots.exit_long_rest(idle.key)
+	await _frames(1)
+	_expect(slots.long_resting.has(idle.key) and world.agents[index].route.is_empty(), "Rest at the home spot walked again")
+	await _frames(3)
+	_expect(world.agents[index].sleeping and world.venue_visits.seated(index), "Rest at the home spot did not go inside")
 
 	# Approval wait takes over immediately.
 	var approval := _session("claude", "sleepy", "approval", "waiting_approval", "waiting", 0.0)
@@ -139,7 +173,7 @@ func _run() -> void:
 	_expect(not slots.long_resting.has(idle.key) and world.agent_labels[index].text.contains("연결 끊김"), "Disconnect did not end the rest / show outage")
 	slots.on_bridge_connection(true)
 
-	# Close: interrupted end leaves at once and forgets the once-per-session walk.
+	# Close: interrupted end leaves at once and forgets the rest's extra walk.
 	var ended: Dictionary = _session("claude", "sleepy", "session_end", "idle", "disconnected", 0.0)
 	ended.connected = false
 	ended.connectionStatus = "disconnected"
@@ -159,5 +193,5 @@ func _run() -> void:
 	_expect(not world._confirmed_live_npc_idle(world.live_sessions[codex_idle.key]), "Long-resting Codex is still offered to idle visits/events")
 
 	if failures == 0:
-		print("SESSION LONG REST PASS: 15 min rule, walk home once, nap, dim tag, detail minutes, work/approval/disconnect/end, Codex completed rest")
+		print("SESSION LONG REST PASS: 15 min rule, walk home every rest, inside, extra walk, fallback, nap, dim tag, detail minutes, work/approval/disconnect/end, Codex completed rest")
 	quit(1 if failures else 0)

@@ -181,7 +181,7 @@ func layout_actor_labels() -> void:
 		var blocked = progress.get("blockedReason", "")
 		var critical: bool = world.registry.status(key) in ["waiting_approval", "disconnected", "failed", "interrupted", "completed"]
 		critical = critical or (blocked != null and not String(blocked).is_empty()) or bool(record.get("orcaRequiresAction", false))
-		critical = critical or not record.get("orcaAttentionCategories", []).is_empty() or record.get("lifecycle") == "waiting" or record.get("lastEvent") in ["approval", "input_required"]
+		critical = critical or not record.get("orcaAttentionCategories", []).is_empty() or record.get("lastEvent") in ["approval", "input_required"]
 		var bounds := Rect2()
 		if label.is_visible_in_tree():
 			bounds = label.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, label.size)
@@ -211,7 +211,9 @@ func layout_actor_labels() -> void:
 			badge.size = Vector2.ZERO
 			badge.self_modulate.a = 0.0
 			var project := _project_name(world.registry.records.get(world.actor_keys[index], {}))
-			label.text = String(world.agents[index].behavior_profile.display_name) + ("" if project.is_empty() else " · " + project)
+			# A long-resting (waiting) session keeps its "쉬는 중" name tag; only the bubble folds.
+			if not world.agent_slots.long_resting.has(world.actor_keys[index]):
+				label.text = String(world.agents[index].behavior_profile.display_name) + ("" if project.is_empty() else " · " + project)
 			label.size = label.get_combined_minimum_size()
 			label.size.x = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 4.0
 			label.position.x = -label.size.x * 0.5
