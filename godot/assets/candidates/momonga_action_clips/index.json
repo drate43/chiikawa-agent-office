@@ -2,7 +2,6 @@
   "character_id": "momonga",
   "clips": [
     "context_studying/action.json",
-    "context_studying/exam.json",
     "context_hunting/action.json",
     "context_sleeping/action.json",
     "waking_up/action.json",

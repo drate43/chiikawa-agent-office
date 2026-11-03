@@ -1,0 +1,26 @@
+{
+  "action_id": "sticker_work",
+  "behavior": "sticker_work",
+  "canon_status": "invented",
+  "character_id": "shisa",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 1.471,
+  "frame_size": 128.0,
+  "frames_per_direction": 5.0,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "shisa_v1_study/action.json",
+  "sheet_path": "../shisa_v1_study/sheet.png",
+  "sheet_sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
+  "temporary_source": "Same-character temporary picture reused from shisa_v1_study/action.json (agent-office-next v1 clip shisa/study (helpers row 0))",
+  "version": 1,
+  "display_scale": 0.946178
+}

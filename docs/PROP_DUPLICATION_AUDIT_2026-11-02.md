@@ -93,7 +93,7 @@
 
 치이카와·하치와레·우사기의 `qualification_exam`·`sticker_work` 6개를 Gemini 웹 새 그림(가구 없음, idle → 동작 2장 → idle, 128px 4프레임)으로 교체했습니다. 시험은 클립보드 시험지에 연필로 쓰기·연필을 볼에 대고 생각하기, 스티커는 시트에서 떼기·뗀 스티커 들어 보기입니다. 월드 책상은 계속 보이며(`furniture_in_art` 없음), 우사기는 `index.json`에서 `context_studying/exam.json`·`sticker.json`을 빼서 새 클립이 뽑히게 했습니다. 점수·해시·미리보기는 `godot/assets/candidates/<캐릭터>_exam_20261103/`·`<캐릭터>_sticker_20261103/`의 REPORT.md가 원본입니다. 남은 조합: testing 4건(momonga, kurimanju, shisa, kani), reviewing 4건(momonga, kurimanju, shisa, kani).
 
-이어서 같은 방식으로 4건을 더 교체했습니다: kurimanju testing·reviewing, kani testing, momonga reviewing(`momonga_action_clips/index.json`에서 `context_studying/sticker.json`만 뺌). 쉬는 프레임은 카니만 주먹밥 없는 `waking_up` 마지막 프레임, 모몽가는 idle 3번을 썼습니다(이유는 각 REPORT.md). momonga testing(꼬리 색이 idle과 달라 78점)과 shisa testing(도트 화풍·찡그린 얼굴, 68점)은 폐기했고, shisa reviewing·kani reviewing은 Gemini 이미지 생성 한도에 걸려 만들지 못했습니다. 남은 조합: testing 2건(momonga, shisa), reviewing 2건(shisa, kani).
+이어서 같은 방식으로 4건을 더 교체했습니다: kurimanju testing·reviewing, kani testing, momonga reviewing(`momonga_action_clips/index.json`에서 `context_studying/sticker.json`만 뺌). 쉬는 프레임은 카니만 주먹밥 없는 `waking_up` 마지막 프레임, 모몽가는 idle 3번을 썼습니다(이유는 각 REPORT.md). momonga testing(꼬리 색이 idle과 달라 78점)과 shisa testing(도트 화풍·찡그린 얼굴, 68점)은 폐기했고, shisa reviewing·kani reviewing은 Gemini 이미지 생성 한도에 걸려 만들지 못했습니다. 남은 조합 4건은 2026-11-03 오후에 모두 새 그림으로 교체했습니다(`*_20261103c/` 후보 폴더, HANDOFF 참고).
 
 ## 코드와 문서 대조
 

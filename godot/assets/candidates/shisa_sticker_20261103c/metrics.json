@@ -1,0 +1,120 @@
+{
+ "raw": "sticker_shisa_gemini_try1.png",
+ "raw_sha256": "2a26a3a2242580335d6a7842038845e45afa96639697574ad6755ce4be84889f",
+ "bg": [
+  200.0,
+  238.0,
+  201.0
+ ],
+ "rest_frame": "shisa_action_clips/shisa_v1_look_around/sheet.png frame 3",
+ "rest_bbox_h160": 83,
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.2385,
+   "src_bbox_h": 348,
+   "offset": [
+    29,
+    47
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.2385,
+   "src_bbox_h": 348,
+   "offset": [
+    30,
+    47
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    30,
+    47,
+    129,
+    130
+   ],
+   "bbox128": [
+    14,
+    31,
+    113,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 97,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    29,
+    47,
+    128,
+    130
+   ],
+   "bbox128": [
+    13,
+    31,
+    112,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 99,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    30,
+    47,
+    129,
+    130
+   ],
+   "bbox128": [
+    14,
+    31,
+    113,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 99,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    30,
+    47,
+    129,
+    130
+   ],
+   "bbox128": [
+    14,
+    31,
+    113,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 97,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  }
+ ],
+ "idle_roi_median_128": 94.0,
+ "idle_display_scale": 0.953088,
+ "roi_median": 98.0,
+ "display_scale": 0.914184,
+ "target_runtime_head_width_px": 89.59,
+ "sheet_sha256": "67e9b2c69e1d19d895dc539f4845f8c02826cdffdd79c1c2c4da28a5ecea4ad1",
+ "sheet_128_sha256": "b2242d8a46afbe9957f0de2c8e0702753a8d93e4ed4673d4507ea015f02c1955",
+ "previous_sheet": "shisa_action_clips/shisa_v1_study/sheet.png",
+ "previous_sheet_sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
+ "previous_display_scale": 0.946178,
+ "scale_note": null
+}

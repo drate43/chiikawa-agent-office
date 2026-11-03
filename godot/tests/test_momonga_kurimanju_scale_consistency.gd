@@ -52,8 +52,8 @@ func _run() -> void:
     if absf(median - target) > 0.6:
      push_error("Head width %s live=%s measured=%.2f target=%.2f" % [animation, live, median, target]); quit(1); return
     checked += 1
- # 92 since 2026-11-03: momonga sticker_work uses its own clip, so context_studying/sticker.json left index.json.
- if checked != 92:
+ # 90 since 2026-11-03: momonga sticker_work and qualification_exam use their own clips, so context_studying/sticker.json and exam.json left index.json.
+ if checked != 90:
   push_error("Unexpected action clip coverage: %d" % checked); quit(1); return
  print("MOMONGA/KURIMANJU ACTION SCALE PASS: %d startup/live clips, all rendered frames, uniform clip scales" % checked)
  quit()

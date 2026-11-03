@@ -1,33 +1,46 @@
 {
-	"action_id": "qualification_exam",
-	"behavior": "qualification_exam",
-	"canon_status": "verified",
-	"character_id": "momonga",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 1.159,
-	"frame_size": 128.0,
-	"frames_per_direction": 4.0,
-	"loop_policy": "loop",
-	"original_reference_url": "https://tv.apple.com/jp/episode/%E5%A4%9C%E9%A3%9F%E8%A9%A6%E9%A8%93%E5%BD%93%E6%97%A5/umc.cmc.ok9s14d5dpbi67n1t0futuvt?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
-	"representative_picture": true,
-	"reused_from_manifest": "momonga_v1_look_around/action.json",
-	"sheet_path": "../momonga_v1_look_around/sheet.png",
-	"sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
-	"temporary_source": "Same-character temporary picture reused from momonga_v1_look_around/action.json (agent-office-next v1 clip momonga/look-around (field-playful row 3))",
-	"version": 1,
-	"display_scale": 1.10509259,
-	"scale_normalization": {
-		"reference": "momonga_startup_idle_S",
-		"source_head_width": 54.0,
-		"target_head_width": 59.675,
-		"source_sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
-		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
-	}
+  "version": 1,
+  "character_id": "momonga",
+  "action_id": "qualification_exam",
+  "behavior": "qualification_exam",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 2.0,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "canon_status": "inspired",
+  "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+  "distribution_allowed": false,
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "62fd34e651a99ec7817ef71f0ee438e905194ac398f197884c706632fd8bd74f",
+  "visual_score": 80,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/momonga_exam_20261103c/",
+  "temporary_source": "Gemini web same-character written test keyposes (write on a clipboard test sheet with a pencil, pencil-to-cheek thinking) with a preserved rest frame (momonga_action_clips/momonga_v1_tail/sheet.png frame 3); no furniture drawn (world desk stays visible) (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_prev_look_around.png",
+    "sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
+    "source": "agent-office-next v1 clip momonga/look-around (field-playful row 3",
+    "note": "kept for reference, not loaded"
+  },
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/momonga_exam_20261103c/sheet.png",
+    "sheet_sha256": "fce05eb69eda1d7eb8dd7cc15d273d9affe9d9157ebd4900792c445eaf065163",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.978279,
+  "scale_normalization": {
+    "source_head_width_px": 61.0,
+    "target_runtime_head_width_px": 59.675,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "62fd34e651a99ec7817ef71f0ee438e905194ac398f197884c706632fd8bd74f"
+  }
 }

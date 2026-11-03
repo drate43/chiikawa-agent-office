@@ -1,0 +1,128 @@
+{
+ "raw": "exam_momonga_gemini_try3.png",
+ "raw_sha256": "0a7219823c30d3c37e58dfee30c95665c6ebaf4af45194deac73e71811bef6c1",
+ "bg": [
+  193.0,
+  235.0,
+  199.0
+ ],
+ "rest_frame": "momonga_action_clips/momonga_v1_tail/sheet.png frame 3",
+ "rest_bbox_h160": 88,
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.1909,
+   "src_bbox_h": 461,
+   "offset": [
+    43,
+    43
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.1905,
+   "src_bbox_h": 462,
+   "offset": [
+    42,
+    43
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    35,
+    43,
+    125,
+    131
+   ],
+   "bbox128": [
+    19,
+    27,
+    109,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 85,
+   "bbox_h128": 88,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    43,
+    43,
+    129,
+    131
+   ],
+   "bbox128": [
+    27,
+    27,
+    113,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 84,
+   "bbox_h128": 88,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    42,
+    43,
+    124,
+    131
+   ],
+   "bbox128": [
+    26,
+    27,
+    108,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 77,
+   "bbox_h128": 88,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    35,
+    43,
+    125,
+    131
+   ],
+   "bbox128": [
+    19,
+    27,
+    109,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 85,
+   "bbox_h128": 88,
+   "touches_cell_edge": false
+  }
+ ],
+ "idle_roi_median_128": 85.0,
+ "idle_display_scale": 0.90416667,
+ "roi_median": 61.0,
+ "display_scale": 0.978279,
+ "target_runtime_head_width_px": 59.675,
+ "sheet_sha256": "fce05eb69eda1d7eb8dd7cc15d273d9affe9d9157ebd4900792c445eaf065163",
+ "sheet_128_sha256": "62fd34e651a99ec7817ef71f0ee438e905194ac398f197884c706632fd8bd74f",
+ "previous_sheet": "momonga_action_clips/momonga_v1_look_around/sheet.png",
+ "previous_sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
+ "previous_display_scale": 1.10509259,
+ "scale_note": {
+  "face_widths": [
+   55,
+   56,
+   66,
+   66
+  ],
+  "measurement": "median of per-frame maximum contiguous head-colour run (rows 48..104), as test_momonga_kurimanju_scale_consistency.gd"
+ }
+}

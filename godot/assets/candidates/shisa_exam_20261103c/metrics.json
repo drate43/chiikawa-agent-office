@@ -1,0 +1,120 @@
+{
+ "raw": "exam_shisa_gemini_try3.png",
+ "raw_sha256": "0a4c7a0c51661d12694ff3d07e8490cd01f7665dbf0fb2683433df76f15769fc",
+ "bg": [
+  219.0,
+  240.0,
+  221.0
+ ],
+ "rest_frame": "shisa_action_clips/shisa_v1_look_around/sheet.png frame 3",
+ "rest_bbox_h160": 83,
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.2044,
+   "src_bbox_h": 406,
+   "offset": [
+    33,
+    47
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.2049,
+   "src_bbox_h": 405,
+   "offset": [
+    32,
+    47
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    30,
+    47,
+    129,
+    130
+   ],
+   "bbox128": [
+    14,
+    31,
+    113,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 97,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    33,
+    47,
+    126,
+    130
+   ],
+   "bbox128": [
+    17,
+    31,
+    110,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 93,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    32,
+    47,
+    126,
+    130
+   ],
+   "bbox128": [
+    16,
+    31,
+    110,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 94,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    30,
+    47,
+    129,
+    130
+   ],
+   "bbox128": [
+    14,
+    31,
+    113,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 97,
+   "bbox_h128": 83,
+   "touches_cell_edge": false
+  }
+ ],
+ "idle_roi_median_128": 94.0,
+ "idle_display_scale": 0.953088,
+ "roi_median": 95.5,
+ "display_scale": 0.938115,
+ "target_runtime_head_width_px": 89.59,
+ "sheet_sha256": "a6ebda646f7b3d5a2fe7b4b9f24a5c17e7b18eb1ddba2feed3aaa7c096b4bb78",
+ "sheet_128_sha256": "fadd79e559bded08c9a152192ad1632f4658b1fde3d32a91bdd4a7386aad89d4",
+ "previous_sheet": "shisa_action_clips/shisa_v1_study/sheet.png",
+ "previous_sheet_sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
+ "previous_display_scale": 0.946178,
+ "scale_note": null
+}

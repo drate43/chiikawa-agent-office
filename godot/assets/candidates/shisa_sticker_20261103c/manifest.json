@@ -1,0 +1,75 @@
+{
+ "status": "unapproved local candidate (Gemini web)",
+ "distribution_allowed": false,
+ "official_reference": false,
+ "character_id": "shisa",
+ "action_id": "sticker_work",
+ "visual_score": 82,
+ "applied_to": "shisa_action_clips/sticker_work/sheet.png",
+ "files": [
+  {
+   "path": "PROMPT.txt",
+   "sha256": "553dc1e769d613d313f4ab01cb399f1a5ea0ecb5a643e47937d64edf83bd92db"
+  },
+  {
+   "path": "REPORT.md",
+   "sha256": "b0ba0ae0dcc858cd98bdfd9196f522f2f57713c21d1fdd2247595cb1f2a25729"
+  },
+  {
+   "path": "contact.png",
+   "sha256": "2b49c1a91c0c0e2faa9fe3c7acbee3cb972d14c4d6b2000a64bff6099d74b94e"
+  },
+  {
+   "path": "desk_preview_1x.png",
+   "sha256": "8f08f7f537445a80ce0242988bf3265a0c4ff29e30b55eed6de0d1c67def8f2d"
+  },
+  {
+   "path": "desk_preview_3x.png",
+   "sha256": "85482cb727fe046cf0cb860aceec80c2fd2815cf02c322fb35426783b970ad2c"
+  },
+  {
+   "path": "frame_00.png",
+   "sha256": "4f17f374794cdd5d6281b92f97130e0fe0e525391b0585427c3cac49396c6a93"
+  },
+  {
+   "path": "frame_01.png",
+   "sha256": "e8bb3bbaa95d64c3aa85b6ac9230982f5bbb9c84b3f13c3ecbe1fe3c51612307"
+  },
+  {
+   "path": "frame_02.png",
+   "sha256": "d5b4be66b3da3deb16257eff2a089147c827296c0e0fee50f494eeed109ffee3"
+  },
+  {
+   "path": "frame_03.png",
+   "sha256": "4f17f374794cdd5d6281b92f97130e0fe0e525391b0585427c3cac49396c6a93"
+  },
+  {
+   "path": "metrics.json",
+   "sha256": "b838007fb7e25de3012b5befd6adebc25c8df456fab8071272cce76b21fe8ad8"
+  },
+  {
+   "path": "raw/PROMPT_try1.txt",
+   "sha256": "553dc1e769d613d313f4ab01cb399f1a5ea0ecb5a643e47937d64edf83bd92db"
+  },
+  {
+   "path": "raw/previous_action.json",
+   "sha256": "811c177f7439fef4930ff993c9ff41cedca2e75c867c6a8e415ee73b1d3cac4d"
+  },
+  {
+   "path": "raw/shisa_ref.png",
+   "sha256": "8a1f981ff348afbb08a2e917d3684954c2babb28e66657e4c3f75f309c91b268"
+  },
+  {
+   "path": "raw/sticker_shisa_gemini_try1.png",
+   "sha256": "2a26a3a2242580335d6a7842038845e45afa96639697574ad6755ce4be84889f"
+  },
+  {
+   "path": "sheet.png",
+   "sha256": "67e9b2c69e1d19d895dc539f4845f8c02826cdffdd79c1c2c4da28a5ecea4ad1"
+  },
+  {
+   "path": "sheet_128.png",
+   "sha256": "b2242d8a46afbe9957f0de2c8e0702753a8d93e4ed4673d4507ea015f02c1955"
+  }
+ ]
+}

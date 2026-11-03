@@ -1,26 +1,46 @@
 {
+  "version": 1,
+  "character_id": "shisa",
   "action_id": "sticker_work",
   "behavior": "sticker_work",
-  "canon_status": "invented",
-  "character_id": "shisa",
   "directions": [
     "S"
   ],
-  "distribution_allowed": false,
+  "frames_per_direction": 4,
+  "fps": 2.0,
+  "frame_size": 128,
   "foot_pivot": [
-    64.0,
-    114.0
+    64,
+    114
   ],
-  "fps": 1.471,
-  "frame_size": 128.0,
-  "frames_per_direction": 5.0,
   "loop_policy": "loop",
+  "canon_status": "invented",
   "original_reference_url": "",
+  "distribution_allowed": false,
   "representative_picture": true,
-  "reused_from_manifest": "shisa_v1_study/action.json",
-  "sheet_path": "../shisa_v1_study/sheet.png",
-  "sheet_sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
-  "temporary_source": "Same-character temporary picture reused from shisa_v1_study/action.json (agent-office-next v1 clip shisa/study (helpers row 0))",
-  "version": 1,
-  "display_scale": 0.946178
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "b2242d8a46afbe9957f0de2c8e0702753a8d93e4ed4673d4507ea015f02c1955",
+  "visual_score": 82,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/shisa_sticker_20261103c/",
+  "temporary_source": "Gemini web same-character sticker work keyposes (peel a sticker off a small sheet, hold the peeled sticker up beside the face) with a preserved rest frame (shisa_action_clips/shisa_v1_look_around/sheet.png frame 3); no furniture drawn (world desk stays visible) (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_prev_study.png",
+    "sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
+    "source": "agent-office-next v1 clip shisa/study (helpers row 0",
+    "note": "kept for reference, not loaded"
+  },
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/shisa_sticker_20261103c/sheet.png",
+    "sheet_sha256": "67e9b2c69e1d19d895dc539f4845f8c02826cdffdd79c1c2c4da28a5ecea4ad1",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.914184,
+  "scale_normalization": {
+    "source_head_width_px": 98.0,
+    "target_runtime_head_width_px": 89.59,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "b2242d8a46afbe9957f0de2c8e0702753a8d93e4ed4673d4507ea015f02c1955"
+  }
 }

@@ -1,26 +1,46 @@
 {
+  "version": 1,
+  "character_id": "shisa",
   "action_id": "qualification_exam",
   "behavior": "qualification_exam",
-  "canon_status": "verified",
-  "character_id": "shisa",
   "directions": [
     "S"
   ],
-  "distribution_allowed": false,
+  "frames_per_direction": 4,
+  "fps": 2.0,
+  "frame_size": 128,
   "foot_pivot": [
-    64.0,
-    114.0
+    64,
+    114
   ],
-  "fps": 1.471,
-  "frame_size": 128.0,
-  "frames_per_direction": 5.0,
   "loop_policy": "loop",
-  "original_reference_url": "https://tv.apple.com/jp/episode/%E5%A4%9C%E9%A3%9F%E8%A9%A6%E9%A8%93%E5%BD%93%E6%97%A5/umc.cmc.ok9s14d5dpbi67n1t0futuvt?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
+  "canon_status": "inspired",
+  "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+  "distribution_allowed": false,
   "representative_picture": true,
-  "reused_from_manifest": "shisa_v1_study/action.json",
-  "sheet_path": "../shisa_v1_study/sheet.png",
-  "sheet_sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
-  "temporary_source": "Same-character temporary picture reused from shisa_v1_study/action.json (agent-office-next v1 clip shisa/study (helpers row 0))",
-  "version": 1,
-  "display_scale": 0.946178
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "fadd79e559bded08c9a152192ad1632f4658b1fde3d32a91bdd4a7386aad89d4",
+  "visual_score": 81,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/shisa_exam_20261103c/",
+  "temporary_source": "Gemini web same-character written test keyposes (write on a clipboard test sheet with a pencil, pencil-to-cheek thinking) with a preserved rest frame (shisa_action_clips/shisa_v1_look_around/sheet.png frame 3); no furniture drawn (world desk stays visible) (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_prev_study.png",
+    "sha256": "bc61b80bde4ac2dab7158b94819acc4a80292650bb32cafca1a0d54be8747c5d",
+    "source": "agent-office-next v1 clip shisa/study (helpers row 0",
+    "note": "kept for reference, not loaded"
+  },
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/shisa_exam_20261103c/sheet.png",
+    "sheet_sha256": "a6ebda646f7b3d5a2fe7b4b9f24a5c17e7b18eb1ddba2feed3aaa7c096b4bb78",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.938115,
+  "scale_normalization": {
+    "source_head_width_px": 95.5,
+    "target_runtime_head_width_px": 89.59,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "fadd79e559bded08c9a152192ad1632f4658b1fde3d32a91bdd4a7386aad89d4"
+  }
 }

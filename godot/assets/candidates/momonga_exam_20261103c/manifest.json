@@ -1,0 +1,89 @@
+{
+ "status": "unapproved local candidate (Gemini web)",
+ "distribution_allowed": false,
+ "official_reference": false,
+ "character_id": "momonga",
+ "action_id": "qualification_exam",
+ "visual_score": 80,
+ "applied_to": "momonga_action_clips/qualification_exam/sheet.png",
+ "discarded": [
+  {
+   "raw": "raw/exam_momonga_gemini_try4.png",
+   "score": 74
+  }
+ ],
+ "files": [
+  {
+   "path": "PROMPT.txt",
+   "sha256": "94ca197a0a09bddc57c7045ca8c19ed9e1883a84cc795228cfb92412f73d9683"
+  },
+  {
+   "path": "REPORT.md",
+   "sha256": "5c3f31085d96e9bcdd83392d74552cbdd4c877db65115158076c21fbde0a0c52"
+  },
+  {
+   "path": "contact.png",
+   "sha256": "8d50cec8de6b26042e427b5052564ae1226784ec42978951fa759bca17363ce3"
+  },
+  {
+   "path": "desk_preview_1x.png",
+   "sha256": "af0c99d95175631f64efdcfb4f67a61cc2b400c5bba9808af52a1444a18fcd00"
+  },
+  {
+   "path": "desk_preview_3x.png",
+   "sha256": "0a242f63b9d4cb6f3e3e7ee1963ee0d6a90076a6e08c5fa5b7e08810d9eb9929"
+  },
+  {
+   "path": "frame_00.png",
+   "sha256": "6c299500f9028816ef95d66a31bc76ea5f227bf1b380e00adcb42aa39cce16e6"
+  },
+  {
+   "path": "frame_01.png",
+   "sha256": "db16923c835c0cbb38ee032c7be401945a42df401b92a97f986eeb33a21111f7"
+  },
+  {
+   "path": "frame_02.png",
+   "sha256": "d62ef9fd56a110b1962f928b10fdaf991e051f8831d2ff21dae6fdddd5b07940"
+  },
+  {
+   "path": "frame_03.png",
+   "sha256": "6c299500f9028816ef95d66a31bc76ea5f227bf1b380e00adcb42aa39cce16e6"
+  },
+  {
+   "path": "metrics.json",
+   "sha256": "c49e54f8e2e9ca0ed2f8a352e90bcb12b337746bf1bcee394f15ecb3406bc7fc"
+  },
+  {
+   "path": "raw/PROMPT_try3.txt",
+   "sha256": "94ca197a0a09bddc57c7045ca8c19ed9e1883a84cc795228cfb92412f73d9683"
+  },
+  {
+   "path": "raw/PROMPT_try4.txt",
+   "sha256": "2f50357a287b774f547605932fc73691613beb4962917e376a4c4dff75f45fdc"
+  },
+  {
+   "path": "raw/exam_momonga_gemini_try3.png",
+   "sha256": "0a7219823c30d3c37e58dfee30c95665c6ebaf4af45194deac73e71811bef6c1"
+  },
+  {
+   "path": "raw/exam_momonga_gemini_try4.png",
+   "sha256": "c58bff1d48bd1a4cd57581166cfd1663953b3e06fce732d9d7a13106c8434120"
+  },
+  {
+   "path": "raw/momonga_ref.png",
+   "sha256": "652f63075a9c3c84204d1ba3cfc7b97310e2f3e4cb9cdc9b107fc4b28b753e58"
+  },
+  {
+   "path": "raw/previous_action.json",
+   "sha256": "ece1d2ce19943451ca4341ca254dc68b1dced1a066e3fecb8d640db02931e7ce"
+  },
+  {
+   "path": "sheet.png",
+   "sha256": "fce05eb69eda1d7eb8dd7cc15d273d9affe9d9157ebd4900792c445eaf065163"
+  },
+  {
+   "path": "sheet_128.png",
+   "sha256": "62fd34e651a99ec7817ef71f0ee438e905194ac398f197884c706632fd8bd74f"
+  }
+ ]
+}
