@@ -1,0 +1,66 @@
+{
+  "character_id": "ramen_armor",
+  "canon_status": "inspired",
+  "distribution_allowed": false,
+  "frame_size": [
+    344,
+    520
+  ],
+  "display_size": [
+    86,
+    130
+  ],
+  "body_height": 480,
+  "feet_y": 506,
+  "runtime_pose_keys": {
+    "idle": "texture",
+    "work": "poses.paper",
+    "welcome": "poses.point"
+  },
+  "poses": {
+    "idle": {
+      "file": "idle.png",
+      "sha256": "fe399d02651150ed926cfb83a219ab413339ff108dd976a351ef083a334b215a",
+      "source": "raw/ramen_poses_gemini_try1.png",
+      "raw_bbox": [
+        98,
+        38,
+        287,
+        543
+      ]
+    },
+    "work": {
+      "file": "work.png",
+      "sha256": "4318ff24db752bfd39bb1f44166663181468606592efacba3b9b92724ecdc80a",
+      "source": "raw/ramen_poses_gemini_try1.png",
+      "raw_bbox": [
+        416,
+        38,
+        606,
+        543
+      ]
+    },
+    "welcome": {
+      "file": "welcome.png",
+      "sha256": "fecffc45cc46414c698dd37ddf3f0f8081886bdd20cede57f83ddf22b9b71b59",
+      "source": "raw/ramen_poses_gemini_try1.png",
+      "raw_bbox": [
+        733,
+        38,
+        971,
+        543
+      ]
+    }
+  },
+  "source_sha256": "6b6dee7fad119f3308ffdd818808d5e672419ecad5b5a1bf40f6088e26bd81eb",
+  "reference": "references/local/armor/ramen_armor_official_front.png",
+  "reference_sha256": "6990ac228ed0092f56526026cd0f345d88590e5071117564eca940a6c76984e6",
+  "style_reference": "godot/assets/candidates/ramen_armor_headwrap_20261102/ramen_armor.png",
+  "style_reference_sha256": "a019a901330ed836dea51e4c2ee23ca9aacc6918c2fdea299462658407942b5c",
+  "upload": "raw/upload_reference.png",
+  "upload_sha256": "6019278f1972c11b1f20ecd0bbd17f0e6c342531928636e9af428c5285ef1d8a",
+  "generator": "gemini.google.com web, mode 3.1 Pro",
+  "conversation": "https://gemini.google.com/app/b570565de1f22693",
+  "scale": 0.9505,
+  "alpha_cleanup": "green-dominant background (G-max(R,B)>=18) removed, 2 fringe passes, largest 3 components kept, alpha<64 cleared; no pixels painted"
+}

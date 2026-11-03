@@ -1,0 +1,41 @@
+{
+  "action_id": "sticker_work",
+  "behavior": "sticker_work",
+  "canon_status": "invented",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64.0,
+    114.0
+  ],
+  "fps": 1.053,
+  "frame_size": 128.0,
+  "frames_per_direction": 2.0,
+  "loop_policy": "loop",
+  "original_reference_url": "",
+  "representative_picture": true,
+  "reused_from_manifest": "studying/action.json",
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/sticker_work_action.png",
+  "sheet_sha256": "96428f34daf8c8649cc43376147e24ea2e22a6b4904417d7d633ccfc1b73caa9",
+  "temporary_source": "Same-character temporary picture reused from studying/action.json (agent-office-next v1 clip usagi/look-around (field-playful row 1))",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 71.5,
+    "target_head_width": 55,
+    "uniform_scale": 0.7692307692307693,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "../studying/sheet.png",
+      "sheet_sha256": "73a43ec862b81c5d35275c3a5b8c9ecb6164db0ba8efe02480632e1518e1360e",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

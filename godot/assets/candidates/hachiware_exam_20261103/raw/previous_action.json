@@ -1,0 +1,35 @@
+{
+  "action_id": "qualification_exam",
+  "behavior": "qualification_exam",
+  "canon_status": "inspired",
+  "character_id": "hachiware",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 2.174,
+  "frame_durations_ms": [
+    700.0,
+    220.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 2,
+  "loop_policy": "loop",
+  "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "f3d91e20e09ab9c02ed226d0450a4c44e6b922d8be7a20f41166a6085d0286b8",
+  "temporary_source": "agent-office-next v1 clip hachi/study (friends row 4)",
+  "version": 1,
+  "scale_normalization": {
+    "source_head_width_px": 78.0,
+    "target_runtime_head_width_px": 77,
+    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
+    "source_sha256": "f3d91e20e09ab9c02ed226d0450a4c44e6b922d8be7a20f41166a6085d0286b8"
+  },
+  "display_scale": 0.987179
+}

@@ -1,0 +1,109 @@
+{
+ "raw": "exam_hachiware_gemini_try1.png",
+ "raw_sha256": "394ef4025b266d25382a537a3c2cf4c12ff3f4d084d258cfb716edd161ec29c5",
+ "idle_head_width_128": 80,
+ "bg": [
+  198.0,
+  236.0,
+  204.0
+ ],
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.1806,
+   "src_head_w": 443,
+   "offset": [
+    42,
+    35
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.1806,
+   "src_head_w": 443,
+   "offset": [
+    42,
+    35
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    40,
+    45,
+    122,
+    131
+   ],
+   "bbox128": [
+    24,
+    29,
+    106,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 81,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    42,
+    35,
+    122,
+    130
+   ],
+   "bbox128": [
+    26,
+    19,
+    106,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 80,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    42,
+    35,
+    122,
+    130
+   ],
+   "bbox128": [
+    26,
+    19,
+    106,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 80,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    40,
+    45,
+    122,
+    131
+   ],
+   "bbox128": [
+    24,
+    29,
+    106,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 81,
+   "touches_cell_edge": false
+  }
+ ],
+ "roi_median": 80.5,
+ "display_scale": 0.956522,
+ "target_runtime_head_width_px": 77.0,
+ "sheet_sha256": "842e92ad7286019f55db398458ba236094bf19e1ff4a012e715cc3f595d27600",
+ "sheet_128_sha256": "01326df9d0528d1b3ce6d14d9bc63e65ee292dd144ba077c87bef4877f849a50"
+}

@@ -1,0 +1,44 @@
+{
+  "action_id": "qualification_exam",
+  "behavior": "qualification_exam",
+  "canon_status": "inspired",
+  "character_id": "usagi",
+  "directions": [
+    "S"
+  ],
+  "distribution_allowed": false,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "fps": 1.212,
+  "frame_durations_ms": [
+    1000.0,
+    650.0
+  ],
+  "frame_size": 128,
+  "frames_per_direction": 2,
+  "loop_policy": "loop",
+  "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/qualification_exam_action.png",
+  "sheet_sha256": "15137cb2f2e19df35eb4429f2fae0b45c42389841ec98509100206e1d1fb0cef",
+  "temporary_source": "agent-office-next v1 clip usagi/look-around (field-playful row 1)",
+  "version": 1,
+  "scale_normalization": {
+    "reference": "usagi_codex_idle_head",
+    "source_head_width": 70.0,
+    "target_head_width": 55,
+    "uniform_scale": 0.7857142857142857,
+    "foot_pivot": [
+      64,
+      114
+    ],
+    "source": {
+      "sheet_path": "sheet.png",
+      "sheet_sha256": "06231991ac5ad2b9c30402553fbaf56d84e2c7c3c41ffa43697b3f0147d47562",
+      "body_height": null
+    },
+    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+  }
+}

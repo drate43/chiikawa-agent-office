@@ -1,0 +1,109 @@
+{
+ "raw": "exam_usagi_gemini_try1.png",
+ "raw_sha256": "e3a788274c498384aa6182e59d63ec18d9b9f6630bda9a59d3e4426ab1ba98b6",
+ "idle_head_width_128": 60,
+ "bg": [
+  195.0,
+  235.0,
+  200.0
+ ],
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.1449,
+   "src_head_w": 414,
+   "offset": [
+    51,
+    43
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.1456,
+   "src_head_w": 412,
+   "offset": [
+    51,
+    42
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    48,
+    45,
+    114,
+    133
+   ],
+   "bbox128": [
+    32,
+    29,
+    98,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 58,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    51,
+    43,
+    111,
+    130
+   ],
+   "bbox128": [
+    35,
+    27,
+    95,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 60,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    51,
+    42,
+    111,
+    130
+   ],
+   "bbox128": [
+    35,
+    26,
+    95,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 60,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    48,
+    45,
+    114,
+    133
+   ],
+   "bbox128": [
+    32,
+    29,
+    98,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 58,
+   "touches_cell_edge": false
+  }
+ ],
+ "roi_median": 59.0,
+ "display_scale": 1.113153,
+ "target_runtime_head_width_px": 65.676,
+ "sheet_sha256": "4f947ffc9f35ba7cd58efaa0bd1bd1e5096e2f2afde10c6a1fb3de503cfd69f1",
+ "sheet_128_sha256": "55a84716e6c43efb58548db8f4c0189de67b713e5ddbc419dd3ff11517151206"
+}

@@ -1,0 +1,1 @@
+{"source": "pochette_poses_gemini_try1.png", "background_rgb": [197.0, 236.0, 200.0], "green_threshold": 18, "scale": 0.95618, "poses": {"idle": {"raw_bbox": [96, 38, 286, 540], "canvas_bbox": [85, 26, 267, 506]}, "work": {"raw_bbox": [411, 38, 608, 540], "canvas_bbox": [80, 26, 268, 506]}, "welcome": {"raw_bbox": [692, 38, 919, 540], "canvas_bbox": [50, 26, 267, 506]}}}

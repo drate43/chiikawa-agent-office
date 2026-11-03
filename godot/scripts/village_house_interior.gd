@@ -1,9 +1,10 @@
 extends Node2D
 
-const CHIIKAWA_ROOM_TEXTURE := preload("res://assets/candidates/village_chiikawa_interior_v1/room_shell.png")
+const HOUSES_PATH := "res://data/house_interiors.json"
 
 # Resident lodging still belongs to one existing cottage: its resident remains at the doorstep.
-# The Chiikawa home is a separate read-only room view with no invented occupant state.
+# Hamlet homes (data/house_interiors.json) are read-only room views: the bed shows the owner only while
+# venue_visits keeps it napping inside (home_sleep); nothing here changes session or actor state.
 var world: Node2D
 var occupant_key := ""
 var rest_tween: Tween
@@ -14,8 +15,13 @@ var camera_before := {}
 var previous_focus: WeakRef
 var manual_actors: Array = []
 var room_kind := "resident"
+var houses := {} # id -> house_interiors.json entry + texture
+var house_sleeper := -1 # agent index of the nap mark the hut was opened from
 
 func _ready() -> void:
+	for house in JSON.parse_string(FileAccess.get_file_as_string(HOUSES_PATH)).houses:
+		house.texture = load(String(house.image))
+		houses[house.id] = house
 	var layer := CanvasLayer.new()
 	layer.layer = 40
 	add_child(layer)
@@ -86,11 +92,55 @@ func open() -> void:
 	_open_room()
 
 
-func open_chiikawa() -> void:
-	if room.visible:
+func open_house(id: String, sleeper: int = -1) -> void:
+	if room.visible or not houses.has(id):
 		return
-	room_kind = "chiikawa"
+	room_kind = id
+	house_sleeper = sleeper
 	_open_room()
+
+
+# The sleeper's own home when it has a picture, otherwise the shared hut (the entry without owners).
+func open_sleeper(index: int) -> void:
+	var character := _character(index)
+	var own := houses.values().filter(func(house): return house.owners.has(character))
+	var hut := houses.values().filter(func(house): return house.owners.is_empty())
+	if not own.is_empty():
+		open_house(own[0].id)
+	elif not hut.is_empty():
+		open_house(hut[0].id, index)
+
+
+# Painted home (VillageArt rect named by map_rect) under the world point, or "".
+func house_at(point: Vector2) -> String:
+	var art := world.get_node("VillageArt")
+	for house in houses.values():
+		if not String(house.map_rect).is_empty() and art.call(String(house.map_rect)).has_point(point):
+			return house.id
+	return ""
+
+
+# Agent napping in the open house: the hut's own sleeper, or an owner venue_visits keeps inside.
+func sleeper_index() -> int:
+	if not houses.has(room_kind):
+		return -1
+	if house_sleeper >= 0:
+		return house_sleeper if world.venue_visits.home_sleeper(_character(house_sleeper)) == house_sleeper else -1
+	for character in houses[room_kind].owners:
+		var index: int = world.venue_visits.home_sleeper(character)
+		if index >= 0:
+			return index
+	return -1
+
+
+func _character(index: int) -> String:
+	var actor = world.agents[index]
+	return String(actor.behavior_profile.character_id) if actor.behavior_profile != null else String(world.actor_keys[index])
+
+
+func _display_name(index: int) -> String:
+	var actor = world.agents[index]
+	return String(actor.behavior_profile.display_name) if actor.behavior_profile != null else _character(index)
 
 
 # Venues (data/venues.json) share this room view (camera, focus, Esc); scripts/venue_visits.gd draws it.
@@ -119,7 +169,8 @@ func _open_room() -> void:
 	world.camera_director.drag_camera = false
 	# A venue picture can have dark corners behind the caption (caption_color).
 	var venue = world.venue_visits.venue_for_room(room_kind)
-	caption.add_theme_color_override("font_color", Color(String(venue.data.interior.caption_color)) if venue != null else Color("#4c433b"))
+	var caption_color := String(venue.data.interior.caption_color) if venue != null else String(houses[room_kind].caption_color) if houses.has(room_kind) else "#4c433b"
+	caption.add_theme_color_override("font_color", Color(caption_color))
 	room.show()
 	back_button.grab_focus()
 
@@ -153,8 +204,9 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	if room.visible:
 		var venue = world.venue_visits.venue_for_room(room_kind)
-		if room_kind == "chiikawa":
-			caption.text = "치이카와 집 · 안쪽\n지금은 아무도 없어요."
+		if houses.has(room_kind):
+			var sleeper := sleeper_index()
+			caption.text = String(houses[room_kind].caption) + "\n" + ("%s · 쿨쿨 자는 중" % _display_name(sleeper) if sleeper >= 0 else "지금은 아무도 없어요.")
 		elif venue != null:
 			var count: int = venue.seated_count()
 			caption.text = String(venue.data.interior.caption) + "\n" + ("손님 %d명" % count if count > 0 else "지금은 손님이 없어요.")
@@ -173,8 +225,8 @@ func _draw_room() -> void:
 	if venue != null:
 		venue.draw_interior(room)
 		return
-	if room_kind == "chiikawa":
-		room.draw_texture_rect(CHIIKAWA_ROOM_TEXTURE, Rect2(Vector2.ZERO, room.size), false)
+	if houses.has(room_kind):
+		_draw_house(houses[room_kind])
 		return
 	room.draw_rect(Rect2(Vector2.ZERO, room.size), Color("#efe5cc"))
 	room.draw_rect(Rect2(100, 115, 700, 365), Color("#c69c73"))
@@ -200,3 +252,28 @@ func _cushion_style() -> StyleBoxFlat:
 	style.bg_color = Color("#b7cda4")
 	style.set_corner_radius_all(18)
 	return style
+
+
+# Picture letterboxed in the room (aspect kept); the sleeper's sleeping clip with its feet on the bed point.
+func _draw_house(house: Dictionary) -> void:
+	room.draw_rect(Rect2(Vector2.ZERO, room.size), Color(String(house.background)))
+	var image := Vector2(float(house.image_size[0]), float(house.image_size[1]))
+	var scale := minf(room.size.x / image.x, room.size.y / image.y)
+	var origin := (room.size - image * scale) * 0.5
+	room.draw_texture_rect(house.texture, Rect2(origin, image * scale), false)
+	var index := sleeper_index()
+	if index < 0:
+		return
+	var actor = world.agents[index]
+	var animation: String = actor.clips.animation_for("sleeping", "S") if actor.clips != null else ""
+	if animation.is_empty():
+		return
+	var frames: SpriteFrames = actor.clips.frames
+	var frame := int(Time.get_ticks_msec() / 1000.0 * frames.get_animation_speed(animation)) % frames.get_frame_count(animation)
+	var texture := frames.get_frame_texture(animation, frame)
+	# display_scale keeps the characters' relative sizes, as in the village and the ramen room.
+	var size: Vector2 = texture.get_size() * float(actor.clips.display_scales.get(animation, 1.0)) * float(house.sleeper_scale) * scale
+	var feet := origin + Vector2(float(house.bed[0]), float(house.bed[1])) * scale
+	room.draw_set_transform(feet, 0.0, Vector2(-1.0 if house.flip else 1.0, 1.0))
+	room.draw_texture_rect(texture, Rect2(-Vector2(0.5, 114.0 / 128.0) * size, size), false) # foot pivot (64, 114) of the 128 px clips
+	room.draw_set_transform(Vector2.ZERO)

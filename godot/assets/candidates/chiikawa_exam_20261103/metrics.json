@@ -1,0 +1,109 @@
+{
+ "raw": "exam_chiikawa_gemini_try1.png",
+ "raw_sha256": "b7100b3592b9b444dff8c893856f3d1d3ec0f8cb97b91c7658f781165587b829",
+ "idle_head_width_128": 99,
+ "bg": [
+  199.0,
+  235.0,
+  202.0
+ ],
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.2463,
+   "src_head_w": 402,
+   "offset": [
+    31,
+    22
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.2463,
+   "src_head_w": 402,
+   "offset": [
+    31,
+    21
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    30,
+    24,
+    131,
+    131
+   ],
+   "bbox128": [
+    14,
+    8,
+    115,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 99,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    31,
+    22,
+    130,
+    130
+   ],
+   "bbox128": [
+    15,
+    6,
+    114,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 99,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    31,
+    21,
+    130,
+    130
+   ],
+   "bbox128": [
+    15,
+    5,
+    114,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 99,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    30,
+    24,
+    131,
+    131
+   ],
+   "bbox128": [
+    14,
+    8,
+    115,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 99,
+   "touches_cell_edge": false
+  }
+ ],
+ "roi_median": 99.0,
+ "display_scale": 0.747475,
+ "target_runtime_head_width_px": 74.0,
+ "sheet_sha256": "b84acca6222a8cbd3e49f070a8d6961ac15264640ed4ebb7e039e1f51d966125",
+ "sheet_128_sha256": "6fa9948308e9242837b65b83cc079651b9547f78659b373d92d9eb361f336f7f"
+}

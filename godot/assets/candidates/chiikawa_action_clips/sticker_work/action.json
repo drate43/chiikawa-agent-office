@@ -6,8 +6,8 @@
   "directions": [
     "S"
   ],
-  "frames_per_direction": 6,
-  "fps": 5.0,
+  "frames_per_direction": 4,
+  "fps": 2.0,
   "frame_size": 128,
   "foot_pivot": [
     64,
@@ -16,16 +16,31 @@
   "loop_policy": "loop",
   "canon_status": "invented",
   "original_reference_url": "",
-  "sheet_path": "sheet.png",
-  "sheet_sha256": "9ce5be96e6b66b91fa5ba640c4460932044329c8e2982b3096bf4190112d6c07",
-  "representative_picture": true,
-  "temporary_source": "Codex local custom pet chiikawa spriteVersionNumber=2, review row 8; inspection without sticker prop",
   "distribution_allowed": false,
-  "scale_normalization": {
-    "source_head_width_px": 79.5,
-    "target_runtime_head_width_px": 74,
-    "measurement": "median of frame widest alpha span in head ROI y=35..70; ears and props excluded",
-    "source_sha256": "9ce5be96e6b66b91fa5ba640c4460932044329c8e2982b3096bf4190112d6c07"
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "a7acf6e5559d1f477e0fd2f8e1a45376049ae40b2b5cc093bc20d63251811418",
+  "visual_score": 85,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/chiikawa_sticker_20261103/",
+  "temporary_source": "Gemini web same-character sticker work keyposes (peel a sticker from a small sheet, hold the peeled sticker up) with preserved idle return; no furniture drawn (world desk stays visible) (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_prev_codex_review.png",
+    "sha256": "9ce5be96e6b66b91fa5ba640c4460932044329c8e2982b3096bf4190112d6c07",
+    "source": "Codex local custom pet chiikawa spriteVersionNumber=2, review row 8; inspection without sticker prop",
+    "note": "kept for reference, not loaded"
   },
-  "display_scale": 0.930817
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/chiikawa_sticker_20261103/sheet.png",
+    "sheet_sha256": "c495202838d3374863d3721b9a88a3a295228db66d2d31347b826f074c21d01d",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.747475,
+  "scale_normalization": {
+    "source_head_width_px": 99.0,
+    "target_runtime_head_width_px": 74.0,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "a7acf6e5559d1f477e0fd2f8e1a45376049ae40b2b5cc093bc20d63251811418"
+  }
 }

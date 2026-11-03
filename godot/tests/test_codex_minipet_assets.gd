@@ -1,5 +1,6 @@
 extends SceneTree
-# Existing Codex pet pixels are copied and resized into candidate art; only review is linked to sticker_work.
+# Existing Codex pet pixels are copied and resized into candidate art. sticker_work used the review row until
+# 2026-11-03 and now loads the Gemini sticker poses (chiikawa_sticker_20261103); the pet row stays as sheet_prev_codex_review.png.
 
 const ActionClips := preload("res://scripts/action_clips.gd")
 const ROOT := "res://assets/candidates/codex_minipet_chiikawa/"
@@ -46,7 +47,7 @@ func _run() -> void:
 	ActionClips.set_roots(["res://assets/candidates/"])
 	var clips = ActionClips.new("chiikawa")
 	var animation: String = clips.animation_for("sticker_work", "S")
-	if animation != "clip_sticker_work_S" or not clips.has_animation(animation) or clips.frames.get_frame_count(animation) != 6:
+	if animation != "clip_sticker_work_S" or not clips.has_animation(animation) or clips.frames.get_frame_count(animation) != 4:
 		_fail("sticker_work clip not loaded")
 		return
 	ActionClips.set_roots(["res://assets/generated/", "res://assets/candidates/"])

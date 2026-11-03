@@ -65,7 +65,7 @@ func handle_unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
 			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
-			if not world.get_node("VillageArt").chiikawa_home_rect().has_point(clicked) and not (world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked)):
+			if world.house_interior.house_at(clicked).is_empty() and not (world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked)):
 				if tap_actor_at(clicked):
 					world.camera_director.left_click_ready = false
 					get_viewport().set_input_as_handled()
@@ -73,8 +73,13 @@ func handle_unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and world.camera_director.left_click_ready:
 			world.camera_director.left_click_ready = false
 			var clicked: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
-			if world.get_node("VillageArt").chiikawa_home_rect().has_point(clicked):
-				world.house_interior.open_chiikawa()
+			var sleeper: int = world.venue_visits.home_sleeper_at(clicked)
+			if sleeper >= 0:
+				# The nap mark first: it can sit on the painted Chiikawa home while another character naps at that door.
+				world.house_interior.open_sleeper(sleeper)
+				get_viewport().set_input_as_handled()
+			elif not world.house_interior.house_at(clicked).is_empty():
+				world.house_interior.open_house(world.house_interior.house_at(clicked))
 				get_viewport().set_input_as_handled()
 			elif world.expanded_map and not world.pending_existing_map and Rect2(world.house_interior.door_position() + Vector2(-48, -112), Vector2(96, 132)).has_point(clicked):
 				world.house_interior.open()

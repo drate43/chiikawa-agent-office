@@ -81,6 +81,26 @@ func sleep_at_home(index: int) -> bool:
 	return false
 
 
+# Agent index napping inside its home (home_sleep) as this character, or -1 (house interior view).
+func home_sleeper(character_id: String) -> int:
+	for candidate in venues:
+		if candidate.data.trigger == "long_rest":
+			for index in candidate.guests:
+				if candidate._character(index) == character_id:
+					return index
+	return -1
+
+
+# Agent index whose nap mark (bubble and name at the door, Venue._draw_marks) contains the world point, or -1.
+func home_sleeper_at(point: Vector2) -> int:
+	for candidate in venues:
+		if candidate.data.trigger == "long_rest":
+			for index in candidate.guests:
+				if not world.actor_visibility.is_hidden(world.actor_keys[index]) and Rect2(candidate.guests[index].spot + Vector2(20, -104), Vector2(100, 28)).has_point(point):
+					return index
+	return -1
+
+
 func _process(delta: float) -> void:
 	clock += delta
 	for candidate in venues:

@@ -1,44 +1,46 @@
 {
+  "version": 1,
+  "character_id": "usagi",
   "action_id": "qualification_exam",
   "behavior": "qualification_exam",
-  "canon_status": "inspired",
-  "character_id": "usagi",
   "directions": [
     "S"
   ],
-  "distribution_allowed": false,
+  "frames_per_direction": 4,
+  "fps": 2.0,
+  "frame_size": 128,
   "foot_pivot": [
     64,
     114
   ],
-  "fps": 1.212,
-  "frame_durations_ms": [
-    1000.0,
-    650.0
-  ],
-  "frame_size": 128,
-  "frames_per_direction": 2,
   "loop_policy": "loop",
+  "canon_status": "inspired",
   "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+  "distribution_allowed": false,
   "representative_picture": true,
-  "sheet_path": "res://assets/candidates/usagi_scale_consistency_v2/qualification_exam_action.png",
-  "sheet_sha256": "15137cb2f2e19df35eb4429f2fae0b45c42389841ec98509100206e1d1fb0cef",
-  "temporary_source": "agent-office-next v1 clip usagi/look-around (field-playful row 1)",
-  "version": 1,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "55a84716e6c43efb58548db8f4c0189de67b713e5ddbc419dd3ff11517151206",
+  "visual_score": 82,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/usagi_exam_20261103/",
+  "temporary_source": "Gemini web same-character written test keyposes (write on a clipboard test sheet with a pencil, pencil-to-cheek thinking) with preserved idle return; no furniture drawn (world desk stays visible) (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_prev_lookaround.png",
+    "sha256": "06231991ac5ad2b9c30402553fbaf56d84e2c7c3c41ffa43697b3f0147d47562",
+    "source": "agent-office-next v1 clip usagi/look-around (field-playful row 1)",
+    "note": "kept for reference, not loaded"
+  },
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/usagi_exam_20261103/sheet.png",
+    "sheet_sha256": "4f947ffc9f35ba7cd58efaa0bd1bd1e5096e2f2afde10c6a1fb3de503cfd69f1",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 1.113153,
   "scale_normalization": {
-    "reference": "usagi_codex_idle_head",
-    "source_head_width": 70.0,
-    "target_head_width": 55,
-    "uniform_scale": 0.7857142857142857,
-    "foot_pivot": [
-      64,
-      114
-    ],
-    "source": {
-      "sheet_path": "sheet.png",
-      "sheet_sha256": "06231991ac5ad2b9c30402553fbaf56d84e2c7c3c41ffa43697b3f0147d47562",
-      "body_height": null
-    },
-    "note": "One uniform scale for the entire clip, excluding ears and held props; sleeping remains unscaled."
+    "source_head_width_px": 59.0,
+    "target_runtime_head_width_px": 65.676,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "55a84716e6c43efb58548db8f4c0189de67b713e5ddbc419dd3ff11517151206"
   }
 }

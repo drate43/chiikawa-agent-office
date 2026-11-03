@@ -1,0 +1,10 @@
+Please generate an image. Create a small game sprite sheet of ONLY the same armored character shown in the reference image (the "pochette armor" from Chiikawa). The reference shows the same character twice: left is the official art (identity check), right is the existing game sprite (copy its thick dark outline style and flat colors).
+
+Identity features to keep in every frame: a full suit of plain light silver-grey armor, round knight helmet with a dark horizontal visor slit and a white tooth-like grille mouth plate below it, round shoulder plates, belt, faulds, knee plates, simple boots, and a thin strap worn diagonally across the chest from one shoulder to the opposite hip holding a small PINK round pouch shaped like a cute animal face (bear-like face with small ears) at the hip. Tall human proportions as the official art.
+
+Draw exactly THREE full-body frames side by side in one row (left, middle, right), all front-facing (facing the viewer), all exactly the same size and body proportions, all boots on the same baseline, evenly spaced with wide gaps between frames:
+1. Left (idle): standing relaxed, both arms hanging at the sides with relaxed fists, feet slightly apart.
+2. Middle (work): standing, holding one small folded pastel pajama shirt (light blue) with both hands in front of the waist, as if neatly folding it for a shop stall. The shirt is small (narrower than the torso). The pink pouch stays visible at the hip.
+3. Right (welcome): standing, raising one open hand up beside the head in a friendly greeting wave to a customer, the other arm relaxed at the side.
+
+Strict rules: exactly two arms and two legs per frame, one pouch per frame. One continuous, fully closed dark outline around each figure with no gaps and no sketchy double lines. Flat fill colors, no gradients, no texture, no shine. Background: one flat pale mint green color (#C8F0C8) everywhere (green only behind the figures), no grid lines, no borders, no shadow, no floor, no text, no labels, no sparkles, no other characters, no shop stall. Leave wide empty margins so nothing touches the image edge.

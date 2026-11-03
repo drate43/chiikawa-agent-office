@@ -34,8 +34,8 @@ func _run() -> void:
 		Input.parse_input_event(event)
 		await process_frame
 	else:
-		room.open_chiikawa()
-	if not room.room.visible or room.room_kind != "chiikawa" or not room.occupant_key.is_empty():
+		room.open_house("chiikawa_home")
+	if not room.room.visible or room.room_kind != "chiikawa_home" or not room.occupant_key.is_empty():
 		_fail("Chiikawa home did not open as an unoccupied view")
 		return
 	if gui:

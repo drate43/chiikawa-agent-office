@@ -4,7 +4,8 @@ extends SceneTree
 # 8 long-idle sessions walk home, fall asleep and go inside (hidden, no physics/collision, nap bubble + name at the
 # door), stay out of event candidates, keep the real record; a greeting wakes one at its door (shown first, then
 # waking_up) and it goes back inside; new work, disconnect and end show it at the door at once; a home spot in a
-# booth or a missing home spot falls back to the old nap at the door; after waking no stall or left/right jitter.
+# booth (set by hand: no real door is in one) or a missing home spot falls back to the old nap at the door; after
+# waking no stall or left/right jitter.
 const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
 const WorldEventRules := preload("res://scripts/rules/world_event_rules.gd")
 const RewardGreetingRules := preload("res://scripts/rules/reward_greeting_rules.gd")
@@ -58,7 +59,7 @@ func _shown_at_door(index: int, spot: Vector2) -> bool:
 	return not _home().guests.has(index) and actor.visible and actor.is_physics_processing() and actor.global_position.distance_to(spot) < 24.0
 
 
-# The fifth hamlet door (1232, 1094) and its overflow spots lie inside the pochette booth on both maps: fallback.
+# Every hamlet door and overflow spot is outside booth+20 (test_home_door_clearance.gd); a booth spot set by hand falls back.
 func _booth_home(index: int) -> bool:
 	return world.ambient_villagers.in_booth(world.cast.home_spots.get(index, Vector2.INF), 20.0)
 
@@ -152,8 +153,7 @@ func _run() -> void:
 		await _frames(120)
 		var still_inside := keys.all(func(key): return _asleep_as_expected(world.live_sessions[key]))
 		var homes_ok: Array = keys.filter(func(key): return not _booth_home(world.live_sessions[key]))
-		_check(homes_ok.size() == 6, "expected 6 usable home spots, got %d (expanded=%s)" % [homes_ok.size(), expanded])
-		_check(_rows("문 앞에서 낮잠") >= (keys.size() - homes_ok.size()) * (1 if expanded else 2), "booth home spots not logged as fallback")
+		_check(homes_ok.size() == keys.size(), "expected all %d home spots usable, got %d (expanded=%s)" % [keys.size(), homes_ok.size(), expanded])
 		_check(still_inside, "a sleeper came out without a state change (expanded=%s)" % expanded)
 		for key in keys:
 			var record: Dictionary = world.registry.records[key]
@@ -188,7 +188,7 @@ func _run() -> void:
 		# Full greeting once: walk to the meeting point and back home, then inside again.
 		var walker: int = world.live_sessions[homes_ok[0]]
 		var walker_spot: Vector2 = world.cast.home_spots[walker]
-		# Meet at a neighbour's door away from the pochette booth (a walk back past its corner can stop short; walk code unchanged).
+		# Meet at a neighbour's door; the walk back must end inside at its own spot (no stop short).
 		var meet: Vector2 = world.cast.home_spots[world.live_sessions[homes_ok[1]]]
 		_allow_greeting()
 		if world.cast.try_reward_greeting(world.live_sessions[homes_ok[1]], walker_spot + Vector2(1, 0)) and world.cast.reward_greeting.index == walker:
@@ -207,12 +207,9 @@ func _run() -> void:
 				if world.agents[walker].sleeping:
 					break
 			await _frames(3)
-			# Back at its spot it goes inside; the walk back from a door can stop short against a house
-			# (walk_home routes via the closest path point, unchanged here) and then it naps visibly where it stopped.
-			var back: bool = world.agents[walker].global_position.distance_to(walker_spot) < 24.0
-			_check(world.agents[walker].sleeping and (_inside(walker) if back else world.agents[walker].visible and not _home().guests.has(walker)), "greeter nap after the greeting: back=%s inside=%s pos %s" % [back, _inside(walker), world.agents[walker].global_position])
-			if not back:
-				print("NOTE greeter stopped at %s on the way home %s (pre-existing walk_home route)" % [world.agents[walker].global_position, walker_spot])
+			# Back at its spot it goes inside (walk_home inside the hamlet walks straight on the mesh, no road detour).
+			var back: bool = world.agents[walker].global_position.distance_to(world.cast.home_spots[walker]) < 24.0
+			_check(world.agents[walker].sleeping and back and _inside(walker), "greeter nap after the greeting: back=%s inside=%s pos %s spot %s" % [back, _inside(walker), world.agents[walker].global_position, world.cast.home_spots[walker]])
 		else:
 			_check(false, "full greeting did not pick %d" % walker)
 			world.cast.end_reward_greeting(false)
@@ -266,15 +263,15 @@ func _run() -> void:
 
 		# 2. Disconnect and end: everyone inside shows at the door at once.
 		var inside_before := keys.filter(func(key): return _inside(world.live_sessions[key]))
-		# The worker left and the odd one naps at its door; the greeter may have stopped short (see above).
-		_check(inside_before.size() >= homes_ok.size() - 3, "Fixture: sleepers left inside before disconnect %d" % inside_before.size())
+		# The worker left and the odd one naps at its door.
+		_check(inside_before.size() >= homes_ok.size() - 2, "Fixture: sleepers left inside before disconnect %d" % inside_before.size())
 		slots.on_bridge_connection(false)
 		_check(keys.all(func(key): return not _home().guests.has(world.live_sessions[key]) and world.agents[world.live_sessions[key]].visible), "disconnect did not show every sleeper")
 		slots.on_bridge_connection(true)
 		_end_all(keys)
 		_check(world.live_sessions.is_empty() and _home().guests.is_empty(), "ended sessions left home guests behind")
 		await _frames(5)
-	_check(characters.size() + fallback_characters.size() == 8, "8 characters napped: inside %s fallback %s" % [characters, fallback_characters])
+	_check(characters.size() == 8 and fallback_characters.is_empty(), "8 characters napped inside: inside %s fallback %s" % [characters, fallback_characters])
 	var woke := _rows("나와 깸")
 	var slept := _rows("들어가 잠")
 	# The F2 log keeps the last debug_overlay.MAX_ENTRIES rows only; both kinds are still among them.

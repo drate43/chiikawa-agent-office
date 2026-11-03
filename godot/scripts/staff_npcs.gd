@@ -11,7 +11,7 @@ const LOOKS := {
 }
 const GESTURE_SECONDS := 1.0
 # Code motion for staff with a single still picture (no `poses`): tidying sway, a side step and back, a look
-# around (left/right flip). Staff with pose pictures (labor_armor) keep only their pose cycle and bob.
+# around (left/right flip). Staff with pose pictures (all three armors since 2026-11-03) keep only their pose cycle and bob.
 const SWAY_RADIANS := 0.06
 const SWAY_SECONDS := 3.2 # one left-right-left cycle
 const STEP_PIXELS := 12.0

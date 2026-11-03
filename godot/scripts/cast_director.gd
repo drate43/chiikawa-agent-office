@@ -703,10 +703,12 @@ func _greeter_free(index: int) -> bool:
 func _reward_greeting_approach() -> void:
 	var index: int = reward_greeting.index
 	var actor: CharacterBody2D = world.agents[index]
-	# HOME_OVERFLOW[0] beside a door is a spot the home tests already check as reachable.
+	# HOME_OVERFLOW[0] beside a door is a spot the home tests already check as reachable; the other side when
+	# that one is in a booth (the spot beside the last door would be the pochette counter).
 	var stand: Vector2 = reward_greeting.meet_at + HOME_OVERFLOW[0]
-	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.global_position), world.path_graph.get_closest_point(stand))
-	route.append(stand)
+	if world.ambient_villagers.in_booth(stand, 20.0):
+		stand = reward_greeting.meet_at - HOME_OVERFLOW[0]
+	var route := _home_route(actor.global_position, stand)
 	world.controllers[index].clear_assignment()
 	actor.assign_task("idle", route)
 	reward_greeting.phase = "approach"
@@ -814,11 +816,19 @@ func walk_home(agent_index: int) -> Vector2:
 		if found:
 			break
 	home_spots[agent_index] = destination
-	var route: PackedVector2Array = world.path_graph.get_point_path(world.path_graph.get_closest_point(actor.position), world.path_graph.get_closest_point(destination))
-	route.append(destination)
 	world.controllers[agent_index].clear_assignment()
-	actor.assign_task("idle", route)
+	actor.assign_task("idle", _home_route(actor.position, destination))
 	return destination
+
+
+# Road graph to the hamlet, then the door. From inside the hamlet the mesh path goes door to door directly:
+# the closest road point is north of the houses, and the detour there and back stalled walkers.
+func _home_route(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var route := PackedVector2Array()
+	if not world.ZONE_INFO.hamlet.bounds.has_point(from):
+		route = world.path_graph.get_point_path(world.path_graph.get_closest_point(from), world.path_graph.get_closest_point(to))
+	route.append(to)
+	return route
 
 
 func _begin_manager_visit(agent_index: int, activity: String) -> bool:

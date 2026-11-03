@@ -2,8 +2,8 @@ extends SceneTree
 # Browse venue (pochette entry of data/venues.json, scripts/venue_visits.gd mode browse): door outside booth+20
 # and on the mesh on both maps; walk -> visible, standing still at the door facing the booth -> natural end,
 # strolling again; cap 1; release on a state change, a nap and an event (the event wins, the guest stays where it
-# stood); no stall/flip after leaving; booth click opens no room; staff code motion (pochette/ramen move,
-# labor_armor keeps its pose cycle only); 900x600 and 1440x810.
+# stood); no stall/flip after leaving; booth click opens no room; staff motion (all three armors have pose pictures:
+# pose cycle only, no code motion; a pose-less figure still gets the code motion); 900x600 and 1440x810.
 const MAX_FLIPS_PER_5S := 6
 var failures := 0
 var world
@@ -78,7 +78,8 @@ func _run() -> void:
 		_check(shop.available(), "pochette booth missing (expanded=%s)" % expanded)
 		_check(not world.ambient_villagers.in_booth(shop.entrance(), 20.0), "door inside booth+20 (expanded=%s)" % expanded)
 		_check(NavigationServer2D.map_get_closest_point(map, shop.entrance()).distance_to(shop.entrance()) <= 8.0, "door off the mesh (expanded=%s)" % expanded)
-	# 2. Staff code motion: pochette and ramen sway/step/look around; labor_armor keeps its pose cycle only.
+	# 2. Staff motion: every armor has pose pictures now (2026-11-03), so each keeps its pose cycle only; the code
+	# motion (sway/step/look around) stays for a staff entry without poses, checked on a bare figure.
 	var figures: Dictionary = world.staff_npcs.figures
 	var seen := {}
 	for id in figures:
@@ -92,13 +93,22 @@ func _run() -> void:
 				seen[id].step.append(snappedf(figure.step, 0.1))
 				seen[id].flipped.append(figure.flipped)
 				seen[id].poses.append(figure.pose)
-	for id in ["pochette_armor", "ramen_armor"]:
-		_check(_spread(seen[id].sway) >= 0.08, "%s sways (%.3f)" % [id, _spread(seen[id].sway)])
-		_check(_spread(seen[id].step) >= 8.0, "%s steps aside and back (%.1f)" % [id, _spread(seen[id].step)])
-		_check(seen[id].flipped.has(true) and seen[id].flipped.has(false), "%s looks around" % id)
-		_check(seen[id].step.count(0.0) > seen[id].step.size() / 2, "%s stays at its spot most of the time" % id)
-	_check(_spread(seen.labor_armor.sway) == 0.0 and _spread(seen.labor_armor.step) == 0.0 and not seen.labor_armor.flipped.has(true), "labor_armor has no code motion")
-	_check(seen.labor_armor.poses.has("paper") and seen.labor_armor.poses.has("idle"), "labor_armor keeps its paper pose cycle")
+	for id in ["labor_armor", "pochette_armor", "ramen_armor"]:
+		_check(_spread(seen[id].sway) == 0.0 and _spread(seen[id].step) == 0.0 and not seen[id].flipped.has(true), "%s has no code motion" % id)
+		_check(seen[id].poses.has("paper") and seen[id].poses.has("idle"), "%s keeps its paper pose cycle" % id)
+	var bare = preload("res://scripts/staff_npcs.gd").Figure.new()
+	var bare_seen := {"sway": [], "step": [], "flipped": []}
+	for frame in range(60 * 10):
+		bare._process(1.0 / 60.0)
+		if frame % 6 == 0:
+			bare_seen.sway.append(snappedf(bare.sway, 0.001))
+			bare_seen.step.append(snappedf(bare.step, 0.1))
+			bare_seen.flipped.append(bare.flipped)
+	bare.free()
+	_check(_spread(bare_seen.sway) >= 0.08, "pose-less staff sways (%.3f)" % _spread(bare_seen.sway))
+	_check(_spread(bare_seen.step) >= 8.0, "pose-less staff steps aside and back (%.1f)" % _spread(bare_seen.step))
+	_check(bare_seen.flipped.has(true) and bare_seen.flipped.has(false), "pose-less staff looks around")
+	_check(bare_seen.step.count(0.0) > bare_seen.step.size() / 2, "pose-less staff stays at its spot most of the time")
 	_check(figures.pochette_armor.node.position == figures.pochette_armor.entry.position, "staff node stays at its layout position")
 	# 3. Walk -> visible at the door, still, facing the booth -> natural end, strolling again.
 	world.venue_visits.set_process(true)
@@ -208,15 +218,15 @@ func _run() -> void:
 			previous[index] = walker.position
 	_check(worst <= MAX_FLIPS_PER_5S, "flipped left/right %d times within 5 s" % worst)
 	_check(longest_still < 60 * 3, "stuck with a route for %.1f s" % (longest_still / 60.0))
-	# 9. 900x600 and 1440x810: the pochette booth opens no room (browse has no interior); staff still moves.
+	# 9. 900x600 and 1440x810: the pochette booth opens no room (browse has no interior); staff still bobs.
 	for size in [Vector2i(900, 600), Vector2i(1440, 810)]:
 		root.size = size
 		await process_frame
 		var hit = world.venue_visits.venue_at(shop.booth_rect().get_center())
 		_check(hit == null or hit.data.id != "pochette", "pochette booth click opens no room at %s" % size)
-		var before: float = figures.pochette_armor.node.sway
+		var before: float = figures.pochette_armor.node.bob
 		await _frames(20)
-		_check(figures.pochette_armor.node.sway != before, "pochette staff moves at %s" % size)
+		_check(figures.pochette_armor.node.bob != before, "pochette staff moves at %s" % size)
 	# 10. F2 log has the visits.
 	var rows: Array = world.debug_overlay.village_events.filter(func(event): return event.event_id == "pochette_visit")
 	_check(rows.filter(func(event): return event.status == "구경").size() >= 3, "pochette_visit browse rows in F2 log (%d)" % rows.size())

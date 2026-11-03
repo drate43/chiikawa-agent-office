@@ -1,0 +1,109 @@
+{
+ "raw": "sticker_usagi_gemini_try1.png",
+ "raw_sha256": "6f7c5773cb41c181a2f114fe958ada05f5472fbf57132719bd0ce8e52e02b189",
+ "idle_head_width_128": 60,
+ "bg": [
+  203.0,
+  237.0,
+  204.0
+ ],
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.1361,
+   "src_head_w": 441,
+   "offset": [
+    51,
+    46
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.1364,
+   "src_head_w": 440,
+   "offset": [
+    51,
+    46
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    48,
+    45,
+    114,
+    133
+   ],
+   "bbox128": [
+    32,
+    29,
+    98,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 58,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    51,
+    46,
+    111,
+    130
+   ],
+   "bbox128": [
+    35,
+    30,
+    95,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 58,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    51,
+    46,
+    111,
+    130
+   ],
+   "bbox128": [
+    35,
+    30,
+    95,
+    114
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 58,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    48,
+    45,
+    114,
+    133
+   ],
+   "bbox128": [
+    32,
+    29,
+    98,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 58,
+   "touches_cell_edge": false
+  }
+ ],
+ "roi_median": 58.0,
+ "display_scale": 1.132345,
+ "target_runtime_head_width_px": 65.676,
+ "sheet_sha256": "bc230098d36f740a10796037eab6105690f448720f0a6ba1cbcaa0161880e477",
+ "sheet_128_sha256": "6ae2238bcb2fa393eec6b23263b19fa1fdd989dabf444651cb31e8142dec265e"
+}

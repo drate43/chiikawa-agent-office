@@ -1,0 +1,10 @@
+Please generate an image. Create a small game sprite sheet of ONLY the same armored character shown in the reference image (the ramen shop armor from Chiikawa). The reference shows the same character twice: left is the official art (identity check), right is the existing game sprite (copy its outline style, colors and body proportions).
+
+Identity features to keep in every frame: a full suit of muted olive-yellow armor (dull mustard / olive yellow, NOT bright lemon yellow), a WHITE cloth head wrap covering the top of the round helmet, the dark visor slit with the white grille mouth plate below it, round shoulder plates, belt, faulds, knee plates and simple boots. Tall human proportions as the reference.
+
+Draw exactly THREE full-body frames side by side in one row (left, middle, right), all front-facing (facing the viewer), all exactly the same size and body proportions, all boots on the same baseline, evenly spaced with wide gaps between frames:
+1. Left (idle): standing relaxed, both arms hanging at the sides with relaxed fists, feet slightly apart.
+2. Middle (work): standing, holding one small plain white ramen bowl with both hands forward at chest height, offering it to a customer. The bowl is small (narrower than the torso), no steam, no chopsticks.
+3. Right (welcome): standing, raising one open hand up beside the head in a friendly greeting wave to a customer, the other arm relaxed at the side.
+
+Strict rules: exactly two arms and two legs per frame, one bowl only in the middle frame. Thick, clean, continuous dark brown outline fully closed around each figure, no gaps, no sketchy double lines. Flat fill colors with at most one darker olive tone for armor seams, no gradients, no texture, no shine. Background: one flat pale mint green color (#C8F0C8) everywhere (green only behind the figures; the head wrap stays white), no grid lines, no borders, no shadow, no floor, no text, no labels, no sparkles, no other characters, no shop. Leave wide empty margins so nothing touches the image edge.

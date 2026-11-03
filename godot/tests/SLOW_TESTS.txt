@@ -1,0 +1,4 @@
+# 단독 40초 이상 걸리는 테스트(측정: 2026-11-03). tools/run_headless_tests.sh fast 에서 제외, slow 에서만 실행.
+test_event_performance
+test_resident_greeting
+test_shisa_encounter
