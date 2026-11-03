@@ -1,0 +1,105 @@
+{
+  "character_id": "usagi",
+  "action_id": "usagi_sleeping_canon_pose_s",
+  "animation": "sleeping_S",
+  "behavior": "sleeping",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "user_reference_based",
+  "canon_note": "Based on a game screenshot the user provided (art/characters/usagi/sleep_context_v1/ref_user_game_screenshot.png); the original scene/source is unverified. Reproduced features: sprawled lying pose (body left, head right, face sideways toward viewer), open dot eyes, pale blue nose bubble, ears lying down behind the head, pink hatched blush, cream fill. Pillow/background/text from the screenshot were not drawn.",
+  "generator": "gemini.google.com web, mode Pro (3.1 Pro), ego-browser task space 'usagi sleep canon pose 1103' (id 21), 2026-11-03 16:42-16:49 KST",
+  "conversation_urls": {
+    "try1": "https://gemini.google.com/app/1ecc2bec00cd9df1",
+    "try2": "https://gemini.google.com/app/dffc5ead46a54777",
+    "try3": "https://gemini.google.com/app/bf22a61b3423c94c"
+  },
+  "generations": {
+    "requests": 3,
+    "success": 1,
+    "retry": 2,
+    "discarded": 2,
+    "note": "try1 returned an A/B pair (2 images, 1 request); try1-B 77 and try2 79 discarded (outline <1 px and face too small at 88 px width because the pose was ~2.7:1 wide)"
+  },
+  "selected": "raw/usagi_sleep_canon_gemini_try3.png",
+  "references": [
+    {
+      "role": "target pose, nose bubble, lying ears",
+      "path": "art/characters/usagi/sleep_context_v1/ref_user_game_screenshot.png",
+      "sha256": "fc384ad9552f50a74b1268e08e4fb8f58648c27c847b4e696176def4bb984b70",
+      "upload": "raw/ref_game_pose.png (crop 100,238-312,362, 4x lanczos; pillow and caption excluded)"
+    },
+    {
+      "role": "game style, outline, colors, eyes",
+      "path": "res://assets/candidates/usagi_sleep_eyes_open_20261103/sleeping_S_0.png",
+      "sha256": "dd7a36c817a6fcc808d361581f7618df09622e80e3bdcb83a93c2c6493ed4b93",
+      "upload": "raw/ref_current_eyes_open.png (bbox crop, 6x nearest on white); used in try1-3"
+    },
+    {
+      "role": "identity (face, blush, colors)",
+      "path": "art/characters/usagi/sleep_context_v1/idle_reference.png",
+      "sha256": "e55dee8f08182c3d5a376e5dcd758a5a711af5486ce778df1f2eafb6700b1ff8",
+      "upload": "raw/ref_idle_identity.png (bbox crop, 6x nearest on white); used in try1"
+    },
+    {
+      "role": "try2/try3 base",
+      "path": "raw/usagi_sleep_canon_gemini_try1_B.png -> try2, raw/usagi_sleep_canon_gemini_try2.png -> try3"
+    }
+  ],
+  "frame_size": [
+    128,
+    128
+  ],
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "body_bbox": [
+    20,
+    69,
+    108,
+    114
+  ],
+  "display_scale": 1.0,
+  "postprocess": "raw/postprocess.py (copied unchanged from usagi_sleep_eyes_open_20261103): mint background and fringe removed, largest figure kept (watermark star dropped), no painted pixels, uniform scale 0.09692 = width 88 px, bottom y=114, same horizontal centre; alpha<64 cleared. raw/postprocess_bold.py was a tried variant (dark-line MaxFilter) on try2 and was rejected because the face merged into a blob; not used for the output.",
+  "score": {
+    "identity": 17,
+    "body": 26,
+    "pose": 21,
+    "line_color": 12,
+    "game_size": 9,
+    "total": 85,
+    "readable_at_1x": {
+      "eyes_open": true,
+      "ears_lying": "yes, weak (small pink lobe drooping behind head)",
+      "nose_bubble": "yes, small (about 4 px pale blue ring)"
+    }
+  },
+  "discarded_scores": {
+    "try1_B": 77,
+    "try1_A": "not processed (extra arc lines on face)",
+    "try2": 79
+  },
+  "files": {
+    "sleeping_S_0.png": "d846ffc1cec49a7d66503aa1bf3ef196c35a0d7ca526f2b343d8e071e6657223",
+    "raw/PROMPT_try1.txt": "bb4cf341881cb9a56820517ae7526dc1db3aa8aadf1f05f2bda3f16fde30ddad",
+    "raw/PROMPT_try2.txt": "ea9bea5e89b019aa271e850b40434b437005a4cce0922fadaae2d26474d9ee6e",
+    "raw/PROMPT_try3.txt": "9d0aadb5b8100dbc6460d7705f371388a1052369330e8069c430daa796dadc9c",
+    "raw/postprocess.py": "5dc713829aea26d30526d1c68cae9fdf5d41624de3af8f8ca16392542ed9b21d",
+    "raw/postprocess_bold.py": "f3123f5761c8cd947acb3a9c121d1fe2b3e2e9a6ddd8667113e46fd7c68dbc5b",
+    "raw/postprocess_try1.json": "863f17fa8ae79537cb085c7cfb3d4a8bf759c6a49ab19efd12ad91fd285a4960",
+    "raw/postprocess_try2.json": "6e377d8f59881f1b50b27cd5185b5c488ee07ec28c7871668adcd67859943304",
+    "raw/postprocess_try3.json": "3eecd2ea631313827a2e8619696f49ffc01fe8205bc95bafe503de19185d1f86",
+    "raw/preview_compare_1x.png": "5dc79b3ae0399f92e7328aa27e14d3e7fae34364abad3e936bed011e5af984a5",
+    "raw/preview_compare_3x.png": "e1654744d3a4711c218268b9438346d81dfcd3eb9b438b457ee13b3188496e74",
+    "raw/ref_current_eyes_open.png": "ee3b8fa6deff6fbe2d3963e148f1ac2b2617dff6544b952dd2219867ad113acb",
+    "raw/ref_game_pose.png": "faed8d96067aba36610d08ad65a3539e5ead081f888bb1b88a9e528d91a3195a",
+    "raw/ref_idle_identity.png": "e5d99225ad0f75428cc4abbce4313f849fa91445538d0e758c9ac133c1d85ec5",
+    "raw/sleeping_S_0_try1B.png": "275355c94a41066e9ab50295a180535cdefaecbe35b3984389bfe7c6f787f223",
+    "raw/sleeping_S_0_try2.png": "795e340eabd91058ebc4f545f21957a91e2bdb83a122661c82b01d70316511c3",
+    "raw/usagi_sleep_canon_gemini_try1_A.png": "bfd2eb9410a3e0bc01a444952e10abd1ab42a7e9e3296ea2c8996190b962356e",
+    "raw/usagi_sleep_canon_gemini_try1_B.png": "f73030b3e90f6c771fc1e693692cc21d9521e1f44995e7de5449bc11f4c6283b",
+    "raw/usagi_sleep_canon_gemini_try2.png": "8eb98d988b9c836a3b61449fff65a3baad6adf0c4a83ceee1ce13c1449a51551",
+    "raw/usagi_sleep_canon_gemini_try3.png": "8066af30ebc10871f5704989897dfee21fbf65bcbf6890626d79acc32a4649b5"
+  }
+}

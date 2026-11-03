@@ -21,10 +21,10 @@
   "original_reference_url": "",
   "distribution_allowed": false,
   "representative_picture": false,
-  "sheet_path": "res://assets/candidates/usagi_sleep_eyes_open_20261103/sleeping_S_0.png",
-  "sheet_sha256": "dd7a36c817a6fcc808d361581f7618df09622e80e3bdcb83a93c2c6493ed4b93",
-  "visual_score": 87,
+  "sheet_path": "res://assets/candidates/usagi_sleep_canon_pose_20261103/sleeping_S_0.png",
+  "sheet_sha256": "d846ffc1cec49a7d66503aa1bf3ef196c35a0d7ca526f2b343d8e071e6657223",
+  "visual_score": 85,
   "visual_score_minimum": 75,
-  "production_record": "godot/assets/candidates/usagi_sleep_eyes_open_20261103/manifest.json",
-  "temporary_source": "Gemini same-pose sleeping keypose with open eyes (the character sleeps with open eyes; user-stated, canon scene unchecked); game reconstruction. Previous closed-eye sheet kept in usagi_sleep_context_v1/"
+  "production_record": "godot/assets/candidates/usagi_sleep_canon_pose_20261103/manifest.json",
+  "temporary_source": "Gemini sleeping keypose after the user's game screenshot (lying on its side, open eyes, ears laid back, nose bubble); game reconstruction, screenshot source unchecked. Earlier sheets kept in usagi_sleep_context_v1/ (eyes closed) and usagi_sleep_eyes_open_20261103/"
 }

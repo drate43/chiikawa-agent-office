@@ -1,0 +1,11 @@
+Please generate an image. Redraw the FIRST reference image (a cream rabbit lying flat asleep with open dot eyes, a pale blue nose bubble and long ears lying flat to the right) keeping the same pose, the same sideways tilted face with open round black dot eyes, the same pale light-blue nose bubble on the nose, the same pink hatched blush, the same ears lying flat behind the head (not standing up), with these changes so it stays readable as a tiny 90-pixel-wide game sprite:
+
+1. Outline: make the dark brown outline about THREE TIMES thicker, as thick as the outline in the SECOND reference image relative to its size. Bold, clear, uniform outline everywhere, including the ears, the eyes and the bubble.
+2. Proportions: make the whole figure more compact: total width about 2 times the height (not 3 times). The head is bigger, about half of the total width. The body behind it on the left is shorter. The ears are shorter, lying flat to the right and slightly downward, staying close to the head.
+3. Face: eyes slightly bigger round black dots; the nose bubble slightly bigger (about the size of two eyes), pale light-blue with a thick outline and one white shine.
+
+Keep everything else the same. Flat fill colors, no shading, no gradients, no texture. Same cream color, pink ear insides.
+
+Do not add anything else: no pillow, no blanket, no bed, no "Z" or sleep symbols, no text, no letters, no sparkles, no shadow, no floor line, no other characters, no props.
+
+Background: one flat pale mint green color (#C8F0C8) everywhere behind the figure, no grid, no border. Leave wide empty margins so nothing touches the image edge.

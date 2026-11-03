@@ -1,0 +1,14 @@
+Please generate an image. Redraw the rabbit from the FIRST reference image as a COMPACT version for a tiny game sprite. The final drawing must fit in a box that is only about 1.5 times wider than it is tall. This is the most important requirement.
+
+Keep from the FIRST image: the rabbit lying flat on its belly asleep, body on the left, big round head on the right resting on the ground, face turned to the viewer and tilted sideways, two OPEN round black dot eyes (it sleeps with its eyes open), the pale light-blue nose bubble on the nose with one white shine, the pink hatched blush, the small mouth, the ears lying down behind the head (NOT standing up), the thick dark brown outline, the flat cream color, pink ear insides.
+
+Change to make it compact:
+- The head is BIG: the head is about 60 percent of the total width and almost as tall as the whole figure.
+- The body is a short, round loaf behind the head on the left, lower than the head, with one small paw in front.
+- The two ears lie flat and fall DOWN behind the head toward the ground on the right, short and close to the head; their tips stay near the back of the head and do NOT stick far out to the right.
+- Eyes, bubble and blush slightly larger and clearly separated from each other so they stay visible when the image is shrunk to 90 pixels wide.
+- Outline thick and bold everywhere, like the SECOND reference image.
+
+Do not add anything else: no pillow, no blanket, no bed, no "Z" or sleep symbols, no text, no letters, no sparkles, no shadow, no floor line, no other characters, no props.
+
+Background: one flat pale mint green color (#C8F0C8) everywhere behind the figure, no grid, no border. Leave wide empty margins so nothing touches the image edge.

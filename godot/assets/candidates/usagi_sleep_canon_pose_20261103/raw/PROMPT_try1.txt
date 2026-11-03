@@ -1,0 +1,16 @@
+Please generate an image. Draw this cream-colored rabbit character (Chiikawa style) asleep, in the POSE of the FIRST reference image, with the face, colors and line style of the SECOND and THIRD reference images.
+
+Reference roles:
+- FIRST image (cropped game screenshot): the target sleeping pose only. Ignore its dark background, the pillow and any shapes around it.
+- SECOND image: the same rabbit already drawn in our game's style (outline thickness, flat cream fill, pink blush, small round dot eyes). Copy its style, NOT its pose (its ears stand up; that is wrong for this pose).
+- THIRD image: the rabbit's standing identity sheet, for face details and colors.
+
+Pose (from the FIRST image): the rabbit lies flat on the ground, sprawled sideways. Its body is a low, wide, squashed oval lying horizontally on the LEFT side. Its big round head is on the RIGHT side, resting on the ground, with the face turned toward the viewer (nearly front view, slightly tilted). The two long ears do NOT stand up: they lie flat on the ground, stretched straight out to the RIGHT behind the head, almost horizontal, parallel to each other. A small paw peeks out under the body. The whole figure is much wider than it is tall.
+
+Face: the eyes are OPEN — two small round solid black dot eyes, blank and dazed, because this rabbit sleeps with its eyes open. No closed eye lines. A small, very pale light-blue snot bubble (nose bubble) comes out of the nose: a small round translucent pale-blue balloon with a thin outline, about the size of one eye to twice that, attached to the nose. Pink blush patches with short diagonal hatch lines on the cheek. A small gentle smiling curve mouth.
+
+Colors and style: flat fill colors, no shading, no gradients, no texture. Body and head the same cream yellow as the SECOND image, ear insides pink, dark brown outline of the same thickness as the SECOND image, one continuous closed outline around the figure.
+
+Do not add anything else: no pillow, no blanket, no bed, no "Z" or sleep symbols, no text, no letters, no sparkles, no shadow, no floor line, no other characters, no props, no background objects.
+
+Background: one flat pale mint green color (#C8F0C8) everywhere behind the figure, no grid, no border. Leave wide empty margins so nothing touches the image edge.
