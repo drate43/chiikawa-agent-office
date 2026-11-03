@@ -1,0 +1,10 @@
+Please generate an image. Draw FIVE small separate game props in ONE horizontal row, left to right, with wide empty gaps between them so that no two props touch or overlap. Match the drawing style of the reference images exactly: flat pastel colors, very thick bold dark brown outline (#5A3A22-like), cute rounded shapes, simple light highlights, no gradients, no soft shading.
+
+1. Konjac ball: one round, soft, squishy grey-brown konjac ball (tama konnyaku), slightly glossy, with one small white highlight. No stick, no plate.
+2. Special ice cream: one pastel ice cream (pink and mint scoops) in a small cup or a waffle cone. No spoon text, no logo.
+3. Outdoor movie screen: a small free-standing outdoor projection screen that is set up in a village square. A plain WHITE screen surface with a very faint pale blue glow, surrounded by a THIN light-brown wooden frame, standing on two thin wooden legs. It must clearly look like a movie screen, NOT like a notice board or bulletin board: no papers, no notes, no pins, no roof, no text on it.
+4. Watermelon: one whole round watermelon with dark green stripes on light green. Not cut.
+5. Request scroll: one rolled-up paper scroll (cream paper) tied with a small brown string bow. No writing.
+
+Strict rules: no text, no letters, no numbers, no logos, no characters, no animals, no faces on the props, no shadows, no ground line, no floor. Each prop drawn whole and fully visible.
+Background: one flat pale mint green color (#C8F0C8) everywhere, no grid, no border, wide empty margins so nothing touches the image edge.

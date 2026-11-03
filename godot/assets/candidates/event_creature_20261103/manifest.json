@@ -1,0 +1,128 @@
+{
+  "asset_id": "event_creature_20261103",
+  "event": "V30",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "invented",
+  "canon_note": "Original grass-field beast (wolf pup / raccoon dog mix) for the hunting event V30; not an official creature and not modelled on any existing mob or character.",
+  "generator": "gemini.google.com web, mode Pro, ego-browser task space 'event props gemini 1103' (id 24), 2026-11-03 23:26-23:27 KST",
+  "conversation_urls": {
+    "B1": "https://gemini.google.com/app/b5f8c64b81f2fe77"
+  },
+  "generations": {
+    "requests": 1,
+    "success": 1,
+    "retry": 0,
+    "discarded": 0
+  },
+  "prompt": "raw/PROMPT_B1.txt",
+  "selected": "raw/event_creature_gemini_B1.png (1024x254, faces right; mirrored in postprocess)",
+  "references": [
+    {
+      "role": "style (outline thickness, flat pastel fill)",
+      "path": "res://assets/candidates/village_water_pail_20261030/pail.png",
+      "sha256": "e3fe9f21c5d86404b8c2adc6e77df473f0c121e8cfb48671560845e05aed3e0d",
+      "upload": "raw/ref_style_pail.png (bbox crop, fit 420 px, white margin)"
+    }
+  ],
+  "frame_order": [
+    "standing alert",
+    "crouched growl",
+    "scamper step A",
+    "scamper step B"
+  ],
+  "frame_order_note": "village_world_events.gd sheet_sprite loops all columns at fps; event_performance.gd _creature_step only flips the sprite east of a west-facing sheet. So every cell faces west and the requested back-view flee frames were replaced by two west-facing scamper steps; fleeing is the walk_to slide with flip.",
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 4,
+  "foot_pivot": [
+    80,
+    130
+  ],
+  "display_scale": 0.7,
+  "game_height_px": 59,
+  "postprocess": "raw/postprocess.py creature raw/event_creature_gemini_B1.png sheet.png 120 flip -> raw/postprocess_B1.json; same background removal as props, four largest figures left to right, one common scale (widest figure 120 px), outline grown (kernel 5), mirrored to face west, bottoms on y=130, centred per cell; no painted pixels",
+  "postprocess_report": {
+    "factor": 0.5106,
+    "frames": [
+      {
+        "frame": 0,
+        "raw_bbox": [
+          29,
+          56,
+          233,
+          222
+        ],
+        "bold_kernel": 5,
+        "size": [
+          104,
+          85
+        ]
+      },
+      {
+        "frame": 1,
+        "raw_bbox": [
+          267,
+          94,
+          487,
+          221
+        ],
+        "bold_kernel": 5,
+        "size": [
+          112,
+          65
+        ]
+      },
+      {
+        "frame": 2,
+        "raw_bbox": [
+          510,
+          70,
+          745,
+          220
+        ],
+        "bold_kernel": 5,
+        "size": [
+          120,
+          77
+        ]
+      },
+      {
+        "frame": 3,
+        "raw_bbox": [
+          775,
+          77,
+          996,
+          218
+        ],
+        "bold_kernel": 5,
+        "size": [
+          113,
+          72
+        ]
+      }
+    ]
+  },
+  "score": {
+    "identity": 16,
+    "body": 26,
+    "pose": 20,
+    "line_color": 13,
+    "game_size": 8,
+    "total": 83,
+    "deductions": "loop jumps between standing and running poses at 5 fps; raccoon eye mask is a common motif; outline slightly blobby at the eye mask; 1x fangs about 1 px"
+  },
+  "files": {
+    "raw/PROMPT_B1.txt": "2bfd53b8f08fdf53294960a24dcaef7c280f8f5c62b8ead0134767a7713477b0",
+    "raw/event_creature_gemini_B1.png": "58bc030f384039f45bbef347b526804ce01a1faa37e10ab34e479a9bc34d671e",
+    "raw/postprocess.py": "4b43f1efaab8edf1acc6be00271cdd56dfd5983dc60043c4d7e19f6b62d831da",
+    "raw/postprocess_B1.json": "e62e59ec923a0d26f6e89383505c4d5aff05805d7321cb4c6b6663501037ca04",
+    "raw/preview_2x.png": "4df0ba7ab93a88abed3c63bbe58450683f91dbb9c861f2ad077f208542171595",
+    "raw/ref_style_pail.png": "6b4c87ced76d9884b46f3e7a8c5c753eae18f96d91ca61cbe7772de80fee836e",
+    "sheet.png": "ca1f0efe1b159ea72b94ef7087498746956960c5e5f4169c6891d55eb6179617",
+    "REPORT.md": "0c0ab551732e4f26a2ddf777eaa723bebaeac7f857db2842f60ace81c1a4408a"
+  }
+}

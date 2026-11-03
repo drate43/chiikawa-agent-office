@@ -6,10 +6,10 @@ extends SceneTree
 # reward counter, then frees it; its cooldown holds; new work or an approval wait cancels it at once and frees the
 # prop; V38/V39 never start while their zone has real work and yield with zone_work when it arrives.
 const EventPerformance := preload("res://scripts/event_performance.gd")
-const IDS := ["V27", "V31", "V32", "V34", "V37", "V38", "V39"]
+const IDS := ["V27", "V31", "V32", "V34", "V37", "V38", "V39", "V40"]
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
 const SIDES := [Vector2(110, 0), Vector2(-110, 0), Vector2(0, 110), Vector2(0, -110)]
-const QUIET := {"V38": ["forest", "researching"], "V39": ["meadow", "coding"]}
+const QUIET := {"V38": ["forest", "researching"], "V39": ["meadow", "coding"], "V40": ["battle", "debugging"]}
 var checks := 0
 var failures := 0
 var world
@@ -85,7 +85,7 @@ func _schema() -> void:
 # V37-V39 stage points pass the walk-spot rules on both maps and leave a witness side free.
 func _stage_spots(label: String) -> void:
 	var check = EventPerformance.new(events)
-	for id in ["V37", "V38", "V39"]:
+	for id in ["V37", "V38", "V39", "V40"]:
 		var event := _event(id)
 		var bounds: Rect2 = world.ZONE_INFO[event.stage.zone].bounds
 		for point in event.stage.points:
@@ -112,6 +112,27 @@ func _reset(event: Dictionary) -> void:
 	events.last_event = ""
 	events.daily_used.clear()
 	events.attempt_remaining = 1e9
+	# Stage spots must have nobody else within 96 px (_stage_points reads the background mobs too): park them in a corner so
+	# where a wandering mob happens to stand never decides whether a scene can start.
+	if world.ambient_villagers != null:
+		world.ambient_villagers.set_process(false)
+		for mob in world.ambient_villagers.actors:
+			mob.global_position = Vector2(24, 24)
+	# Support cast held in place by an earlier visit (_visit) and not part of this event would stand on its stage spot.
+	var cast_ids: Array = (event.actor if event.actor is Array else [event.actor]) + event.witnesses
+	for index in range(3, world.agents.size()):
+		if world.agents[index].visible and not cast_ids.has(world.agents[index].behavior_profile.character_id):
+			world.agents[index].global_position = Vector2(24, 48)
+	# Earlier checks leave state behind (an approval wait from _yield, a resting character that fell asleep after 10 s) and a
+	# character in either never leads (_eligible), so the later an event runs the fewer leads it finds: start each from idle.
+	for index in range(3):
+		var actor = world.agents[index]
+		world.controllers[index].pending_activity = ""
+		world.controllers[index].clear_assignment()
+		world.controllers[index].agent_activity = "idle"
+		actor.task_state = "idle"
+		if actor.sleeping:
+			actor.set_sleeping(false)
 	var phase: float = PHASE_SAMPLE[event.get("phase", "day")]
 	world.day_night.set_phase(phase)
 	events.previous_day_phase = phase

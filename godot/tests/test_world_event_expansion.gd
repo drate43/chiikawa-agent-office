@@ -15,10 +15,18 @@ const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8
 const PHASE_TWO := ["V22", "V23", "V24", "V25", "V26", "V28", "V29"]
 # 2026-11-03: V30 battle-edge creature (test_event_creature.gd); V27 kani greeting (inspired), V31/V32/V34/V37 props and
 # V38/V39 special work in another zone (test_event_props.gd)
-const PHASE_THREE := ["V30", "V33", "V35", "V36", "V27", "V31", "V32", "V34", "V37", "V38", "V39"]
+const PHASE_THREE := ["V30", "V33", "V35", "V36", "V27", "V31", "V32", "V34", "V37", "V38", "V39", "V40", "V41", "V42"]
+const GEMINI_PROPS := ["V30", "V31", "V32", "V34", "V37", "V38", "V39", "V40"] # their pictures are new Gemini web drawings, not reused candidates
 var checks := 0
 var failures := 0
 var mobs: Array = []
+
+class Restoration extends RefCounted:
+	var stages := [{"id": "rubble"}, {"id": "posts"}, {"id": "lanterns"}]
+	var reached := 2
+	func stage_index() -> int:
+		return reached
+
 
 class World extends Node:
 	var agents: Array = []
@@ -38,6 +46,7 @@ class World extends Node:
 	var ambient_villagers
 	var debug_overlay := Base.Log.new()
 	var day_night := {"phase": 0.05}
+	var restoration := Restoration.new() # V41 starts only once the shared shelter reached its last stage
 	var weather := {"raining": true, "rain_serial": 1} # V33 starts only while it rains, once per shower
 	var expanded_map := false
 	var pending_existing_map := false
@@ -229,7 +238,7 @@ func _validate_data(added: Array, original: Dictionary) -> void:
 		_check(not String(event.canon_scope).is_empty() and event.has("source"), event.id + " declares canon scope and source")
 		if event.canon_scope == "official_synopsis_only":
 			_check(String(event.source).begins_with("https://"), event.id + " official scope cites a source")
-		var wording := "미승인 로컬 후보(Gemini 웹 생성)" if PHASE_TWO.has(event.id) else "미승인 로컬 후보 재사용"
+		var wording := "미승인 로컬 후보(Gemini 웹 생성)" if PHASE_TWO.has(event.id) or GEMINI_PROPS.has(event.id) else "미승인 로컬 후보 재사용"
 		_check(String(event.asset_review).begins_with(wording), event.id + " keeps the unapproved local candidate wording")
 		_check(event.get("visual_optional", false) or event.visuals.has(String(event.actor[0] if event.actor is Array else event.actor)), event.id + " has its lead visual or declares none")
 		for character in event.visuals:
@@ -476,6 +485,13 @@ func _specific_conditions() -> void:
 	world.controllers[events._index("kani")].agent_activity = "coding"
 	events._process(0.01)
 	_check(events.active.is_empty(), "V36 worker change cancels")
+	# V41: needs the shared shelter at its lanterns stage (and night); an earlier stage never starts it.
+	_setup(_event("V41"))
+	world.restoration.reached = 1
+	_check(not events.try_start("V41"), "V41 waits for the finished shelter")
+	world.restoration.reached = 2
+	_check(events.try_start("V41"), "V41 starts once the shelter is finished")
+	events.cancel_all("fixture")
 	# V19/V20 stay in front of their shop (layout staff, read only); V20 glances at it without moving.
 	for id in ["V19", "V20"]:
 		_setup(_event(id))

@@ -3974,11 +3974,11 @@
       "zone_quiet": "battle",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/ambient_gray_walk_w_20261029/sheet.png",
+          "path": "res://assets/candidates/event_creature_20261103/sheet.png",
           "columns": 4,
           "cell_size": 160,
           "fps": 5,
-          "scale": 0.8,
+          "scale": 0.7,
           "foot_pivot": [
             80,
             130
@@ -3992,8 +3992,8 @@
       "source": "https://animeanime.jp/article/2026/08/09/101886.html",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "가상 연출입니다. 주인공 후보는 목록 순서로 고르므로 우사기를 앞에 두어, 우사기가 쉬고 있으면 우사기가 이끌고 1/3 확률로 혼자 돌진 결말(usagi_rush, 우사기 리드 전용)이 나옵니다. 실제 디버깅 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않습니다. 치이카와들이 풀 뽑기·토벌로 생활한다는 설정(소개 기사)만 근거이고, 토벌 숲 모양·괴물 모양·의뢰 흐름·부상·보수는 넣지 않았습니다. 무대는 토벌 숲 북쪽 띠(stage.zone battle, 작업 자리 68px 밖)이며, 토벌 숲에 예약된 작업 자리가 있거나 누구든 디버깅 중·디버깅 예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet). 훈련 표적·작업 자리·게시판·보수 창구와 hunting·celebrating·surprised·disappointed 클립은 쓰지 않습니다. 짐승(creature)은 사건이 만든 소품이며 그림이 없어 회색 모브 서쪽 걷기 시트를 임시로 씁니다(교체 지점: creature.sheet.path). 새 대사(앗…!·같이 가자!·휴우…·♪·…!·?)는 원작 확인 없는 자리표시입니다. cooldown 1800·weight 0.5·once_per_day는 근거 없는 임시값입니다. 낮(phase day)에만 시작해 저녁·밤 희귀 장면(V04·V05)의 짧은 창과 겹치지 않게 했습니다(시드 40개 모의에서 phase 없이 V04 출현일 201→170, day 한정 201→192).",
-      "asset_review": "미승인 로컬 후보 재사용(회색 모브 서쪽 걷기 시트를 짐승 자리표시로 씀)이며 공식 자료·릴리스 승인 에셋이 아니고 짐승 그림도 아닙니다.",
+      "note": "가상 연출입니다. 주인공 후보는 목록 순서로 고르므로 우사기를 앞에 두어, 우사기가 쉬고 있으면 우사기가 이끌고 1/3 확률로 혼자 돌진 결말(usagi_rush, 우사기 리드 전용)이 나옵니다. 실제 디버깅 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않습니다. 치이카와들이 풀 뽑기·토벌로 생활한다는 설정(소개 기사)만 근거이고, 토벌 숲 모양·괴물 모양·의뢰 흐름·부상·보수는 넣지 않았습니다. 무대는 토벌 숲 북쪽 띠(stage.zone battle, 작업 자리 68px 밖)이며, 토벌 숲에 예약된 작업 자리가 있거나 누구든 디버깅 중·디버깅 예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet). 훈련 표적·작업 자리·게시판·보수 창구와 hunting·celebrating·surprised·disappointed 클립은 쓰지 않습니다. 짐승(creature)은 사건이 만든 소품이며 Gemini 웹으로 새로 그린 창작 들짐승 4칸 시트(event_creature_20261103/sheet.png, 미승인 로컬 임시 후보, 원작 생물 아님)를 씁니다. 엔진이 4칸을 반복 재생하고 서쪽을 기준으로 좌우만 뒤집으므로 모든 칸이 서쪽을 보며 서 있음·으르렁·달리기 2칸 순서입니다(0.7배 약 60px 높이, 교체 지점: creature.sheet.path). 새 대사(앗…!·같이 가자!·휴우…·♪·…!·?)는 원작 확인 없는 자리표시입니다. cooldown 1800·weight 0.5·once_per_day는 근거 없는 임시값입니다. 낮(phase day)에만 시작해 저녁·밤 희귀 장면(V04·V05)의 짧은 창과 겹치지 않게 했습니다(시드 40개 모의에서 phase 없이 V04 출현일 201→170, day 한정 201→192).",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 창작 들짐승(늑대·너구리류, inspired) 시트이며 원작 생물·기존 모브 그림이 아닙니다(근거·해시는 assets/candidates/event_creature_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {
         "steps": [
@@ -4472,17 +4472,17 @@
       "visual_optional": true,
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/village_rock_canon_style_v1/rock.png",
+          "path": "res://assets/candidates/event_props_20261103/konjac.png",
           "columns": 1,
           "cell_size": [
-            1517,
-            1037
+            69,
+            58
           ],
           "fps": 1,
-          "scale": 0.02,
+          "scale": 0.5,
           "foot_pivot": [
-            758,
-            1037
+            34,
+            58
           ]
         }
       },
@@ -4490,8 +4490,8 @@
       "source": "https://mezamashi.media/articles/-/287705",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "338화 우사기가 떨어지는 玉こんにゃく(곤약 구슬)를 받음. 곤약은 사건 소유 소품(creature)이며 우사기 머리 위 110px에 나타나 손 높이(44px 위)로 떨어지는 것을 walk_to offset으로 표현합니다. 곤약 그림이 없어 둥근 돌 그림(village_rock_canon_style_v1/rock.png, 0.02배 약 30px)을 임시로 쓰며 교체 지점은 creature.sheet.path입니다(교체할 것: 회색 곤약 구슬 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
-      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 둥근 돌 그림이며 곤약 그림이 아닙니다.",
+      "note": "338화 우사기가 떨어지는 玉こんにゃく(곤약 구슬)를 받음. 곤약은 사건 소유 소품(creature)이며 우사기 머리 위 110px에 나타나 손 높이(44px 위)로 떨어지는 것을 walk_to offset으로 표현합니다. 곤약 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/konjac.png, 0.5배 약 29px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 곤약 구슬 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
         "steps": [
@@ -4574,17 +4574,17 @@
       "phase": "day",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/village_water_pail_20261030/pail.png",
+          "path": "res://assets/candidates/event_props_20261103/ice.png",
           "columns": 1,
           "cell_size": [
-            779,
-            1007
+            44,
+            82
           ],
           "fps": 1,
-          "scale": 0.03,
+          "scale": 0.5,
           "foot_pivot": [
-            389,
-            1007
+            22,
+            82
           ]
         }
       },
@@ -4592,8 +4592,8 @@
       "source": "https://mezamashi.media/articles/-/6917",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "158화 하치와레의 특제 아이스에 치이카와가 크게 흥분. 하치와레가 아이스(사건 소유 소품)를 들고 다가오면 치이카와가 떨며 콩 뛰기로 기뻐합니다. 아이스 그림이 없어 물통 그림(village_water_pail_20261030/pail.png, 0.03배 약 23×30px)을 임시로 쓰며 교체 지점은 creature.sheet.path입니다(교체할 것: 아이스 컵 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
-      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 물통 그림이며 아이스 그림이 아닙니다.",
+      "note": "158화 하치와레의 특제 아이스에 치이카와가 크게 흥분. 하치와레가 아이스(사건 소유 소품)를 들고 다가오면 치이카와가 떨며 콩 뛰기로 기뻐합니다. 아이스 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/ice.png, 콘 아이스, 0.5배 약 22×41px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특제 아이스 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
         "steps": [
@@ -4699,17 +4699,17 @@
       "mob_observer": "optional",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/village_request_board_v1/board.png",
+          "path": "res://assets/candidates/event_props_20261103/screen.png",
           "columns": 1,
           "cell_size": [
-            112,
-            88
+            240,
+            222
           ],
           "fps": 1,
-          "scale": 0.8,
+          "scale": 0.5,
           "foot_pivot": [
-            56,
-            88
+            120,
+            222
           ]
         }
       },
@@ -4717,8 +4717,8 @@
       "source": "https://mezamashi.media/articles/-/334627",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "369화 광장에서 영화를 봄. 계획서는 3인이지만 참여 상한(max_participants 2)을 바꾸지 않고 치이카와·하치와레 둘과 근처 모브 1명(선택)으로 합니다. 계획서 15초를 기존 연출 상한 14초에 맞췄습니다. 스크린은 사건 소유 소품(creature)이며 치이카와 북쪽 120px에 고정되고, 게시판·보수 창구 96px 안에는 나타나지 않습니다(사람도 _place_allowed로 같은 거리). 스크린 그림이 없어 의뢰 게시판 그림(village_request_board_v1/board.png, 0.8배)을 임시로 써 실제 게시판과 헷갈릴 수 있으므로 교체 1순위입니다(교체 지점: creature.sheet.path, 교체할 것: 야외 스크린 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
-      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 의뢰 게시판 그림을 스크린 자리표시로 쓰며 스크린 그림이 아닙니다.",
+      "note": "369화 광장에서 영화를 봄. 계획서는 3인이지만 참여 상한(max_participants 2)을 바꾸지 않고 치이카와·하치와레 둘과 근처 모브 1명(선택)으로 합니다. 계획서 15초를 기존 연출 상한 14초에 맞췄습니다. 스크린은 사건 소유 소품(creature)이며 치이카와 북쪽 120px에 고정되고, 게시판·보수 창구 96px 안에는 나타나지 않습니다(사람도 _place_allowed로 같은 거리). 스크린 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/screen.png, 나무 틀·다리의 흰 스크린, 글자 없음, 0.5배 약 120×111px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 야외 영화 스크린 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
         "steps": [
@@ -4847,17 +4847,17 @@
       },
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/village_berry_bush_20261030/bush.png",
+          "path": "res://assets/candidates/event_props_20261103/watermelon.png",
           "columns": 1,
           "cell_size": [
-            1338,
-            746
+            105,
+            102
           ],
           "fps": 1,
-          "scale": 0.03,
+          "scale": 0.5,
           "foot_pivot": [
-            669,
-            746
+            52,
+            102
           ]
         }
       },
@@ -4865,8 +4865,8 @@
       "source": "https://mezamashi.media/articles/-/334911",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "370화 모몽가가 떠내려오는 수박을 발견하자 우사기가 나타남. 계획서 번호는 V30이지만 그 ID는 들짐승 사건이 써서 V37로 했습니다. 모몽가는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다(V25·V26과 같음). 무대는 강변 물터 남쪽 물가(stage.zone riverside, 기본·확장 지도 모두 내비·작업칸·입구 조건을 지나는 점)이고 수박은 사건 소유 소품(creature)으로 무대 남쪽 물 위(+50px)를 서→동으로 떠내려오는 것을 walk_to offset으로 표현합니다. 물 그림 위치와 수박 경로가 화면에서 맞는지는 눈으로 확인하지 않았습니다. 수박 그림이 없어 열매 덤불 그림(village_berry_bush_20261030/bush.png, 0.03배 약 40×22px)을 임시로 쓰며 교체 지점은 creature.sheet.path입니다(교체할 것: 수박 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
-      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 열매 덤불 그림이며 수박 그림이 아닙니다.",
+      "note": "370화 모몽가가 떠내려오는 수박을 발견하자 우사기가 나타남. 계획서 번호는 V30이지만 그 ID는 들짐승 사건이 써서 V37로 했습니다. 모몽가는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다(V25·V26과 같음). 무대는 강변 물터 남쪽 물가(stage.zone riverside, 기본·확장 지도 모두 내비·작업칸·입구 조건을 지나는 점)이고 수박은 사건 소유 소품(creature)으로 무대 남쪽 물 위(+50px)를 서→동으로 떠내려오는 것을 walk_to offset으로 표현합니다. 물 그림 위치와 수박 경로가 화면에서 맞는지는 눈으로 확인하지 않았습니다. 수박 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/watermelon.png, 0.5배 약 53×51px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 수박 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
         "steps": [
@@ -5020,17 +5020,17 @@
       "zone_quiet": "forest",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/village_pantry_basket_20261030/basket.png",
+          "path": "res://assets/candidates/event_props_20261103/request_scroll.png",
           "columns": 1,
           "cell_size": [
-            1026,
-            761
+            48,
+            74
           ],
           "fps": 1,
-          "scale": 0.04,
+          "scale": 0.5,
           "foot_pivot": [
-            513,
-            761
+            24,
+            74
           ]
         }
       },
@@ -5040,8 +5040,8 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 채집 숲 동쪽 가장자리(stage.zone forest, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature) 그림이 없어 나눔 바구니 그림(village_pantry_basket_20261030/basket.png, 0.04배)을 임시로 씁니다(교체 지점: creature.sheet.path, 교체할 것: 특별 의뢰서 1칸). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
-      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 나눔 바구니 그림(village_pantry_basket_20261030/basket.png, 0.04배)이며 의뢰서 그림이 아닙니다.",
+      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 채집 숲 동쪽 가장자리(stage.zone forest, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature)은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/request_scroll.png, 끈 묶은 두루마리, 글자 없음, 0.5배 약 24×37px)입니다(교체 지점: creature.sheet.path). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {
         "steps": [
@@ -5168,17 +5168,17 @@
       "zone_quiet": "meadow",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/village_water_pail_20261030/pail.png",
+          "path": "res://assets/candidates/event_props_20261103/request_scroll.png",
           "columns": 1,
           "cell_size": [
-            779,
-            1007
+            48,
+            74
           ],
           "fps": 1,
-          "scale": 0.03,
+          "scale": 0.5,
           "foot_pivot": [
-            389,
-            1007
+            24,
+            74
           ]
         }
       },
@@ -5188,8 +5188,8 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 풀뽑기 초원 북쪽 띠(stage.zone meadow, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature) 그림이 없어 물통 그림(village_water_pail_20261030/pail.png, 0.03배)을 임시로 씁니다(교체 지점: creature.sheet.path, 교체할 것: 특별 의뢰서 1칸). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
-      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 물통 그림(village_water_pail_20261030/pail.png, 0.03배)이며 의뢰서 그림이 아닙니다.",
+      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 풀뽑기 초원 북쪽 띠(stage.zone meadow, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature)은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/request_scroll.png, 끈 묶은 두루마리, 글자 없음, 0.5배 약 24×37px)입니다(교체 지점: creature.sheet.path). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {
         "steps": [
@@ -5358,6 +5358,287 @@
           }
         ]
       }
+    },
+    {
+      "id": "V40",
+      "title": "특별 업무: 토벌",
+      "actor": [
+        "usagi",
+        "chiikawa",
+        "hachiware"
+      ],
+      "lead": "chiikawa|hachiware|usagi",
+      "witnesses": [
+        "hachiware",
+        "usagi",
+        "chiikawa"
+      ],
+      "zones": [
+        "central"
+      ],
+      "duration_seconds": 14,
+      "cooldown_seconds": 3600,
+      "max_distance": 320,
+      "min_distance": 64,
+      "visuals": {},
+      "visual_optional": true,
+      "stage": {
+        "zone": "battle",
+        "points": [
+          [
+            1430,
+            712
+          ],
+          [
+            1460,
+            716
+          ]
+        ]
+      },
+      "zone_quiet": "battle",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/event_props_20261103/request_scroll.png",
+          "columns": 1,
+          "cell_size": [
+            48,
+            74
+          ],
+          "fps": 1,
+          "scale": 0.5,
+          "foot_pivot": [
+            24,
+            74
+          ]
+        }
+      },
+      "once_per_day": true,
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가 특별 업무를 받으러 감)으로 넣은 inspired 사건이며 V38(숲 채집)·V39(초원 풀뽑기)의 토벌판입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 토벌 숲 북쪽 띠(V30과 같은 무대 점, 작업 자리 68px 밖)로 걸어가 의뢰서 소품 앞에서 콩 뛰기만 합니다. 훈련 표적·의뢰 게시판·보수 창구·작업 자리와 hunting·celebrating·surprised·disappointed 클립은 쓰지 않고 보상·성과 표시도 없습니다(실제 작업의 요청→완료→보상 고리 전용 원칙). 토벌 구역에 예약된 작업 자리가 있거나 누구든 디버깅 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업이 항상 우선). 소품은 새로 그린 의뢰서 그림(교체 지점: creature.sheet.path 한 곳)입니다. 쿨다운 3600·weight 0.5·once_per_day와 대사는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
+      "weight": 0.5,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "특별 의뢰!",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 9.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "timeout": 9.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "with_previous": true,
+            "target": "stage",
+            "offset": [
+              -44,
+              30
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "with_previous": true,
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "토벌이다…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "V41",
+      "title": "완성된 쉼터의 등불",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "rest"
+      ],
+      "duration_seconds": 12,
+      "cooldown_seconds": 3600,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {},
+      "visual_optional": true,
+      "phase": "night",
+      "require_unassigned": true,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "공동 쉼터 가상 복원이 마지막 단계(등불 달기·완성, restoration_stages.json의 lanterns)에 이른 뒤에만, 밤에 쉬는 치이카와와 하치와레가 등불을 올려다보는 한 장면입니다. 단계는 실제 완료 관찰이 쌓여 오른 값이지만 이 사건은 그 값을 읽기만 하고 점수·보상·성과로 표시하지 않습니다(가상 마을 복원·생산성 지표 아님). 새 그림 없이 기존 걷기 그림·말풍선만 씁니다. 쿨다운 3600·weight 1.5·once_per_day와 대사는 근거 없는 임시값입니다.",
+      "weight": 1.5,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              -56,
+              0
+            ],
+            "speed_scale": 1.0,
+            "timeout": 5.0
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "등불이다…",
+            "seconds": 1.4
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "예쁘다…",
+            "seconds": 1.4
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.2
+          }
+        ]
+      },
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 새 그림 없이 기존 걷기 그림과 말풍선만 씁니다.",
+      "restoration_stage": "lanterns",
+      "once_per_day": true
+    },
+    {
+      "id": "V42",
+      "title": "채집하는 동료 응원",
+      "actor": [
+        "chiikawa",
+        "hachiware",
+        "usagi"
+      ],
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "east_trail"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 900,
+      "max_distance": 400,
+      "min_distance": 160,
+      "visuals": {},
+      "require_unassigned": true,
+      "look_at": "worker",
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "실제 리서치(채집 숲 활동) 중인 동료가 있을 때만 시작하는 V36(토벌 응원)의 채집판입니다. 쉬는 캐릭터가 숲 쪽을 돌아보고 다가가 콩 뛰기 후 응원합니다. 가상 연출이라 실제 성공·실패·생산성으로 저장하거나 표시하지 않으며 작업자는 건드리지 않습니다(작업자가 바뀌면 worker_changed로 중단). 새 그림 없음. 쿨다운 900·weight 1.2와 대사는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1.2,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "worker"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "worker",
+            "fraction": 0.4,
+            "timeout": 4.0
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "힘내!",
+            "text_by_actor": {
+              "chiikawa": "맛있겠다…!",
+              "hachiware": "힘내!",
+              "usagi": "야하!"
+            },
+            "seconds": 1.5
+          }
+        ]
+      },
+      "worker_activity": "researching"
     }
   ],
   "retry_seconds": 1

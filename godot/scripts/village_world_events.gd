@@ -282,6 +282,8 @@ func try_start(event_id: String) -> bool:
 	var day_key := Rules.day_key(event, game_day, local_date.call())
 	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (not day_key.is_empty() and daily_used.get(event_id, "") == day_key):
 		return false
+	if not Rules.restoration_open(event, _restoration_ids(), _restoration_index()):
+		return false
 	var weather_key := Rules.weather_key(event, world.weather.rain_serial if _raining() else 0)
 	if not Rules.weather_open(event, _raining()) or (not weather_key.is_empty() and weather_used.get(event_id, "") == weather_key):
 		return false
@@ -431,6 +433,15 @@ func try_start(event_id: String) -> bool:
 		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)" + ("" if variant_note.is_empty() else " · " + variant_note))
 	world_event_started.emit(event_id, characters, event.title)
 	return true
+
+
+# Read only: stage ids and the reached stage of the shared shelter; a world without it (test stubs) has none.
+func _restoration_ids() -> Array:
+	return world.restoration.stages.map(func(stage): return String(stage.id)) if world.get("restoration") != null else []
+
+
+func _restoration_index() -> int:
+	return world.restoration.stage_index() if world.get("restoration") != null else -1
 
 
 # Read only: a world without the weather layer (test stubs) is dry.

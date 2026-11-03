@@ -1,0 +1,208 @@
+{
+  "asset_id": "event_props_20261103",
+  "status": "unapproved_temporary_candidate",
+  "approved_asset": false,
+  "distribution_allowed": false,
+  "canon_status": "invented",
+  "canon_note": "Generic props (konjac ball, ice cream, outdoor screen, watermelon, scroll) drawn for world events V31/V32/V34/V37/V38/V39; no official artwork referenced, no characters drawn.",
+  "generator": "gemini.google.com web, mode Pro, ego-browser task space 'event props gemini 1103' (id 24), 2026-11-03 23:25-23:26 KST",
+  "conversation_urls": {
+    "A1": "https://gemini.google.com/app/3f502fef4267e99d"
+  },
+  "generations": {
+    "requests": 1,
+    "success": 1,
+    "retry": 0,
+    "discarded": 0
+  },
+  "prompt": "raw/PROMPT_A1.txt",
+  "selected": "raw/event_props_gemini_A1.png (1024x572)",
+  "references": [
+    {
+      "role": "style (outline thickness, flat pastel fill)",
+      "path": "res://assets/candidates/village_water_pail_20261030/pail.png",
+      "sha256": "e3fe9f21c5d86404b8c2adc6e77df473f0c121e8cfb48671560845e05aed3e0d",
+      "upload": "raw/ref_style_pail.png (bbox crop, fit 420 px, white margin)"
+    },
+    {
+      "role": "style (outline colour, greens)",
+      "path": "res://assets/candidates/village_berry_bush_20261030/bush.png",
+      "sha256": "b52b42c35a17497b202f58477e6c74e610982968ce1e61f16148311b1e6441e3",
+      "upload": "raw/ref_style_bush.png (bbox crop, fit 420 px, white margin)"
+    }
+  ],
+  "postprocess": "raw/postprocess.py props raw/event_props_gemini_A1.png . konjac:28 ice:40 screen:110 watermelon:50 request_scroll:36 -> raw/postprocess_A1.json; background = mint flood fill from the image edge + two green fringe passes, five largest 8-connected figures left to right (watermark star dropped), brown outline grown inside the silhouette before downscale, stored at 2x game height (scale 0.5), 2 px side/top margin, bottom flush; no painted pixels",
+  "scoring": "docs/SPRITE_VISUAL_SCORING.md (identity=reads as the intended object, body=shape whole/clean, pose=reads in its event role, line_color, game_size at 1x)",
+  "props": {
+    "konjac.png": {
+      "subject": "konjac ball",
+      "events": "V31",
+      "cell_size": [
+        69,
+        58
+      ],
+      "foot_pivot": [
+        34,
+        58
+      ],
+      "display_scale": 0.5,
+      "game_height_px": 29,
+      "target_height_px": 28,
+      "raw_bbox": [
+        40,
+        211,
+        213,
+        361
+      ],
+      "bold_kernel": 7,
+      "score": {
+        "identity": 13,
+        "body": 26,
+        "pose": 17,
+        "line_color": 13,
+        "game_size": 8,
+        "total": 77,
+        "deductions": "grey lumpy ball reads close to the map's grey rocks; konjac gloss only from one highlight"
+      }
+    },
+    "ice.png": {
+      "subject": "special ice cream (cone)",
+      "events": "V32",
+      "cell_size": [
+        44,
+        82
+      ],
+      "foot_pivot": [
+        22,
+        82
+      ],
+      "display_scale": 0.5,
+      "game_height_px": 41,
+      "target_height_px": 40,
+      "raw_bbox": [
+        257,
+        186,
+        357,
+        386
+      ],
+      "bold_kernel": 7,
+      "score": {
+        "identity": 18,
+        "body": 28,
+        "pose": 23,
+        "line_color": 13,
+        "game_size": 8,
+        "total": 90,
+        "deductions": "cone instead of cup; mint scoop is pale against meadow green at 1x"
+      }
+    },
+    "screen.png": {
+      "subject": "outdoor movie screen",
+      "events": "V34",
+      "cell_size": [
+        240,
+        222
+      ],
+      "foot_pivot": [
+        120,
+        222
+      ],
+      "display_scale": 0.5,
+      "game_height_px": 111,
+      "target_height_px": 110,
+      "raw_bbox": [
+        407,
+        188,
+        617,
+        384
+      ],
+      "bold_kernel": 1,
+      "score": {
+        "identity": 17,
+        "body": 28,
+        "pose": 20,
+        "line_color": 14,
+        "game_size": 9,
+        "total": 88,
+        "deductions": "blank framed panel on legs can still read as a whiteboard; no papers/roof so not the request board"
+      }
+    },
+    "watermelon.png": {
+      "subject": "watermelon",
+      "events": "V37",
+      "cell_size": [
+        105,
+        102
+      ],
+      "foot_pivot": [
+        52,
+        102
+      ],
+      "display_scale": 0.5,
+      "game_height_px": 51,
+      "target_height_px": 50,
+      "raw_bbox": [
+        657,
+        200,
+        831,
+        372
+      ],
+      "bold_kernel": 3,
+      "score": {
+        "identity": 19,
+        "body": 28,
+        "pose": 24,
+        "line_color": 13,
+        "game_size": 9,
+        "total": 93,
+        "deductions": "outline thinner than other props (kernel 3)"
+      }
+    },
+    "request_scroll.png": {
+      "subject": "special request scroll",
+      "events": "V38, V39",
+      "cell_size": [
+        48,
+        74
+      ],
+      "foot_pivot": [
+        24,
+        74
+      ],
+      "display_scale": 0.5,
+      "game_height_px": 37,
+      "target_height_px": 36,
+      "raw_bbox": [
+        866,
+        190,
+        983,
+        380
+      ],
+      "bold_kernel": 7,
+      "score": {
+        "identity": 17,
+        "body": 25,
+        "pose": 21,
+        "line_color": 12,
+        "game_size": 8,
+        "total": 83,
+        "deductions": "string bow merged into a dark band after line growth (kernel 7)"
+      }
+    }
+  },
+  "files": {
+    "ice.png": "fbc332057759f0c3bc4d4d5f9ef1c0efae244bcd54d0024cded6ad94938e8aae",
+    "konjac.png": "a286bc77a1b6ff793b2f46cf941506f72d163f86b61dd78c65ba9e32d0fade96",
+    "raw/PROMPT_A1.txt": "b715a2c375a9ea17015c1614ed13861f9f683b101782585f7f56f0d3fb35df2a",
+    "raw/event_props_gemini_A1.png": "7a13cabb2ede13955b6790bd3cad2fb97f5a5eca6f08f30a73059e7648380312",
+    "raw/postprocess.py": "4b43f1efaab8edf1acc6be00271cdd56dfd5983dc60043c4d7e19f6b62d831da",
+    "raw/postprocess_A1.json": "01a22e438ef1f5cb8c3a165e5b1292ff8cc2827b08d1deb481a6f283c8df8d0a",
+    "raw/preview_3x.png": "f3ed44fa41e2895a6bc8efb87f95b037bd58f2784a988edc14906b72b56ad061",
+    "raw/ref_style_bush.png": "65e3091635ee8ace1df5243ed3dc16a73b04c445ca9c79931b0b3e553fe49346",
+    "raw/ref_style_pail.png": "6b4c87ced76d9884b46f3e7a8c5c753eae18f96d91ca61cbe7772de80fee836e",
+    "request_scroll.png": "e92fb3786b36e58ee55fe893eea282fb50f93f418cb42eaa337b12fccd2e4c30",
+    "screen.png": "81b16aeee6ffed02037b804d575ac127b93197c9c42ce481d7d775abf717af44",
+    "watermelon.png": "abe456a7f5297d0515dcd86fda7a302983c47aab07147d81ce21aeca06799dd8",
+    "REPORT.md": "c5502d24a913501e5bfcfa9989ea07b53753fc58a6c0bf7d1a41670d8493b165"
+  }
+}

@@ -41,6 +41,15 @@ static func day_key(event: Dictionary, game_day: int, local_date: String) -> Str
 	return ""
 
 
+# Optional event "restoration_stage": the shared shelter must have reached that stage id (community_restoration stages order).
+# An unknown id never starts (restoration_invalid is for data checks, not play).
+static func restoration_open(event: Dictionary, stage_ids: Array, stage_index: int) -> bool:
+	if not event.has("restoration_stage"):
+		return true
+	var needed := stage_ids.find(String(event.restoration_stage))
+	return needed >= 0 and stage_index >= needed
+
+
 # Optional event "weather" (weather_layer.gd): "rain" starts only while it rains, once per shower, and the
 # scene is cancelled (weather_ended) when the shower stops. Any other value never starts (weather_invalid says why).
 const WEATHERS := ["rain"]

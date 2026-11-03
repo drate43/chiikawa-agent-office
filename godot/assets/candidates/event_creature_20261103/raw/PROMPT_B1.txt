@@ -1,0 +1,11 @@
+Please generate an image. Draw a sprite sheet of FOUR frames in ONE horizontal row of four equal square cells, with wide empty gaps between the cells so that nothing touches or overlaps. All four frames show the SAME small original creature: a tiny, round, chubby wild grass-field beast, a made-up mix between a wolf pup and a raccoon dog. It is a little scary but cute: small pointed ears, a fluffy round tail, short stubby legs, small sharp fang tips, narrow angry eyebrows. Fur color: muted pastel grey-violet with a lighter cream belly. It must be an original creature: do not make it look like any existing anime or manga character.
+
+Every frame is a SIDE VIEW with the creature FACING LEFT. Keep the same body size and the same feet baseline in every cell.
+Frame 1: standing alert, tail up.
+Frame 2: body crouched low, growling with mouth open showing tiny fangs.
+Frame 3: scampering, front legs reaching forward, back legs pushing (running step A).
+Frame 4: scampering, legs tucked together under the body (running step B).
+
+Style: match the reference image: flat pastel colors, very thick bold dark brown outline, simple shapes, no gradients, no soft shading.
+Strict rules: no text, no numbers, no frame borders, no grid lines, no shadows, no ground line, no other characters.
+Background: one flat pale mint green color (#C8F0C8) everywhere, wide empty margins so nothing touches the image edge.

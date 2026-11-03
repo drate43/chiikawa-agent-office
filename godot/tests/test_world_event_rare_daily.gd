@@ -41,6 +41,12 @@ func _check(value: bool, label: String) -> void:
 		push_error("WORLD EVENT RARE DAILY FAIL: " + label)
 
 
+# Events that start only on a state this simulation does not model: rain (V33), a finished shelter (V41) or a real worker
+# in a work zone (V36, V42). The scheduler skips them while that state is absent, so they must not take attempts here.
+func _needs_outside_state(event: Dictionary) -> bool:
+	return event.has("weather") or event.has("restoration_stage") or event.has("worker_activity")
+
+
 # Mirrors village_world_events.gd _process/try_start gates; game_day_cap simulates the old rule.
 func _simulate(catalog: Dictionary, ready: float, game_day_cap: bool, seed: int) -> Dictionary:
 	var random := RandomNumberGenerator.new()
@@ -78,7 +84,7 @@ func _simulate(catalog: Dictionary, ready: float, game_day_cap: bool, seed: int)
 				var key := Rules.day_key(event, game_day, date)
 				if game_day_cap and event.get("once_per_local_date", false):
 					key = "game:%d" % game_day
-				if float(cooldowns.get(id, 0.0)) > 0.0 or id == last_event or (event.has("phase") and not Rules.in_phase(event.phase, phase)) or (not key.is_empty() and daily_used.get(id, "") == key) or random.randf() >= ready:
+				if _needs_outside_state(event) or float(cooldowns.get(id, 0.0)) > 0.0 or id == last_event or (event.has("phase") and not Rules.in_phase(event.phase, phase)) or (not key.is_empty() and daily_used.get(id, "") == key) or random.randf() >= ready:
 					continue
 				if not key.is_empty():
 					daily_used[id] = key
