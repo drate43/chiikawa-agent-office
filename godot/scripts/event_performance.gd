@@ -5,7 +5,7 @@ extends RefCounted
 # village_world_events.gd stays as strict as before; this file never touches the fields that guard reads.
 
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
-const WHO := ["lead", "witness", "mob", "both"]
+const WHO := ["lead", "witness", "mob", "mob2", "both"] # mob2: the second resident of a mob pair (V17)
 const DO := ["walk_to", "clip", "hop", "shake", "face", "say", "wait"]
 const TARGETS := ["lead", "witness", "mob", "staff", "worker", "away", "stage"] # stage: event.stage_point (village_world_events._stage_points)
 const MOB_DO := ["face", "say"]
@@ -44,7 +44,7 @@ static func invalid(event: Dictionary) -> String:
 	for step in steps:
 		if not step is Dictionary or not WHO.has(step.get("who")) or not DO.has(step.get("do")):
 			return "unknown who/do: %s" % [step]
-		if step.who == "mob" and not MOB_DO.has(step.do):
+		if step.who in ["mob", "mob2"] and not MOB_DO.has(step.do):
 			return "mob only faces or speaks: %s" % [step]
 		if step.who in ["witness", "both"] and not has_witness:
 			return "witness step without a witness: %s" % [step]
@@ -126,6 +126,8 @@ func prepare(event: Dictionary, actors: Array, observers: Array, subject: Node2D
 		# A missing optional resident (V03) simply skips its steps.
 		if step.who == "mob":
 			step.actors = [mob] if mob != null else []
+		elif step.who == "mob2":
+			step.actors = [observers[1]] if observers.size() > 1 else []
 		else:
 			step.actors = slots(step.who).filter(func(slot): return slot < actors.size()).map(func(slot): return actors[slot])
 		step.subject = _target(String(step.get("target", "")), event, actors, mob, subject)

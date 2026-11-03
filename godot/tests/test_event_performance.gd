@@ -6,7 +6,8 @@ extends SceneTree
 const EventPerformance := preload("res://scripts/event_performance.gd")
 const Variants := preload("res://scripts/rules/event_variant_rules.gd")
 const VARIED := ["C", "D", "V01", "V02", "V03", "V19", "V21", "V24", "V26"] # events with ending variants (at least two besides the base)
-const PROMOTED := ["A", "C", "D", "E", "G", "H", "V01", "V02", "V03", "V04", "V06", "V07", "V08", "V09", "V10", "V11", "V12", "V13", "V14", "V15", "V16", "V18", "V19", "V20", "V21", "V22", "V23", "V24", "V25", "V26", "V28", "V29"]
+const PROMOTED := ["A", "B", "C", "D", "E", "F", "G", "H", "V01", "V02", "V03", "V04", "V05", "V06", "V07", "V08", "V09", "V10", "V11", "V12", "V13", "V14", "V15", "V16", "V17", "V18", "V19", "V20", "V21", "V22", "V23", "V24", "V25", "V26", "V28", "V29"]
+const HELD := ["B", "F", "V05", "V17"] # need asleep, mob-pair or walking-carrier staging: test_event_performance_held.gd
 const UNSCORED := ["codex_surprised", "eating", "hachiware_unique_02"] # registered but never scored (plan, decision 1)
 const STATE_CALLS := ["show_reaction", "play_unique_action", "social_destination", "show_cheer"]
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
@@ -49,7 +50,7 @@ func _run() -> void:
 	world.ramen_visits.set_process(false) # a seated ramen guest is hidden and cannot be staged here
 	for _frame in range(30):
 		await physics_frame
-	for id in PROMOTED:
+	for id in PROMOTED.filter(func(item): return not HELD.has(item)):
 		var variants := _variant_ids(_event(id))
 		for variant in variants:
 			await _promoted(id, variant)

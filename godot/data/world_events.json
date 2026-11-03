@@ -112,7 +112,7 @@
         "hamlet",
         "rest"
       ],
-      "duration_seconds": 6,
+      "duration_seconds": 7,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -123,8 +123,49 @@
       "source": "https://mezamashi.media/articles/-/237895",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "",
-      "reaction_mark": "z"
+      "note": "이미 잠든 하치와레 위에 말풍선만 얹고 몸은 움직이지 않습니다. 근처 모브가 있으면 돌아보고 조용히 지켜봅니다.",
+      "reaction_mark": "z",
+      "mob_observer": "optional",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "z…",
+            "seconds": 1.5
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "…!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "음냐…",
+            "seconds": 1.5
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "(살금)",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "z",
+            "seconds": 1.0
+          }
+        ]
+      }
     },
     {
       "id": "C",
@@ -608,7 +649,47 @@
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
       "note": "내용물·받는 이·결말 미확인. 하체가 짧고 발 교대가 약한 후보입니다. 정면 후보이므로 실제 이동 벡터가 S·SE·SW일 때만 재생하며, 다른 방향이나 정지로 바뀌면 경로를 보존하고 사건만 중단합니다.",
-      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다."
+      "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "?",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "뭐가 들었을까…",
+            "seconds": 1.4
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "…",
+            "seconds": 0.6
+          }
+        ]
+      }
     },
     {
       "id": "G",
@@ -1431,7 +1512,35 @@
       "weight": 0.3,
       "reaction_mark": "z",
       "rare": true,
-      "once_per_local_date": true
+      "once_per_local_date": true,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "z…",
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "음냐…",
+            "seconds": 1.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…헤헤",
+            "seconds": 1.2
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "text": "z",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V06",
@@ -2439,7 +2548,35 @@
       "staging": "game_reconstruction",
       "note": "회색 주민의 존재만 공식 확인입니다. 서로 바라보며 멈춥니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
-      "weight": 1
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "후우…",
+            "seconds": 1.5
+          },
+          {
+            "who": "mob2",
+            "do": "say",
+            "text": "후우…",
+            "seconds": 1.5
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.5
+          },
+          {
+            "who": "mob2",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.2
+          }
+        ]
+      }
     },
     {
       "id": "V18",
