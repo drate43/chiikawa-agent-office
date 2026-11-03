@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Phase-1 (V01-V21), phase-2 (V22-V29 minus V27) and phase-3 (V30) events: start, finish, yield to real state, cooldown, selection policy and data.
+# Phase-1 (V01-V21), phase-2 (V22-V29 minus V27) and phase-3 (V27, V30-V39) events: start, finish, yield to real state, cooldown, selection policy and data.
 const Base := preload("res://tests/test_world_events.gd")
 const Events := preload("res://scripts/village_world_events.gd")
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
@@ -13,7 +13,9 @@ const FIXED := ["chiikawa", "hachiware", "usagi"] # cast_director FIXED_PROTAGON
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
 # Phase-2 events whose art passed review and is connected (V27 is on canon hold; rejected art stays out).
 const PHASE_TWO := ["V22", "V23", "V24", "V25", "V26", "V28", "V29"]
-const PHASE_THREE := ["V30"] # 2026-11-03 battle-edge creature: zone stage, zone_quiet, scene-owned prop (test_event_creature.gd)
+# 2026-11-03: V30 battle-edge creature (test_event_creature.gd); V27 kani greeting (inspired), V31/V32/V34/V37 props and
+# V38/V39 special work in another zone (test_event_props.gd)
+const PHASE_THREE := ["V30", "V33", "V35", "V36", "V27", "V31", "V32", "V34", "V37", "V38", "V39"]
 var checks := 0
 var failures := 0
 var mobs: Array = []
@@ -36,6 +38,7 @@ class World extends Node:
 	var ambient_villagers
 	var debug_overlay := Base.Log.new()
 	var day_night := {"phase": 0.05}
+	var weather := {"raining": true, "rain_serial": 1} # V33 starts only while it rains, once per shower
 	var expanded_map := false
 	var pending_existing_map := false
 	var world_size := Vector2i(2048, 1152)
@@ -78,6 +81,8 @@ func _reset() -> void:
 	events.recent.clear()
 	events.lead_started.clear()
 	events.daily_used.clear()
+	events.weather_used.clear()
+	world.weather["raining"] = true
 	events.local_date = func(): return "2099-01-01"
 	events.attempt_remaining = 99999.0
 	world.pending_existing_map = false
@@ -147,7 +152,7 @@ func _setup(event: Dictionary) -> void:
 		"worker":
 			var worker := events._index("kani")
 			world.agents[worker].position = Vector2(450, 200)
-			world.controllers[worker].agent_activity = "coding"
+			world.controllers[worker].agent_activity = String(event.get("worker_activity", "coding"))
 
 
 func _record(index: int) -> void:
@@ -190,10 +195,11 @@ func _run() -> void:
 	var original: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_events.json"))
 	var added: Array = events.catalog.events.filter(func(item): return String(item.id).begins_with("V"))
 	var phase_two: Array = added.filter(func(item): return int(String(item.id).substr(1)) >= 22 and not PHASE_THREE.has(item.id))
+	_check(events.catalog.events.all(func(item): return Rules.weather_invalid(item).is_empty()), "every weather field is valid")
 	_check(events.catalog.events.size() == 29 + PHASE_TWO.size() + PHASE_THREE.size() and added.size() == 21 + PHASE_TWO.size() + PHASE_THREE.size(), "catalog holds the original eight, 21 phase-1, the connected phase-2 and the phase-3 events")
 	_check(added.slice(0, 21).map(func(item): return item.id) == range(1, 22).map(func(n): return "V%02d" % n), "phase-1 ids V01-V21 in order")
 	_check(phase_two.map(func(item): return item.id) == PHASE_TWO, "connected phase-2 ids: " + str(phase_two.map(func(item): return item.id)))
-	_check(not added.any(func(item): return item.id == "V27"), "V27 (canon on hold) is not added")
+	_check(_event("V27").canon_scope == "inspired", "V27 (canon on hold) is added only as inspired")
 	for event in phase_two:
 		_phase_two_sheets(event)
 	_validate_data(added, original)
@@ -321,6 +327,9 @@ func _lifecycle(event: Dictionary) -> void:
 		_check(not events.try_start(id), id + " once per day even after its cooldown")
 		events.game_day += 1
 		events.local_date = func(): return "2099-01-02" # rare scenes count local dates
+	if event.has("weather"):
+		_check(not events.try_start(id), id + " once per shower even after its cooldown")
+		world.weather["rain_serial"] += 1 # a new shower
 	_check(events.try_start(id), id + " repeats only after %d seconds" % event.cooldown_seconds)
 	events.cancel_all("fixture")
 	# Work slots stay free: the same spot next to an interaction point refuses the event.
@@ -456,6 +465,17 @@ func _specific_conditions() -> void:
 	world.controllers[events._index("kani")].agent_activity = "testing"
 	events._process(0.01)
 	_check(events.active.is_empty(), "V18 worker change cancels")
+	# V36: only a debugging worker (battle-zone work) counts; a coding worker or an approval wait does not start it.
+	_setup(_event("V36"))
+	world.controllers[events._index("kani")].agent_activity = "coding"
+	_check(not events.try_start("V36"), "V36 ignores a coding worker")
+	_setup(_event("V36"))
+	world.controllers[events._index("kani")].agent_activity = "debugging"
+	_check(events.try_start("V36") and events.active.participants.size() == 1, "V36 starts for a debugging worker")
+	_check(world.controllers[events._index("kani")].is_processing() and not events.has_actor(world.agents[events._index("kani")]), "V36 never takes the worker")
+	world.controllers[events._index("kani")].agent_activity = "coding"
+	events._process(0.01)
+	_check(events.active.is_empty(), "V36 worker change cancels")
 	# V19/V20 stay in front of their shop (layout staff, read only); V20 glances at it without moving.
 	for id in ["V19", "V20"]:
 		_setup(_event(id))

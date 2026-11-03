@@ -5,12 +5,16 @@ extends RefCounted
 # village_world_events.gd stays as strict as before; this file never touches the fields that guard reads.
 
 const Rules := preload("res://scripts/rules/world_event_rules.gd")
-const WHO := ["lead", "witness", "mob", "mob2", "both", "creature"] # mob2: the second resident of a mob pair (V17)
+const WHO := ["lead", "witness", "mob", "mob2", "both", "creature", "staff"] # mob2: the second resident of a mob pair (V17)
+# staff: the event's staff_anchor figure (staff_npcs.gd). It never moves: it only speaks, with its welcome gesture (V33).
+const STAFF_DO := ["say"]
 const DO := ["walk_to", "clip", "hop", "shake", "face", "say", "wait", "appear", "vanish"]
 const TARGETS := ["lead", "witness", "mob", "staff", "worker", "away", "stage", "creature"] # stage: event.stage_point (village_world_events._stage_points)
 const MOB_DO := ["face", "say"]
-# creature: a scene-owned prop (event.creature.sheet, V30) inside the zone stage's bounds. It only fades in, slides by
-# Tween, shakes and fades out: no navigation, reservation or real state; stop() frees it. Others may only face it.
+# creature: a scene-owned prop (event.creature.sheet, V30) inside the zone stage's bounds, or the event zones' bounds when
+# the event has no stage (V31 falling konjac, V32 ice, V34 screen). It only fades in, slides by Tween (a fall, a drift
+# on water or a fixed screen is a walk_to offset), shakes and fades out: no navigation, reservation or real state;
+# stop() frees it. Others may only face it. It never stands near the request board or reward counter.
 const CREATURE_DO := ["appear", "walk_to", "shake", "vanish"]
 const CREATURE_TARGETS := ["stage", "lead", "witness"]
 const HOP_SECONDS := 0.45
@@ -52,12 +56,14 @@ static func invalid(event: Dictionary) -> String:
 			return "unknown who/do: %s" % [step]
 		if step.who in ["mob", "mob2"] and not MOB_DO.has(step.do):
 			return "mob only faces or speaks: %s" % [step]
+		if step.who == "staff" and not STAFF_DO.has(step.do):
+			return "staff only speaks: %s" % [step]
 		if step.who == "creature":
 			var sheet = event.get("creature", {}).get("sheet") if event.get("creature") is Dictionary else null
 			if not sheet is Dictionary or not ["path", "columns", "cell_size", "fps", "foot_pivot"].all(func(key): return sheet.has(key)):
 				return "creature steps need event.creature.sheet: %s" % [step]
-			if not event.get("stage", {}).has("zone"):
-				return "creature steps need a zone stage: %s" % [step]
+			if event.has("stage") and not event.stage.has("zone"):
+				return "creature steps need a zone stage or none: %s" % [step]
 			if not CREATURE_DO.has(step.do) or (step.do == "walk_to" or step.do == "appear") and not CREATURE_TARGETS.has(step.get("target")):
 				return "creature only appears/walks to stage, lead or witness, shakes or vanishes: %s" % [step]
 			if step.do != "appear" and not appeared:
@@ -142,7 +148,13 @@ func prepare(event: Dictionary, actors: Array, observers: Array, subject: Node2D
 		places[actor] = actor.global_position
 	var flips := {}
 	var creature_at := Vector2.INF # the creature's planned foot point so far
-	var bounds: Rect2 = world.ZONE_INFO[event.stage.zone].bounds if event.get("stage", {}).has("zone") and world.ZONE_INFO.has(event.stage.zone) else Rect2()
+	var bounds := Rect2()
+	if event.get("stage", {}).has("zone"):
+		bounds = world.ZONE_INFO[event.stage.zone].bounds if world.ZONE_INFO.has(event.stage.zone) else Rect2()
+	else: # no stage: the prop stays on the event's own zones
+		for zone in event.get("zones", []):
+			if world.ZONE_INFO.has(zone):
+				bounds = world.ZONE_INFO[zone].bounds if not bounds.has_area() else bounds.merge(world.ZONE_INFO[zone].bounds)
 	groups.clear()
 	for source in event.performance.steps:
 		var step: Dictionary = source.duplicate(true)
@@ -155,7 +167,7 @@ func prepare(event: Dictionary, actors: Array, observers: Array, subject: Node2D
 				var base := _position(step.subject, places)
 				var offset := Vector2(float(step.get("offset", [0, 0])[0]), float(step.get("offset", [0, 0])[1]))
 				creature_at = base + offset if base != Vector2.INF else Vector2.INF
-				if creature_at == Vector2.INF or not bounds.has_point(creature_at):
+				if creature_at == Vector2.INF or not bounds.has_point(creature_at) or _near_desk(creature_at):
 					return false
 				step.spot = creature_at
 		# A missing optional resident (V03) simply skips its steps.
@@ -163,6 +175,9 @@ func prepare(event: Dictionary, actors: Array, observers: Array, subject: Node2D
 			step.actors = [mob] if mob != null else []
 		elif step.who == "mob2":
 			step.actors = [observers[1]] if observers.size() > 1 else []
+		elif step.who == "staff": # a map without that staff figure skips its lines
+			var figure = world.staff_npcs.figures.get(String(event.get("staff_anchor", "")), {}).get("node") if world.get("staff_npcs") != null else null
+			step.actors = [figure] if figure != null else []
 		else:
 			step.actors = slots(step.who).filter(func(slot): return slot < actors.size()).map(func(slot): return actors[slot])
 		if step.has("aside"):
@@ -249,6 +264,15 @@ func _spot(step: Dictionary, actor: Node2D, from: Vector2, places: Dictionary, a
 			offset += offset.normalized() * 8.0
 			spot = target + offset
 	return spot if _spot_free(spot, step.target != "staff") else Vector2.INF
+
+
+# The request board and reward counter belong to real work's request -> reward loop; props keep the actors' 96 px gap.
+func _near_desk(spot: Vector2) -> bool:
+	for info in world.ZONE_INFO.values():
+		for name in ["requestBoard", "rewardCounter"]:
+			if info.has(name) and info[name].position.distance_to(spot) < 96.0:
+				return true
+	return false
 
 
 func _spot_free(spot: Vector2, avoid_staff: bool) -> bool:
@@ -348,6 +372,8 @@ func _start_group() -> void:
 							actor.observer_origin = point # observing residents turn to this every tick
 				"say":
 					_say(actor, _say_text(actor, step))
+					if step.who == "staff":
+						world.staff_npcs.gesture(String(actor.name), "point") # its welcome pose, back to idle by itself
 				"hop":
 					var body := _body(actor)
 					var tween: Tween = world.create_tween()
@@ -438,7 +464,7 @@ func _keep(tween: Tween, body: Node2D) -> void:
 
 
 func _say(actor: Node2D, text: String) -> void:
-	var index: int = world.agents.find(actor)
+	var index: int = world.agents.find(actor) if actor is CharacterBody2D else -1 # a staff figure is a plain Node2D (typed-array find errors)
 	if index >= 0:
 		world.social_effects[index].text = text
 		labels.append([world.social_effects[index], text])
@@ -446,7 +472,7 @@ func _say(actor: Node2D, text: String) -> void:
 	# Residents have no cue label; a temporary one in the same style.
 	var label := Label.new()
 	label.text = text
-	label.position = Vector2(-78, -118)
+	label.position = Vector2(-78, -160.0 if "display_size" in actor else -118.0) # over a staff figure's 130 px art
 	label.size.x = 156.0
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 18)
@@ -457,7 +483,7 @@ func _say(actor: Node2D, text: String) -> void:
 
 
 func _unsay(actor: Node2D, text: String) -> void:
-	var index: int = world.agents.find(actor)
+	var index: int = world.agents.find(actor) if actor is CharacterBody2D else -1 # a staff figure is a plain Node2D (typed-array find errors)
 	if index >= 0:
 		if world.social_effects[index].text == text:
 			world.social_effects[index].text = ""

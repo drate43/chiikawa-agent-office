@@ -113,6 +113,7 @@ var explorer: Node
 var overview: Node
 var ambient_villagers: Node2D
 var world_events: Node
+var weather: Node2D
 var path_graph := AStar2D.new()
 var zone_ids := {}
 var selected_agent := 0
@@ -320,6 +321,9 @@ func _ready() -> void:
 	ambient_villagers.name = "AmbientVillagers"
 	add_child(ambient_villagers)
 	ambient_villagers.configure(self)
+	weather = preload("res://scripts/weather_layer.gd").new() # scenery only; world events read weather.raining
+	weather.name = "Weather"
+	add_child(weather)
 	world_events = WORLD_EVENTS.new()
 	world_events.name = "WorldEvents"
 	add_child(world_events)

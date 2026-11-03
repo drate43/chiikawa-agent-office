@@ -4236,6 +4236,1128 @@
           }
         ]
       }
+    },
+    {
+      "id": "V35",
+      "title": "노래하며 줄지어 걷기",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "central"
+      ],
+      "duration_seconds": 14,
+      "cooldown_seconds": 2400,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {},
+      "visual_optional": true,
+      "phase": "day",
+      "require_unassigned": true,
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/332744",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "368화 노래하며 피서지로 향함(소개문 기준)을 줄 지어 걷는 한 장면으로 줄였습니다. 치이카와가 앞서 걷고 하치와레가 뒤를 따르며 말풍선 ♪만 쓰고 새 그림·노래 클립은 쓰지 않습니다(기존 걷기 그림). 우사기를 더한 3인 줄은 참여 상한(2+1) 밖이라 넣지 않았습니다. 피서지 목적지·노래 가사는 확인하지 않았습니다.",
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              -56,
+              0
+            ],
+            "speed_scale": 1.0,
+            "timeout": 5.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "away",
+            "distance": 110,
+            "speed_scale": 0.8,
+            "timeout": 5.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              -56,
+              0
+            ],
+            "speed_scale": 0.9,
+            "timeout": 5.0
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "text": "♪",
+            "seconds": 1.2
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "with_previous": true,
+            "count": 1
+          }
+        ]
+      },
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 새 그림 없이 기존 걷기 그림과 말풍선만 씁니다."
+    },
+    {
+      "id": "V36",
+      "title": "토벌하는 동료 응원",
+      "actor": [
+        "chiikawa",
+        "hachiware",
+        "usagi"
+      ],
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "east_trail"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 900,
+      "max_distance": 400,
+      "min_distance": 160,
+      "visuals": {},
+      "require_unassigned": true,
+      "look_at": "worker",
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "실제 디버깅(토벌 구역 활동) 중인 동료가 있을 때만 시작하는 V18 변주입니다. 쉬는 캐릭터가 토벌하는 쪽을 돌아보고 다가가 콩 뛰기 후 응원합니다. 가상 연출이라 실제 성공·실패·생산성으로 저장하거나 표시하지 않으며 작업자는 건드리지 않습니다(작업자가 바뀌면 worker_changed로 중단). 작업자가 없을 때 시작하는 V30(들짐승)과 서로 겹치지 않습니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
+      "weight": 1.2,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "worker"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "worker",
+            "fraction": 0.4,
+            "timeout": 4.0
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "힘내!",
+            "text_by_actor": {
+              "chiikawa": "힘내…!",
+              "hachiware": "힘내!",
+              "usagi": "야하!"
+            },
+            "seconds": 1.5
+          }
+        ]
+      },
+      "worker_activity": "debugging"
+    },
+    {
+      "id": "V27",
+      "title": "카니 인사",
+      "actor": "kani",
+      "witnesses": [
+        "chiikawa",
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "central"
+      ],
+      "duration_seconds": 6,
+      "cooldown_seconds": 1200,
+      "max_distance": 200,
+      "min_distance": 96,
+      "visuals": {},
+      "visual_optional": true,
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/311742",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "고증 보류 항목을 inspired로 넣었습니다: 341화에서 둘이 \"카니 인사\"에 기뻐한다는 소개만 있고 인사하는 쪽이 게임의 카니와 같은 인물인지 확인하지 못했습니다. 카니(보조 캐스트)가 쉬는 치이카와·하치와레 중 한 명에게 다가가 콩 뛰기로 인사하고 상대가 기뻐합니다. 카니는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다. 새 그림 없이 기존 걷기 그림·콩 뛰기·말풍선만 씁니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 새 그림 없이 기존 걷기 그림과 말풍선만 씁니다.",
+      "weight": 0.8,
+      "performance": {
+        "steps": [
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "witness",
+            "offset": [
+              64,
+              0
+            ],
+            "timeout": 3.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "!",
+            "seconds": 0.8
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "V31",
+      "title": "떨어지는 곤약 받기",
+      "actor": "usagi",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "central"
+      ],
+      "duration_seconds": 5,
+      "cooldown_seconds": 1800,
+      "max_distance": 160,
+      "min_distance": 64,
+      "visuals": {},
+      "visual_optional": true,
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/village_rock_canon_style_v1/rock.png",
+          "columns": 1,
+          "cell_size": [
+            1517,
+            1037
+          ],
+          "fps": 1,
+          "scale": 0.02,
+          "foot_pivot": [
+            758,
+            1037
+          ]
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/287705",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "338화 우사기가 떨어지는 玉こんにゃく(곤약 구슬)를 받음. 곤약은 사건 소유 소품(creature)이며 우사기 머리 위 110px에 나타나 손 높이(44px 위)로 떨어지는 것을 walk_to offset으로 표현합니다. 곤약 그림이 없어 둥근 돌 그림(village_rock_canon_style_v1/rock.png, 0.02배 약 30px)을 임시로 쓰며 교체 지점은 creature.sheet.path입니다(교체할 것: 회색 곤약 구슬 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 둥근 돌 그림이며 곤약 그림이 아닙니다.",
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "lead",
+            "offset": [
+              0,
+              -110
+            ],
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "with_previous": true,
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "!",
+            "seconds": 0.8
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              0,
+              -44
+            ],
+            "timeout": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "야하!",
+            "canon": "verified",
+            "seconds": 1.2
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "V32",
+      "title": "특제 아이스에 신난 치이카와",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet"
+      ],
+      "duration_seconds": 8,
+      "cooldown_seconds": 1800,
+      "max_distance": 200,
+      "min_distance": 96,
+      "visuals": {},
+      "visual_optional": true,
+      "phase": "day",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/village_water_pail_20261030/pail.png",
+          "columns": 1,
+          "cell_size": [
+            779,
+            1007
+          ],
+          "fps": 1,
+          "scale": 0.03,
+          "foot_pivot": [
+            389,
+            1007
+          ]
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/6917",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "158화 하치와레의 특제 아이스에 치이카와가 크게 흥분. 하치와레가 아이스(사건 소유 소품)를 들고 다가오면 치이카와가 떨며 콩 뛰기로 기뻐합니다. 아이스 그림이 없어 물통 그림(village_water_pail_20261030/pail.png, 0.03배 약 23×30px)을 임시로 쓰며 교체 지점은 creature.sheet.path입니다(교체할 것: 아이스 컵 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 물통 그림이며 아이스 그림이 아닙니다.",
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "witness",
+            "offset": [
+              0,
+              -36
+            ],
+            "seconds": 0.4
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "짜잔!",
+            "seconds": 0.8
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "timeout": 3.0
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "witness",
+            "offset": [
+              0,
+              -36
+            ],
+            "timeout": 2.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "와아…!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 3
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "V34",
+      "title": "광장에서 영화 보기",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "central"
+      ],
+      "duration_seconds": 14,
+      "cooldown_seconds": 3600,
+      "max_distance": 200,
+      "min_distance": 96,
+      "visuals": {},
+      "visual_optional": true,
+      "phase": "night",
+      "mob_observer": "optional",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/village_request_board_v1/board.png",
+          "columns": 1,
+          "cell_size": [
+            112,
+            88
+          ],
+          "fps": 1,
+          "scale": 0.8,
+          "foot_pivot": [
+            56,
+            88
+          ]
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/334627",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "369화 광장에서 영화를 봄. 계획서는 3인이지만 참여 상한(max_participants 2)을 바꾸지 않고 치이카와·하치와레 둘과 근처 모브 1명(선택)으로 합니다. 계획서 15초를 기존 연출 상한 14초에 맞췄습니다. 스크린은 사건 소유 소품(creature)이며 치이카와 북쪽 120px에 고정되고, 게시판·보수 창구 96px 안에는 나타나지 않습니다(사람도 _place_allowed로 같은 거리). 스크린 그림이 없어 의뢰 게시판 그림(village_request_board_v1/board.png, 0.8배)을 임시로 써 실제 게시판과 헷갈릴 수 있으므로 교체 1순위입니다(교체 지점: creature.sheet.path, 교체할 것: 야외 스크린 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 의뢰 게시판 그림을 스크린 자리표시로 쓰며 스크린 그림이 아닙니다.",
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "lead",
+            "offset": [
+              0,
+              -120
+            ],
+            "seconds": 0.8
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "with_previous": true,
+            "target": "creature"
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              60,
+              0
+            ],
+            "timeout": 4.0
+          },
+          {
+            "who": "mob",
+            "do": "face",
+            "with_previous": true,
+            "target": "creature"
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "both",
+            "do": "wait",
+            "with_previous": true,
+            "seconds": 5.0
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "mob",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "with_previous": true,
+            "seconds": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "V37",
+      "title": "떠내려오는 수박",
+      "actor": "momonga",
+      "witnesses": [
+        "usagi"
+      ],
+      "zones": [
+        "riverside",
+        "east_trail"
+      ],
+      "duration_seconds": 12,
+      "cooldown_seconds": 2400,
+      "max_distance": 260,
+      "min_distance": 64,
+      "visuals": {},
+      "visual_optional": true,
+      "phase": "day",
+      "stage": {
+        "zone": "riverside",
+        "points": [
+          [
+            1904,
+            1044
+          ],
+          [
+            1844,
+            1044
+          ],
+          [
+            1964,
+            1044
+          ]
+        ]
+      },
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/village_berry_bush_20261030/bush.png",
+          "columns": 1,
+          "cell_size": [
+            1338,
+            746
+          ],
+          "fps": 1,
+          "scale": 0.03,
+          "foot_pivot": [
+            669,
+            746
+          ]
+        }
+      },
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/334911",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "370화 모몽가가 떠내려오는 수박을 발견하자 우사기가 나타남. 계획서 번호는 V30이지만 그 ID는 들짐승 사건이 써서 V37로 했습니다. 모몽가는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다(V25·V26과 같음). 무대는 강변 물터 남쪽 물가(stage.zone riverside, 기본·확장 지도 모두 내비·작업칸·입구 조건을 지나는 점)이고 수박은 사건 소유 소품(creature)으로 무대 남쪽 물 위(+50px)를 서→동으로 떠내려오는 것을 walk_to offset으로 표현합니다. 물 그림 위치와 수박 경로가 화면에서 맞는지는 눈으로 확인하지 않았습니다. 수박 그림이 없어 열매 덤불 그림(village_berry_bush_20261030/bush.png, 0.03배 약 40×22px)을 임시로 쓰며 교체 지점은 creature.sheet.path입니다(교체할 것: 수박 1칸). 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 열매 덤불 그림이며 수박 그림이 아닙니다.",
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              -60,
+              50
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "with_previous": true,
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 4.0,
+            "speed_scale": 1.2
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "stage",
+            "offset": [
+              20,
+              50
+            ],
+            "timeout": 4.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "with_previous": true,
+            "count": 2
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "timeout": 3.5,
+            "speed_scale": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "with_previous": true,
+            "text": "야하!",
+            "canon": "verified",
+            "seconds": 1.0
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "stage",
+            "offset": [
+              28,
+              22
+            ],
+            "timeout": 0.6
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "V38",
+      "title": "특별 업무: 숲 채집",
+      "actor": [
+        "usagi",
+        "chiikawa",
+        "hachiware"
+      ],
+      "lead": "chiikawa|hachiware|usagi",
+      "witnesses": [
+        "hachiware",
+        "usagi",
+        "chiikawa"
+      ],
+      "zones": [
+        "central"
+      ],
+      "duration_seconds": 14,
+      "cooldown_seconds": 3600,
+      "max_distance": 320,
+      "min_distance": 64,
+      "visuals": {},
+      "visual_optional": true,
+      "stage": {
+        "zone": "forest",
+        "points": [
+          [
+            458,
+            178
+          ],
+          [
+            458,
+            218
+          ],
+          [
+            458,
+            138
+          ]
+        ]
+      },
+      "zone_quiet": "forest",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/village_pantry_basket_20261030/basket.png",
+          "columns": 1,
+          "cell_size": [
+            1026,
+            761
+          ],
+          "fps": 1,
+          "scale": 0.04,
+          "foot_pivot": [
+            513,
+            761
+          ]
+        }
+      },
+      "once_per_day": true,
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 채집 숲 동쪽 가장자리(stage.zone forest, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature) 그림이 없어 나눔 바구니 그림(village_pantry_basket_20261030/basket.png, 0.04배)을 임시로 씁니다(교체 지점: creature.sheet.path, 교체할 것: 특별 의뢰서 1칸). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 나눔 바구니 그림(village_pantry_basket_20261030/basket.png, 0.04배)이며 의뢰서 그림이 아닙니다.",
+      "weight": 0.5,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "특별 의뢰!",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 9.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "timeout": 9.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "with_previous": true,
+            "target": "stage",
+            "offset": [
+              -44,
+              -30
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "with_previous": true,
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "숲이다…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "V39",
+      "title": "특별 업무: 초원 풀뽑기",
+      "actor": [
+        "usagi",
+        "chiikawa",
+        "hachiware"
+      ],
+      "lead": "chiikawa|hachiware|usagi",
+      "witnesses": [
+        "hachiware",
+        "usagi",
+        "chiikawa"
+      ],
+      "zones": [
+        "central"
+      ],
+      "duration_seconds": 14,
+      "cooldown_seconds": 3600,
+      "max_distance": 320,
+      "min_distance": 64,
+      "visuals": {},
+      "visual_optional": true,
+      "stage": {
+        "zone": "meadow",
+        "points": [
+          [
+            398,
+            544
+          ],
+          [
+            358,
+            544
+          ],
+          [
+            318,
+            544
+          ]
+        ]
+      },
+      "zone_quiet": "meadow",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/village_water_pail_20261030/pail.png",
+          "columns": 1,
+          "cell_size": [
+            779,
+            1007
+          ],
+          "fps": 1,
+          "scale": 0.03,
+          "foot_pivot": [
+            389,
+            1007
+          ]
+        }
+      },
+      "once_per_day": true,
+      "phase": "day",
+      "asset_status": "existing_candidate",
+      "source": "",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 풀뽑기 초원 북쪽 띠(stage.zone meadow, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature) 그림이 없어 물통 그림(village_water_pail_20261030/pail.png, 0.03배)을 임시로 씁니다(교체 지점: creature.sheet.path, 교체할 것: 특별 의뢰서 1칸). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 소품 그림이 없어 저장소의 기존 그림을 임시로 씁니다(교체 지점: creature.sheet.path 한 곳). 물통 그림(village_water_pail_20261030/pail.png, 0.03배)이며 의뢰서 그림이 아닙니다.",
+      "weight": 0.5,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "특별 의뢰!",
+            "seconds": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "with_previous": true,
+            "target": "lead"
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 9.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "lead",
+            "offset": [
+              56,
+              0
+            ],
+            "timeout": 9.0,
+            "speed_scale": 1.3
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "with_previous": true,
+            "target": "stage",
+            "offset": [
+              -44,
+              -30
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "both",
+            "do": "hop",
+            "with_previous": true,
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "풀이 잔뜩…!",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "both",
+            "do": "say",
+            "with_previous": true,
+            "text": "♪",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "V33",
+      "title": "비 오는 날 우비 권유",
+      "actor": "chiikawa",
+      "witnesses": [],
+      "zones": [
+        "hamlet"
+      ],
+      "duration_seconds": 10,
+      "cooldown_seconds": 600,
+      "max_distance": 160,
+      "min_distance": 96,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "weather": "rain",
+      "staff_anchor": "pochette_armor",
+      "staff_distance": [
+        96,
+        280
+      ],
+      "asset_status": "existing_candidate",
+      "source": "https://mezamashi.media/articles/-/9447",
+      "canon_scope": "official_synopsis_only",
+      "staging": "game_reconstruction",
+      "note": "공식 줄거리(142화): 빗속에서 포셰트 갑옷이 새 우비를 권합니다. 비가 오는 동안만(weather rain, weather_layer.gd) 시작하고 비 한 번에 한 번만 나오며, 비가 그치면 weather_ended로 중단합니다. 실제 작업 상태·생산성·Provider와 연결하지 않는 연출입니다. 자리 판정은 V19와 같습니다(포셰트 갑옷 직원에서 96~280px, 직원 앞 [0,-100]으로 걸어감). 직원은 움직이지 않고 말풍선과 환영 자세(point 손짓)만 씁니다. 우비 그림이 없어 말풍선의 ☂ 표식과 치이카와 hop으로 임시 처리했습니다(교체 지점: 우비 시트가 생기면 마지막 hop 대신 lead clip 스텝의 visual.sheet). 대사(☂ 새 우비 어때요?·…!·☂ 와아…)는 원작 대사 확인 없는 자리표시입니다. cooldown 600·weight 1은 근거 없는 임시값입니다. 낮밤 제한은 두지 않았습니다.",
+      "asset_review": "미승인 로컬 후보 재사용(치이카와 waiting 클립·포셰트 갑옷 환영 자세)이며 공식 자료·릴리스 승인 에셋이 아니고 우비 그림도 아닙니다.",
+      "weight": 1,
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "staff",
+            "offset": [
+              0,
+              -100
+            ],
+            "timeout": 4.0
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "staff"
+          },
+          {
+            "who": "staff",
+            "do": "say",
+            "text": "☂ 새 우비 어때요?",
+            "seconds": 1.8
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…!",
+            "seconds": 0.9
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "with_previous": true,
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "with_previous": true,
+            "text": "☂ 와아…",
+            "seconds": 1.4
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 0.6
+          }
+        ]
+      }
     }
   ],
   "retry_seconds": 1

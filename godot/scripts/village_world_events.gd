@@ -19,6 +19,7 @@ var lead_started := {} # lead -> clock at its last start
 var clock := 0.0
 var game_day := 0
 var daily_used := {} # capped event id -> Rules.day_key of its last start
+var weather_used := {} # weather event id -> Rules.weather_key of its last start (once per shower)
 var local_date := func() -> String: return Time.get_date_string_from_system() # tests inject a fake clock
 var previous_day_phase := 0.0
 var random := RandomNumberGenerator.new()
@@ -255,7 +256,7 @@ func _worker(primary: int, event: Dictionary) -> int:
 	for index in range(world.agents.size()):
 		var other = world.agents[index]
 		var distance: float = world.agents[primary].global_position.distance_to(other.global_position)
-		if index != primary and other.visible and Rules.working(world.controllers[index].agent_activity) and distance >= float(event.min_distance) and distance <= float(event.max_distance):
+		if index != primary and other.visible and Rules.working(world.controllers[index].agent_activity) and (not event.has("worker_activity") or world.controllers[index].agent_activity == String(event.worker_activity)) and distance >= float(event.min_distance) and distance <= float(event.max_distance):
 			return index
 	return -1
 
@@ -280,6 +281,9 @@ func try_start(event_id: String) -> bool:
 		return false
 	var day_key := Rules.day_key(event, game_day, local_date.call())
 	if (event.has("phase") and not Rules.in_phase(event.phase, world.day_night.phase)) or (not day_key.is_empty() and daily_used.get(event_id, "") == day_key):
+		return false
+	var weather_key := Rules.weather_key(event, world.weather.rain_serial if _raining() else 0)
+	if not Rules.weather_open(event, _raining()) or (not weather_key.is_empty() and weather_used.get(event_id, "") == weather_key):
 		return false
 	if event.has("zone_quiet") and _zone_busy(String(event.zone_quiet)):
 		return false
@@ -401,6 +405,8 @@ func try_start(event_id: String) -> bool:
 			_show_visual(participant, event.visuals.get(participant.actor.behavior_profile.character_id, {}))
 	if not day_key.is_empty():
 		daily_used[event_id] = day_key
+	if not weather_key.is_empty():
+		weather_used[event_id] = weather_key
 	if event.get("rare", false) and not indices.is_empty():
 		_mark(active.participants[0], String(catalog.rare_mark))
 	if performance != null:
@@ -425,6 +431,11 @@ func try_start(event_id: String) -> bool:
 		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)" + ("" if variant_note.is_empty() else " · " + variant_note))
 	world_event_started.emit(event_id, characters, event.title)
 	return true
+
+
+# Read only: a world without the weather layer (test stubs) is dry.
+func _raining() -> bool:
+	return world.get("weather") != null and world.weather.raining
 
 
 # Real work in a zone_quiet zone (read only): any reserved slot there, or any controller doing or about to do its work.
@@ -524,15 +535,16 @@ static func sheet_sprite(sheet: Dictionary, loop: bool) -> AnimatedSprite2D:
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default", float(sheet.fps))
 	frames.set_animation_loop("default", loop)
-	var cell: int = int(sheet.cell_size)
+	# cell_size is a square side, or [width, height] for a one-frame prop picture (event creature props).
+	var cell := Vector2(float(sheet.cell_size[0]), float(sheet.cell_size[1])) if sheet.cell_size is Array else Vector2.ONE * float(sheet.cell_size)
 	for index in range(int(sheet.columns)):
 		var frame := AtlasTexture.new()
 		frame.atlas = texture
-		frame.region = Rect2(index * cell, 0, cell, cell)
+		frame.region = Rect2(index * cell.x, 0, cell.x, cell.y)
 		frames.add_frame("default", frame)
 	overlay.sprite_frames = frames
 	var factor := float(sheet.get("scale", 1.0))
-	overlay.position = (Vector2(cell * 0.5, cell * 0.5) - Vector2(float(sheet.foot_pivot[0]), float(sheet.foot_pivot[1]))) * factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
+	overlay.position = (cell * 0.5 - Vector2(float(sheet.foot_pivot[0]), float(sheet.foot_pivot[1]))) * factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 	overlay.scale = Vector2.ONE * factor
 	overlay.play("default")
 	return overlay
@@ -563,6 +575,9 @@ func _process(delta: float) -> void:
 	var event: Dictionary = active.event
 	if event.has("zone_quiet") and _zone_busy(String(event.zone_quiet)):
 		cancel_all("zone_work") # checked before the participants: a lead called to work is zone work too
+		return
+	if not Rules.weather_open(event, _raining()):
+		cancel_all("weather_ended")
 		return
 	for participant in active.participants:
 		if not is_instance_valid(participant.actor) or participant.index >= world.agents.size() or world.agents[participant.index] != participant.actor:

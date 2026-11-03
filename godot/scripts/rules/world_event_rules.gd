@@ -41,6 +41,24 @@ static func day_key(event: Dictionary, game_day: int, local_date: String) -> Str
 	return ""
 
 
+# Optional event "weather" (weather_layer.gd): "rain" starts only while it rains, once per shower, and the
+# scene is cancelled (weather_ended) when the shower stops. Any other value never starts (weather_invalid says why).
+const WEATHERS := ["rain"]
+
+
+static func weather_invalid(event: Dictionary) -> String:
+	return "weather must be one of %s: %s" % [WEATHERS, event.weather] if event.has("weather") and not WEATHERS.has(event.weather) else ""
+
+
+static func weather_open(event: Dictionary, raining: bool) -> bool:
+	return not event.has("weather") or (event.weather == "rain" and raining)
+
+
+# Key an event's "once per shower" cap is counted in, or "" when it has no weather.
+static func weather_key(event: Dictionary, rain_serial: int) -> String:
+	return "rain:%d" % rain_serial if event.get("weather") == "rain" else ""
+
+
 static func morning(phase: float) -> bool:
 	return in_phase("morning", phase)
 

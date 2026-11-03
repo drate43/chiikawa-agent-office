@@ -44,7 +44,7 @@ func _run() -> void:
 	for _frame in range(30):
 		await physics_frame
 	_check(events.catalog.events.filter(func(item): return item.has("stage") and item.stage.has("venue")).map(func(item): return item.id) == STAGED, "only V06 and V14 carry a venue stage")
-	_check(events.catalog.events.filter(func(item): return item.has("stage") and item.stage.has("zone")).map(func(item): return item.id) == ["V30"], "only V30 carries a zone stage")
+	_check(events.catalog.events.filter(func(item): return item.has("stage") and item.stage.has("zone")).map(func(item): return item.id) == ["V30", "V37", "V38", "V39"], "only V30, V37 and the special-work V38/V39 carry a zone stage (V37-V39 spots: test_event_props.gd)")
 	for expanded in [false, true]:
 		world.map_switcher.apply_map_comparison(expanded, false)
 		for _frame in range(10):
