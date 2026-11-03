@@ -14,6 +14,8 @@ const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const SteeringRules := preload("res://scripts/rules/steering_rules.gd")
 const ActorPoseRules := preload("res://scripts/rules/actor_pose_rules.gd")
 const AgentArt := preload("res://scripts/agent_art.gd")
+const GatheringVarietyRules := preload("res://scripts/rules/gathering_variety_rules.gd")
+const RestVarietyRules := preload("res://scripts/rules/rest_variety_rules.gd")
 const DIRECTIONS := SteeringRules.DIRECTIONS
 const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
@@ -83,6 +85,15 @@ var delivery_pause_remaining := 0.0
 var look_index := -1 # stroll only (look_around): stop and look aside on reaching this waypoint; assign_task clears it
 var look_seconds := 0.0
 var look_remaining := 0.0
+var gather_plan := {} # forest bush visit only (vary_gathering): one optional gesture; bind_action_point clears it
+var gather_clock := 0.0
+var gather_gesture := {}
+var rest_plan := {} # idle RestSpot visit only (vary_resting): one optional gesture; bind_action_point clears it
+var rest_clock := 0.0
+var rest_gesture := {}
+var rest_partner: Node2D
+var rest_mark := ""
+var rest_used := false # this visit's one gesture (own or a hum reply) has played
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var action_motion: AnimationPlayer = $ActionMotion
@@ -182,6 +193,14 @@ func bind_action_point(point: Node2D, action_type: String = "") -> void:
 		active_action_point.queue_redraw()
 	active_action_point = point
 	active_action_type = action_type if point != null else ""
+	gather_plan = {}
+	gather_clock = 0.0
+	gather_gesture = {}
+	rest_plan = {}
+	rest_clock = 0.0
+	rest_gesture = {}
+	rest_partner = null
+	rest_used = false
 	last_action_marker = ""
 	if active_action_point != null:
 		if active_action_point.has_method("has_embedded_furniture"):
@@ -283,6 +302,18 @@ func vary_pace() -> void:
 func look_around(look: Dictionary) -> void:
 	look_index = int(look.get("index", -1))
 	look_seconds = float(look.get("seconds", 0.0))
+
+
+# Opt-in for forest gathering only: GatheringVarietyRules.plan ({"kind", "start", "seconds"} or {}). Call after bind_action_point.
+func vary_gathering(visit_plan: Dictionary) -> void:
+	gather_plan = visit_plan
+	gather_clock = 0.0
+
+
+# Opt-in for idle rest only: RestVarietyRules.plan ({"kind", "start", "seconds"} or {}). Call after bind_action_point.
+func vary_resting(visit_plan: Dictionary) -> void:
+	rest_plan = visit_plan
+	rest_clock = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -417,6 +448,12 @@ func _physics_process(delta: float) -> void:
 		sprite.scale = _base_sprite_scale()
 	else:
 		sprite.speed_scale = 1.0 # the stroll pace only applies to the walk clip
+		gather_gesture = _gathering_gesture(delta)
+		rest_gesture = _rest_gesture(delta)
+		var mark := RestVarietyRules.mark(rest_gesture.get("kind", ""), rest_gesture.get("t", 0.0))
+		if mark != rest_mark:
+			rest_mark = mark
+			queue_redraw()
 		if unique_action != "":
 			_play_unique_action_pose()
 		elif sleeping:
@@ -433,6 +470,10 @@ func _physics_process(delta: float) -> void:
 			if not response.is_empty():
 				sprite.position += response.position
 				sprite.rotation = response.rotation
+		elif not gather_gesture.is_empty():
+			_play_gathering_gesture()
+		elif not rest_gesture.is_empty():
+			_play_rest_gesture()
 		elif task_state == "unknown" and not clips.animation_for("idle", facing).is_empty():
 			_stop_action_motion()
 			var neutral_clip: String = clips.animation_for("idle", facing)
@@ -610,7 +651,10 @@ func _play_sleep_pose() -> void:
 		var breath := sin(Time.get_ticks_msec() / 1000.0 * TAU / 4.0 + float(get_instance_id() % 7))
 		sprite.position = _base_sprite_position() + Vector2(0, -0.6 * (breath + 1.0))
 		sprite.scale = _base_sprite_scale()
-		sprite.rotation = 0.0
+		# Now and then (one second in every nine) turn over a little; looks only, the sleep state is unchanged.
+		var turn := fposmod(Time.get_ticks_msec() / 1000.0 + float(get_instance_id() % 9), 9.0)
+		sprite.rotation = sin(turn * PI) * 0.05 if turn < 1.0 else 0.0
+		queue_redraw() # the z marks drift
 		return
 	var idle_animation := "idle_" + facing
 	if not sprite.sprite_frames.has_animation(idle_animation):
@@ -665,7 +709,133 @@ func hunting_weapon_pose() -> Dictionary:
 func gathering_effect_pose() -> Dictionary:
 	if active_action_type != "gathering" or active_action_point == null or active_action_point.animation_state != "working" or velocity.length_squared() > 1.0 or unique_action != "" or sleeping:
 		return {}
+	if not gather_gesture.is_empty():
+		var dx: float = active_action_point.global_position.x - global_position.x
+		if gather_gesture.kind == "admire": # the picked berry held still at the inspect point
+			return ActorPoseRules.gathering_stage(ActorPoseRules.GATHER_CYCLE * 0.74, dx)
+		if gather_gesture.kind == "basket":
+			return {"stage": "basket", "facing": "E" if ActorPoseRules.side_toward(dx) > 0.0 else "W", "lift": GatheringVarietyRules.pose("basket", gather_gesture.t).lift}
+		return {}
 	return ActorPoseRules.gathering_stage(action_clock, active_action_point.global_position.x - global_position.x)
+
+
+# The gesture playing now ({"kind", "t"}) or {}; its clock only runs while a gesture is allowed.
+func _gathering_gesture(delta: float) -> Dictionary:
+	if gather_plan.is_empty() or active_action_point == null:
+		return {}
+	var state := {"task_state": task_state, "action_type": active_action_type, "working": active_action_point.animation_state == "working",
+		"moving": velocity.length_squared() > 1.0 or not route.is_empty(), "controlled": controlled, "sleeping": sleeping, "unique_action": unique_action}
+	if not GatheringVarietyRules.allowed(state):
+		return {}
+	gather_clock += delta
+	return GatheringVarietyRules.playing(gather_plan, gather_clock, gather_plan.kind == "glance" and _gathering_partner() != null)
+
+
+# Another actor working a bush in the same zone (interaction ids are "<zone>_<slot>"), or null.
+func _gathering_partner() -> Node2D:
+	var zone := String(active_action_point.interaction_id).get_slice("_", 0)
+	for other in get_tree().get_nodes_in_group("village_agents"):
+		if other != self and other.active_action_type == "gathering" and is_instance_valid(other.active_action_point) and String(other.active_action_point.interaction_id).get_slice("_", 0) == zone:
+			return other
+	return null
+
+
+# Pose only: facing, the action point and the controller state stay as they are, so work resumes unchanged.
+func _play_gathering_gesture() -> void:
+	_stop_action_motion()
+	var side := ActorPoseRules.side_toward(active_action_point.global_position.x - global_position.x)
+	var look := Vector2.ZERO
+	if gather_gesture.kind == "look":
+		look = Vector2(-side, 0.5) # over the shoulder, away from the bush
+	elif gather_gesture.kind == "glance":
+		var partner := _gathering_partner()
+		look = partner.global_position - global_position if partner != null else Vector2(-side, 0.5)
+	elif gather_gesture.kind == "basket":
+		look = Vector2.DOWN # front pose: the clip's own basket art would double the drawn bundle
+	if look != Vector2.ZERO:
+		var idle_animation := "idle_" + SteeringRules.facing_for(look)
+		sprite.play(idle_animation if sprite.sprite_frames.has_animation(idle_animation) else "idle_S")
+	else:
+		sprite.speed_scale = 0.0 # admire holds the current frame; the next stationary frame resets it to 1
+	var gesture_pose := GatheringVarietyRules.pose(gather_gesture.kind, gather_gesture.t)
+	sprite.scale = _base_sprite_scale()
+	sprite.position = _base_sprite_position() + gesture_pose.position
+	sprite.rotation = gesture_pose.rotation
+
+
+# Rest state for RestVarietyRules.allowed. Outside the village world (actor-only tests) nothing is staged.
+func _rest_state() -> Dictionary:
+	var world := get_parent()
+	var index: int = world.agents.find(self) if world != null and world.get("agents") != null else -1
+	var controller = world.controllers[index] if index >= 0 and world.get("controllers") != null and index < world.controllers.size() else null
+	var greeting = world.get("cast_greeting") if world != null else null
+	var staged: bool = social_destination != Vector2.INF or (greeting != null and index >= 0 and not greeting.greeter_free(index)) \
+		or (greeting != null and index >= 0 and greeting.reward_greeting.get("index", -1) == index)
+	return {"activity": controller.agent_activity if controller != null else "", "task_state": task_state, "action_type": active_action_type,
+		"point_kind": String(active_action_point.kind), "working": active_action_point.animation_state == "working", "food_visible": active_action_point.food_visible,
+		"moving": velocity.length_squared() > 1.0 or not route.is_empty(), "controlled": controlled, "sleeping": sleeping,
+		"unique_action": unique_action, "reacting": reaction_clip != "" or not reaction_kind.is_empty(), "staged": staged}
+
+
+# The rest gesture playing now ({"kind", "t"}) or {}; a planned hum toward this actor is answered as "hum_reply".
+func _rest_gesture(delta: float) -> Dictionary:
+	if active_action_point == null or active_action_type != "resting":
+		return {}
+	if rest_plan.is_empty() and _rest_caller() == null:
+		return {}
+	if not RestVarietyRules.allowed(_rest_state()):
+		return {}
+	var caller := _rest_caller()
+	if caller != null and (not rest_used or rest_partner == caller):
+		rest_partner = caller
+		rest_used = true
+		rest_plan = {} # the reply is this visit's gesture
+		return {"kind": "hum_reply", "t": caller.rest_gesture.t}
+	if rest_plan.is_empty():
+		return {}
+	rest_clock += delta
+	if rest_clock < rest_plan.start or rest_clock >= rest_plan.start + rest_plan.seconds:
+		return {}
+	if rest_plan.kind == "hum" and not is_instance_valid(rest_partner):
+		rest_partner = _rest_partner() # kept for the whole hum: the answering partner is marked used from its first reply
+	rest_used = true
+	return RestVarietyRules.playing(rest_plan, rest_clock, rest_partner != null, clips != null and clips.by_behavior.has("eating"))
+
+
+# Another actor resting at a RestSpot of the same zone (interaction ids are "<zone>_<slot>") that may answer, or null.
+func _rest_partner() -> Node2D:
+	var zone := String(active_action_point.interaction_id).get_slice("_", 0)
+	for other in get_tree().get_nodes_in_group("village_agents"):
+		if other != self and not other.rest_used and other.active_action_type == "resting" and is_instance_valid(other.active_action_point) \
+				and String(other.active_action_point.interaction_id).get_slice("_", 0) == zone and RestVarietyRules.allowed(other._rest_state()):
+			return other
+	return null
+
+
+# The actor humming toward this one right now, or null.
+func _rest_caller() -> Node2D:
+	for other in get_tree().get_nodes_in_group("village_agents"):
+		if other != self and other.rest_partner == self and other.rest_gesture.get("kind", "") == "hum":
+			return other
+	return null
+
+
+# Pose only: facing, the rest point, the sleep timer and the controller state stay as they are.
+func _play_rest_gesture() -> void:
+	_stop_action_motion()
+	var kind: String = rest_gesture.kind
+	if kind == "snack":
+		var clip: String = clips.animation_for("eating", facing)
+		if sprite.animation != clip:
+			sprite.play(clip)
+	elif kind in ["hum", "hum_reply"] and is_instance_valid(rest_partner):
+		var toward := "idle_" + SteeringRules.facing_for(rest_partner.global_position - global_position)
+		sprite.play(toward if sprite.sprite_frames.has_animation(toward) else "idle_S")
+	# yawn and sky keep the resting clip already showing and only stretch or tilt it.
+	var gesture_pose := RestVarietyRules.pose(kind, rest_gesture.t)
+	sprite.scale = _base_sprite_scale() * gesture_pose.stretch
+	sprite.position = _base_sprite_position() + gesture_pose.position
+	sprite.rotation = gesture_pose.rotation
 
 
 func _draw_travel_prop() -> void:
@@ -678,6 +848,10 @@ func _draw() -> void:
 	if hunting_weapon_visual != null:
 		hunting_weapon_visual.queue_redraw()
 	AgentArt.draw_reaction_bubble(self, reaction_kind)
+	if reaction_kind.is_empty():
+		AgentArt.draw_rest_mark(self, rest_mark)
+		if sleeping and sprite.visible:
+			AgentArt.draw_sleep_mark(self, Time.get_ticks_msec() / 1000.0 + float(get_instance_id() % 5))
 
 
 func _play_placeholder_action(delta: float) -> void:

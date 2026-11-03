@@ -15,6 +15,8 @@ const REST_SLEEP_SECONDS := 10.0
 const STYLE_SOURCE := "game_reinterpretation"
 const STYLES := ["cautious", "cheerful", "energetic"]
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
+const GatheringVarietyRules := preload("res://scripts/rules/gathering_variety_rules.gd")
+const RestVarietyRules := preload("res://scripts/rules/rest_variety_rules.gd")
 const ACTIVITY_ACTIONS := {
 	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
 	"reviewing": "sticker_work", "testing": "exam", "debugging": "hunting",
@@ -39,6 +41,8 @@ var completed_cycles := 0
 var foraged_items := 0
 var weed_bundle_pending := false
 var last_foraging_cycle := 0
+var gathering_visits := 0 # seeds the per-visit gathering gesture (GatheringVarietyRules.plan)
+var rest_visits := 0 # seeds the per-visit rest gesture (RestVarietyRules.plan)
 var idle_meal_started := false
 var rest_idle_seconds := 0.0
 # Set by agent_slots while an open session naps at home (long rest); keeps the nap pose outside a RestSpot.
@@ -262,9 +266,15 @@ func _start_work() -> void:
 				if action_point.food_visible: # eating clip lookup; same-activity resting clip still stands in
 					current_action_type = "eating"
 					actor.active_action_type = "eating"
+				else:
+					rest_visits += 1
+					actor.vary_resting(RestVarietyRules.plan(hash([_character_id(), agent_index, rest_visits, "rest"]) & 0x7fffffff))
 				idle_meal_started = true
 			else:
 				action_point.start_work(agent_index, action_speed)
+				if current_action_type == "gathering":
+					gathering_visits += 1
+					actor.vary_gathering(GatheringVarietyRules.plan(hash([_character_id(), agent_index, gathering_visits]) & 0x7fffffff))
 		var action_animation: String = actor.action_animation_for(current_action_type, actor.facing)
 		if not action_animation.is_empty() and actor.sprite.sprite_frames.has_animation(action_animation):
 			current_animation = action_animation

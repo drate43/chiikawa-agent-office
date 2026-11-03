@@ -33,19 +33,22 @@ static func draw_weapon(canvas: CanvasItem, pose: Dictionary) -> void:
 static func draw_gathered_berry(canvas: CanvasItem, pose: Dictionary) -> void:
 	if pose.is_empty() or pose.stage == "reach":
 		return
+	if pose.stage == "basket": # gathering variety: the berry bundle lifted for a look (GatheringVarietyRules)
+		draw_travel_prop(canvas, "berries", pose.facing, false, 0.0, pose.lift)
+		return
 	var at: Vector2 = pose.position
 	canvas.draw_circle(at, 2.8, Color("#75413a"))
 	canvas.draw_circle(at, 2.0, Color("#d85e58"))
 	canvas.draw_circle(at + Vector2(-0.6, -0.7), 0.6, Color("#ffe8cc"))
 
 
-# transfer_remaining: seconds left of the 0.4s hand-over shrink (0 when carrying normally).
-static func draw_travel_prop(canvas: CanvasItem, kind: String, facing: String, moving: bool, transfer_remaining: float) -> void:
+# transfer_remaining: seconds left of the 0.4s hand-over shrink (0 when carrying normally); lift raises it (px).
+static func draw_travel_prop(canvas: CanvasItem, kind: String, facing: String, moving: bool, transfer_remaining: float, lift: float = 0.0) -> void:
 	if kind.is_empty():
 		return
 	var side := -1.0 if facing in ["W", "NW", "SW", "N", "NE"] else 1.0
 	var bob := sin(Time.get_ticks_msec() * 0.008) * 1.5 if moving else 0.0
-	var pos := Vector2(side * 27.0, -20.0 + bob)
+	var pos := Vector2(side * 27.0, -20.0 + bob - lift)
 	var scale_value := maxf(0.2, transfer_remaining / 0.4) if transfer_remaining > 0.0 else 1.0
 	canvas.draw_set_transform(pos + Vector2(0, 10.0 * (1.0 - scale_value)), 0.0, Vector2.ONE * scale_value)
 	if kind == "berries":
@@ -93,6 +96,33 @@ static func draw_reaction_bubble(canvas: CanvasItem, kind: String) -> void:
 	elif kind == "startled":
 		canvas.draw_line(Vector2(35, -98), Vector2(35, -92), Color("#7a3a22"), 2.0)
 		canvas.draw_circle(Vector2(35, -88), 1.3, Color("#7a3a22"))
+
+
+# Rest variety marker (RestVarietyRules.mark): "note" draws a ♪ in the reaction bubble's place; "" draws nothing.
+# Sleeping actor: three "z" drift up and fade over 3 s, one after another (drawn text, the default font has the Latin z).
+# Looks only: the sleep state itself is unchanged (made-up timing, 2026-11-04).
+static func draw_sleep_mark(canvas: CanvasItem, seconds: float) -> void:
+	var font := ThemeDB.fallback_font
+	for index in range(3):
+		var phase := fposmod(seconds / 3.0 - float(index) / 3.0, 1.0)
+		var size := 14 + index * 3
+		var color := Color("#5b4a7a")
+		color.a = sin(phase * PI) * 0.9
+		canvas.draw_string(font, Vector2(16.0 + index * 5.0 + phase * 8.0, -42.0 - phase * 24.0), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+static func draw_rest_mark(canvas: CanvasItem, mark: String) -> void:
+	if mark != "note":
+		return
+	var color := Color("#f3e3f0")
+	canvas.draw_circle(Vector2(35, -92), 9.0, color)
+	canvas.draw_circle(Vector2(24, -82), 3.0, color)
+	var ink := Color("#7a4a6e")
+	canvas.draw_set_transform(Vector2(33, -88), -0.35, Vector2(1.0, 0.75))
+	canvas.draw_circle(Vector2.ZERO, 2.6, ink) # drawn shape: the fallback font may lack the ♪ glyph
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	canvas.draw_line(Vector2(35.2, -89), Vector2(35.2, -98), ink, 1.6)
+	canvas.draw_line(Vector2(35.2, -98), Vector2(39, -95), ink, 1.6)
 
 
 # Looping fallback tracks per action ("<style>_<action>", plus "_<marker>" stages and exam pass/fail) on the
