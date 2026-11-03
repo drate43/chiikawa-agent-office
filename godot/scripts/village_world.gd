@@ -322,9 +322,8 @@ func _ready() -> void:
 	camera.limit_right = world_size.x
 	camera.limit_bottom = world_size.y
 	camera.position = world_size / 2.0
-	# Keep the whole map height visible when the app opens on a shorter display.
-	# A window wider than the map at that zoom fills the width instead of showing empty edges.
-	camera.zoom = Vector2.ONE * maxf(minf(camera.zoom.x, get_viewport_rect().size.y / float(world_size.y)), get_viewport_rect().size.x / float(world_size.x))
+	# Open with the whole map visible (no crop on a wide or short window); the wheel can still zoom in.
+	camera.zoom = Vector2.ONE * minf(get_viewport_rect().size.x / float(world_size.x), get_viewport_rect().size.y / float(world_size.y))
 	get_viewport().size_changed.connect(control_panel.resize_ui)
 	control_panel.resize_ui()
 	live_bridge = LIVE_BRIDGE.new()

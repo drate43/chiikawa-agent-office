@@ -43,7 +43,7 @@ func _run() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = world.agents[1].get_global_transform_with_canvas().origin + Vector2(0, -48)
+	click.position = world.agents[1].get_global_transform_with_canvas().origin + Vector2(0, -48) * world.camera.zoom.x
 	root.push_input(click, true)
 	await process_frame
 	if world.selected_agent != 0:
