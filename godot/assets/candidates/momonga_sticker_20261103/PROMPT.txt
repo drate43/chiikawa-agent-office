@@ -1,0 +1,11 @@
+Please generate an image. Create a small game sprite sheet of ONLY the same small white flying-squirrel-like character (Momonga) shown in the reference image. The reference shows the same character twice: left is the official art (identity check), right is the existing game sprite (copy its exact line style, colors, face size, cheek blush marks and body proportions).
+
+Identity features to keep in every frame: two round upright ears with light blue insides, white fluffy round body with a few short fur strokes on the cheeks/sides, light blue nose patch, big round black eyes, pink cheek blush marks, short arms, two short round feet, and the big fluffy light-blue tail behind the body.
+
+Action: sticker work (peeling and placing small stickers). Draw exactly TWO full-body keyframes side by side (left frame, right frame), on one square canvas, both standing, front-facing (facing the viewer), same size, both feet on the same baseline:
+1. Left: holding a small flat pastel sticker sheet (a thin white rectangle with four small colorful round stickers: pink, yellow, mint, light blue) with one short hand at chest height; with the other short hand, peeling one small pink round sticker off the sheet, the sticker half lifted. Eyes looking DOWN at the sticker, focused little face.
+2. Right: same sticker sheet lowered in one hand; the other short hand holds up the one peeled small pink round sticker beside the face, looking at it with a happy small smile.
+The sticker sheet is ONE thin flat card, smaller than the head: NOT a book, no cover, no pages, nothing folded.
+No desk, no table, no chair, no other props.
+
+Strict rules: exactly two arms and two feet. One continuous, fully closed dark outline around the character with no gaps and no sketchy double lines. Flat fill colors as the reference, no shading, no texture. Keep the same head size and body proportions as the game sprite: the overall height-to-width ratio of each keyframe must match the game sprite; do not make the body taller, longer or chubbier. Background: one flat pale mint green color (#C8F0C8) everywhere (the character keeps its own colors; green only behind), no grid lines, no borders, no shadow, no floor, no text, no sparkles, no other characters. Leave wide empty margins so nothing touches the image edge.

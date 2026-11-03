@@ -1,0 +1,120 @@
+{
+ "raw": "exam_kani_gemini_try1.png",
+ "raw_sha256": "5841be899bad75e7fc0d472eaf4c589652618faeaa4841141fa9081778d51c69",
+ "bg": [
+  215.0,
+  240.0,
+  200.0
+ ],
+ "rest_frame": "kani_action_clips/waking_up/sheet.png frame 3 (empty-handed standing; idle rice_ball holds food)",
+ "rest_bbox_h160": 91,
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.2162,
+   "src_bbox_h": 421,
+   "offset": [
+    42,
+    42
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.2162,
+   "src_bbox_h": 421,
+   "offset": [
+    42,
+    42
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    42,
+    42,
+    119,
+    133
+   ],
+   "bbox128": [
+    26,
+    26,
+    103,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 72,
+   "bbox_h128": 91,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    42,
+    42,
+    118,
+    133
+   ],
+   "bbox128": [
+    26,
+    26,
+    102,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 76,
+   "bbox_h128": 91,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    42,
+    42,
+    118,
+    133
+   ],
+   "bbox128": [
+    26,
+    26,
+    102,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 76,
+   "bbox_h128": 91,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    42,
+    42,
+    119,
+    133
+   ],
+   "bbox128": [
+    26,
+    26,
+    103,
+    117
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 72,
+   "bbox_h128": 91,
+   "touches_cell_edge": false
+  }
+ ],
+ "idle_roi_median_128": 71.0,
+ "idle_display_scale": 0.875,
+ "roi_median": 74.0,
+ "display_scale": 0.839527,
+ "target_runtime_head_width_px": 62.125,
+ "sheet_sha256": "e896833db74f4c37f73f8ba01d5495908762b8e98899da6a193a77e24a34ebe3",
+ "sheet_128_sha256": "e2a4a9a80e85751e9d7e16fbb94d43e2f17808c4dbbf58ab626f20335651d63f",
+ "previous_sheet": "kani_action_clips/kani_v1_book/sheet.png",
+ "previous_sheet_sha256": "6ce2a66f29bb893bb5e5b283203809e7828935d3e0d555f7a010a5f53b84f8ba",
+ "previous_display_scale": 0.916667,
+ "scale_note": null
+}

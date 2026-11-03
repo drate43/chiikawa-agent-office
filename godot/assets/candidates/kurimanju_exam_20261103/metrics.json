@@ -1,0 +1,128 @@
+{
+ "raw": "exam_kurimanju_gemini_try1.png",
+ "raw_sha256": "7d03811dadb29e65daf7f1eb49cf0669cc04316ad818b6183ec776127ebec7d4",
+ "bg": [
+  193.0,
+  235.0,
+  193.0
+ ],
+ "rest_frame": "kurimanju_action_clips/kurimanju_v1_look_around/sheet.png frame 0",
+ "rest_bbox_h160": 87,
+ "keys": [
+  {
+   "half": 0,
+   "scale": 0.1982,
+   "src_bbox_h": 439,
+   "offset": [
+    41,
+    44
+   ]
+  },
+  {
+   "half": 1,
+   "scale": 0.1991,
+   "src_bbox_h": 437,
+   "offset": [
+    40,
+    44
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "bbox160": [
+    40,
+    44,
+    119,
+    131
+   ],
+   "bbox128": [
+    24,
+    28,
+    103,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 77,
+   "bbox_h128": 87,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 1,
+   "bbox160": [
+    41,
+    44,
+    117,
+    131
+   ],
+   "bbox128": [
+    25,
+    28,
+    101,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 76,
+   "bbox_h128": 87,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 2,
+   "bbox160": [
+    40,
+    44,
+    116,
+    131
+   ],
+   "bbox128": [
+    24,
+    28,
+    100,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 76,
+   "bbox_h128": 87,
+   "touches_cell_edge": false
+  },
+  {
+   "frame": 3,
+   "bbox160": [
+    40,
+    44,
+    119,
+    131
+   ],
+   "bbox128": [
+    24,
+    28,
+    103,
+    115
+   ],
+   "cropped_alpha_px": 0,
+   "roi_head_w": 77,
+   "bbox_h128": 87,
+   "touches_cell_edge": false
+  }
+ ],
+ "idle_roi_median_128": 77.0,
+ "idle_display_scale": 0.94559441,
+ "roi_median": 70.5,
+ "display_scale": 0.959007,
+ "target_runtime_head_width_px": 67.61,
+ "sheet_sha256": "b4252921edafc8d5f7ae087e97fee961f979c609bf2676b3e8c81c8950fdab2d",
+ "sheet_128_sha256": "a6c8313a16d57a1a97aecfe25070cb6e7d926265c07c5b36bee39b86a37455dc",
+ "previous_sheet": "kurimanju_action_clips/kurimanju_v1_lesson/sheet.png",
+ "previous_sheet_sha256": "780842081b05bb1233f0e5f8c25736d4781f2618abe8381adda5bb16012be197",
+ "previous_display_scale": 0.93255172,
+ "scale_note": {
+  "face_widths": [
+   70,
+   70,
+   71,
+   71
+  ],
+  "measurement": "median of per-frame maximum contiguous head-colour run (rows 48..104), as test_momonga_kurimanju_scale_consistency.gd"
+ }
+}

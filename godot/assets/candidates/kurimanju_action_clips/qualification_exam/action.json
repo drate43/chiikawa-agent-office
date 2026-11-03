@@ -1,33 +1,46 @@
 {
-	"action_id": "qualification_exam",
-	"behavior": "qualification_exam",
-	"canon_status": "verified",
-	"character_id": "kurimanju",
-	"directions": [
-		"S"
-	],
-	"distribution_allowed": false,
-	"foot_pivot": [
-		64.0,
-		114.0
-	],
-	"fps": 1.25,
-	"frame_size": 128.0,
-	"frames_per_direction": 4.0,
-	"loop_policy": "loop",
-	"original_reference_url": "https://tv.apple.com/jp/episode/%E5%A4%9C%E9%A3%9F%E8%A9%A6%E9%A8%93%E5%BD%93%E6%97%A5/umc.cmc.ok9s14d5dpbi67n1t0futuvt?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
-	"representative_picture": true,
-	"reused_from_manifest": "kurimanju_v1_lesson/action.json",
-	"sheet_path": "../kurimanju_v1_lesson/sheet.png",
-	"sheet_sha256": "780842081b05bb1233f0e5f8c25736d4781f2618abe8381adda5bb16012be197",
-	"temporary_source": "Same-character temporary picture reused from kurimanju_v1_lesson/action.json (agent-office-next v1 clip kuri/lesson (seniors row 2))",
-	"version": 1,
-	"display_scale": 0.93255172,
-	"scale_normalization": {
-		"reference": "kurimanju_startup_idle_S",
-		"source_head_width": 72.5,
-		"target_head_width": 67.61,
-		"source_sheet_sha256": "780842081b05bb1233f0e5f8c25736d4781f2618abe8381adda5bb16012be197",
-		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
-	}
+  "version": 1,
+  "character_id": "kurimanju",
+  "action_id": "qualification_exam",
+  "behavior": "qualification_exam",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 2.0,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "canon_status": "inspired",
+  "original_reference_url": "https://anigala-rew.jp/chiikawa-review20230429/",
+  "distribution_allowed": false,
+  "representative_picture": true,
+  "sheet_path": "sheet.png",
+  "sheet_sha256": "a6c8313a16d57a1a97aecfe25070cb6e7d926265c07c5b36bee39b86a37455dc",
+  "visual_score": 84,
+  "visual_score_minimum": 80,
+  "production_record": "res://assets/candidates/kurimanju_exam_20261103/",
+  "temporary_source": "Gemini web same-character written test keyposes (write on a clipboard test sheet with a pencil, pencil-to-cheek thinking) with a preserved rest frame (kurimanju_action_clips/kurimanju_v1_look_around/sheet.png frame 0); no furniture drawn (world desk stays visible) (unapproved local candidate); game reconstruction",
+  "previous_sheet": {
+    "path": "sheet_prev_lesson.png",
+    "sha256": "780842081b05bb1233f0e5f8c25736d4781f2618abe8381adda5bb16012be197",
+    "source": "agent-office-next v1 clip kuri/lesson (seniors row 2",
+    "note": "kept for reference, not loaded"
+  },
+  "derived_from": {
+    "sheet_path": "res://assets/candidates/kurimanju_exam_20261103/sheet.png",
+    "sheet_sha256": "b4252921edafc8d5f7ae087e97fee961f979c609bf2676b3e8c81c8950fdab2d",
+    "operation": "deterministic crop of each 160px cell to x,y 16..144 (no resampling); foot pivot (80,130) -> (64,114); all removed border pixels were fully transparent"
+  },
+  "display_scale": 0.959007,
+  "scale_normalization": {
+    "source_head_width_px": 70.5,
+    "target_runtime_head_width_px": 67.61,
+    "reference": "same character idle clip at its runtime scale, same measurement",
+    "measurement": "median of frame widest alpha span (alpha>0.5) in head ROI y=35..70 of the 128px frame",
+    "source_sha256": "a6c8313a16d57a1a97aecfe25070cb6e7d926265c07c5b36bee39b86a37455dc"
+  }
 }

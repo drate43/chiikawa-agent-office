@@ -1,0 +1,33 @@
+{
+	"action_id": "sticker_work",
+	"behavior": "sticker_work",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 1.159,
+	"frame_size": 128.0,
+	"frames_per_direction": 4.0,
+	"loop_policy": "loop",
+	"original_reference_url": "",
+	"representative_picture": true,
+	"reused_from_manifest": "momonga_v1_look_around/action.json",
+	"sheet_path": "../momonga_v1_look_around/sheet.png",
+	"sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
+	"temporary_source": "Same-character temporary picture reused from momonga_v1_look_around/action.json (agent-office-next v1 clip momonga/look-around (field-playful row 3))",
+	"version": 1,
+	"display_scale": 1.10509259,
+	"scale_normalization": {
+		"reference": "momonga_startup_idle_S",
+		"source_head_width": 54.0,
+		"target_head_width": 59.675,
+		"source_sheet_sha256": "f3b5a2ebf0ddfbb3c5c9b02e3d82a34b8131ab5c1ff0c7334dc6e3adf2e32c54",
+		"note": "Median of per-frame maximum contiguous head-color run; one uniform display scale for the whole clip."
+	}
+}
