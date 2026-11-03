@@ -189,7 +189,11 @@ func _process(delta: float) -> void:
 		if actor.route.is_empty() and actor.pause_remaining <= 0.0 and not world.pending_existing_map and not visiting.has(actor):
 			var points: PackedVector2Array = circuits[actor]
 			if not points.is_empty():
-				destinations[actor] = (int(destinations[actor]) + 1) % points.size()
+				# Every hop is 1 or 2 stops ahead (deterministic per walker) so circuits do not repeat in one fixed order; pending_existing_map and tiny circuits keep the old +1.
+				var hops := int(actor.get_meta("circuit_hops", 0))
+				actor.set_meta("circuit_hops", hops + 1)
+				var step := 1 if world.pending_existing_map or points.size() < 4 else 1 + hash([String(actor.name), hops]) % 2
+				destinations[actor] = (int(destinations[actor]) + step) % points.size()
 				var destination: Vector2 = points[destinations[actor]]
 				var prop: Dictionary = prop_targets.get(destination, {})
 				actor.interaction_target = prop.get("position", Vector2.INF)
