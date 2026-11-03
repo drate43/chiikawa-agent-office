@@ -1,0 +1,13 @@
+Please generate an image. Redraw the sleeping rabbit from the FIRST reference image as a clean game sprite on a flat background. The SECOND reference image only shows the rabbit's normal face and colors (identity).
+
+Copy the FIRST image as exactly as you can, keeping its proportions. It is a close-up: a very round, plump cream rabbit lying on its side, asleep with its eyes OPEN. The head is HUGE and round, about two thirds of the whole figure's height, and the plump body is a soft round loaf behind it. The whole figure is only about 1.4 times wider than tall.
+
+Face (this is the most important part, keep it big and clear):
+- Two OPEN round black eyes, big (about 1/8 of the head width each), each with a clear WHITE shine dot in its upper-left. Not plain black dots.
+- A pale light-blue, glassy snot bubble sitting on the nose between and slightly below the eyes, with a white shine, big enough to read clearly.
+- Pink round blush marks on the cheeks, a tiny mouth.
+Ears: both long ears are laid back and lie almost HORIZONTAL and THICK, pointing away from the face along the ground, pink on the inside. Do not let them hang down thin.
+Style: very thick, bold dark brown outline (clearly thicker than a normal line), flat cream fill (#F8E8C4), no gradients, no soft shading.
+
+Do not add anything else: no pillow, no blanket, no bed, no "Z" or sleep symbols, no text, no sparkles, no shadow, no floor, no other characters, and do NOT copy the gray ground or the small characters from the top of the first image.
+Background: one flat pale mint green color (#C8F0C8) everywhere, no grid, no border, wide empty margins so nothing touches the image edge.

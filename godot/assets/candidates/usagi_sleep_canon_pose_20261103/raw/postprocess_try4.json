@@ -1,0 +1,1 @@
+{"source": "usagi_sleep_closeup_gemini_try4_flip.png", "background_rgb": [194.0, 235.0, 201.0], "green_threshold": 18, "bold_kernel": 5, "line_rgb": [48.0, 16.0, 8.0], "raw_bbox": [84, 67, 940, 504], "scale": 0.1215, "current_bbox": [12, 60, 116, 114], "out_bbox": [12, 61, 116, 114], "size": [128, 128], "mode": "RGBA"}

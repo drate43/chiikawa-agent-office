@@ -8,20 +8,21 @@
   "distribution_allowed": false,
   "canon_status": "user_reference_based",
   "canon_note": "Based on a game screenshot the user provided (art/characters/usagi/sleep_context_v1/ref_user_game_screenshot.png); the original scene/source is unverified. Reproduced features: sprawled lying pose (body left, head right, face sideways toward viewer), open dot eyes, pale blue nose bubble, ears lying down behind the head, pink hatched blush, cream fill. Pillow/background/text from the screenshot were not drawn.",
-  "generator": "gemini.google.com web, mode Pro (3.1 Pro), ego-browser task space 'usagi sleep canon pose 1103' (id 21), 2026-11-03 16:42-16:49 KST",
+  "generator": "gemini.google.com web, mode Pro (3.1 Pro), ego-browser task space 'usagi sleep canon pose 1103' (id 21), 2026-11-03 16:42-16:49 KST ; try4 2026-11-03 21:40 KST, ego-browser task space 'usagi sleep closeup 1103b' (id 22)",
   "conversation_urls": {
     "try1": "https://gemini.google.com/app/1ecc2bec00cd9df1",
     "try2": "https://gemini.google.com/app/dffc5ead46a54777",
-    "try3": "https://gemini.google.com/app/bf22a61b3423c94c"
+    "try3": "https://gemini.google.com/app/bf22a61b3423c94c",
+    "try4": "https://gemini.google.com/app/8532e30d669fee99"
   },
   "generations": {
-    "requests": 3,
-    "success": 1,
+    "requests": 4,
+    "success": 2,
     "retry": 2,
     "discarded": 2,
-    "note": "try1 returned an A/B pair (2 images, 1 request); try1-B 77 and try2 79 discarded (outline <1 px and face too small at 88 px width because the pose was ~2.7:1 wide)"
+    "note": "try1 returned an A/B pair (2 images, 1 request); try1-B 77 and try2 79 discarded (outline <1 px and face too small at 88 px width because the pose was ~2.7:1 wide); try4 (user said try3 looked completely different: plain black eyes, small head): close-up prompt with eye shine, huge head, thick horizontal ears, first reference = user's close-up screenshot (4x) + idle identity; adopted, try3 kept as raw/sleeping_S_0_try3_highlight_edit.png"
   },
-  "selected": "raw/usagi_sleep_canon_gemini_try3.png",
+  "selected": "raw/usagi_sleep_closeup_gemini_try4.png (mirrored: raw/usagi_sleep_closeup_gemini_try4_flip.png)",
   "references": [
     {
       "role": "target pose, nose bubble, lying ears",
@@ -55,25 +56,26 @@
     114
   ],
   "body_bbox": [
-    20,
-    69,
-    108,
+    12,
+    61,
+    116,
     114
   ],
   "display_scale": 1.0,
-  "postprocess": "raw/postprocess.py (copied unchanged from usagi_sleep_eyes_open_20261103): mint background and fringe removed, largest figure kept (watermark star dropped), no painted pixels, uniform scale 0.09692 = width 88 px, bottom y=114, same horizontal centre; alpha<64 cleared. raw/postprocess_bold.py was a tried variant (dark-line MaxFilter) on try2 and was rejected because the face merged into a blob; not used for the output.",
+  "postprocess": "raw/postprocess_bold.py with kernel 5 on the mirrored try4 image (body left/head right like earlier sheets); target bbox width 104 px (proxy 12..116, bottom 114); scale 0.1215; no painted pixels",
   "score": {
     "identity": 17,
     "body": 26,
-    "pose": 21,
-    "line_color": 12,
-    "game_size": 9,
-    "total": 85,
+    "pose": 22,
+    "line_color": 13,
+    "game_size": 8,
+    "total": 86,
     "readable_at_1x": {
-      "eyes_open": true,
-      "ears_lying": "yes, weak (small pink lobe drooping behind head)",
-      "nose_bubble": "yes, small (about 4 px pale blue ring)"
-    }
+      "eyes_open": "yes, with white shine",
+      "ears_lying": "yes, thick horizontal pink ears",
+      "nose_bubble": "yes, about 8 px"
+    },
+    "deductions": "face is turned toward a three-quarter view; eyes only ~5 px at 1x; head overlaps body with a hard outline"
   },
   "discarded_scores": {
     "try1_B": 77,
@@ -81,7 +83,7 @@
     "try2": 79
   },
   "files": {
-    "sleeping_S_0.png": "d846ffc1cec49a7d66503aa1bf3ef196c35a0d7ca526f2b343d8e071e6657223",
+    "sleeping_S_0.png": "6d2c96bfdfea94bf417bbd8be84fb424244d1f3de333be34a633d98d88a4e05d",
     "raw/PROMPT_try1.txt": "bb4cf341881cb9a56820517ae7526dc1db3aa8aadf1f05f2bda3f16fde30ddad",
     "raw/PROMPT_try2.txt": "ea9bea5e89b019aa271e850b40434b437005a4cce0922fadaae2d26474d9ee6e",
     "raw/PROMPT_try3.txt": "9d0aadb5b8100dbc6460d7705f371388a1052369330e8069c430daa796dadc9c",
@@ -100,6 +102,7 @@
     "raw/usagi_sleep_canon_gemini_try1_A.png": "bfd2eb9410a3e0bc01a444952e10abd1ab42a7e9e3296ea2c8996190b962356e",
     "raw/usagi_sleep_canon_gemini_try1_B.png": "f73030b3e90f6c771fc1e693692cc21d9521e1f44995e7de5449bc11f4c6283b",
     "raw/usagi_sleep_canon_gemini_try2.png": "8eb98d988b9c836a3b61449fff65a3baad6adf0c4a83ceee1ce13c1449a51551",
-    "raw/usagi_sleep_canon_gemini_try3.png": "8066af30ebc10871f5704989897dfee21fbf65bcbf6890626d79acc32a4649b5"
+    "raw/usagi_sleep_canon_gemini_try3.png": "8066af30ebc10871f5704989897dfee21fbf65bcbf6890626d79acc32a4649b5",
+    "raw/PROMPT_try4.txt": "2922d1fbda0c17df87199e825c4f28a092dcfd0a83da776725aadbbcf68bf7ab"
   }
 }
