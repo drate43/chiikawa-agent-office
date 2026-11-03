@@ -138,6 +138,7 @@ A안을 쓸 때 지켜야 할 것:
 | `count`·`seconds` | 숫자 | `hop` 횟수, 지속 시간 |
 | `text` | 짧은 글자 | `social_effects` 라벨에 띄웁니다. "(게임 연출)" 꼬리표는 붙이지 않습니다(디렉터 점검 감점 항목) |
 | `with_previous` | bool | 바로 앞 스텝과 동시에 시작합니다. 기본은 앞 스텝이 끝난 뒤 시작합니다 |
+| `stage` (사건 필드)·`target: stage` | `{"venue": id, "offsets": [[dx, dy], …]}` | 장소 입구(`venue_visits.venue(id).entrance()`, 읽기만) 기준 자리 후보를 앞에서부터 씁니다. 자리는 걷기 자리 규칙(내비·부스+20·작업칸·직원 96px)을 지나고 장면 밖 누구도 96px 안에 없어야 하며, 장소 손님이 입구로 걷는 중이면 미룹니다. 장소가 지도에 없으면 `stage` 걷기를 빼고 제자리에서 연기합니다. 검증 `stage_invalid`(`rules/world_event_rules.gd`), 검사 `tests/test_event_stage.gd`. V14·V06만 씁니다 |
 
 - `duration_seconds`는 **상한**으로 의미를 바꿉니다. 스텝이 다 끝나면 그 자리에서 `_finish(true)`하고, 상한에 닿으면 남은 스텝을 버리고 끝냅니다. 승격 사건의 상한은 10~14초로 늘립니다.
 - 기존 `reaction_mark`와 희귀 표식은 그대로 둡니다. performance 사건에서는 `say` 스텝이 그 역할을 맡습니다.

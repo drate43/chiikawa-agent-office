@@ -3,28 +3,26 @@ extends Node
 # Character creation (cast, labels, badges, behavior controller) and activity assignment: state -> zone ->
 # reserved action point -> route. The per-actor arrays (agents, controllers, actor_keys, agent_labels,
 # agent_badges, social_effects) stay on the world because most modules share them.
+# Walk art lives in cast_art.gd, the reward greeting in cast_reward_greeting.gd (world.cast_greeting) and the
+# home spot choice in rules/home_spot_rules.gd; the names below that forward to them are kept because
+# venue_visits.gd, agent_slots.gd and many tests read them as world.cast.<name>.
 const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
-const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const AssignmentRules := preload("res://scripts/rules/assignment_rules.gd")
-# Greeting bubble per character; quiet or cry-only characters get their canon sound (docs/CANON_LINES_CHECK_2026-11-02.md).
-const REWARD_GREET_LINES := {"usagi": "야하!", "chiikawa": "와아…", "kurimanju": "!"}
-const REWARD_GREET_DEFAULT := "반가워!"
+const CastArt := preload("res://scripts/cast_art.gd")
+const CastRewardGreeting := preload("res://scripts/cast_reward_greeting.gd")
+const HomeSpotRules := preload("res://scripts/rules/home_spot_rules.gd")
+const REWARD_GREET_LINES := CastRewardGreeting.REWARD_GREET_LINES
+const REWARD_GREET_DEFAULT := CastRewardGreeting.REWARD_GREET_DEFAULT
 const TURN_DONE_LINES := {"chiikawa": "후—", "hachiware": "다 했다!", "usagi": "야하!", "momonga": "흥!", "kurimanju": "하아…", "rakko": "좋아.", "shisa": "해냈어요!", "kani": "!"}
 const TAP_REACT_LINES := {"chiikawa": "와아…", "hachiware": "헤헤…", "usagi": "야하!", "momonga": "봐봐!", "kurimanju": "하아…", "rakko": "흠.", "shisa": "네!", "kani": "!"}
-const RewardGreetingRules := preload("res://scripts/rules/reward_greeting_rules.gd")
-const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
-const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
-const MOMONGA_GROUND_WALK_PACK := "res://assets/candidates/momonga_ground_walk_context_v1"
 const WALK_DIRECTION_SCALE_PATH := "res://data/walk_direction_scale.json"
 const MANAGER_VISIT_ACTIVITIES := ["coding", "researching", "planning", "reviewing", "testing", "debugging"]
 const FIXED_PROTAGONIST_COUNT := 3
-const WALK_ANIMATIONS := ["walk_N", "walk_NE", "walk_E", "walk_SE", "walk_S", "walk_SW", "walk_W", "walk_NW"]
-# Home rest spacing (px) and overflow offsets from a door spot when every door is taken (checked reachable in tests/test_live_display_polish.gd).
-const HOME_SPACING := 40.0
-const HOME_OVERFLOW := [Vector2(48, 0), Vector2(0, -56)]
-const IDLE_ANIMATIONS := ["idle_N", "idle_NE", "idle_E", "idle_SE", "idle_S", "idle_SW", "idle_W", "idle_NW"]
+const WALK_SCALE_PROFILES := CastArt.WALK_SCALE_PROFILES
+const HOME_SPACING := HomeSpotRules.SPACING
+const HOME_OVERFLOW := HomeSpotRules.OVERFLOW
 var world
 var requested_manager_visits := {}
 var active_manager_visits := {}
@@ -32,20 +30,21 @@ var waiting_roam := {}
 # agent index -> rest spot last handed out by walk_home (only counts while the actor is going to or at it).
 var home_spots := {}
 var roam_random := RandomNumberGenerator.new()
-var codex_pet_manifest := {}
-# One companion welcoming a reward at a time: {index, recipient, kind, phase, meet_at, remaining, timeout}.
-var reward_greeting := {}
-var reward_greeting_last_s := -INF
-var reward_greeting_random := RandomNumberGenerator.new()
+var reward_greeting: Dictionary:
+	get: return world.cast_greeting.reward_greeting
+var reward_greeting_last_s: float:
+	get: return world.cast_greeting.last_s
+	set(value): world.cast_greeting.last_s = value
+var reward_greeting_random: RandomNumberGenerator:
+	get: return world.cast_greeting.random
 
 
 func _ready() -> void:
 	roam_random.randomize()
-	reward_greeting_random.randomize()
 
 
 func _process(delta: float) -> void:
-	_tick_reward_greeting(delta)
+	world.cast_greeting._process(delta)
 	for index_value in waiting_roam.keys():
 		var index: int = index_value
 		if index < 0 or index >= world.agents.size() or (not _is_fixed_protagonist(index) and not world.live_sessions.values().has(index) and not world.orca_slots.values().has(index)):
@@ -208,236 +207,16 @@ func _is_fixed_protagonist(index: int) -> bool:
 	return index >= 0 and index < FIXED_PROTAGONIST_COUNT
 
 
-const WALK_SCALE_PROFILES := {
-	"chiikawa": [74.0, 77.0 / 98.0], "hachiware": [77.0, 1.0],
-	"momonga": [59.7, 77.0 / 80.0], "kurimanju": [67.6, 77.0 / 82.0],
-	"rakko": [66.5, 77.0 / 81.0], "shisa": [65.3, 77.0 / 92.0], "kani": [57.8, 77.0 / 84.0],
-}
+func apply_codex_pet_walk_art(index: int) -> void:
+	CastArt.apply_codex_pet_walk_art(world.agents[index])
+
 
 func _walk_head_width(image: Image, character_id: String) -> float:
-	var padding := 16 if image.get_width() == 160 else 0
-	var widest := 0
-	var x_start := 5 if character_id in ["rakko", "shisa", "kani"] else 14
-	var x_end := 123 if character_id in ["rakko", "shisa", "kani"] else 114
-	var y_start := 20 if character_id in ["rakko", "shisa", "kani"] else 32
-	var y_end := 75 if character_id == "rakko" else (85 if character_id in ["shisa", "kani"] else 89)
-	for y in range(y_start + padding, y_end + padding):
-		var left := image.get_width()
-		var right := -1
-		for x in range(x_start + padding, x_end + padding):
-			var c := image.get_pixel(x, y)
-			var valid := c.a > 0.5
-			if character_id == "momonga":
-				valid = valid and c.r8 > 225 and c.g8 > 225 and c.b8 > 225 and absi(c.r8 - c.b8) < 12
-			elif character_id == "kurimanju":
-				valid = valid and c.r8 > 185 and c.g8 > 125 and c.r8 > c.b8 + 15
-			elif character_id in ["rakko", "shisa", "kani"]:
-				valid = valid and c.r8 > 210 and c.g8 > 175 and c.b8 > 145 and maxi(c.r8, maxi(c.g8, c.b8)) - mini(c.r8, mini(c.g8, c.b8)) < 90
-			if valid:
-				left = mini(left, x); right = maxi(right, x)
-		widest = maxi(widest, right - left + 1)
-	return float(maxi(1, widest))
-
-func _normalize_walk_sizes(sprite_frames: SpriteFrames, target_body_height: float, usagi: bool = false, character_id: String = "", animations: Array = IDLE_ANIMATIONS + WALK_ANIMATIONS) -> void:
-	for animation in animations:
-		if not sprite_frames.has_animation(animation) or target_body_height <= 0.0:
-			continue
-		var head_widths: Array[float] = []
-		if usagi or WALK_SCALE_PROFILES.has(character_id):
-			for frame_index in range(sprite_frames.get_frame_count(animation)):
-				var frame_image := sprite_frames.get_frame_texture(animation, frame_index).get_image()
-				head_widths.append(_usagi_head_width(frame_image) if usagi else _walk_head_width(frame_image, character_id))
-			head_widths.sort()
-		for frame_index in range(sprite_frames.get_frame_count(animation)):
-			var texture: Texture2D = sprite_frames.get_frame_texture(animation, frame_index)
-			var source := texture.get_image()
-			var source_size := source.get_width()
-			var source_pivot := Vector2(FrameGeometry.FOOT_PIVOT) if source_size == FrameGeometry.FRAME_SIZE else FrameGeometry.RUNTIME_FOOT_PIVOT
-			var character_height := float(FrameGeometry.body_height(source))
-			if character_height <= 0.0:
-				continue
-			# Exclude ears, tails, manes and props; one head-based scale per animation avoids frame-to-frame pumping.
-			var factor := target_body_height / character_height
-			if usagi:
-				factor = 55.0 / head_widths[head_widths.size() / 2]
-			elif WALK_SCALE_PROFILES.has(character_id):
-				var profile: Array = WALK_SCALE_PROFILES[character_id]
-				factor = float(profile[0]) / float(profile[1]) / head_widths[head_widths.size() / 2]
-			if usagi and absf(head_widths[head_widths.size() / 2] - 55.0) <= 1.0 and source_size == FrameGeometry.RUNTIME_FRAME_SIZE:
-				continue
-			if absf(factor - 1.0) <= 0.001 and source_size == FrameGeometry.RUNTIME_FRAME_SIZE:
-				continue
-			var image := source.duplicate()
-			image.resize(roundi(source.get_width() * factor), roundi(source.get_height() * factor), Image.INTERPOLATE_LANCZOS)
-			var normalized := Image.create(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE, false, Image.FORMAT_RGBA8)
-			var offset := Vector2i(roundi(FrameGeometry.RUNTIME_FOOT_PIVOT.x - source_pivot.x * factor), roundi(FrameGeometry.RUNTIME_FOOT_PIVOT.y - source_pivot.y * factor))
-			if usagi:
-				offset.y = roundi(FrameGeometry.RUNTIME_FOOT_PIVOT.y - source.get_used_rect().end.y * factor)
-			normalized.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), offset)
-			if normalized.get_used_rect().end.y != int(FrameGeometry.RUNTIME_FOOT_PIVOT.y):
-				# Lanczos adds faint edge pixels beyond the mathematical resize bounds; anchor the actual rendered alpha baseline.
-				var grounded := Image.create(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE, false, Image.FORMAT_RGBA8)
-				grounded.blit_rect(normalized, Rect2i(Vector2i.ZERO, normalized.get_size()), Vector2i(0, int(FrameGeometry.RUNTIME_FOOT_PIVOT.y) - normalized.get_used_rect().end.y))
-				normalized = grounded
-			sprite_frames.set_frame(animation, frame_index, ImageTexture.create_from_image(normalized))
+	return CastArt.walk_head_width(image, character_id)
 
 
 func _usagi_head_width(image: Image) -> float:
-	var padding := 16 if image.get_width() == 160 else 0
-	var widest := 0
-	for y in range(48 + padding, 85 + padding):
-		var left := image.get_width()
-		var right := -1
-		for x in range(26 + padding, 103 + padding):
-			var color := image.get_pixel(x, y)
-			if color.a > 0.5 and color.r8 > 220 and color.g8 > 210 and color.b8 > 150 and color.b8 < 221:
-				left = mini(left, x)
-				right = maxi(right, x)
-		widest = maxi(widest, right - left + 1)
-	return float(maxi(1, widest))
-
-
-func _pad_all_sprite_frames(sprite_frames: SpriteFrames) -> void:
-	for animation in sprite_frames.get_animation_names():
-		for frame_index in range(sprite_frames.get_frame_count(animation)):
-			var texture: Texture2D = sprite_frames.get_frame_texture(animation, frame_index)
-			if texture.get_size() == Vector2(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE):
-				continue
-			if texture.get_size() != Vector2(FrameGeometry.FRAME_SIZE, FrameGeometry.FRAME_SIZE):
-				continue
-			var padded := Image.create(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE, false, Image.FORMAT_RGBA8)
-			padded.blit_rect(texture.get_image(), Rect2i(Vector2i.ZERO, Vector2i(FrameGeometry.FRAME_SIZE, FrameGeometry.FRAME_SIZE)), Vector2i(16, 16))
-			sprite_frames.set_frame(animation, frame_index, ImageTexture.create_from_image(padded))
-
-
-func apply_codex_pet_walk_art(index: int) -> void:
-	if codex_pet_manifest.is_empty():
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CODEX_PET_PACK.path_join("manifest.json")))
-		codex_pet_manifest = parsed.get("characters", {}) if parsed is Dictionary else {}
-	var character_id := String(world.agents[index].behavior_profile.character_id)
-	var character: Dictionary = codex_pet_manifest.get(character_id, {})
-	var rows: Dictionary = character.get("rows", {})
-	if rows.is_empty():
-		return
-	var usagi_side_manifest: Dictionary = {}
-	if character_id == "usagi":
-		var parsed_side = JSON.parse_string(FileAccess.get_file_as_string(USAGI_SIDE_SCALE_PACK.path_join("manifest.json")))
-		usagi_side_manifest = parsed_side.get("rows", {}) if parsed_side is Dictionary else {}
-	var strips := {}
-	for row_name in ["idle", "running_right", "running_left"]:
-		var row: Dictionary = rows.get(row_name, {})
-		if row.is_empty():
-			return
-		var source_row: Dictionary = row
-		var source_root := CODEX_PET_PACK
-		if character_id == "usagi" and usagi_side_manifest.has(row_name):
-			source_row = usagi_side_manifest[row_name]
-			source_root = USAGI_SIDE_SCALE_PACK
-		var frame_size := int(source_row.get("cell_size", 128))
-		var path := source_root.path_join(String(source_row.get("file", "")))
-		var sheet := Image.load_from_file(ProjectSettings.globalize_path(path))
-		var frame_count := int(source_row.get("frames", 0))
-		if sheet == null or frame_count <= 0 or sheet.get_size() != Vector2i(frame_count * frame_size, frame_size):
-			return
-		strips[row_name] = {"image": sheet, "frames": frame_count, "cell_size": frame_size}
-	var sprite_frames: SpriteFrames = world.agents[index].sprite.sprite_frames.duplicate(true)
-	world.agents[index].sprite.sprite_frames = sprite_frames
-	_replace_animation_from_strip(sprite_frames, "idle_S", strips.idle, 6.0)
-	for animation in ["walk_E", "walk_NE", "walk_SE"]:
-		_replace_animation_from_strip(sprite_frames, animation, strips.running_right, 8.0)
-	for animation in ["walk_W", "walk_NW", "walk_SW"]:
-		_replace_animation_from_strip(sprite_frames, animation, strips.running_left, 8.0)
-	for pair in [["idle_E", strips.running_right], ["idle_W", strips.running_left]]:
-		var image: Image = pair[1].image
-		if sprite_frames.has_animation(pair[0]) and sprite_frames.get_frame_count(pair[0]) > 0:
-			var cell_size: int = int(pair[1].cell_size)
-			sprite_frames.set_frame(pair[0], 0, ImageTexture.create_from_image(image.get_region(Rect2i(0, 0, cell_size, cell_size))))
-	var idle_front: Texture2D = sprite_frames.get_frame_texture("idle_S", 0)
-	if character_id == "momonga":
-		_apply_momonga_ground_walk(sprite_frames, 77.0)
-	var replaced := ["idle_S", "idle_E", "idle_W", "walk_E", "walk_NE", "walk_SE", "walk_W", "walk_NW", "walk_SW"]
-	_normalize_walk_sizes(sprite_frames, float(FrameGeometry.body_height(idle_front.get_image())), character_id == "usagi", character_id, replaced)
-	_apply_consistent_direction_art(sprite_frames, character_id)
-	_match_idle_to_walk(sprite_frames)
-	world.agents[index].display_scale = FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if character_id == "usagi" else float(WALK_SCALE_PROFILES[character_id][1])
-
-
-func _apply_consistent_direction_art(sprite_frames: SpriteFrames, character_id: String) -> void:
-	var files := {}
-	if character_id == "momonga":
-		for direction in ["N", "S"]:
-			var prefix := "back" if direction == "N" else "front"
-			files[direction] = ["res://assets/candidates/momonga_front_back_walk_context_v1/%s_0.png" % prefix, "res://assets/candidates/momonga_front_back_walk_context_v1/%s_1.png" % prefix]
-	elif character_id == "rakko":
-		for direction in ["N", "S"]:
-			files[direction] = ["res://assets/candidates/rakko_front_back_walk_context_v1/walk_%s_0.png" % direction, "res://assets/candidates/rakko_front_back_walk_context_v1/walk_%s_1.png" % direction]
-	elif character_id == "shisa":
-		var right: Array[String] = []
-		for frame in range(4):
-			right.append("res://assets/candidates/shisa_side_walk_context_v2/walk_E_%d.png" % frame)
-		for direction in ["NE", "E", "SE", "SW", "W", "NW"]:
-			files[direction] = right
-	for direction in files:
-		var sources: Array = files[direction]
-		var sheet := Image.create(sources.size() * 160, 160, false, Image.FORMAT_RGBA8)
-		for frame in range(sources.size()):
-			var texture: Texture2D = load(sources[frame]) if ResourceLoader.exists(sources[frame]) else null
-			var image: Image = texture.get_image() if texture != null else Image.load_from_file(ProjectSettings.globalize_path(sources[frame]))
-			if image == null or image.get_size() != Vector2i(160, 160):
-				return
-			if character_id == "shisa" and direction in ["SW", "W", "NW"]:
-				image.flip_x()
-			sheet.blit_rect(image, Rect2i(0, 0, 160, 160), Vector2i(frame * 160, 0))
-		_replace_animation_from_strip(sprite_frames, "walk_" + direction, {"image": sheet, "frames": sources.size(), "cell_size": 160}, 5.0)
-	# These sheets already use the same whole-clip body scale and foot pivot.
-	# In particular a real side face is narrower: do not widen it to a frontal face.
-
-
-func _match_idle_to_walk(sprite_frames: SpriteFrames) -> void:
-	# Matching the actual pose also matches height and width without stretching either axis.
-	for suffix in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
-		var idle: String = "idle_" + suffix
-		var walk: String = "walk_" + suffix
-		if not sprite_frames.has_animation(idle) or not sprite_frames.has_animation(walk) or sprite_frames.get_frame_count(walk) == 0:
-			continue
-		var neutral := sprite_frames.get_frame_texture(walk, 0)
-		for frame in range(sprite_frames.get_frame_count(idle)):
-			sprite_frames.set_frame(idle, frame, neutral)
-
-
-func _apply_momonga_ground_walk(sprite_frames: SpriteFrames, target_body_height: float) -> void:
-	# The pet's running row is a flying pose. Keep the dedicated grounded side gait in both Live and Mock.
-	var factor := target_body_height / 77.0
-	for direction in ["right", "left"]:
-		var sheet := Image.load_from_file(MOMONGA_GROUND_WALK_PACK.path_join(direction + ".png"))
-		if sheet == null or sheet.get_size() != Vector2i(640, 160):
-			return
-		var normalized := Image.create(640, 160, false, Image.FORMAT_RGBA8)
-		for frame in range(4):
-			var image := sheet.get_region(Rect2i(frame * 160, 0, 160, 160))
-			image.resize(roundi(160 * factor), roundi(160 * factor), Image.INTERPOLATE_LANCZOS)
-			var offset := Vector2i(roundi(80 - 80 * factor), roundi(130 - 130 * factor))
-			var cell := Image.create(160, 160, false, Image.FORMAT_RGBA8)
-			cell.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), offset)
-			normalized.blit_rect(cell, Rect2i(0, 0, 160, 160), Vector2i(frame * 160, 0))
-		var strip := {"image": normalized, "frames": 4, "cell_size": 160}
-		for suffix in (["E", "NE", "SE"] if direction == "right" else ["W", "NW", "SW"]):
-			_replace_animation_from_strip(sprite_frames, "walk_" + suffix, strip, 6.0)
-		var idle := "idle_E" if direction == "right" else "idle_W"
-		sprite_frames.set_frame(idle, 0, ImageTexture.create_from_image(normalized.get_region(Rect2i(0, 0, 160, 160))))
-
-
-func _replace_animation_from_strip(sprite_frames: SpriteFrames, animation: String, strip: Dictionary, fps: float) -> void:
-	if sprite_frames.has_animation(animation):
-		sprite_frames.remove_animation(animation)
-	sprite_frames.add_animation(animation)
-	sprite_frames.set_animation_speed(animation, fps)
-	sprite_frames.set_animation_loop(animation, true)
-	var image: Image = strip.image
-	var cell_size: int = int(strip.cell_size)
-	for frame in range(int(strip.frames)):
-		var region := image.get_region(Rect2i(frame * cell_size, 0, cell_size, cell_size))
-		sprite_frames.add_frame(animation, ImageTexture.create_from_image(region))
+	return CastArt.usagi_head_width(image)
 
 
 func hide_unassigned_actors() -> void:
@@ -456,14 +235,8 @@ func spawn_agent(index: int) -> void:
 	agent.behavior_profile = character.profile
 	var sprite_frames: SpriteFrames = character.walk.duplicate(true)
 	agent.get_node("Sprite").sprite_frames = sprite_frames
-	var idle_front: Texture2D = sprite_frames.get_frame_texture("idle_S", 0)
 	var character_id := String(character.profile.character_id)
-	if character_id == "momonga":
-		_apply_momonga_ground_walk(sprite_frames, 77.0)
-	_normalize_walk_sizes(sprite_frames, float(FrameGeometry.body_height(idle_front.get_image())), character_id == "usagi", character_id)
-	_apply_consistent_direction_art(sprite_frames, character_id)
-	_match_idle_to_walk(sprite_frames)
-	agent.display_scale = FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if character_id == "usagi" else float(WALK_SCALE_PROFILES[character_id][1])
+	agent.display_scale = CastArt.fit(sprite_frames, character_id)
 	agent.name = "Agent%d" % (index + 1)
 	agent.position = world.ZONES["central"] + Vector2(((index % 3) - 1) * 140, 36 + floori(float(index) / 3.0) * 96)
 	agent.controlled = index == 0
@@ -473,7 +246,7 @@ func spawn_agent(index: int) -> void:
 	agent.direction_scale = direction_scales.get(character_id, {}) if direction_scales is Dictionary else {}
 	agent.sprite.scale = agent._base_sprite_scale() # hidden actors skip physics, so refresh the _ready value now
 	agent.sprite.position = agent._base_sprite_position()
-	_pad_all_sprite_frames(agent.sprite.sprite_frames)
+	CastArt.pad_all_sprite_frames(agent.sprite.sprite_frames)
 	agent.ground_motion.connect(world.movement_dust.record_motion)
 	var name_label := Label.new()
 	name_label.text = String(agent.behavior_profile.display_name)
@@ -646,150 +419,16 @@ func start_reward_return(agent_index: int) -> Vector2:
 	return destination
 
 
-# Proposal 4 (docs/IDLE_GAME_DIRECTOR_REVIEW_2026-11-01.md): a strolling or napping companion welcomes the
-# reward carrier. The carrier leaves the counter at once, so they meet at its home spot (meet_at). The
-# greeter waves with the social greet marker and goes back to roaming or its nap. Game-only staging.
 func try_reward_greeting(recipient: int, meet_at: Vector2) -> bool:
-	if not reward_greeting.is_empty() or meet_at == Vector2.INF:
-		return false
-	var now_s := Time.get_ticks_msec() / 1000.0
-	var record: Dictionary = world.registry.records.get(world.actor_keys[recipient], {})
-	var duration := RewardGreetingRules.task_ms(record, Time.get_unix_time_from_system() * 1000.0)
-	if not RewardGreetingRules.should_greet(duration, now_s - reward_greeting_last_s, reward_greeting_random.randf()):
-		return false
-	var candidates := []
-	for index in range(world.agents.size()):
-		var actor: CharacterBody2D = world.agents[index]
-		# A napper inside its home (venue home_sleep, seated) is hidden but still a nap candidate at its door,
-		# unless the viewer hid it with V.
-		var inside_home: bool = world.venue_visits.seated(index) and not world.actor_visibility.is_hidden(world.actor_keys[index])
-		if index == recipient or (not actor.visible and not inside_home) or not _greeter_free(index):
-			continue
-		if waiting_roam.has(index) and actor.reaction_kind.is_empty() and not actor.sleeping:
-			candidates.append({"index": index, "position": actor.global_position, "kind": "roam"})
-		elif world.controllers[index].long_rest and actor.sleeping and actor.route.is_empty():
-			var clip: String = actor.clips.animation_for("waking_up", actor.facing) if actor.clips != null else ""
-			candidates.append({"index": index, "position": actor.global_position, "kind": "nap", "can_wake": not clip.is_empty() and actor.sprite.sprite_frames.has_animation(clip)})
-	var greeter := RewardGreetingRules.pick_greeter(candidates, meet_at)
-	if greeter < 0:
-		return false
-	var kind: String = candidates.filter(func(candidate): return candidate.index == greeter)[0].kind
-	reward_greeting_last_s = now_s
-	reward_greeting = {"index": greeter, "recipient": recipient, "kind": kind, "phase": "", "meet_at": meet_at, "remaining": 0.0, "timeout": 60.0}
-	var greeter_actor: CharacterBody2D = world.agents[greeter]
-	if kind == "nap":
-		world.venue_visits.release(greeter) # out at the door first, then the waking_up clip
-		greeter_actor.clear_reaction()
-		greeter_actor.set_sleeping(false)
-		greeter_actor.play_unique_action("waking_up")
-		reward_greeting.phase = "wake"
-		reward_greeting.remaining = minf(greeter_actor.unique_action_duration, 3.0)
-	else:
-		stop_waiting_roam(greeter)
-		_reward_greeting_approach()
-	world.debug_overlay.log_staged(world.actor_keys[greeter], "보수 받은 동료를 맞이하러 감 (게임 연출)")
-	return true
+	return world.cast_greeting.try_reward_greeting(recipient, meet_at)
+
+
+func end_reward_greeting(return_back: bool) -> void:
+	world.cast_greeting.end_reward_greeting(return_back)
 
 
 func _greeter_free(index: int) -> bool:
-	var key: String = world.actor_keys[index]
-	if world.world_events != null and world.world_events.has_actor(world.agents[index]):
-		return false
-	if world.guest_visitors.momonga_encounter.get("index", -1) == index or world.social_director.social_scene.get("indices", []).has(index) or world.resident_manager.resident_greeting.get("index", -1) == index:
-		return false
-	return not world.riverside.owns(key) and not world.district_rest.owns(key) and world.controllers[index].agent_activity in ["idle", "unknown"]
-
-
-func _reward_greeting_approach() -> void:
-	var index: int = reward_greeting.index
-	var actor: CharacterBody2D = world.agents[index]
-	# HOME_OVERFLOW[0] beside a door is a spot the home tests already check as reachable; the other side when
-	# that one is in a booth (the spot beside the last door would be the pochette counter).
-	var stand: Vector2 = reward_greeting.meet_at + HOME_OVERFLOW[0]
-	if world.ambient_villagers.in_booth(stand, 20.0):
-		stand = reward_greeting.meet_at - HOME_OVERFLOW[0]
-	var route := _home_route(actor.global_position, stand)
-	world.controllers[index].clear_assignment()
-	actor.assign_task("idle", route)
-	reward_greeting.phase = "approach"
-
-
-func _tick_reward_greeting(delta: float) -> void:
-	if reward_greeting.is_empty():
-		return
-	var index: int = reward_greeting.index
-	var actor: CharacterBody2D = world.agents[index]
-	if not actor.visible or not _greeter_free(index) or (reward_greeting.kind == "nap" and not world.controllers[index].long_rest):
-		end_reward_greeting(false)
-		return
-	reward_greeting.timeout -= delta
-	if reward_greeting.timeout <= 0.0:
-		end_reward_greeting(true)
-		return
-	reward_greeting.remaining -= delta
-	match reward_greeting.phase:
-		"wake":
-			if reward_greeting.remaining <= 0.0:
-				_reward_greeting_approach()
-		"approach":
-			if actor.route.is_empty():
-				reward_greeting.phase = "wait"
-				reward_greeting.remaining = 20.0
-		"wait":
-			var recipient: CharacterBody2D = world.agents[reward_greeting.recipient]
-			if reward_greeting.remaining <= 0.0 or (recipient.visible and recipient.global_position.distance_to(actor.global_position) < 110.0):
-				_reward_greeting_wave()
-		"greet":
-			if reward_greeting.remaining <= 0.0:
-				end_reward_greeting(true)
-
-
-func _reward_greeting_wave() -> void:
-	var index: int = reward_greeting.index
-	var actor: CharacterBody2D = world.agents[index]
-	var recipient: CharacterBody2D = world.agents[reward_greeting.recipient]
-	actor.face_toward(recipient.global_position if recipient.visible else reward_greeting.meet_at)
-	actor.show_reaction("social_greet")
-	reward_greeting.bubble = String(REWARD_GREET_LINES.get(String(actor.behavior_profile.character_id), REWARD_GREET_DEFAULT))
-	world.social_effects[index].text = reward_greeting.bubble
-	# Same lift hop as the social greet phase (social_director.gd), and Hachiware's cheer clip as in show_cheer.
-	var style: String = world.controllers[index].style
-	var tween: Tween = world.create_tween()
-	tween.tween_property(actor, "social_lift", float(BehaviorStyles.value(style, "social_lift")), float(BehaviorStyles.value(style, "social_lift_seconds")))
-	tween.tween_property(actor, "social_lift", 0.0, 0.25)
-	reward_greeting.tween = tween
-	if actor.behavior_profile != null and String(actor.behavior_profile.character_id) == "hachiware":
-		actor.play_unique_action("hachiware_unique_02")
-	reward_greeting.phase = "greet"
-	reward_greeting.remaining = 1.8
-	world.debug_overlay.log_staged(world.actor_keys[index], "보수 받은 동료를 반김 (게임 연출)")
-	# The bubble has no tag, so F2's staged section keeps the mark even for a keyless free villager.
-	world.debug_overlay.log_village_event("reward_greeting", "보수 받은 동료 맞이", [String(actor.behavior_profile.character_id), String(recipient.behavior_profile.character_id)], "반김")
-
-
-# return_back: resume the stroll or walk home to the nap (tick_long_rest re-sleeps on arrival).
-# false when a real state change, event or scene took the greeter over.
-func end_reward_greeting(return_back: bool) -> void:
-	if reward_greeting.is_empty():
-		return
-	var index: int = reward_greeting.index
-	var kind: String = reward_greeting.kind
-	var bubble: String = String(reward_greeting.get("bubble", ""))
-	if reward_greeting.has("tween"):
-		reward_greeting.tween.kill()
-	reward_greeting.clear()
-	var actor: CharacterBody2D = world.agents[index]
-	actor.social_lift = 0.0
-	if actor.reaction_kind == "social_greet":
-		actor.clear_reaction()
-	if bubble != "" and world.social_effects[index].text == bubble:
-		world.social_effects[index].text = ""
-	if not return_back:
-		return
-	if kind == "nap":
-		walk_home(index)
-	else:
-		start_waiting_roam(index)
+	return world.cast_greeting.greeter_free(index)
 
 
 # The character's own hamlet home (also the reward return target); clears the assignment and walks there.
@@ -797,24 +436,11 @@ func end_reward_greeting(return_back: bool) -> void:
 # beside/above a door (HOME_OVERFLOW), so naps never stack on one point.
 func walk_home(agent_index: int) -> Vector2:
 	var actor: CharacterBody2D = world.agents[agent_index]
-	var homes: Array = world.ZONE_INFO.hamlet.interactionPositions
-	var destination: Vector2 = homes[agent_index % homes.size()] + Vector2(0, -24)
 	var taken: Array[Vector2] = []
 	for other in home_spots:
-		var other_actor: CharacterBody2D = world.agents[other]
-		var spot: Vector2 = home_spots[other]
-		if other != agent_index and ((not other_actor.route.is_empty() and other_actor.route[-1] == spot) or other_actor.global_position.distance_to(spot) < HOME_SPACING):
-			taken.append(spot)
-	var found := false
-	for offset in [Vector2.ZERO] + HOME_OVERFLOW:
-		for step in range(homes.size()):
-			var candidate: Vector2 = homes[(agent_index + step) % homes.size()] + Vector2(0, -24) + offset
-			if taken.all(func(point: Vector2) -> bool: return point.distance_to(candidate) >= HOME_SPACING):
-				destination = candidate
-				found = true
-				break
-		if found:
-			break
+		if other != agent_index and HomeSpotRules.spot_taken(home_spots[other], world.agents[other].route, world.agents[other].global_position):
+			taken.append(home_spots[other])
+	var destination := HomeSpotRules.pick(world.ZONE_INFO.hamlet.interactionPositions, agent_index, taken)
 	home_spots[agent_index] = destination
 	world.controllers[agent_index].clear_assignment()
 	actor.assign_task("idle", _home_route(actor.position, destination))

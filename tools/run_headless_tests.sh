@@ -49,11 +49,14 @@ fi
 timing=${TMPDIR:-/tmp}/headless_timing.tsv
 export timing
 run_one() {
-  local n=$1 port=$((19600 + RANDOM % 300)) t0 log=/tmp/ht_$1.log
+  local n=$1 port=$((19600 + RANDOM % 300)) t0 log
+  log=$(mktemp "${TMPDIR:-/tmp}/ht_${1}_XXXXXX")  # unique per run so parallel runs and other sessions never share a log
   t0=$(date +%s)
   if CHIIKAWA_BRIDGE_PORT=$port perl -e 'alarm 400; exec @ARGV' godot --headless --path godot --fixed-fps 60 --script "res://tests/$n.gd" >"$log" 2>&1 \
      && ! grep -q "SCRIPT ERROR\|FAIL\|Can't load script\|Resource file not found\|Parse Error" "$log"; then echo "PASS $n"; else echo "FAIL $n"; fi
   printf '%s\t%s\n' "$(( $(date +%s) - t0 ))" "$n" >> "$timing"
+  grep -q "FAIL\|SCRIPT ERROR\|Parse Error" "$log" && cp "$log" "${TMPDIR:-/tmp}/ht_last_fail_$n.log"  # keep only failing logs
+  rm -f "$log"
 }
 export -f run_one
 

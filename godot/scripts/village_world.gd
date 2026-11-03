@@ -38,6 +38,7 @@ const WORLD_EVENTS := preload("res://scripts/village_world_events.gd")
 const LAYOUT := preload("res://world/village_layout.tres")
 const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres")
 const BACKGROUND_MAX_FPS := 30
+const FRAME_RATE_RULES := preload("res://scripts/rules/frame_rate_rules.gd")
 const MAX_MOCK_AGENTS := 10
 const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "study": "StudyBook", "exam": "ExamDesk", "review": "StickerDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
 const WORLD_SIZE := Vector2i(2048, 1152)
@@ -107,6 +108,7 @@ var world_builder: Node
 var map_switcher: Node
 var input_router: Node
 var cast: Node
+var cast_greeting: Node
 var explorer: Node
 var overview: Node
 var ambient_villagers: Node2D
@@ -122,6 +124,7 @@ var overview_rows: VBoxContainer
 var attention_panel: PanelContainer
 var attention_rows: VBoxContainer
 var foreground_max_fps := -1
+var last_input_msec := 0
 var monitor_refresh_remaining := 0.0
 var live_sessions := {}
 var orca_runs: Array = []
@@ -204,6 +207,11 @@ func _ready() -> void:
 	cast.world = self
 	cast.name = "CastDirector"
 	add_child(cast)
+	cast_greeting = preload("res://scripts/cast_reward_greeting.gd").new()
+	cast_greeting.world = self
+	cast_greeting.name = "CastRewardGreeting"
+	add_child(cast_greeting)
+	cast_greeting.set_process(false)
 	world_builder.setup_ground()
 	world_builder.setup_paths()
 	world_builder.setup_props()
@@ -354,6 +362,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Focused window: 60 FPS while used, 30 after idle input; the background cap owns max_fps while unfocused. Headless tests keep their own limit.
+	if foreground_max_fps < 0 and DisplayServer.get_name() != "headless":
+		Engine.max_fps = FRAME_RATE_RULES.foreground_fps((Time.get_ticks_msec() - last_input_msec) / 1000.0)
 	if world_events != null:
 		world_events._process(delta)
 	if expanded_map and not pending_existing_map:
@@ -386,6 +397,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	last_input_msec = Time.get_ticks_msec() # every mouse move, button, key and touchpad gesture reaches _input first
 	if house_interior.room.visible:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			house_interior.close()

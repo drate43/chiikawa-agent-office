@@ -35,6 +35,7 @@ var meadow_dots: Array[Vector2] = []
 var flowers: Array[Vector2] = []
 var pebble_dots: Array[Vector2] = []
 var wind := 0.0
+var redraw_wait := 0.0
 var request_board := {}
 var reward_counter := {}
 var painted_zones: Array[String] = []
@@ -109,7 +110,11 @@ func configure(zone_positions: Dictionary, road_paths: Array[PackedVector2Array]
 
 func _process(delta: float) -> void:
 	wind += delta
-	queue_redraw()
+	# Redrawing the whole ground costs ~10 ms CPU; the 2 px grass sway moves <0.4 px per 1/8 s, so 8 redraws a second look the same.
+	redraw_wait -= delta
+	if redraw_wait <= 0.0:
+		redraw_wait = 0.125
+		queue_redraw()
 
 
 func _draw() -> void:

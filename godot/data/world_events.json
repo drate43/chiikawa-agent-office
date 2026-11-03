@@ -1444,7 +1444,7 @@
       "zones": [
         "east_trail"
       ],
-      "duration_seconds": 8,
+      "duration_seconds": 12,
       "cooldown_seconds": 1200,
       "max_distance": 160,
       "min_distance": 96,
@@ -1454,15 +1454,41 @@
           "variant": "rakko_v1_ramen"
         }
       },
+      "stage": {
+        "venue": "ramen",
+        "offsets": [
+          [
+            140,
+            -20
+          ]
+        ]
+      },
       "asset_status": "existing_candidate",
       "source": "https://mezamashi.media/articles/-/2066",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "213화 소바를 라멘 그림으로 대체합니다.",
+      "note": "213화 소바를 라멘 그림으로 대체합니다. 라멘 가게 입구 옆 카운터 앞 자리(stage)로 걸어가 먹고, 목격자는 그 자리 왼쪽 아래 100px(동쪽에서 오면 오른쪽 아래)에 서고, 설 곳이 없으면 미룹니다. 서쪽 자리는 목격자 설 곳이 없어 V06에는 넣지 않습니다. 손님이 입구로 걷는 중이거나 자리 96px 안에 누가 있으면 미룹니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
         "steps": [
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 5.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "with_previous": true,
+            "target": "stage",
+            "offset": [
+              60,
+              80
+            ],
+            "timeout": 5.0
+          },
           {
             "who": "lead",
             "do": "clip",
@@ -2152,7 +2178,7 @@
       "zones": [
         "east_trail"
       ],
-      "duration_seconds": 7,
+      "duration_seconds": 12,
       "cooldown_seconds": 900,
       "max_distance": 160,
       "min_distance": 96,
@@ -2162,16 +2188,35 @@
           "variant": "shisa_v1_noodles"
         }
       },
+      "stage": {
+        "venue": "ramen",
+        "offsets": [
+          [
+            140,
+            -20
+          ],
+          [
+            -100,
+            -20
+          ]
+        ]
+      },
       "mob_observer": "optional",
       "asset_status": "existing_candidate",
       "source": "https://www.anime-chiikawa.jp/chara.html",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "라멘집 조수 설정만 공식 소개 기준입니다. 출입구 회피는 공통 장소 조건(68px)을 따릅니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "note": "라멘집 조수 설정만 공식 소개 기준입니다. 출입구 회피는 공통 장소 조건(68px)을 따릅니다. 모브 구경꾼은 근처에 있을 때만 붙습니다. 라멘 가게 입구(venues.json ramen) 옆 카운터 앞 자리(stage)로 걸어가 먹습니다. 입구에서 96px 이상 떨어진 자리 2곳 중 비어 있는 첫 자리를 쓰고, 손님이 입구로 걷는 중이거나 자리 96px 안에 누가 있으면 미룹니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
         "steps": [
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 5.0
+          },
           {
             "who": "lead",
             "do": "clip",

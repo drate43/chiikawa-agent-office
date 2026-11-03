@@ -2,12 +2,27 @@ extends RefCounted
 
 # Pure decisions for the reward greeting (docs/IDLE_GAME_DIRECTOR_REVIEW_2026-11-01.md proposal 4): when a
 # confirmed completion picks up its reward, one strolling or napping companion walks over to welcome it.
-# Caller: cast_director.gd. Tests: tests/test_reward_greeting.gd. Game-only staging, no session state.
+# Caller: cast_reward_greeting.gd. Tests: tests/test_reward_greeting.gd, tests/test_cast_rules_unit.gd. Game-only staging, no session state.
 const LONG_TASK_MS := 15.0 * 60.0 * 1000.0
 # Short tasks greet only sometimes so frequent small completions do not turn into constant crowds.
 const SHORT_TASK_CHANCE := 0.2
 const COOLDOWN_SECONDS := 90.0
 const MAX_DISTANCE := 1400.0
+# The waiting greeter waves once the recipient comes this close (or its wait runs out).
+const WAVE_DISTANCE := 110.0
+
+
+# "roam" for a stroller with no reaction, "nap" for a long-rest sleeper lying still, else "".
+static func candidate_kind(roaming: bool, reacting: bool, sleeping: bool, long_rest: bool, walking: bool) -> String:
+	if roaming and not reacting and not sleeping:
+		return "roam"
+	if long_rest and sleeping and not walking:
+		return "nap"
+	return ""
+
+
+static func should_wave(wait_remaining: float, recipient_visible: bool, recipient_distance: float) -> bool:
+	return wait_remaining <= 0.0 or (recipient_visible and recipient_distance < WAVE_DISTANCE)
 
 
 # Milliseconds the task ran, from the record's taskProgress.startedAt; 0 when unknown.

@@ -4,9 +4,10 @@ extends RefCounted
 # means only: idle routes, the event overlay, Tweens on sprite offsets and cue labels. The real-state guard in
 # village_world_events.gd stays as strict as before; this file never touches the fields that guard reads.
 
+const Rules := preload("res://scripts/rules/world_event_rules.gd")
 const WHO := ["lead", "witness", "mob", "both"]
 const DO := ["walk_to", "clip", "hop", "shake", "face", "say", "wait"]
-const TARGETS := ["lead", "witness", "mob", "staff", "worker", "away"]
+const TARGETS := ["lead", "witness", "mob", "staff", "worker", "away", "stage"] # stage: event.stage_point (village_world_events._stage_points)
 const MOB_DO := ["face", "say"]
 const HOP_SECONDS := 0.45
 const HOP_HEIGHT := 12.0
@@ -38,6 +39,8 @@ static func invalid(event: Dictionary) -> String:
 	if not steps is Array or steps.is_empty():
 		return "performance.steps must be a non-empty array"
 	var has_witness: bool = not event.get("witnesses", []).is_empty() or event.get("witness_any", false)
+	if event.has("stage") and not Rules.stage_invalid(event.stage).is_empty():
+		return Rules.stage_invalid(event.stage)
 	for step in steps:
 		if not step is Dictionary or not WHO.has(step.get("who")) or not DO.has(step.get("do")):
 			return "unknown who/do: %s" % [step]
@@ -47,6 +50,8 @@ static func invalid(event: Dictionary) -> String:
 			return "witness step without a witness: %s" % [step]
 		if step.do in ["walk_to", "face"] and not TARGETS.has(step.get("target")):
 			return "unknown target: %s" % [step]
+		if step.get("target") == "stage" and not event.has("stage"):
+			return "stage target without an event stage: %s" % [step]
 		if step.do == "face" and step.target == "away":
 			return "face cannot target away"
 		if step.do == "walk_to" and (not float(step.get("timeout", 0.0)) > 0.0 or (step.target == "away" and not float(step.get("distance", 0.0)) > 0.0)):
@@ -154,6 +159,8 @@ func _target(name: String, event: Dictionary, actors: Array, mob: Node2D, subjec
 			return subject
 		"staff":
 			return events._staff_position(String(event.get("staff_anchor", "")))
+		"stage":
+			return event.get("stage_point", Vector2.INF)
 	return null
 
 

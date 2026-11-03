@@ -10,10 +10,15 @@ extends Node
 # walk_home gave it (agent_slots.tick_long_rest -> sleep_at_home) hides inside, with the nap bubble and a small name
 # at the door; exit_long_rest, a greeting wake-up, an event or scene shows it at the door again (release).
 # Places: data/venues.json, one entry per venue; decisions and
-# validation: rules/venue_visit_rules.gd. Mobs are out of scope (their booth avoidance stays as it is).
+# validation: rules/venue_visit_rules.gd. guest_kinds "mob": a free background resident (ambient_villagers.gd) near the
+# venue also visits now and then, so a shop looks used while every session works or naps: it walks to its own
+# mob_entrances spot, browses there or hides inside on a free seat (drawn with its standing frame behind the counter),
+# then strolls on. The cast comes first: a departing cast guest sends a mob out when the venue would be full and
+# never waits for a mob walker; an event wanting a visiting mob takes it (ambient_villagers.claim_observer).
 # set_process(false) stops every venue (one _process drives them all).
 const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const DATA_PATH := "res://data/venues.json"
 
 var world
@@ -120,6 +125,9 @@ class Venue extends RefCounted:
 	var last_depart_s := -INF
 	var check_remaining: float
 	var marks: Node2D # long_rest: nap bubble and name at each sleeper's door
+	var mob_guests := {} # ambient actor -> {phase: "walk" | "browse" | "seated", seat, spot, remaining, clip_time}
+	var last_mob_visit_s := {} # ambient actor -> seconds
+	var last_mob_depart_s := -INF
 
 	func _init(owner_visits: Node, definition: Dictionary) -> void:
 		visits = owner_visits
@@ -154,7 +162,7 @@ class Venue extends RefCounted:
 		return guests.get(index, {}).get("phase", "") == "seated"
 
 	func seated_count() -> int:
-		return guests.values().filter(func(guest): return guest.phase == "seated").size()
+		return (guests.values() + mob_guests.values()).filter(func(guest): return guest.phase == "seated").size()
 
 	# Same presence test cast_director uses for waiting_roam.
 	func _present(index: int) -> bool:
@@ -191,14 +199,16 @@ class Venue extends RefCounted:
 				guest.clip_time += delta
 				if guest.remaining <= 0.0:
 					_leave(index, "")
+		_tick_mobs(delta)
 		check_remaining -= delta
 		if check_remaining <= 0.0:
 			check_remaining = float(data.check_seconds)
-			try_depart()
+			if try_depart() < 0:
+				try_depart_mob()
 
 	# One roll: picks the least recent visitor among paused strollers and sends it to the door.
 	func try_depart(force: bool = false) -> int:
-		if not available() or not Rules.has_room(data, guests.size(), Rules.spots(data)):
+		if not Rules.guest_kinds(data).has("cast") or not available() or not Rules.has_room(data, guests.size(), Rules.spots(data)):
 			return -1
 		for guest in guests.values():
 			if guest.phase == "walk":
@@ -219,7 +229,11 @@ class Venue extends RefCounted:
 		var index := Rules.pick_guest(candidates)
 		if index < 0:
 			return -1
-		var taken := guests.values().map(func(guest): return guest.seat)
+		# Cast first: a mob walking to this door, or one more than the venue holds, goes back to strolling.
+		for mob in mob_guests.keys():
+			if (mob_guests[mob].phase == "walk" and mob_guests[mob].spot.distance_to(entrance()) < 96.0) or guests.size() + mob_guests.size() >= int(data.max_guests):
+				_leave_mob(mob, "주인공에게 자리 양보")
+		var taken := (guests.values() + mob_guests.values()).map(func(guest): return guest.seat)
 		var seat := Rules.pick_seat(taken, Rules.spots(data), visits.random.randf())
 		var actor: CharacterBody2D = world.agents[index]
 		world.cast.stop_waiting_roam(index)
@@ -232,6 +246,121 @@ class Venue extends RefCounted:
 		last_visit_s[index] = now
 		world.debug_overlay.log_village_event(data.f2_id, "%s에 감" % data.label, [_character(index)], "출발")
 		return index
+
+	# One roll for a background resident: the least recent visitor among free strollers within mob_pick_distance of a
+	# free mob spot. Never while anyone walks here (one walker at a time), and only on what the cast leaves.
+	func try_depart_mob(force: bool = false) -> Node2D:
+		var ambient = world.ambient_villagers
+		if ambient == null or not available() or not Rules.has_mob_room(data, guests.size(), mob_guests.size(), Rules.spots(data)):
+			return null
+		for guest in guests.values() + mob_guests.values():
+			if guest.phase == "walk":
+				return null
+		var now: float = visits.clock
+		if not force and not Rules.should_mob_depart(data, now - last_mob_depart_s, INF, visits.random.randf()):
+			return null
+		var used := mob_guests.values().map(func(guest): return guest.spot)
+		var candidates := []
+		var spots := {}
+		for point in data.mob_entrances:
+			var spot := Vector2(float(point[0]), float(point[1]))
+			if used.has(spot):
+				continue
+			for index in range(ambient.actors.size()):
+				var mob: Node2D = ambient.actors[index]
+				if spots.has(index) or ambient.visiting.has(mob) or ambient.claimed.has(mob) or mob.observing or mob.interacting or mob.yield_target != Vector2.INF or ambient.pending_spawns.has(mob) or not mob.is_visible_in_tree():
+					continue
+				if mob.global_position.distance_to(spot) > float(data.mob_pick_distance) or (not force and now - float(last_mob_visit_s.get(mob, -INF)) < float(data.mob_cooldown_seconds)):
+					continue
+				if not _mob_spot_clear(spot, mob):
+					continue
+				spots[index] = spot
+				candidates.append({"index": index, "last_visit_s": last_mob_visit_s.get(mob, -INF)})
+		var picked := Rules.pick_guest(candidates)
+		if picked < 0:
+			return null
+		var mob: Node2D = ambient.actors[picked]
+		if not ambient.claim_for_visit(mob, String(data.id), spots[picked]):
+			return null
+		var taken := (guests.values() + mob_guests.values()).map(func(guest): return guest.seat)
+		mob_guests[mob] = {"phase": "walk", "seat": Rules.pick_seat(taken, Rules.spots(data), visits.random.randf()), "spot": spots[picked], "remaining": float(data.walk_timeout_seconds), "clip_time": 0.0}
+		last_mob_depart_s = now
+		last_mob_visit_s[mob] = now
+		world.debug_overlay.log_village_event(_mob_f2(), "%s에 감" % data.label, [String(mob.name)], "출발")
+		return mob
+
+	# The resident door rule (ambient_villagers.safe_point: booth+20, mesh, staff, cores within 96 px) plus no other
+	# resident within 96 px, so a mob never walks into a crowd at the shop front.
+	func _mob_spot_clear(spot: Vector2, mob: Node2D) -> bool:
+		var ambient = world.ambient_villagers
+		var safe: Vector2 = ambient.safe_point(spot)
+		if safe == Vector2.INF or safe.distance_to(spot) > 8.0:
+			return false
+		for other in ambient.actors:
+			if other != mob and other.is_visible_in_tree() and other.global_position.distance_to(spot) < 96.0:
+				return false
+		return true
+
+	func _mob_f2() -> String:
+		return "%s_mob_visit" % data.id
+
+	func _tick_mobs(delta: float) -> void:
+		var ambient = world.ambient_villagers
+		for mob in mob_guests.keys():
+			var guest: Dictionary = mob_guests[mob]
+			# Taken over: an event claimed it, the map changed, someone else re-routed it, or the booth went away.
+			if not is_instance_valid(mob) or ambient == null or ambient.visiting.get(mob, "") != String(data.id) or not available():
+				_drop_mob(mob)
+				continue
+			guest.remaining -= delta
+			if guest.phase == "walk":
+				if not mob.route.is_empty() and mob.route[-1] != guest.spot:
+					_drop_mob(mob)
+				elif mob.route.is_empty():
+					if mob.global_position.distance_to(guest.spot) <= ARRIVE_DISTANCE:
+						_arrive_mob(mob)
+					else:
+						_leave_mob(mob, "입구에 못 감")
+				elif guest.remaining <= 0.0:
+					_leave_mob(mob, "가는 길 시간 초과")
+			elif guest.phase == "browse" and mob.global_position.distance_to(guest.spot) > ARRIVE_DISTANCE * 2.0:
+				_leave_mob(mob, "비켜 섬") # stepped aside for a passer-by (ambient yield): the browse is over
+			else:
+				guest.clip_time += delta
+				if guest.phase == "browse":
+					mob.pause_remaining = maxf(mob.pause_remaining, 0.5) # stands facing the stall, no new leg
+				if guest.remaining <= 0.0:
+					_leave_mob(mob, "")
+
+	func _arrive_mob(mob: Node2D) -> void:
+		var guest: Dictionary = mob_guests[mob]
+		mob.route.clear()
+		mob.face_toward(booth_rect().get_center())
+		mob.update_visual()
+		guest.remaining = Rules.stay_seconds(data, visits.random.randf())
+		if world.staff_npcs.figures.has(String(data.staff_id)):
+			world.staff_npcs.gesture(String(data.staff_id))
+		if data.mode == "browse" or int(guest.seat) < 0:
+			guest.phase = "browse"
+			mob.pause_remaining = guest.remaining
+			world.debug_overlay.log_village_event(_mob_f2(), "%s 앞에서 구경" % data.label, [String(mob.name)], "구경")
+			return
+		world.ambient_villagers.set_visit_inside(mob, true)
+		guest.phase = "seated"
+		world.debug_overlay.log_village_event(_mob_f2(), "%s에 들어감" % data.label, [String(mob.name)], "착석", "자리 %d" % (int(guest.seat) + 1))
+
+	func _leave_mob(mob: Node2D, reason: String) -> void:
+		var phase: String = mob_guests[mob].phase
+		mob_guests.erase(mob)
+		world.ambient_villagers.release_from_visit(mob)
+		world.debug_overlay.log_village_event(_mob_f2(), ("%s에서 나옴" if phase == "seated" else "%s 구경 끝" if phase == "browse" else "%s 방문 취소") % data.label, [String(mob.name)], "종료" if reason.is_empty() else "중단", reason)
+
+	# Someone else holds it now (event, map change): forget it; the ambient manager already let the visit go.
+	func _drop_mob(mob) -> void:
+		mob_guests.erase(mob)
+		if is_instance_valid(mob):
+			world.ambient_villagers.release_from_visit(mob)
+		world.debug_overlay.log_village_event(_mob_f2(), "%s 방문 해제" % data.label, [String(mob.name) if is_instance_valid(mob) else "?"], "중단", "다른 상태가 맡음")
 
 	# At the door: enter hides inside on a seat; browse stands there facing the stall with one small hop.
 	func _arrive(index: int) -> void:
@@ -375,6 +504,16 @@ class Venue extends RefCounted:
 			# Foot pivot of the 128 px v1 clips is (64, 114): the seat point sits under the feet.
 			var pivot := Vector2(0.5, 114.0 / 128.0) * size
 			room.draw_texture_rect(frame_texture, Rect2(seat_position(int(guests[index].seat), room.size) - pivot, size), false)
+		# Seated residents: their standing front frame (no eating clip exists for them), body tint kept; the counter
+		# drawn next hides the legs. Foot pivot recovered from the village sprite offset (ambient_villager_actor.configure_art).
+		for mob in mob_guests:
+			if mob_guests[mob].phase != "seated" or not is_instance_valid(mob) or mob.sprite.sprite_frames == null:
+				continue
+			var frame_texture: Texture2D = mob.sprite.sprite_frames.get_frame_texture("idle_S", 0)
+			var display: float = mob.sprite_base_scale.x
+			var pivot: Vector2 = frame_texture.get_size() * 0.5 - (mob.sprite_base_position - Vector2(0, FrameGeometry.AGENT_GROUND_SINK)) / display
+			var factor := display * float(data.interior.guest_scale) * scale
+			room.draw_texture_rect(frame_texture, Rect2(seat_position(int(mob_guests[mob].seat), room.size) - pivot * factor, frame_texture.get_size() * factor), false, mob.sprite.self_modulate)
 		# The front (counter) from the same picture goes over the guests, as in v1's ramen-counter layer.
 		var front := Rect2(float(data.interior.front_rect[0]), float(data.interior.front_rect[1]), float(data.interior.front_rect[2]), float(data.interior.front_rect[3]))
 		room.draw_texture_rect_region(texture, Rect2(fitted.position + front.position * scale, front.size * scale), front)

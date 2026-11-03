@@ -11,6 +11,7 @@ var claimed: Array = []
 var map_ready_after_frame := 0
 var pending_spawns := {}
 var prop_targets := {}
+var visiting := {} # actor -> venue id (venue_visits.gd mob guest): no new roam leg, no event pick while others are free
 
 
 func configure(p_world) -> void:
@@ -25,6 +26,8 @@ func on_map_changed() -> void:
 	map_ready_after_frame = Engine.get_physics_frames() + 1
 	for actor in claimed.duplicate():
 		release_observer(actor)
+	for actor in visiting.keys():
+		release_from_visit(actor)
 	var count := 4 if world.expanded_map else 2
 	while actors.size() > count:
 		var actor: Node2D = actors.pop_back()
@@ -182,7 +185,7 @@ func _process(delta: float) -> void:
 			# froze a resident for as long as a core stood at its work spot.
 		elif nearby == null and other_mob == null:
 			actor.yield_target = Vector2.INF
-		if actor.route.is_empty() and actor.pause_remaining <= 0.0 and not world.pending_existing_map:
+		if actor.route.is_empty() and actor.pause_remaining <= 0.0 and not world.pending_existing_map and not visiting.has(actor):
 			var points: PackedVector2Array = circuits[actor]
 			if not points.is_empty():
 				destinations[actor] = (int(destinations[actor]) + 1) % points.size()
@@ -274,12 +277,17 @@ func claim_observer(origin: Vector2, max_distance: float, limit: int = 1) -> Nod
 	for resident in residents:
 		if is_instance_valid(resident) and resident.strolling and resident.passage_phase.is_empty() and not resident.greeting_active and not resident.foraging_enabled:
 			audience.append(resident)
-	for actor in audience:
-		var current_distance: float = actor.global_position.distance_to(origin)
-		if actor.is_visible_in_tree() and actor.yield_target == Vector2.INF and current_distance <= distance and not claimed.has(actor):
-			nearest = actor
-			distance = current_distance
+	# A visiting resident watches only when no free one is in range; then the event wins and the visit ends.
+	for allow_visitors in [false, true]:
+		for actor in audience:
+			var current_distance: float = actor.global_position.distance_to(origin)
+			if actor.is_visible_in_tree() and actor.yield_target == Vector2.INF and current_distance <= distance and not claimed.has(actor) and visiting.has(actor) == allow_visitors:
+				nearest = actor
+				distance = current_distance
+		if nearest != null:
+			break
 	if nearest != null:
+		release_from_visit(nearest)
 		claimed.append(nearest)
 		nearest.observing = true
 		nearest.observer_origin = origin
@@ -296,3 +304,37 @@ func release_observer(actor: Node2D) -> void:
 	if is_instance_valid(actor):
 		actor.observing = false
 		actor.update_visual()
+
+
+# Venue mob guest (venue_visits.gd): a free strolling resident walks to target on the road graph. Refused while it
+# watches an event, reacts to a prop, steps aside, waits to spawn or is hidden.
+func claim_for_visit(actor: Node2D, venue_id: String, target: Vector2) -> bool:
+	if not has_actor(actor) or visiting.has(actor) or claimed.has(actor) or actor.observing or actor.interacting or actor.yield_target != Vector2.INF or pending_spawns.has(actor) or not actor.is_visible_in_tree():
+		return false
+	visiting[actor] = venue_id
+	actor.interaction_target = Vector2.INF
+	actor.interaction_prop = null
+	actor.pause_remaining = 0.0
+	var graph: AStar2D = world.path_graph
+	var route := graph.get_point_path(graph.get_closest_point(actor.global_position), graph.get_closest_point(target))
+	route.append(target)
+	actor.assign_route(route)
+	return true
+
+
+# Inside a venue (enter): hidden and out of other residents' way (layer 8 is what they collide with).
+func set_visit_inside(actor: Node2D, inside: bool) -> void:
+	actor.visible = not inside
+	actor.collision_layer = 0 if inside else 8
+	actor.velocity = Vector2.ZERO
+
+
+# Back to strolling where it stands (at the door when it was inside); the next leg starts within a second.
+func release_from_visit(actor: Node2D) -> void:
+	if not visiting.has(actor):
+		return
+	visiting.erase(actor)
+	if is_instance_valid(actor):
+		set_visit_inside(actor, false)
+		actor.assign_route(PackedVector2Array())
+		actor.pause_remaining = minf(actor.pause_remaining, 1.0)

@@ -71,6 +71,8 @@ A~H는 `world_events.json`의 값을 그대로 둡니다. 다만 ③의 데이�
 | V20 | 라멘 가게 앞 서성임 | 치이카와·우사기 중 1 + 모브(2) | east_trail | 6s | 저녁 | 900s | 라멘 입구 표식은 같은 재게시 대조(`PAINTED_DISTRICTS_2026-10-29.md:67`). 서성임은 inspired | P: 정지 + 입구 쪽 바라보기 | — |
 | V21 | 물가에서 멍하니 | 치이카와 + 하치와레(2) | riverside(leisurePoints) | 8s | `riverside_life`가 두 캐릭터를 소유하지 않을 때 | 1200s | C 근거([156화](https://mezamashi.media/articles/-/7040))에서 장소만 바꾼 재구성 | R: `waiting`(C와 같음) | — |
 
+2026-11-03 무대: V14·V06은 이제 east_trail에서 시작한 뒤 라멘 가게 입구 옆 카운터 앞 자리(`stage`, 입구에서 96px 이상)로 걸어가 먹습니다. 표의 시간(7s·8s)은 걷기를 넣어 12s가 됐고, 스키마·자리·손님 회피는 [연출 계획](EVENT_PERFORMANCE_PLAN_2026-11-01.md)의 `stage` 줄과 `godot/scripts/rules/world_event_rules.gd`의 `stage_invalid`가 원본입니다.
+
 1단계 21종 가운데 기본 화면(세 주인공과 모브)에서 발동할 수 있는 것은 V01~V05·V15~V21의 12종이고, 나머지 9종은 보조 캐스트가 보일 때만 발동합니다.
 
 ### 2단계 — 소규모 제작 (8종)

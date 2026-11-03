@@ -240,7 +240,10 @@ func _variant_ids(event: Dictionary) -> Array:
 
 func _staged(event: Dictionary, variant: String) -> Dictionary:
 	var candidate: Dictionary = Variants.candidates(event.performance).filter(func(item): return item.id == variant)[0]
-	return {"witnesses": event.get("witnesses", []), "witness_any": event.get("witness_any", false), "performance": {"steps": candidate.steps}}
+	var staged := {"witnesses": event.get("witnesses", []), "witness_any": event.get("witness_any", false), "performance": {"steps": candidate.steps}}
+	if event.has("stage"): # V14/V06 walk to the ramen front; their stage target needs the stage field
+		staged.stage = event.stage
+	return staged
 
 
 # The roll that makes the engine pick this variant on a fresh start (no last ending).

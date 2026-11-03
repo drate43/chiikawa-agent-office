@@ -94,3 +94,26 @@ static func attempt_order(events: Array, recent: Array, lead_started: Dictionary
 
 static func segment_distance(point: Vector2, start: Vector2, end: Vector2) -> float:
 	return point.distance_to(Geometry2D.get_closest_point_to_segment(point, start, end))
+
+
+# Optional event "stage" (V14/V06 ramen front): {"venue": venue id, "offsets": [[dx, dy], ...]} from that venue's
+# entrance, in preference order. Each spot keeps the venue-guest door gap (venue_visits: no one within 96 px).
+const STAGE_DOOR_GAP := 96.0
+
+
+static func stage_invalid(stage) -> String:
+	if not stage is Dictionary or not stage.get("venue") is String or String(stage.venue).is_empty():
+		return "stage.venue must be a venue id"
+	var offsets = stage.get("offsets")
+	if not offsets is Array or offsets.is_empty():
+		return "stage.offsets must be a non-empty list"
+	for offset in offsets:
+		if not offset is Array or offset.size() != 2 or not offset.all(func(value): return typeof(value) in [TYPE_INT, TYPE_FLOAT]):
+			return "stage offset is [x, y]: %s" % [offset]
+		if Vector2(float(offset[0]), float(offset[1])).length() < STAGE_DOOR_GAP:
+			return "stage offset within %d px of the entrance: %s" % [STAGE_DOOR_GAP, offset]
+	return ""
+
+
+static func stage_spots(stage: Dictionary, entrance: Vector2) -> Array:
+	return stage.offsets.map(func(offset): return entrance + Vector2(float(offset[0]), float(offset[1])))

@@ -5,7 +5,8 @@ extends RefCounted
 # for a while, then strolls on. trigger long_rest (mode enter, entrance "character_home"): a session napping past
 # 15 min goes inside the home spot cast_director.walk_home gave it. Every number comes from the venue definition
 # (data/venues.json). Caller: scripts/venue_visits.gd. Tests: tests/test_venue_visit_rules.gd, tests/test_venue_browse.gd,
-# tests/test_venue_interior.gd, tests/test_venue_sleep.gd. Game-only staging, no session state.
+# tests/test_venue_interior.gd, tests/test_venue_sleep.gd, tests/test_venue_mobs.gd (mob guests). Game-only staging,
+# no session state.
 const MODES := ["enter", "browse"]
 const TRIGGERS := ["roam", "long_rest"]
 const IMPLEMENTED_MODES := ["enter", "browse"]
@@ -16,6 +17,10 @@ const CHARACTER_HOME := "character_home"
 const REQUIRED_LONG_REST := ["id", "label", "f2_id", "mode", "trigger", "entrance"]
 const REQUIRED := ["id", "label", "f2_id", "mode", "trigger", "booth_key", "staff_id", "entrance", "max_guests", "check_seconds", "chance", "depart_gap_seconds", "actor_cooldown_seconds", "stay_seconds", "walk_timeout_seconds", "clip", "clip_variant"]
 const REQUIRED_INTERIOR := ["room_kind", "caption", "caption_color", "background", "texture", "image_size", "seats", "seat_drop", "front_rect", "guest_scale"]
+# guest_kinds (optional, default ["cast"]): "mob" lets background residents (ambient_villagers.gd) visit too, with
+# their own cap, roll and cooldowns; max_mob_guests counts inside the venue cap max_guests (cast + mob <= max_guests).
+const GUEST_KINDS := ["cast", "mob"]
+const REQUIRED_MOB := ["max_mob_guests", "mob_chance", "mob_gap_seconds", "mob_cooldown_seconds", "mob_pick_distance", "mob_entrances"]
 
 
 # "" when the definition can run; otherwise why it is skipped.
@@ -35,6 +40,9 @@ static func validate(venue: Dictionary) -> String:
 		return "trigger %s is not implemented yet" % venue.trigger
 	if not (venue.entrance is Array) or venue.entrance.size() != 2 or venue.stay_seconds.size() != 2:
 		return "entrance and stay_seconds need two numbers"
+	var mob_problem := _validate_mob(venue)
+	if not mob_problem.is_empty():
+		return mob_problem
 	if venue.mode == "browse":
 		return "" # stands outside at the entrance: no interior
 	if not venue.has("interior"):
@@ -45,6 +53,35 @@ static func validate(venue: Dictionary) -> String:
 	if venue.interior.seats.is_empty():
 		return "interior.seats needs at least one seat"
 	return ""
+
+
+static func _validate_mob(venue: Dictionary) -> String:
+	var kinds = venue.get("guest_kinds", ["cast"])
+	if not (kinds is Array) or kinds.is_empty() or kinds.any(func(kind): return not GUEST_KINDS.has(kind)):
+		return "guest_kinds needs a non-empty list of %s" % [GUEST_KINDS]
+	if not kinds.has("mob"):
+		return ""
+	for key in REQUIRED_MOB:
+		if not venue.has(key):
+			return "missing field %s" % key
+	if int(venue.max_mob_guests) < 1 or int(venue.max_mob_guests) > int(venue.max_guests):
+		return "max_mob_guests must be 1..max_guests"
+	if not (venue.mob_entrances is Array) or venue.mob_entrances.size() < int(venue.max_mob_guests) or venue.mob_entrances.any(func(point): return not (point is Array) or point.size() != 2):
+		return "mob_entrances needs one [x, y] per mob guest"
+	return ""
+
+
+static func guest_kinds(venue: Dictionary) -> Array:
+	return venue.get("guest_kinds", ["cast"])
+
+
+# Mobs take only what the cast leaves: their own cap, and cast + mob within the venue cap (and the seats inside).
+static func has_mob_room(venue: Dictionary, cast_count: int, mob_count: int, seat_count: int) -> bool:
+	return guest_kinds(venue).has("mob") and mob_count < int(venue.max_mob_guests) and cast_count + mob_count < mini(int(venue.max_guests), seat_count)
+
+
+static func should_mob_depart(venue: Dictionary, since_last_mob_depart: float, since_mob_visit: float, roll: float) -> bool:
+	return since_last_mob_depart >= float(venue.mob_gap_seconds) and since_mob_visit >= float(venue.mob_cooldown_seconds) and roll < float(venue.mob_chance)
 
 
 static func _validate_long_rest(venue: Dictionary) -> String:

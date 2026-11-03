@@ -342,8 +342,17 @@ func try_start(event_id: String) -> bool:
 	# Invalid steps or a world without a navigation mesh keep the legacy glance (rule ①).
 	var performance: RefCounted
 	if staged.has("performance") and EventPerformance.invalid(staged).is_empty() and "navigation_region" in world:
-		performance = EventPerformance.new(self)
-		if not performance.prepare(staged, indices.map(func(index): return world.agents[index]), observers, world.agents[worker] if worker >= 0 else look_target):
+		var stage_points := _stage_points(staged, indices, observers)
+		if stage_points == [Vector2.INF] and staged.has("stage"): # its venue is not on this map: play where the lead stands
+			staged = _with_steps(staged, staged.performance.steps.filter(func(step): return step.get("target") != "stage"))
+		# The first stage spot every walk reaches; none free (a guest at the door, someone standing there) waits.
+		for point in stage_points:
+			staged.stage_point = point
+			performance = EventPerformance.new(self)
+			if performance.prepare(staged, indices.map(func(index): return world.agents[index]), observers, world.agents[worker] if worker >= 0 else look_target):
+				break
+			performance = null
+		if performance == null:
 			_release(observers)
 			return false
 	var characters: Array = []
@@ -406,6 +415,21 @@ func try_start(event_id: String) -> bool:
 		world.debug_overlay.log_staged(world.actor_keys[indices[0]], event.title + " (게임 연출)" + ("" if variant_note.is_empty() else " · " + variant_note))
 	world_event_started.emit(event_id, characters, event.title)
 	return true
+
+
+# Free stage spots in preference order; [Vector2.INF] when the event has no stage or its venue is unavailable.
+# Reads venue_visits only. A spot keeps the walk-spot rules (mesh, booth+20, slots, staff) and, like a venue
+# door, nobody but this scene within 96 px; a venue guest still walking to its door defers the start.
+func _stage_points(event: Dictionary, indices: Array, observers: Array) -> Array:
+	var venue = world.venue_visits.venue(String(event.stage.venue)) if event.has("stage") and world.get("venue_visits") != null else null
+	if venue == null or not venue.available():
+		return [Vector2.INF]
+	if (venue.guests.values() + venue.mob_guests.values()).any(func(guest): return guest.phase == "walk"):
+		return []
+	var scene: Array = indices.map(func(index): return world.agents[index]) + observers
+	var others: Array = world.agents + world.resident_manager.orca_residents.values() + (world.ambient_villagers.actors if world.ambient_villagers != null else [])
+	var check := EventPerformance.new(self)
+	return Rules.stage_spots(event.stage, venue.entrance()).filter(func(spot: Vector2): return check._spot_free(spot, true) and not others.any(func(other): return is_instance_valid(other) and not scene.has(other) and other.is_visible_in_tree() and other.global_position.distance_to(spot) < Rules.STAGE_DOOR_GAP))
 
 
 func _with_steps(event: Dictionary, steps: Array) -> Dictionary:

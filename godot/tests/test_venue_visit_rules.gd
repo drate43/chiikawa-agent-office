@@ -91,6 +91,35 @@ func _initialize() -> void:
 	_eq("ramen cap unchanged", Rules.has_room(ramen, 1, 8), true)
 	_eq("other always rolls", Rules.should_depart(other, INF, INF, 0.99), true)
 	_eq("ramen chance unchanged", Rules.should_depart(ramen, INF, INF, 0.99), false)
+	# Mob guests (guest_kinds "mob"): own cap 1 inside the venue cap, cast first, own roll and cooldowns.
+	_eq("ramen and pochette take mobs", [Rules.guest_kinds(ramen), Rules.guest_kinds(pochette), Rules.guest_kinds(home)], [["cast", "mob"], ["cast", "mob"], ["cast"]])
+	_eq("mob room when empty", Rules.has_mob_room(ramen, 0, 0, 8), true)
+	_eq("mob cap 1", Rules.has_mob_room(ramen, 0, 1, 8), false)
+	_eq("mob fills what the cast leaves", Rules.has_mob_room(ramen, 2, 0, 8), true)
+	_eq("cast + mob within the venue cap", Rules.has_mob_room(ramen, 3, 0, 8), false)
+	_eq("seats bound mobs too", Rules.has_mob_room(ramen, 1, 0, 1), false)
+	_eq("pochette mob only without a cast guest", [Rules.has_mob_room(pochette, 0, 0, Rules.spots(pochette)), Rules.has_mob_room(pochette, 1, 0, Rules.spots(pochette))], [true, false])
+	_eq("no mob kind, no mob room", Rules.has_mob_room(home, 0, 0, 8), false)
+	_eq("mob depart ok", Rules.should_mob_depart(ramen, ramen.mob_gap_seconds, INF, 0.0), true)
+	_eq("mob gap", Rules.should_mob_depart(ramen, ramen.mob_gap_seconds - 0.1, INF, 0.0), false)
+	_eq("mob cooldown", Rules.should_mob_depart(ramen, INF, ramen.mob_cooldown_seconds - 0.1, 0.0), false)
+	_eq("mob chance miss", Rules.should_mob_depart(ramen, INF, INF, ramen.mob_chance), false)
+	var mob_broken := ramen.duplicate(true)
+	mob_broken.erase("mob_entrances")
+	_eq("mob needs its spots", Rules.validate(mob_broken), "missing field mob_entrances")
+	mob_broken = ramen.duplicate(true)
+	mob_broken.max_mob_guests = 4
+	_eq("mob cap inside venue cap", Rules.validate(mob_broken), "max_mob_guests must be 1..max_guests")
+	mob_broken.max_mob_guests = 2
+	_eq("one spot per mob", Rules.validate(mob_broken), "mob_entrances needs one [x, y] per mob guest")
+	mob_broken = ramen.duplicate(true)
+	mob_broken.guest_kinds = ["cast", "ghost"]
+	_eq("unknown guest kind", Rules.validate(mob_broken).begins_with("guest_kinds"), true)
+	var cast_only := ramen.duplicate(true)
+	cast_only.erase("guest_kinds")
+	for key in Rules.REQUIRED_MOB:
+		cast_only.erase(key)
+	_eq("cast only needs no mob fields", Rules.validate(cast_only), "")
 	if failures > 0:
 		quit(1)
 		return
