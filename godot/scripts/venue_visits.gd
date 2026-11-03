@@ -12,8 +12,7 @@ extends Node
 # Places: data/venues.json, one entry per venue; decisions and
 # validation: rules/venue_visit_rules.gd. guest_kinds "mob": a free background resident (ambient_villagers.gd) near the
 # venue also visits now and then, so a shop looks used while every session works or naps: it walks to its own
-# mob_entrances spot, browses there, eats there standing with the venue's mob_clip (ramen: eat_S, never hidden), or
-# without a mob_clip hides inside on a free seat (drawn with its standing frame behind the counter), then strolls on. The cast comes first: a departing cast guest sends a mob out when the venue would be full and
+# mob_entrances spot, browses there, hides inside on a free seat and is drawn there behind the counter, playing the venue's mob_clip (ramen: eat_S) or its standing frame, then strolls on. The cast comes first: a departing cast guest sends a mob out when the venue would be full and
 # never waits for a mob walker; an event wanting a visiting mob takes it (ambient_villagers.claim_observer).
 # set_process(false) stops every venue (one _process drives them all).
 const Rules := preload("res://scripts/rules/venue_visit_rules.gd")
@@ -343,14 +342,6 @@ class Venue extends RefCounted:
 		guest.remaining = Rules.stay_seconds(data, visits.random.randf())
 		if world.staff_npcs.figures.has(String(data.staff_id)):
 			world.staff_npcs.gesture(String(data.staff_id))
-		if data.has("mob_clip"):
-			# Eats standing at its spot, visible, collision kept; ambient_villagers.release_from_visit clears the pose.
-			guest.phase = "eat"
-			mob.pause_remaining = guest.remaining
-			mob.pose_animation = String(data.mob_clip)
-			mob.update_visual()
-			world.debug_overlay.log_village_event(_mob_f2(), "%s 앞에서 먹음" % data.label, [String(mob.name)], "먹음")
-			return
 		if data.mode == "browse" or int(guest.seat) < 0:
 			guest.phase = "browse"
 			mob.pause_remaining = guest.remaining
@@ -522,7 +513,13 @@ class Venue extends RefCounted:
 		for mob in mob_guests:
 			if mob_guests[mob].phase != "seated" or not is_instance_valid(mob) or mob.sprite.sprite_frames == null:
 				continue
-			var frame_texture: Texture2D = mob.sprite.sprite_frames.get_frame_texture("idle_S", 0)
+			# mob_clip (ramen: eat_S) plays on the seat; same 160 px cell and foot pivot as idle_S.
+			var mob_animation := String(data.get("mob_clip", ""))
+			if mob_animation.is_empty() or not mob.sprite.sprite_frames.has_animation(mob_animation):
+				mob_animation = "idle_S"
+			var mob_frames: SpriteFrames = mob.sprite.sprite_frames
+			var mob_frame := int(float(mob_guests[mob].clip_time) * mob_frames.get_animation_speed(mob_animation)) % mob_frames.get_frame_count(mob_animation)
+			var frame_texture: Texture2D = mob_frames.get_frame_texture(mob_animation, mob_frame)
 			var display: float = mob.sprite_base_scale.x
 			var pivot: Vector2 = frame_texture.get_size() * 0.5 - (mob.sprite_base_position - Vector2(0, FrameGeometry.AGENT_GROUND_SINK)) / display
 			var factor := display * float(data.interior.guest_scale) * scale
