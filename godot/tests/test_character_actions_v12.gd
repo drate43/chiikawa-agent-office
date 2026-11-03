@@ -48,7 +48,8 @@ func _run() -> void:
 	# Usagi is sized by head width, not body height (docs/CAST_SCALE_CONSISTENCY_2026-10-29.md); test_usagi_scale_consistency and test_all_cast_walk_scale_consistency pin it.
 	for actor in world.agents.slice(0, 2):
 		var idle_frame: Texture2D = actor.sprite.sprite_frames.get_frame_texture("idle_S", 0)
-		visible_heights.append(float(FrameGeometry.body_height(idle_frame.get_image())) * actor.sprite.scale.y)
+		# display_scale, not sprite.scale: sprite.scale follows the clip playing right now (a walk_N clip scales 0.935), which depends on the first step's direction
+		visible_heights.append(float(FrameGeometry.body_height(idle_frame.get_image())) * actor.display_scale)
 	# The Chiikawa front is the standing pose of its registered runtime walk build (v2 art since 2026-10-25).
 	var registered: SpriteFrames = world.CHARACTER_CAST[0].walk
 	if not registered.has_animation("idle_S"):

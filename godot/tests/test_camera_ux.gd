@@ -17,7 +17,13 @@ func _run() -> void:
 		await process_frame
 	world.set_process(false)
 	var failures: Array[String] = []
+	# An empty world spot: a click on a character selects it and hides the controls panel (the roads changed which spot the demo walkers cross).
 	var world_point := Vector2(690, 390)
+	for candidate in [Vector2(690, 390), Vector2(400, 200), Vector2(900, 200), Vector2(400, 560), Vector2(900, 560), Vector2(300, 400)]:
+		var at: Vector2 = world.camera.position + (candidate - Vector2(640, 360)) # zoom 1 below
+		if world.agents.all(func(actor): return actor.global_position.distance_to(at) > 150.0):
+			world_point = candidate
+			break
 	var controls_point: Vector2 = world.control_panel.controls_host.global_position + Vector2(140, 280)
 	world.camera.zoom = Vector2.ONE
 	world.camera_director.follow_selected = true

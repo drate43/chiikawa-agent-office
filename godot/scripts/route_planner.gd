@@ -9,7 +9,7 @@ const Rules := preload("res://scripts/rules/route_variety_rules.gd")
 
 # Route from a position to a graph point id (a zone entrance).
 static func plan(graph: AStar2D, from: Vector2, to_id: int, seed: int = -1) -> PackedVector2Array:
-	var from_id := graph.get_closest_point(from)
+	var from_id := _start_id(graph, from, to_id)
 	if seed < 0:
 		return graph.get_point_path(from_id, to_id)
 	var best := graph.get_id_path(from_id, to_id)
@@ -24,6 +24,30 @@ static func plan(graph: AStar2D, from: Vector2, to_id: int, seed: int = -1) -> P
 			candidates.append({"cost": _cost(graph, alternative), "route": graph.get_point_path(from_id, to_id)})
 		graph.set_point_disabled(point, false)
 	return Rules.pick_route(candidates, candidates[0].cost, Rules.NEAR_BEST_RATIO, seed)
+
+
+# Start lane point: the closest one, unless a point within START_SLACK px of it gives a shorter walk-to-lane plus lane route
+# (a new lane beside the walker must not send it backwards: tests/test_idle_rest.gd).
+const START_SLACK := 120.0
+
+
+static func _start_id(graph: AStar2D, from: Vector2, to_id: int) -> int:
+	var nearest := graph.get_closest_point(from)
+	var near_distance := from.distance_to(graph.get_point_position(nearest))
+	var best := nearest
+	var best_total := INF
+	for id in graph.get_point_ids():
+		var distance := from.distance_to(graph.get_point_position(id))
+		if id != nearest and (distance > near_distance + START_SLACK or graph.is_point_disabled(id)):
+			continue
+		var lane := graph.get_id_path(id, to_id)
+		if lane.is_empty():
+			continue
+		var total := distance + _cost(graph, lane)
+		if total < best_total - 1.0 or id == nearest and best_total == INF:
+			best = id
+			best_total = total
+	return best
 
 
 # Route from a position to the graph point closest to a position.

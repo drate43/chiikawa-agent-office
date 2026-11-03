@@ -22,6 +22,9 @@ func _run() -> void:
 	var seen := {}
 	for _trip in range(40):
 		actor.assign_task("idle", route)
+		if actor.pace != 1.0:
+			return _fail("a plain assign_task must keep pace 1.0 (event steps, guests and venues are tuned for it)")
+		actor.vary_pace()
 		if actor.pace < 0.92 - 0.0001 or actor.pace > 1.08 + 0.0001:
 			return _fail("stroll pace out of range: %f" % actor.pace)
 		seen[snappedf(actor.pace, 0.01)] = true

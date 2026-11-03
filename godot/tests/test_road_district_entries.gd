@@ -24,7 +24,7 @@ func _run() -> void:
 		for index in range(world.LINKS.size()):
 			var link: Array = world.LINKS[index]
 			var path: PackedVector2Array = world.paths[index]
-			if path[0] != world.path_graph.get_point_position(world.zone_ids[link[0]]) or path[-1] != world.path_graph.get_point_position(world.zone_ids[link[1]]):
+			if path[0] != world.path_graph.get_point_position(world.world_builder.link_point_id(link[0])) or path[-1] != world.path_graph.get_point_position(world.world_builder.link_point_id(link[1])):
 				push_error("Painted path and graph disagree: %s" % [link])
 				quit(1)
 				return

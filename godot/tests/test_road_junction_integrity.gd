@@ -23,7 +23,9 @@ func _run() -> void:
 					for b in range(paths[j].size() - 1):
 						var point = Geometry2D.segment_intersects_segment(paths[i][a], paths[i][a + 1], paths[j][b], paths[j][b + 1])
 						if point == null: continue
-						var shared: bool = (point.distance_to(paths[i][0]) < 1.0 or point.distance_to(paths[i][-1]) < 1.0) and (point.distance_to(paths[j][0]) < 1.0 or point.distance_to(paths[j][-1]) < 1.0)
+						# Painted road points are graph points, so a crossing is a junction when both roads have a point there
+						# (shared ends, or a fork that starts on another road's lane point).
+						var shared: bool = Array(paths[i]).any(func(p: Vector2) -> bool: return p.distance_to(point) < 1.0) and Array(paths[j]).any(func(p: Vector2) -> bool: return p.distance_to(point) < 1.0)
 						if not shared:
 							return _fail("Painted crossing without a graph junction: " + str(point))
 	world.map_switcher.apply_map_comparison(false)

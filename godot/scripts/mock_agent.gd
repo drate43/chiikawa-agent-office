@@ -80,6 +80,9 @@ var carry_transfer_remaining := 0.0
 var carry_visual: Node2D
 var delivery_waypoint := Vector2.INF
 var delivery_pause_remaining := 0.0
+var look_index := -1 # stroll only (look_around): stop and look aside on reaching this waypoint; assign_task clears it
+var look_seconds := 0.0
+var look_remaining := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var action_motion: AnimationPlayer = $ActionMotion
@@ -253,9 +256,9 @@ func assign_task(new_state: String, new_route: PackedVector2Array) -> void:
 	task_state = new_state
 	route = new_route
 	route_index = 0
-	var trips := int(get_meta("pace_trips", 0))
-	set_meta("pace_trips", trips + 1)
-	pace = 1.0 + float((hash([String(name), trips]) & 0x7fffffff) % 17 - 8) / 100.0 if new_state == "idle" else 1.0
+	pace = 1.0
+	look_index = -1
+	look_remaining = 0.0
 	stalled_seconds = 0.0
 	repath_attempts = 0
 	progress_waypoint = Vector2.INF
@@ -269,8 +272,22 @@ func assign_task(new_state: String, new_route: PackedVector2Array) -> void:
 		navigation_agent.target_position = route[0]
 
 
+
+# Opt-in for strolls and walks home only; scripted walks (event steps, guests, venues) keep the speed their own timeouts were tuned for.
+func vary_pace() -> void:
+	var trips := int(get_meta("pace_trips", 0))
+	set_meta("pace_trips", trips + 1)
+	pace = 1.0 + float((hash([String(name), trips]) & 0x7fffffff) % 17 - 8) / 100.0
+
+# Opt-in for strolls only: StrollVarietyRules.look_pause ({"index", "seconds"} or {}). Call after assign_task.
+func look_around(look: Dictionary) -> void:
+	look_index = int(look.get("index", -1))
+	look_seconds = float(look.get("seconds", 0.0))
+
+
 func _physics_process(delta: float) -> void:
 	delivery_pause_remaining = maxf(0.0, delivery_pause_remaining - delta)
+	look_remaining = maxf(0.0, look_remaining - delta)
 	if carry_transfer_remaining > 0.0:
 		carry_transfer_remaining = maxf(0.0, carry_transfer_remaining - delta)
 		if carry_transfer_remaining == 0.0:
@@ -297,6 +314,11 @@ func _physics_process(delta: float) -> void:
 				delivery_waypoint = Vector2.INF
 				delivery_pause_remaining = 0.4
 				delivery_reached.emit()
+			if route_index == look_index and route_index < route.size() - 1:
+				look_index = -1
+				look_remaining = look_seconds
+				var aside := global_position.direction_to(route[route_index + 1]).orthogonal()
+				facing = SteeringRules.facing_for(aside if int(look_seconds * 10.0) % 2 == 0 else -aside)
 			route_index += 1
 			if route_index >= route.size():
 				_arrive()
@@ -320,7 +342,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 	else:
 		velocity = Vector2.ZERO
-	if delivery_pause_remaining > 0.0:
+	if delivery_pause_remaining > 0.0 or (look_remaining > 0.0 and route_index < route.size()):
 		velocity = Vector2.ZERO
 
 	if route_index < route.size() and yield_target == Vector2.INF and velocity.length_squared() > 1.0:
@@ -349,6 +371,8 @@ func _physics_process(delta: float) -> void:
 				navigation_agent.target_position = waypoint
 				progress_distance = distance
 				stalled_seconds = 0.0
+		elif look_remaining > 0.0:
+			stalled_seconds = 0.0 # a chosen look-around stop is not a stall
 		elif SteeringRules.made_progress(waypoint, distance, progress_waypoint, progress_distance):
 			progress_waypoint = waypoint
 			progress_distance = distance

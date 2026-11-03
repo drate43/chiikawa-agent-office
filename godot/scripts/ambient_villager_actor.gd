@@ -45,6 +45,8 @@ var navigation := NavigationAgent2D.new()
 var route := PackedVector2Array()
 var route_index := 0
 var pause_remaining := 0.0
+var look_index := -1 # stroll look-around stop (StrollVarietyRules.look_pause); assign_route clears it
+var look_seconds := 0.0
 var blocked_time := 0.0
 var blocked_anchor := Vector2.ZERO
 var observing := false
@@ -132,8 +134,15 @@ func configure_visual_variant(definition: Dictionary) -> void:
 func assign_route(points: PackedVector2Array) -> void:
 	route = points
 	route_index = 0
+	look_index = -1
 	if not route.is_empty():
 		navigation.target_position = route[0]
+
+
+# Call after assign_route: {"index", "seconds"} from StrollVarietyRules.look_pause, or {} for none.
+func look_around(look: Dictionary) -> void:
+	look_index = int(look.get("index", -1))
+	look_seconds = float(look.get("seconds", 0.0))
 
 
 func tick(delta: float) -> void:
@@ -173,7 +182,11 @@ func tick(delta: float) -> void:
 						interaction_prop.react_to_ambient()
 				interaction_target = Vector2.INF
 				interaction_prop = null
-		if route_index < route.size():
+			elif route_index - 1 == look_index:
+				look_index = -1
+				pause_remaining = look_seconds
+				face_toward(global_position + global_position.direction_to(route[route_index]).orthogonal())
+		if route_index < route.size() and pause_remaining <= 0.0:
 			navigation.target_position = route[route_index]
 			velocity = global_position.direction_to(navigation.get_next_path_position()) * travel_speed
 	if velocity.length_squared() > 1.0:

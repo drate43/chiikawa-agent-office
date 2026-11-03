@@ -16,8 +16,12 @@ const VISIBLE_LINKS := {
 	"east_trail>hamlet": "main", "east_trail>riverside": "trail",
 	"east_trail>outer_living": "trail",
 	"outer_living>riverside": "trail",
+	# Plaza loop: home lane -> plaza -> study road, forking west to the study entrance and east along the road.
+	"home_lane_fork>plaza_north": "trail", "plaza_north>study": "trail", "plaza_north>study_lane_fork": "trail",
 }
+const JUNCTION_SNAP := 24.0
 var world
+var junction_ids := {}
 
 
 func setup_ground() -> void:
@@ -56,13 +60,25 @@ func setup_paths() -> void:
 			fallback = Vector2(fallback.x, bounds.end.y - 30.0)
 		world.path_graph.add_point(next_id, info.get("roadEntry", fallback), 2.0 if zone_name == "battle" else 1.0)
 		next_id += 1
+	junction_ids.clear()
 	for link in world.LINKS:
-		var start: Vector2 = world.path_graph.get_point_position(world.zone_ids[link[0]])
-		var end: Vector2 = world.path_graph.get_point_position(world.zone_ids[link[1]])
+		for end_name in [link[0], link[1]]:
+			if not world.zone_ids.has(end_name) and not junction_ids.has(end_name):
+				# A fork on an earlier road joins that road's own point; any other fork is a new free point.
+				var at: Vector2 = world.LAYOUT.junctions[end_name]
+				var nearest: int = world.path_graph.get_closest_point(at)
+				if world.path_graph.get_point_position(nearest).distance_to(at) <= JUNCTION_SNAP:
+					junction_ids[end_name] = nearest
+				else:
+					junction_ids[end_name] = next_id
+					world.path_graph.add_point(next_id, at)
+					next_id += 1
+		var start: Vector2 = world.path_graph.get_point_position(link_point_id(link[0]))
+		var end: Vector2 = world.path_graph.get_point_position(link_point_id(link[1]))
 		var control: Vector2 = link[2]
 		var painted := VISIBLE_LINKS.has("%s>%s" % [link[0], link[1]])
 		var points := PackedVector2Array()
-		var previous_id: int = world.zone_ids[link[0]]
+		var previous_id: int = link_point_id(link[0])
 		for step in range(13):
 			var t := float(step) / 12.0
 			var point := start * pow(1.0 - t, 2.0) + control * 2.0 * (1.0 - t) * t + end * t * t
@@ -73,8 +89,13 @@ func setup_paths() -> void:
 				world.path_graph.connect_points(previous_id, next_id)
 				previous_id = next_id
 				next_id += 1
-		world.path_graph.connect_points(previous_id, world.zone_ids[link[1]])
+		world.path_graph.connect_points(previous_id, link_point_id(link[1]))
 		world.paths.append(points)
+
+
+# Graph point a link end names: a zone entrance or a junction from layout.junctions.
+func link_point_id(end_name: String) -> int:
+	return world.zone_ids[end_name] if world.zone_ids.has(end_name) else junction_ids[end_name]
 
 
 func setup_props() -> void:

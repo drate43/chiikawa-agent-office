@@ -8,6 +8,7 @@ extends Node
 # venue_visits.gd, agent_slots.gd and many tests read them as world.cast.<name>.
 const RoutePlanner := preload("res://scripts/route_planner.gd")
 const RouteVarietyRules := preload("res://scripts/rules/route_variety_rules.gd")
+const StrollVarietyRules := preload("res://scripts/rules/stroll_variety_rules.gd")
 const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
@@ -108,18 +109,20 @@ func _route_waiting_actor(index: int) -> bool:
 	var actor: CharacterBody2D = world.agents[index]
 	var map: RID = world.navigation_region.get_navigation_map()
 	var destinations: Array[int] = []
-	for zone_name in ["hamlet", "east_trail", "riverside", "rest"]:
-		var bounds: Rect2 = world.ZONE_INFO[zone_name]["bounds"].grow(-24.0)
-		for point_id in world.path_graph.get_point_ids():
-			var point: Vector2 = world.path_graph.get_point_position(point_id)
-			# A lane point inside a booth's counter is off the mesh: the walker flipped left/right every
-			# frame for ~15 s before giving up (docs/AMBIENT_MOTION_AUDIT_2026-10-31.md, 2차 수정).
-			if bounds.has_point(point) and point.distance_to(actor.global_position) > 72.0 and not (world.ambient_villagers != null and world.ambient_villagers.in_booth(point, 20.0)) and NavigationServer2D.map_get_closest_point(map, point).distance_to(point) <= 8.0:
-				destinations.append(point_id)
-	# The lanes now run outside these district bounds, so an empty lane list must not cost a 2 s retry.
+	# Any lane point outside the zones that show a session state (StrollVarietyRules.state_zones): a stroll
+	# ending in the meadow or at the plaza would read as coding or waiting for approval.
+	for point_id in world.path_graph.get_point_ids():
+		var point: Vector2 = world.path_graph.get_point_position(point_id)
+		# A lane point inside a booth's counter is off the mesh: the walker flipped left/right every
+		# frame for ~15 s before giving up (docs/AMBIENT_MOTION_AUDIT_2026-10-31.md, 2차 수정).
+		if StrollVarietyRules.stroll_point_ok(point, world.ZONE_INFO, world.STATE_ZONES) and point.distance_to(actor.global_position) > 72.0 and not (world.ambient_villagers != null and world.ambient_villagers.in_booth(point, 20.0)) and NavigationServer2D.map_get_closest_point(map, point).distance_to(point) <= 8.0:
+			destinations.append(point_id)
 	if destinations.is_empty() or roam_random.randf() < 0.65:
 		var clearings := PackedVector2Array()
-		for zone in ["hamlet", "east_trail", "riverside", "rest"]:
+		var state_zones := StrollVarietyRules.state_zones(world.STATE_ZONES)
+		for zone in world.ZONE_INFO:
+			if state_zones.has(zone):
+				continue
 			for point: Vector2 in world.ZONE_INFO[zone].get("leisurePoints", []):
 				if _roam_clearing_available(point, index):
 					clearings.append(point)
@@ -128,7 +131,7 @@ func _route_waiting_actor(index: int) -> bool:
 			var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.global_position, destination, RoutePlanner.stroll_seed(world, actor))
 			route.append(destination)
 			waiting_roam[index]["clearing"] = true
-			actor.assign_task("idle", route)
+			_assign_stroll(actor, route)
 			return true
 	waiting_roam[index]["clearing"] = false
 	if destinations.is_empty():
@@ -146,9 +149,17 @@ func _route_waiting_actor(index: int) -> bool:
 				break
 		if occupied:
 			continue
-		actor.assign_task("idle", route)
+		_assign_stroll(actor, route)
 		return true
 	return false
+
+
+# Waiting-roam stroll: per-trip pace, sideways lane offset and look-around stop (none of these on work trips).
+func _assign_stroll(actor: CharacterBody2D, route: PackedVector2Array) -> void:
+	var variety: Dictionary = world.ambient_villagers.stroll_variety(actor, route) if world.ambient_villagers != null else {"route": route, "look": {}}
+	actor.assign_task("idle", variety.route)
+	actor.vary_pace()
+	actor.look_around(variety.look)
 
 
 func _roam_clearing_available(point: Vector2, index: int) -> bool:
@@ -447,6 +458,7 @@ func walk_home(agent_index: int) -> Vector2:
 	home_spots[agent_index] = destination
 	world.controllers[agent_index].clear_assignment()
 	actor.assign_task("idle", _home_route(actor.position, destination, RoutePlanner.stroll_seed(world, actor)))
+	actor.vary_pace()
 	return destination
 
 

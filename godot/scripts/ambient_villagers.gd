@@ -1,6 +1,7 @@
 extends Node2D
 
 const RoutePlanner := preload("res://scripts/route_planner.gd")
+const StrollVarietyRules := preload("res://scripts/rules/stroll_variety_rules.gd")
 const Actor := preload("res://scripts/ambient_villager_actor.gd")
 const DATA_PATH := "res://data/ambient_villagers.json"
 var world
@@ -201,7 +202,9 @@ func _process(delta: float) -> void:
 				actor.interaction_prop = prop.get("node")
 				var route := RoutePlanner.plan_to(world.path_graph, actor.global_position, destination, RoutePlanner.stroll_seed(world, actor))
 				route.append(destination)
-				actor.assign_route(route)
+				var variety := stroll_variety(actor, route)
+				actor.assign_route(variety.route)
+				actor.look_around(variety.look)
 		actor.tick(delta)
 
 
@@ -224,6 +227,28 @@ func add_prop_destination(points: PackedVector2Array, position: Vector2, kind: S
 		points.append(approach)
 		prop_targets[approach] = {"position": position, "kind": kind, "node": node}
 		return
+
+
+# Stroll walks only (cast waiting roam, mob circuits): the route with a per-trip sideways lane offset and an
+# optional look-around stop (StrollVarietyRules). An offset point is dropped unless it stays on the mesh (8 px,
+# props are mesh holes), outside booths (+20 px) and in the same zone rectangles. The destination never moves.
+# While the legacy map is pending nothing varies, like RoutePlanner.stroll_seed.
+func stroll_variety(walker: Node2D, route: PackedVector2Array) -> Dictionary:
+	if world.pending_existing_map:
+		return {"route": route, "look": {}}
+	var trip := int(walker.get_meta("stroll_trips", 0))
+	walker.set_meta("stroll_trips", trip + 1)
+	var seed := hash([String(walker.name), "stroll", trip]) & 0x7fffffff
+	var map: RID = world.navigation_region.get_navigation_map()
+	if NavigationServer2D.map_get_iteration_id(map) == 0:
+		return {"route": route, "look": {}} # the mesh is not synchronized yet: a closest-point query would fail
+	var offsets := StrollVarietyRules.lane_offsets(route, walker.global_position, seed)
+	var varied := route.duplicate()
+	for index in range(route.size()):
+		var moved: Vector2 = route[index] + offsets[index]
+		if offsets[index] != Vector2.ZERO and NavigationServer2D.map_get_closest_point(map, moved).distance_to(moved) <= 8.0 and not in_booth(moved, 20.0) and not StrollVarietyRules.crosses_zone_edge(route[index], moved, world.ZONE_INFO):
+			varied[index] = moved
+	return {"route": varied, "look": StrollVarietyRules.look_pause(varied, walker.global_position, seed)}
 
 
 func safe_point(point: Vector2) -> Vector2:
