@@ -76,8 +76,12 @@ func play_action(action: String, direction: Vector2) -> void:
 			animation = clips.animation_for("sleeping", "S", "context_sleeping")
 		elif action == "work":
 			animation = clips.animation_for("grass_pull", facing)
-		elif action == "tidy":
+		elif action in ["tidy", "garden_tend"]:
 			animation = clips.animation_for("gathering", facing)
+		elif action == "garden_flower":
+			animation = clips.animation_for("surprised", facing)
+		elif action == "garden_receive":
+			animation = clips.animation_for("receive_reward", facing)
 		elif action == "eat":
 			animation = clips.animation_for("eating", facing)
 		elif action in ["share", "friend"]:

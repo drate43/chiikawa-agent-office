@@ -21,8 +21,9 @@ func _run() -> void:
 		_check(content.get("residents", []).size() >= 2, "the first village has at least two residents")
 		for resident: Dictionary in content.get("residents", []):
 			_check(FileAccess.file_exists(String(resident.get("walk", ""))), "resident walk frames exist")
-			_check(resident.get("home", []).size() == 2 and resident.get("rest_slot", []).size() == 2,
-				"resident home and rest coordinates are pairs")
+			_check(resident.get("home", []).size() == 2, "resident home coordinates are a pair")
+		_check(not content.get("activities", {}).get("rest", {}).get("approaches", []).is_empty(),
+			"rest destinations are defined by the activity route")
 		for prop: Dictionary in content.get("props", []):
 			_check(content.get("activities", {}).has(prop.get("id", "")) and int(prop.get("cost", 0)) > 0,
 				"each purchasable prop has an activity and positive cost")

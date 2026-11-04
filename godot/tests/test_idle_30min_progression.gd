@@ -37,6 +37,10 @@ func _run() -> void:
 	_check(completed_at >= 0, "the shared shade can be completed during a 30-minute session")
 	_check(result.discovered_scenes.has("shared_shade"), "the finished shade causes a watched two-resident scene")
 	_check(result.activity_log.size() >= 20, "residents remain active throughout the session")
+	var pair_metrics: Dictionary = result.pair_metrics
+	_check(int(pair_metrics.completed) >= 2, "residents complete shared scenes during the session")
+	_check(int(pair_metrics.wait_over_20_seconds) == 0 and float(pair_metrics.max_arrival_wait_seconds) <= 3.0,
+		"shared scenes do not leave a resident waiting at the destination")
 	print("IDLE 30MIN PROGRESSION: %s, shade_at=%d, activities=%d" % [
 		"PASS" if failures == 0 else "%d FAIL" % failures, completed_at, result.activity_log.size()])
 	village.queue_free()

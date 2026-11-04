@@ -37,9 +37,13 @@ static func priority_action(state: Dictionary, props: Array, placed_props: Dicti
 
 
 static func choose_action(state: Dictionary, resident: Dictionary, candidates: Array[String], materials: int,
-		game_seconds: float, work_cooldown: float) -> String:
+		game_seconds: float, work_cooldown: float, route_reversals: Dictionary = {}, route_lengths: Dictionary = {}) -> String:
 	var best := "work"
 	var best_score := -INF
+	var all_reverse := not candidates.is_empty()
+	for candidate in candidates:
+		if int(route_reversals.get(candidate, 0)) == 0:
+			all_reverse = false
 	for candidate in candidates:
 		var score := 3.2 if candidate == "work" and materials < 2 else 1.2 if candidate == "work" else 1.0
 		if candidate == resident.get("preference", ""):
@@ -50,6 +54,12 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 			score -= 0.4
 		if candidate == "work" and materials >= 2 and game_seconds - float(state.get("last_work_time", -INF)) < work_cooldown:
 			score -= 3.0
+		var reverse_cost := minf(float(route_reversals.get(candidate, 0)) * 0.45, 1.8)
+		if candidate == "work" and materials < 2:
+			reverse_cost = minf(reverse_cost, 0.2)
+		score -= reverse_cost
+		if all_reverse:
+			score -= minf(float(route_lengths.get(candidate, 0.0)) / 1000.0, 0.4)
 		var draw := float((hash([state.get("id", ""), state.get("visits", 0), candidate]) & 0x7fffffff) % 1000) / 1000.0
 		score += draw * 1.5
 		if score > best_score:
