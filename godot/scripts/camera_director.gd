@@ -28,6 +28,7 @@ var group_camera_run_id := ""
 var camera_before_group := {}
 var group_camera_fits := true
 var companion_indicators := {}
+var event_indicator: Button
 var social_focus_remaining := 0.0
 var social_focus_indices: Array[int] = []
 var social_focus_returning := false
@@ -41,6 +42,7 @@ func _process(delta: float) -> void:
 	elif not group_camera_run_id.is_empty():
 		update_group_camera(delta)
 	update_companion_indicators()
+	update_event_indicator()
 	if not world.house_interior.room.visible and follow_selected and not world.agents.is_empty() and (focus_tween == null or not focus_tween.is_running()):
 		camera.global_position = world.resident_manager.orca_residents[world.monitor_panel.selected_key].global_position if world.resident_manager.orca_residents.has(world.monitor_panel.selected_key) else world.agents[world.selected_agent].global_position
 
@@ -292,23 +294,29 @@ func forget_slot(key: String) -> void:
 
 func tour_worker_keys() -> Array[String]:
 	var keys: Array[String] = []
-	if world.orca_connection != "connected":
-		return keys
-	# Current snapshot membership, not retained history or Provider Session IDs.
-	for run in world.orca_runs:
-		if typeof(run) != TYPE_DICTIONARY:
+	if world.orca_connection == "connected":
+		# Current snapshot membership, not retained history or Provider Session IDs.
+		for run in world.orca_runs:
+			if typeof(run) != TYPE_DICTIONARY:
+				continue
+			for worker in run.get("workers", []):
+				if typeof(worker) != TYPE_DICTIONARY:
+					continue
+				var key := "orca:" + String(worker.get("dispatchId", ""))
+				if not world.orca_slots.has(key) or keys.has(key) or world.actor_visibility.is_hidden(key):
+					continue
+				var index: int = world.orca_slots[key]
+				var record: Dictionary = world.registry.records.get(key, {})
+				if index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and record.get("provider", "") == "orca" and OrcaRules.is_active(record):
+					keys.append(key)
+	for key in world.live_sessions:
+		if world.actor_visibility.is_hidden(key):
 			continue
-		for worker in run.get("workers", []):
-			if typeof(worker) != TYPE_DICTIONARY:
-				continue
-			var key := "orca:" + String(worker.get("dispatchId", ""))
-			if not world.orca_slots.has(key) or keys.has(key) or world.actor_visibility.is_hidden(key):
-				continue
-			var index: int = world.orca_slots[key]
-			var record: Dictionary = world.registry.records.get(key, {})
-			if index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and record.get("provider", "") == "orca" and OrcaRules.is_active(record):
-				keys.append(key)
-	keys.sort_custom(func(a: String, b: String) -> bool: return world.orca_slots[a] < world.orca_slots[b])
+		var index: int = world.live_sessions[key]
+		var record: Dictionary = world.registry.records.get(key, {})
+		if index >= 0 and index < world.agents.size() and world.actor_keys[index] == key and record.get("provider", "") in ["claude", "codex"] and OrcaRules.is_active(record) and record.get("lastEvent", "") != "session_end":
+			keys.append(key)
+	keys.sort_custom(func(a: String, b: String) -> bool: return world.actor_keys.find(a) < world.actor_keys.find(b))
 	return keys
 
 
@@ -338,12 +346,12 @@ func update_auto_camera_tour(delta: float) -> void:
 	if keys.is_empty():
 		tour_target_key = ""
 		tour_remaining = 0.0
-		world.status_label.text = "자동 투어: 배정 Live Worker 대기 중 · T: 이전 카메라 복원"
+		world.status_label.text = "자동 투어: 배정 Live 에이전트 대기 중 · T: 이전 카메라 복원"
 		return
 	if not keys.has(tour_target_key):
 		tour_target_key = keys[0]
 		for key in keys:
-			if world.orca_slots[key] >= tour_target_slot:
+			if world.actor_keys.find(key) >= tour_target_slot:
 				tour_target_key = key
 				break
 		tour_remaining = TOUR_DWELL_SECONDS
@@ -352,7 +360,7 @@ func update_auto_camera_tour(delta: float) -> void:
 		if tour_remaining <= 0.0:
 			tour_target_key = keys[(keys.find(tour_target_key) + 1) % keys.size()]
 			tour_remaining = TOUR_DWELL_SECONDS
-	tour_target_slot = world.orca_slots[tour_target_key]
+	tour_target_slot = world.actor_keys.find(tour_target_key)
 	var screen := group_world_screen_rect()
 	var target_zoom := Vector2.ONE * clampf(camera_before_tour.zoom.x, 0.8, 1.55)
 	var target_position: Vector2 = world.agents[tour_target_slot].global_position + Vector2(0, -48) - (screen.get_center() - world.get_viewport_rect().size * 0.5) / target_zoom
@@ -527,6 +535,68 @@ func update_companion_indicators() -> void:
 				best = candidate
 		label.position = best
 		obstacles.append(label.get_rect())
+
+
+func update_event_indicator() -> void:
+	var active: Dictionary = world.world_events.active
+	if world.house_interior.room.visible or active.is_empty():
+		if event_indicator != null:
+			event_indicator.hide()
+		return
+	var actor: Node2D
+	for participant in active.get("participants", []):
+		if is_instance_valid(participant.get("actor")):
+			actor = participant.actor
+			break
+	if actor == null:
+		for observer in active.get("observers", []):
+			if is_instance_valid(observer) and observer is Node2D:
+				actor = observer
+				break
+	if actor == null:
+		if event_indicator != null:
+			event_indicator.hide()
+		return
+	world.camera.force_update_scroll()
+	var screen := group_world_screen_rect().grow(-8.0)
+	var projected := get_viewport().get_canvas_transform() * actor.global_position
+	if screen.size.x < 80.0 or screen.size.y < 40.0 or screen.has_point(projected):
+		if event_indicator != null:
+			event_indicator.hide()
+		return
+	if event_indicator == null:
+		event_indicator = Button.new()
+		event_indicator.name = "OffscreenEvent"
+		event_indicator.focus_mode = Control.FOCUS_NONE
+		event_indicator.add_theme_font_size_override("font_size", 13)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#624d35", 0.96)
+		style.set_corner_radius_all(7)
+		style.set_content_margin_all(7)
+		event_indicator.add_theme_stylebox_override("normal", style)
+		world.get_node("../CanvasLayer").add_child(event_indicator)
+		event_indicator.pressed.connect(focus_active_event)
+	var direction := projected - screen.get_center()
+	var arrows := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
+	var arrow: String = arrows[posmod(roundi(direction.angle() / (PI / 4.0)), 8)]
+	event_indicator.text = "✦ 사건 %s" % arrow
+	event_indicator.tooltip_text = String(active.get("event", {}).get("title", "마을 사건")) + " · 누르면 해당 장소로 이동"
+	event_indicator.size = event_indicator.get_combined_minimum_size()
+	var limit := screen.end - event_indicator.size
+	event_indicator.position = projected.clamp(screen.position, limit)
+	event_indicator.show()
+
+
+func focus_active_event() -> void:
+	var active: Dictionary = world.world_events.active
+	for participant in active.get("participants", []):
+		if is_instance_valid(participant.get("actor")):
+			focus_map_point(participant.actor.global_position)
+			return
+	for observer in active.get("observers", []):
+		if is_instance_valid(observer) and observer is Node2D:
+			focus_map_point(observer.global_position)
+			return
 
 
 func focus_social_moment(phase: String) -> void:

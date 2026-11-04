@@ -282,11 +282,6 @@ func study_reading_rect() -> Rect2:
 
 func _draw_district_landmarks() -> void:
 	# Landmarks occupy the unused northern strip, not the reserved work rows.
-	if zones.has("forest_marron"):
-		for stand in zone_info.forest_marron.interactionPositions:
-			# Warm leaf litter sits below each gathering point; the food is drawn by its interaction node.
-			var at: Vector2 = stand + Vector2(39, -2)
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-35, 0), at + Vector2(-27, -8), at + Vector2(27, -7), at + Vector2(35, 0), at + Vector2(24, 6), at + Vector2(-25, 6)]), Color("#e8dfb9", 0.66))
 	draw_texture_rect_region(REST_MAT_TEXTURE, rest_mat_rect(), REST_MAT_SOURCE)
 	var study: Vector2 = zones.study + Vector2(-8, -162)
 	draw_texture_rect_region(BOOKSHELF_TEXTURE, Rect2(study + Vector2(130, -10), Vector2(100, 61)), Rect2(337, 173, 1020, 623))

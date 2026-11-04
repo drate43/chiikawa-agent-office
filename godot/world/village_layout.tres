@@ -119,7 +119,7 @@ zone_info = {
 "entryPoints": [Vector2(420, 418)],
 "environmentProps": ["marron_patches"],
 "interactionSlots": 6,
-"interactionPositions": [Vector2(110, 400), Vector2(215, 400), Vector2(320, 400), Vector2(110, 458), Vector2(215, 458), Vector2(320, 458)],
+"interactionPositions": [Vector2(110, 392), Vector2(215, 392), Vector2(320, 392), Vector2(110, 458), Vector2(215, 458), Vector2(320, 458)],
 "supportedActivities": ["researching"],
 "mapTitle": "마롱글라세 숲길",
 "mapPurpose": "마롱글라세 채취",
@@ -151,7 +151,7 @@ zone_info = {
 "mapTitle": "풀밭",
 "mapPurpose": "잡초 작업",
 "mapSessionWork": "코딩",
-"mapSignPosition": Vector2(220, 535)
+"mapSignPosition": Vector2(170, 535)
 },
 "rest": {
 "leisurePoints": [Vector2(220, 900), Vector2(450, 915), Vector2(340, 900)],

@@ -25,7 +25,7 @@ func _run() -> void:
 			var bounds: Rect2 = signs.board_rect(info)
 			if not Rect2(Vector2.ZERO, Vector2(world.world_size)).encloses(bounds):
 				return _fail("Sign is outside map: " + zone)
-			var lines := [String(info.mapTitle), String(info.mapPurpose), "AI 작업 · " + String(info.mapSessionWork)]
+			var lines := [String(info.mapTitle), String(info.mapPurpose)]
 			for index in range(lines.size()):
 				if ThemeDB.fallback_font.get_string_size(lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, signs.FONT_SIZES[index]).x > 260:
 					return _fail("Sign wording is clipped: " + zone)
@@ -34,25 +34,23 @@ func _run() -> void:
 				return _fail("Name plate must be a small part of the full board: " + zone)
 			if ThemeDB.fallback_font.get_string_size(String(info.mapTitle), HORIZONTAL_ALIGNMENT_LEFT, -1, signs.NAME_FONT_SIZE).x > signs.NAME_SIZE.x - 12:
 				return _fail("Name plate wording is clipped: " + zone)
-			# Default is the name only; hovering the plate (then anywhere on the open board) or
-			# zooming to DETAIL_ZOOM shows the purpose/work lines.
+			# Default is the name only; hovering the plate (then anywhere on the open board) shows the purpose.
 			var far := Vector2(-9999, -9999)
-			signs.update_view(far, signs.DETAIL_ZOOM - 0.2)
+			signs.update_view(far)
 			if signs.shows_detail(zone):
-				return _fail("Sign shows detail without hover or zoom: " + zone)
-			signs.update_view(bounds.position + Vector2(4, 4), signs.DETAIL_ZOOM - 0.2)
+				return _fail("Sign shows detail without hover: " + zone)
+			signs.update_view(bounds.position + Vector2(4, 4))
 			if signs.shows_detail(zone) and not plate.has_point(bounds.position + Vector2(4, 4)):
 				return _fail("Closed sign opens from outside its name plate: " + zone)
-			signs.update_view(plate.get_center(), signs.DETAIL_ZOOM - 0.2)
+			signs.update_view(plate.get_center())
 			if not signs.shows_detail(zone):
 				return _fail("Hovering the name plate does not show detail: " + zone)
-			signs.update_view(bounds.position + Vector2(4, 4), signs.DETAIL_ZOOM - 0.2)
+			signs.update_view(bounds.position + Vector2(4, 4))
 			if not signs.shows_detail(zone):
 				return _fail("Open sign closes while the pointer is still over it: " + zone)
-			signs.update_view(far, signs.DETAIL_ZOOM)
-			if not signs.shows_detail(zone) or signs.hovered_zone != "":
-				return _fail("Zooming to DETAIL_ZOOM does not show detail: " + zone)
-			signs.update_view(far, signs.DETAIL_ZOOM - 0.2)
+			signs.update_view(far)
+			if signs.shows_detail(zone) or signs.hovered_zone != "":
+				return _fail("Sign remains expanded after pointer leaves: " + zone)
 			for point in info.get("interactionPositions", []):
 				if bounds.grow(25).has_point(point):
 					return _fail("Sign covers a work position: " + zone)
@@ -64,7 +62,7 @@ func _run() -> void:
 					for step in range(steps + 1):
 						if bounds.grow(clearance).has_point(road[index - 1].lerp(road[index], float(step) / maxi(steps, 1))):
 							return _fail("Sign covers a road: %s at %s (road %s)" % [zone, road[index - 1].lerp(road[index], float(step) / maxi(steps, 1)), road_index])
-	print("DISTRICT SIGNS PASS: base 11 / expanded 12 districts, name-only plate by default, detail on hover or zoom >= 1.0, three readable lines, clear roads and work positions, base/expanded/restored")
+	print("DISTRICT SIGNS PASS: base 11 / expanded 12 districts, name-only plate by default, purpose on hover, no AI mapping, clear roads and work positions, base/expanded/restored")
 	quit(0)
 
 

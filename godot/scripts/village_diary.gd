@@ -3,7 +3,7 @@ extends Node
 # Village picture diary: keeps village life events and session completed/waiting moments in a small
 # JSON file and shows a short "while you were away" when the window regains focus or input returns after
 # AWAY_MIN_SECONDS, or every RECAP_SECONDS for a viewer who only watches. Each summary covers only new entries.
-# Reads the shared event log, world_event_started (when village_world_events.gd has it) and registry status.
+# Reads completed world events from the shared event log and registry status.
 # Never writes the registry. Rules live in rules/diary_rules.gd.
 const Rules := preload("res://scripts/rules/diary_rules.gd")
 const SHOW_SECONDS := 12.0
@@ -18,7 +18,7 @@ var notice: PanelContainer
 var notice_label: Label
 var notice_remaining := 0.0
 var last_logged = null # last debug_overlay.village_events entry already copied
-var uses_event_signal := false
+var pending_events := {} # world-event starts awaiting a matching end or interruption
 var known_status := {} # registry key -> last seen status
 var poll_remaining := 0.0
 var last_input_at := 0.0
@@ -56,10 +56,6 @@ func _ready() -> void:
 
 
 func _connect_events() -> void:
-	# world_events is created after the debug overlay; its signal may not exist yet in this build.
-	if world != null and world.get("world_events") != null and world.world_events.has_signal("world_event_started"):
-		world.world_events.world_event_started.connect(_on_world_event_started)
-		uses_event_signal = true
 	if world != null and world.get("live_bridge") != null and world.live_bridge.has_signal("session_update"):
 		world.live_bridge.session_update.connect(_on_session_update)
 
@@ -67,16 +63,6 @@ func _connect_events() -> void:
 func _on_session_update(_session: Dictionary) -> void:
 	if world != null and world.get("registry") != null:
 		observe_registry()
-
-
-func _on_world_event_started(event_id, participants, text) -> void:
-	var names: Array = []
-	for participant in participants:
-		var id = participant
-		if participant is Dictionary:
-			id = participant.get("character_id", participant.get("character", ""))
-		names.append(id)
-	record("event", String(event_id), String(text), names)
 
 
 func record(kind: String, id: String, title: String, characters: Array) -> void:
@@ -169,7 +155,7 @@ func _process(delta: float) -> void:
 			notice.hide()
 	if world == null:
 		return
-	if not uses_event_signal and world.get("debug_overlay") != null:
+	if world.get("debug_overlay") != null:
 		_copy_new_log_entries(world.debug_overlay.village_events)
 	poll_remaining -= delta
 	if poll_remaining <= 0.0:
@@ -201,8 +187,15 @@ func _copy_new_log_entries(shared_log: Array) -> void:
 	if not shared_log.is_empty():
 		last_logged = shared_log[-1]
 	for entry in fresh:
-		if entry.get("status") == "시작":
-			record("event", String(entry.event_id), String(entry.title), entry.characters)
+		var event_id := String(entry.get("event_id", ""))
+		var status := String(entry.get("status", ""))
+		if status == "시작":
+			pending_events[event_id] = entry
+		elif status in ["종료", "중단"] and pending_events.has(event_id):
+			var started: Dictionary = pending_events[event_id]
+			pending_events.erase(event_id)
+			if status == "종료" and entry.title == started.title and entry.characters == started.characters:
+				record("event", event_id, String(entry.title), entry.characters)
 
 
 # Only transitions seen while running count: the first status of a key (reconnect/history replay) never does,

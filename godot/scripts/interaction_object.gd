@@ -25,6 +25,8 @@ const TRAINING_TARGET_TEXTURE := preload("res://assets/candidates/village_traini
 const WORK_WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_20261030/work_weed.png")
 const GATHERING_BUSH_TEXTURE := preload("res://assets/candidates/village_berry_bush_20261030/bush.png")
 const GATHERING_EMPTY_BUSH_TEXTURE := preload("res://assets/candidates/village_berry_bush_20261030/empty.png")
+const MARRON_PATCH_TEXTURE := preload("res://assets/candidates/forest_marron_patch_20261104/full.png")
+const MARRON_EMPTY_PATCH_TEXTURE := preload("res://assets/candidates/forest_marron_patch_20261104/empty.png")
 # Ground-level berry bush (no trunk); its berry cluster covers the worker's reach at (-9, -18).
 const GATHERING_BUSH_RECT := Rect2(-32, -38, 64, 38)
 const REST_CUSHION_TEXTURE := preload("res://assets/candidates/village_rest_cushion_v1/cushion.png")
@@ -291,15 +293,11 @@ func _draw() -> void:
 				draw_circle(Vector2(-9, -18), 2.2, Color("#d85e58"))
 				draw_circle(Vector2(-9.7, -18.8), 0.7, Color("#ffe8cc"))
 		"MarronPatch":
-			# Game-drawn ground patch. The official 306 synopsis confirms forest gathering, not the exact prop design.
-			draw_colored_polygon(PackedVector2Array([Vector2(-34, 5), Vector2(-24, -3), Vector2(23, -4), Vector2(34, 4), Vector2(25, 9), Vector2(-25, 9)]), Color("#a9a27b"))
-			for index in range(3):
-				var at := Vector2(-17 + index * 17, -3 - index % 2 * 5)
-				draw_colored_polygon(PackedVector2Array([at + Vector2(-13, 4), at + Vector2(-3, -1), at + Vector2(8, 2), at + Vector2(1, 7)]), Color("#829262"))
-				if reservation_state not in ["depleted", "regrowing"] and (not active or motion_phase < 0.6):
-					draw_circle(at + Vector2(2, -4), 5.3, Color("#875332"))
-					draw_circle(at + Vector2(1, -5), 3.8, Color("#be8650"))
-					draw_arc(at + Vector2(1, -5), 3.0, PI * 1.1, PI * 1.8, 8, Color("#f1ca8b"), 1.2)
+			# The official 306 synopsis confirms forest gathering, not this game's prop design.
+			var picked := active and motion_phase > 0.6
+			var empty := reservation_state in ["depleted", "regrowing"] or picked
+			var texture: Texture2D = MARRON_EMPTY_PATCH_TEXTURE if empty else MARRON_PATCH_TEXTURE
+			draw_texture_rect(texture, Rect2(Vector2(-38, -18) + visual_offset, Vector2(76, 27)), false)
 		"StudyBook":
 			if not has_embedded_furniture():
 				draw_texture_rect(STUDY_BOOK_TEXTURE, Rect2(-26, -13, 52, 27), false)

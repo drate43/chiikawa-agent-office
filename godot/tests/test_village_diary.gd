@@ -23,7 +23,7 @@ func _run() -> void:
 			push_error("VILLAGE DIARY FAIL: " + failure)
 		quit(1)
 		return
-	print("VILLAGE DIARY PASS: parse/damage recovery, 7-day and count caps, away summary lines, save/load, signal + registry + focus notice, idle-input notice, 10-minute recap, no repeats, scene kept on busy days, F2 list, Orca requires-action, restart summary once, headless stays in memory")
+	print("VILLAGE DIARY PASS: parse/damage recovery, 7-day and count caps, away summary lines, save/load, completed event log + registry + focus notice, idle-input notice, 10-minute recap, no repeats, scene kept on busy days, F2 list, Orca requires-action, restart summary once, headless stays in memory")
 	quit(0)
 
 
@@ -86,7 +86,6 @@ func _storage() -> void:
 
 
 func _live() -> void:
-	OS.set_environment("CHIIKAWA_BRIDGE_PORT", "18793")
 	root.size = Vector2i(900, 600)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -103,15 +102,18 @@ func _live() -> void:
 	diary.poll_remaining = 1e9
 	diary.entries.clear()
 	var registry_before: Dictionary = world.registry.records.duplicate(true)
-	if world.world_events.has_signal("world_event_started"):
-		_expect(diary.uses_event_signal, "diary did not subscribe to world_event_started")
-		world.world_events.world_event_started.emit("C", ["chiikawa", "hachiware"], "둘이 함께 멍하니 있기")
-		_expect(diary.entries.size() == 1 and diary.entries[0].names == ["치이카와", "하치와레"], "signal event not recorded with display names: %s" % [diary.entries])
-	else:
-		world.debug_overlay.log_village_event("C", "둘이 함께 멍하니 있기", ["chiikawa", "hachiware"], "시작")
-		world.debug_overlay.log_village_event("C", "둘이 함께 멍하니 있기", ["chiikawa", "hachiware"], "종료")
-		await process_frame
-		_expect(diary.entries.size() == 1 and diary.entries[0].names == ["치이카와", "하치와레"], "logged event not recorded once with display names")
+	world.debug_overlay.log_village_event("C", "둘이 함께 멍하니 있기", ["chiikawa", "hachiware"], "시작")
+	diary._copy_new_log_entries(world.debug_overlay.village_events)
+	_expect(diary.entries.is_empty(), "started event was recorded before completion")
+	world.debug_overlay.log_village_event("C", "둘이 함께 멍하니 있기", ["chiikawa", "hachiware"], "중단", "activity_changed")
+	diary._copy_new_log_entries(world.debug_overlay.village_events)
+	_expect(diary.entries.is_empty(), "interrupted event was recorded")
+	world.debug_overlay.log_village_event("venue", "가게에서 나옴", ["chiikawa"], "종료")
+	world.debug_overlay.log_village_event("C", "둘이 함께 멍하니 있기", ["chiikawa", "hachiware"], "시작")
+	world.debug_overlay.log_village_event("C", "둘이 함께 멍하니 있기", ["chiikawa", "hachiware"], "종료")
+	diary._copy_new_log_entries(world.debug_overlay.village_events)
+	diary._copy_new_log_entries(world.debug_overlay.village_events)
+	_expect(diary.entries.size() == 1 and diary.entries[0].names == ["치이카와", "하치와레"], "completed event not recorded once or venue visit leaked: %s" % [diary.entries])
 	_expect(world.registry.records == registry_before, "diary changed the registry")
 	world.registry.records["diary:s1"] = {"provider": "claude", "lifecycle": "running", "currentActivity": "coding", "characterName": "우사기", "connectionStatus": "connected"}
 	diary.observe_registry()
