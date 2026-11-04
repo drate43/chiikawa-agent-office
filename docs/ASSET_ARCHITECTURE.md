@@ -1,5 +1,7 @@
 # Asset Architecture v0.4
 
+새 방치형 씬의 연속 지면은 [로컬 후보 제작·해시 기록](../godot/assets/candidates/idle_village_ground_20261104/REPORT.md)의 `ground_symbol_free_1440x810.png`를 사용합니다. [치이카와 집 후보](../godot/assets/candidates/idle_chiikawa_home_20261104/REPORT.md)와 [하치와레 집 후보](../godot/assets/candidates/idle_hachiware_home_20261104/REPORT.md)는 실제 GUI 배율과 귀환 동선을 확인한 뒤 연결했습니다. [공동 그늘막 3단계 후보](../godot/assets/candidates/idle_shared_shade_20261104/REPORT.md)는 레이어와 단계별 시트를 각각 보존했고, 3단계 변화와 두 주민 자리는 실제 GUI에서 확인했습니다. [빈 식사 상 후보](../godot/assets/candidates/idle_noodle_table_20261104/REPORT.md)는 실제 먹기·통행 GUI에서 그릇 중복 없이 수용했습니다. 원본과 비교 이미지는 후보 폴더에 보존하고, 시설·캐릭터·소품은 지면에 합치지 않습니다. 다섯 그림은 `invented`, `distribution_allowed: false`인 PoC 후보이며 `generated/`의 승인 에셋이 아닙니다. 런타임 경로와 씬 경계는 [모듈 기록](MODULES.md#독립-방치형-마을-씬--2026-11-04)을 따릅니다.
+
 ## 데이터 이동 흐름
 
 ```mermaid

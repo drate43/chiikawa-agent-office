@@ -1,5 +1,17 @@
 # village_world 모듈 경계
 
+## 독립 방치형 마을 씬 · 2026-11-04
+
+새 게임의 첫 씬은 [`idle_village.tscn`](../godot/scenes/idle_village.tscn)이며 기존 `main.tscn`의 `village_world.gd`와 별도로 실행됩니다. [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)는 조립·게임 상태·tick 순서·고정 배치 UI·저장을 소유하고, [`idle_resident.gd`](../godot/scripts/idle_game/idle_resident.gd)는 걷기/행동 클립과 머리 위 cue를 표시합니다. AI Bridge를 연결하지 않아도 게임이 진행됩니다. 기존 시작 씬은 아직 바꾸지 않았습니다.
+
+주민·목적지·활동/장면·소품 가격·오프라인/방문 간격 값의 원본은 [`village.json`](../godot/data/idle_game/village.json) 한 곳입니다. `paths.nodes/edges`와 각 활동의 `approaches`, 주민의 `home_node`도 이 데이터가 소유합니다. [`idle_route_graph.gd`](../godot/scripts/idle_game/idle_route_graph.gd)는 이 점들을 AStar2D에 연결하고 기존 `route_planner.gd`의 경로 판정만 재사용합니다. 상태 없는 목적지 선택·짝 참여 판정은 [`idle_resident_rules.gd`](../godot/scripts/rules/idle_resident_rules.gd)에 둡니다. 루트의 공개 검사 계약은 `save_path`, `tick_game(delta)`, `place_prop(prop_id)`, `game_snapshot()`이며, 테스트는 저장 경로를 트리 진입 전에 주입합니다. 재료/장면 기록은 새 게임 데이터에만 저장하고 실제 Provider 완료 기록과 합치지 않습니다. 콘텐츠 참조·순수 판정과 AI 없는 게임 루프는 [`test_idle_resident_rules_unit.gd`](../godot/tests/test_idle_resident_rules_unit.gd)·[`test_idle_game_loop.gd`](../godot/tests/test_idle_game_loop.gd)가 확인하고, 길 연결은 [`test_idle_route_graph.gd`](../godot/tests/test_idle_route_graph.gd)가 확인합니다.
+
+일터의 `activities.work.visual_slots`는 같은 순서의 `approaches`마다 별도 잡초 소품의 중심을 정합니다. 두 주민은 점유하지 않은 접근점을 골라 동시 작업 때 소품이 겹치지 않게 합니다([작업 자리 검사](../godot/tests/test_idle_work_slots.gd)). 새 장면 알림은 게임 시간 6초, 복귀 요약은 8초 뒤 숨기며 [알림 수명 검사](../godot/tests/test_idle_summary_lifetime.gd)와 [오프라인 복귀 검사](../godot/tests/test_idle_offline_return.gd)가 확인합니다.
+
+캐릭터별 SpriteFrames 병합은 기존 `action_clips.gd`, 후보 걷기·방석·돗자리·잡초 그림은 기존 에셋을 재사용합니다. 배포 승인 상태와 실제 화면 크기 검수는 [에셋 경계](ASSET_ARCHITECTURE.md)를 따릅니다. 기존 `community_restoration.gd`의 실제 AI 완료 기여를 새 가상 재료에 연결하지 않습니다. 옛 `village_world.gd`의 지도·사건 조정자를 새 씬에 통째로 붙이지 않습니다.
+
+공동 그늘막의 해금 소품·관찰 장면·단계 비용·레이어 경로는 같은 `village.json`의 최상위 `restoration`이 원본입니다. [`idle_restoration_rules.gd`](../godot/scripts/rules/idle_restoration_rules.gd)는 해금·다음 비용을 순수 함수로 판정하고, 루트의 `restore_shared_shade()`가 가상 재료 차감·단계 저장·그림 갱신을 맡습니다. 완성 뒤에만 `shared_shade` 2인 활동이 후보에 들어갑니다. [복원 회귀](../godot/tests/test_idle_restoration.gd)는 실제 관찰 해금, 단계별 차감·중복 방지, 재시작, 2인 완료 앨범을 검사합니다. [30분 가속 선택 순서 검사](../godot/tests/test_idle_30min_progression.gd)는 세 소품 배치부터 복원 완성과 2인 장면까지의 보상 연결을 확인합니다.
+
 `godot/scripts/village_world.gd`는 조립 지점(composition root)입니다. 책임 하나를 모듈 하나로 옮기고, 월드는 모듈을 만들고 입력·이벤트를 넘기는 일만 합니다. 분리는 동작 변경 없이 코드만 옮기는 작업입니다. 기준 구현은 [`camera_director.gd`](../godot/scripts/camera_director.gd)입니다.
 
 ## 경계 규칙

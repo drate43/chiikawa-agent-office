@@ -1,0 +1,150 @@
+extends Node2D
+
+# Visual actor for the independent idle village. Game decisions and rewards live in idle_village.gd.
+const ActionClips := preload("res://scripts/action_clips.gd")
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+
+var character_id := ""
+var display_name := ""
+var sprite := AnimatedSprite2D.new()
+var name_label := Label.new()
+var cue_label := Label.new()
+var clips: RefCounted
+var current_action := ""
+var action_clock := 0.0
+var cue_remaining := 0.0
+var standing_scale := 1.0
+var body_bounds := Rect2()
+var pair_label_side := 0
+var safe_label_offset := 0
+
+
+func _ready() -> void:
+	add_child(sprite)
+	name_label.position = Vector2(-58, -120)
+	name_label.size = Vector2(116, 25)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", 16)
+	name_label.add_theme_color_override("font_color", Color("#604f58"))
+	add_child(name_label)
+	cue_label.position = Vector2(-69, -151)
+	cue_label.size = Vector2(138, 26)
+	cue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cue_label.add_theme_font_size_override("font_size", 14)
+	cue_label.add_theme_color_override("font_color", Color("#72536d"))
+	cue_label.visible = false
+	add_child(cue_label)
+
+
+func configure(id: String, label: String, frames_path: String) -> void:
+	character_id = id
+	display_name = label
+	name_label.text = label
+	var source: SpriteFrames = load(frames_path)
+	if source == null:
+		return
+	var frames := source.duplicate(true) as SpriteFrames
+	clips = ActionClips.new(id)
+	clips.merge_into(frames)
+	for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
+		var idle_name: String = "idle_" + direction
+		var walk_name: String = "walk_" + direction
+		if not frames.has_animation(idle_name) and frames.has_animation(walk_name):
+			frames.add_animation(idle_name)
+			frames.add_frame(idle_name, frames.get_frame_texture(walk_name, 0))
+	sprite.sprite_frames = frames
+	standing_scale = FrameGeometry.fit_scale(frames)
+	play_action("rest", Vector2.DOWN)
+
+
+func play_action(action: String, direction: Vector2) -> void:
+	current_action = action
+	action_clock = 0.0
+	pair_label_side = 0
+	safe_label_offset = 0
+	_apply_label_positions()
+	if sprite.sprite_frames == null:
+		return
+	var facing := "S"
+	if absf(direction.x) > absf(direction.y) * 1.5:
+		facing = "E" if direction.x >= 0.0 else "W"
+	elif direction.y < -0.25:
+		facing = "N"
+	var animation := "walk_" + facing if action == "walk" else ""
+	if animation.is_empty() and clips != null:
+		if action == "cushion":
+			animation = clips.animation_for("sleeping", "S", "context_sleeping")
+		elif action == "work":
+			animation = clips.animation_for("grass_pull", facing)
+		elif action == "tidy":
+			animation = clips.animation_for("gathering", facing)
+		elif action == "eat":
+			animation = clips.animation_for("eating", facing)
+		elif action in ["share", "friend"]:
+			animation = "idle_" + facing
+	if animation.is_empty() or not sprite.sprite_frames.has_animation(animation):
+		animation = "idle_" + facing if sprite.sprite_frames.has_animation("idle_" + facing) else "idle_S"
+	var scale_factor := standing_scale
+	if clips != null and clips.display_scales.has(animation):
+		scale_factor = float(clips.display_scales[animation])
+	elif clips != null and clips.body_heights.has(animation):
+		scale_factor = FrameGeometry.TARGET_BODY_HEIGHT / float(clips.body_heights[animation])
+	var frame: Texture2D = sprite.sprite_frames.get_frame_texture(animation, 0)
+	var pivot := FrameGeometry.RUNTIME_FOOT_PIVOT if frame.get_size() == Vector2(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE) else FrameGeometry.FOOT_PIVOT
+	sprite.scale = Vector2.ONE * scale_factor
+	sprite.position = (frame.get_size() * 0.5 - pivot) * scale_factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
+	var used: Rect2i = frame.get_image().get_used_rect()
+	body_bounds = Rect2(sprite.position + (Vector2(used.position) - frame.get_size() * 0.5) * scale_factor,
+		Vector2(used.size) * scale_factor)
+	if sprite.sprite_frames.has_animation(animation) and (sprite.animation != animation or not sprite.is_playing()):
+		sprite.play(animation)
+
+
+func place_pair_labels(side: int) -> void:
+	pair_label_side = side
+	_apply_label_positions()
+
+
+func place_safe_labels(horizontal_offset: int) -> void:
+	safe_label_offset = horizontal_offset
+	_apply_label_positions()
+
+
+func label_bounds() -> Rect2:
+	var bounds := Rect2(global_position + name_label.position, name_label.size)
+	if cue_label.visible:
+		bounds = bounds.merge(Rect2(global_position + cue_label.position, cue_label.size))
+	return bounds
+
+
+func sprite_bounds() -> Rect2:
+	return Rect2(global_position + body_bounds.position, body_bounds.size)
+
+
+func _apply_label_positions() -> void:
+	var name_x := -116 if pair_label_side < 0 else 0 if pair_label_side > 0 else -58
+	var cue_x := -138 if pair_label_side < 0 else 0 if pair_label_side > 0 else -69
+	var horizontal_shift := safe_label_offset
+	var vertical_shift := -16 if safe_label_offset != 0 else 0
+	name_label.position = Vector2(name_x + horizontal_shift, -120 + vertical_shift)
+	cue_label.position = Vector2(cue_x + horizontal_shift, -151 + vertical_shift)
+
+
+func show_cue(message: String, seconds: float = 2.0) -> void:
+	cue_label.text = message
+	cue_label.visible = not message.is_empty()
+	cue_remaining = seconds
+
+
+func _process(delta: float) -> void:
+	cue_remaining = maxf(0.0, cue_remaining - delta)
+	if cue_remaining == 0.0:
+		cue_label.visible = false
+	if current_action in ["work", "tidy", "share", "friend"]:
+		action_clock += delta
+		sprite.rotation = sin(action_clock * 6.0) * 0.035
+	elif current_action == "shade":
+		action_clock += delta
+		sprite.rotation = sin(action_clock * 1.4) * 0.015
+	else:
+		sprite.rotation = 0.0

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "residents": [
+    {"id": "chiikawa", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_s_round_v3/walk.res", "home": [220, 620], "home_node": 1, "rest_slot": [740, 600], "speed": 82, "preference": "rest"},
+    {"id": "hachiware", "name": "하치와레", "walk": "res://assets/candidates/hachiware_actions_v2/walk_placeholder.res", "home": [460, 620], "home_node": 4, "rest_slot": [1090, 530], "speed": 94, "preference": "eat"}
+  ],
+  "paths": {
+    "nodes": [
+      {"id": 1, "point": [220, 620]}, {"id": 2, "point": [310, 630]}, {"id": 3, "point": [400, 630]},
+      {"id": 4, "point": [460, 620]}, {"id": 5, "point": [545, 635]}, {"id": 6, "point": [620, 630]},
+      {"id": 7, "point": [690, 610]}, {"id": 8, "point": [740, 600]}, {"id": 9, "point": [700, 540]},
+      {"id": 10, "point": [685, 470]}, {"id": 11, "point": [690, 420]},
+      {"id": 12, "point": [692, 385]}, {"id": 13, "point": [740, 385]}, {"id": 14, "point": [788, 385]},
+      {"id": 15, "point": [850, 385]}, {"id": 16, "point": [930, 390]},
+      {"id": 17, "point": [970, 390]}, {"id": 18, "point": [1060, 390]},
+      {"id": 21, "point": [770, 550]}, {"id": 22, "point": [820, 520]}, {"id": 23, "point": [855, 510]},
+      {"id": 24, "point": [900, 520]}, {"id": 25, "point": [922, 560]}, {"id": 26, "point": [970, 560]},
+      {"id": 27, "point": [1018, 560]}, {"id": 28, "point": [1090, 530]}, {"id": 29, "point": [1122, 500]},
+      {"id": 30, "point": [1170, 500]}, {"id": 31, "point": [1218, 500]}, {"id": 32, "point": [1266, 500]},
+      {"id": 33, "point": [660, 625]}, {"id": 34, "point": [700, 585]},
+      {"id": 35, "point": [695, 402]}, {"id": 36, "point": [710, 390]}, {"id": 37, "point": [725, 385]},
+      {"id": 38, "point": [690, 505]}, {"id": 39, "point": [700, 530]},
+      {"id": 40, "point": [720, 545]}, {"id": 41, "point": [745, 550]},
+      {"id": 42, "point": [710, 565]}, {"id": 43, "point": [730, 550]},
+      {"id": 44, "point": [790, 320]}, {"id": 45, "point": [745, 300]}, {"id": 46, "point": [835, 300]},
+      {"id": 47, "point": [400, 660]}, {"id": 48, "point": [460, 660]}, {"id": 49, "point": [545, 660]}
+    ],
+    "edges": [
+      [1, 2], [2, 3], [3, 47], [47, 48], [48, 49], [49, 5], [48, 4], [5, 6], [6, 33], [33, 7], [7, 8], [7, 34], [34, 9], [9, 39],
+      [39, 38], [38, 10], [10, 11], [11, 35], [35, 36], [36, 37], [37, 13], [35, 12],
+      [13, 14], [14, 15], [15, 16], [16, 17], [17, 18],
+      [39, 40], [40, 41], [41, 21], [34, 42], [42, 43], [43, 41], [40, 43],
+      [21, 22], [22, 23], [23, 24], [24, 25], [25, 26], [26, 27], [27, 28], [28, 29], [29, 30], [30, 31], [31, 32],
+      [14, 44], [44, 45], [44, 46]
+    ]
+  },
+  "activities": {
+    "work": {"goal": [1015, 390], "approaches": [16, 18], "visual_slots": [[930, 365], [1060, 365]], "duration": 26, "actor_action": "work", "cue": "작은 일을 해요", "scene_id": "daily_work", "material_reward": 1},
+    "rest": {"goal": [740, 600], "approaches": [8, 28], "duration": 24, "actor_action": "rest", "cue": "잠깐 쉬어요", "scene_id": "daily_rest"},
+    "eat": {"goal": [855, 510], "approaches": [22, 23, 24], "duration": 20, "actor_action": "eat", "cue": "라멘 한 그릇", "scene_id": "daily_meal"},
+    "home": {"duration": 16, "actor_action": "rest", "cue": "집에 왔어요"},
+    "friend": {"goal": [740, 385], "approaches": [12, 14], "duration": 14, "actor_action": "friend", "cue": "친구를 찾아요", "scene_id": "friends_greet", "paired": true},
+    "cushion": {"goal": [545, 635], "approaches": [5], "duration": 24, "actor_action": "cushion", "cue": "푹신한 방석!", "scene_id": "cushion_nap"},
+    "snack_basket": {"goal": [970, 560], "approaches": [25, 27], "duration": 14, "actor_action": "share", "cue": "같이 먹을래?", "scene_id": "snack_share", "paired": true},
+    "tidy_basket": {"goal": [1218, 500], "approaches": [30, 32], "duration": 14, "actor_action": "tidy", "cue": "함께 정리해요", "scene_id": "tidy_help", "paired": true},
+    "shared_shade": {"goal": [790, 250], "approaches": [45, 46], "duration": 20, "actor_action": "shade", "cue": "그늘막에 같이 가요", "scene_id": "shared_shade", "paired": true}
+  },
+  "props": [
+    {"id": "cushion", "title": "방석", "cost": 2},
+    {"id": "snack_basket", "title": "간식 바구니", "cost": 3},
+    {"id": "tidy_basket", "title": "정리 바구니", "cost": 4}
+  ],
+  "scenes": {
+    "daily_work": {"title": "작은 일", "description": "마을의 작은 일을 마쳤어요."},
+    "daily_rest": {"title": "잠깐 쉼", "description": "일상 사이에 숨을 골랐어요."},
+    "daily_meal": {"title": "라멘 한 그릇", "description": "따뜻한 한 그릇을 먹었어요."},
+    "friends_greet": {"title": "친구와 인사", "description": "마주 보고 반갑게 인사했어요."},
+    "cushion_nap": {"title": "방석 낮잠", "description": "방석에 누워 잠깐 잠들었어요."},
+    "snack_share": {"title": "간식 나눠 먹기", "description": "친구와 간식을 나눴어요."},
+    "tidy_help": {"title": "함께 정리", "description": "친구와 바구니를 정리했어요."},
+    "shared_shade": {"title": "완성된 공동 그늘막", "description": "함께 그늘에서 잠깐 쉬었어요."}
+  },
+  "restoration": {
+    "id": "shared_shade",
+    "stage_costs": [3, 3, 3],
+    "required_props": ["cushion", "snack_basket"],
+    "required_scenes": ["cushion_nap", "snack_share"],
+    "stage_layers": [
+      "res://assets/candidates/idle_shared_shade_20261104/layer_01_floor.png",
+      "res://assets/candidates/idle_shared_shade_20261104/layer_02_posts_flowers.png",
+      "res://assets/candidates/idle_shared_shade_20261104/layer_03_roof.png"
+    ]
+  },
+  "settings": {"offline_seconds_per_material": 300, "offline_material_cap": 3, "first_friend_after": 90, "friend_cooldown": 360, "work_cooldown": 65}
+}
