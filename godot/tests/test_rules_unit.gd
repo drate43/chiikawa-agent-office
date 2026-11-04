@@ -80,7 +80,7 @@ func _resident() -> void:
 	_eq("resource requires action", ResidentRules.confirmed_resource("running", "coding", {"provider": "orca", "worldRole": "resident", "connectionStatus": "connected", "orcaRequiresAction": true}), false)
 	_eq("resource worker role", ResidentRules.confirmed_resource("running", "coding", {"provider": "orca", "worldRole": "worker", "connectionStatus": "connected"}), false)
 	_eq("resource disconnected", ResidentRules.confirmed_resource("running", "coding", {"provider": "orca", "worldRole": "resident", "connectionStatus": "disconnected"}), false)
-	for item in [["coding", "meadow", "주민 · 잡초 뽑기 (게임)"], ["testing", "exam", "주민 · 시험 필기 (게임)"], ["debugging", "battle", "주민 · 토벌 (게임)"], ["planning", "study", "주민 · 독서 (게임)"], ["researching", "forest", "주민 · 채집 (게임)"]]:
+	for item in [["coding", "meadow", "주민 · 잡초 뽑기 (게임)"], ["testing", "exam", "주민 · 시험 필기 (게임)"], ["debugging", "battle", "주민 · 토벌 (게임)"], ["planning", "study", "주민 · 독서 (게임)"], ["researching", "forest_marron", "주민 · 마롱글라세 채취 (게임)"]]:
 		_eq("zone " + item[0], ResidentRules.resource_zone(item[0]), item[1])
 		_eq("label " + item[0], ResidentRules.resource_label(item[0]), item[2])
 	var zones := {"coding": "meadow", "reading": "library", "waiting_approval": "central"}

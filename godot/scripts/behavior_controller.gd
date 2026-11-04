@@ -42,7 +42,7 @@ var foraged_items := 0
 var weed_bundle_pending := false
 var last_foraging_cycle := 0
 var gathering_visits := 0 # seeds the per-visit gathering gesture (GatheringVarietyRules.plan)
-var forest_work := "" # this bush visit's ForestWorkRules.kind; "observe" yields no berry
+var forest_work := "" # the researched forest branch gathers marron; generic berry points are not assigned
 var rest_visits := 0 # seeds the per-visit rest gesture (RestVarietyRules.plan)
 var idle_meal_started := false
 var rest_idle_seconds := 0.0
@@ -113,7 +113,7 @@ func begin_navigation(activity: String, zone: String, target, route: PackedVecto
 	actor.show_reaction("notice")
 	notice_remaining = float(BehaviorStyles.value(style, "notice_seconds"))
 	actor.assign_task(activity, PackedVector2Array() if actor.global_position.distance_to(target.action_position) < 15.0 else route)
-	actor.set_carry_kind("weed" if activity == "coding" and weed_bundle_pending else "berries" if activity == "idle" and foraged_items > 0 and target.kind == "RestSpot" else "")
+	actor.set_carry_kind("weed" if activity == "coding" and weed_bundle_pending else "marron" if activity == "idle" and foraged_items > 0 and target.kind == "RestSpot" else "")
 	_log("예약: " + target.interaction_id)
 
 
@@ -275,9 +275,8 @@ func _start_work() -> void:
 				action_point.start_work(agent_index, action_speed)
 				if current_action_type == "gathering":
 					gathering_visits += 1
-					forest_work = "observe" if zone_name == "forest_observe" else "gather"
-					actor.observe_forest(forest_work == "observe")
-					actor.vary_gathering({} if forest_work == "observe" else GatheringVarietyRules.plan(hash([_character_id(), agent_index, gathering_visits]) & 0x7fffffff))
+					forest_work = "marron" if zone_name == "forest_marron" else "gather"
+					actor.vary_gathering({} if forest_work == "marron" else GatheringVarietyRules.plan(hash([_character_id(), agent_index, gathering_visits]) & 0x7fffffff))
 		var action_animation: String = actor.action_animation_for(current_action_type, actor.facing)
 		if not action_animation.is_empty() and actor.sprite.sprite_frames.has_animation(action_animation):
 			current_animation = action_animation
@@ -313,7 +312,7 @@ func start_idle_rest(point, reservation_id: int) -> void:
 	var speed: float = float(actor.behavior_profile.animation_speed) if actor.behavior_profile != null else 1.0
 	point.start_work(reservation_id, speed, foraged_items > 0)
 	if point.food_visible:
-		actor.set_carry_kind("berries")
+		actor.set_carry_kind("marron")
 		actor.begin_carry_transfer()
 		foraged_items -= 1
 
@@ -324,11 +323,11 @@ func on_interaction_cycle(interaction_id: String) -> void:
 	if action_point.kind == "Weed" and actor.task_state == "coding" and agent_activity == "coding":
 		weed_bundle_pending = true
 		actor.set_carry_kind("weed")
-	if action_point.kind == "GatheringBush":
+	if action_point.kind in ["GatheringBush", "MarronPatch"]:
 		if action_point.cycle_sequence <= last_foraging_cycle:
 			return
 		last_foraging_cycle = action_point.cycle_sequence
-		if actor.task_state == "researching" and agent_activity == "researching" and behavior_state in ["Working", "Reacting"] and action_point.reserved_by == agent_index and forest_work != "observe":
+		if actor.task_state == "researching" and agent_activity == "researching" and behavior_state in ["Working", "Reacting"] and action_point.reserved_by == agent_index and forest_work == "marron":
 			foraged_items = 1
 	if action_point.regrow_seconds > 0.0 and action_point.reservation_state == "depleted":
 		actor.bind_action_point(null)

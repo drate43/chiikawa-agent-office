@@ -1,12 +1,7 @@
 extends SceneTree
 
-const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
-
 
 func _assign_gather(world, index: int) -> void:
-	var controller = world.controllers[index]
-	while ForestWorkRules.kind(hash([controller._character_id(), index, controller.gathering_visits + 1, "forest"]) & 0x7fffffff) != "gather":
-		controller.gathering_visits += 1
 	world.cast.assign_agent_state(index, "researching")
 
 
@@ -31,6 +26,8 @@ func _run() -> void:
 	mode.item_selected.emit(1)
 	for _frame in range(5):
 		await physics_frame
+	# Inventory behavior is independent of the first patch's regeneration fixture.
+	world.interactions["forest_marron"][0].regrow_seconds = 0.0
 	for index in range(3):
 		world.controllers[index].clear_assignment()
 		world.controllers[index].set_process(false)

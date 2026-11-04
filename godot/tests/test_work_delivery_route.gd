@@ -1,8 +1,5 @@
 extends SceneTree
 
-const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
-
-
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -49,8 +46,6 @@ func _run() -> void:
 		_fail("Actor retained the delivered bundle or lost the next work route")
 		return
 	controller.clear_assignment()
-	while ForestWorkRules.kind(hash([controller._character_id(), 0, controller.gathering_visits + 1, "forest"]) & 0x7fffffff) != "gather":
-		controller.gathering_visits += 1
 	world.cast.assign_agent_state(0, "researching")
 	if actor.carry_kind != "":
 		_fail("An empty basket appeared before gathering")
@@ -64,14 +59,14 @@ func _run() -> void:
 		_fail("Fruit basket appeared during continuing work instead of the return trip")
 		return
 	if DisplayServer.get_name() != "headless":
-		await _capture(world, actor, "/private/tmp/chiikawa-berry-work-no-basket.png")
+		await _capture(world, actor, "/private/tmp/chiikawa-marron-work-no-basket.png")
 	controller.clear_assignment()
 	world.cast.assign_agent_state(0, "idle")
-	if actor.carry_kind != "berries":
+	if actor.carry_kind != "marron":
 		_fail("Return trip did not show the gathered fruit")
 		return
 	if DisplayServer.get_name() != "headless":
-		await _capture(world, actor, "/private/tmp/chiikawa-berry-carry.png")
+		await _capture(world, actor, "/private/tmp/chiikawa-marron-carry.png")
 	var rest = controller.action_point
 	actor.global_position = rest.action_position
 	actor._arrive()
@@ -79,7 +74,7 @@ func _run() -> void:
 	if controller.foraged_items != 0 or not rest.food_visible or actor.carry_transfer_remaining <= 0.0:
 		_fail("Rest arrival did not hand carried fruit to the meal")
 		return
-	print("WORK DELIVERY PASS: weed counter stop and transfer, berry travel and meal handoff")
+	print("WORK DELIVERY PASS: weed counter stop and transfer, marron travel and meal handoff")
 	quit(0)
 
 

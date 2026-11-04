@@ -7,7 +7,7 @@ signal resource_available(interaction_id: String)
 const ACTIONS := {
 	"Weed": ["coding"],
 	"GatheringBush": ["researching"],
-	"ObservationPlant": ["researching"],
+	"MarronPatch": ["researching"],
 	"StudyBook": ["planning"],
 	"ExamDesk": ["testing"],
 	"StickerDesk": ["reviewing"],
@@ -182,8 +182,8 @@ func start_work(agent_index: int, speed: float = 1.0, eating: bool = false) -> v
 	animation_state = "working"
 	food_visible = kind == "RestSpot" and eating and not interaction_id.begins_with("central_")
 	work_tween = create_tween().set_loops().set_speed_scale(speed)
-	var first_marker := "contact" if kind == "Weed" else "inspect" if kind == "ObservationPlant" else "prepare" if kind == "TrainingMonster" else "open_book" if kind == "StudyBook" else "exam_start" if kind == "ExamDesk" else "check_sheet" if kind == "StickerDesk" else "contact"
-	var second_marker := "pull" if kind == "Weed" else "note" if kind == "ObservationPlant" else "attack" if kind == "TrainingMonster" else "page_turn" if kind == "StudyBook" else "writing" if kind == "ExamDesk" else "place_sticker" if kind == "StickerDesk" else "cycle"
+	var first_marker := "contact" if kind == "Weed" else "reach" if kind == "MarronPatch" else "prepare" if kind == "TrainingMonster" else "open_book" if kind == "StudyBook" else "exam_start" if kind == "ExamDesk" else "check_sheet" if kind == "StickerDesk" else "contact"
+	var second_marker := "pull" if kind == "Weed" else "pick" if kind == "MarronPatch" else "attack" if kind == "TrainingMonster" else "page_turn" if kind == "StudyBook" else "writing" if kind == "ExamDesk" else "place_sticker" if kind == "StickerDesk" else "cycle"
 	work_tween.tween_callback(func() -> void: _emit_work_marker(first_marker))
 	work_tween.tween_property(self, "motion_phase", 0.32, 0.25).set_trans(Tween.TRANS_SINE)
 	if kind != "Weed":
@@ -290,20 +290,16 @@ func _draw() -> void:
 				draw_circle(Vector2(-9, -18), 3.0, Color("#75413a"))
 				draw_circle(Vector2(-9, -18), 2.2, Color("#d85e58"))
 				draw_circle(Vector2(-9.7, -18.8), 0.7, Color("#ffe8cc"))
-		"ObservationPlant":
-			# A low sample patch and field-note stone distinguish observing from berry picking.
-			draw_colored_polygon(PackedVector2Array([Vector2(-32, 3), Vector2(-24, -1), Vector2(24, -1), Vector2(32, 3), Vector2(24, 7), Vector2(-24, 7)]), Color("#c0b48b"))
+		"MarronPatch":
+			# Game-drawn ground patch. The official 306 synopsis confirms forest gathering, not the exact prop design.
+			draw_colored_polygon(PackedVector2Array([Vector2(-34, 5), Vector2(-24, -3), Vector2(23, -4), Vector2(34, 4), Vector2(25, 9), Vector2(-25, 9)]), Color("#a9a27b"))
 			for index in range(3):
-				var root := Vector2(-12 + index * 12, 1)
-				var tip := root + Vector2(sway * 0.16, -23 - index % 2 * 5)
-				draw_line(root, tip, Color("#66845b"), 2.2)
-				draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 2), tip + Vector2(-8, -3), tip + Vector2(-3, -9), tip + Vector2(1, -5)]), Color("#80a276"))
-				draw_colored_polygon(PackedVector2Array([tip + Vector2(1, 3), tip + Vector2(8, -2), tip + Vector2(5, -9), tip + Vector2(0, -5)]), Color("#9eb987"))
-			draw_colored_polygon(PackedVector2Array([Vector2(-40, 5), Vector2(-34, 2), Vector2(-20, 2), Vector2(-14, 5), Vector2(-20, 8), Vector2(-34, 8)]), Color("#9a9681"))
-			draw_rect(Rect2(-32, -3, 12, 9), Color("#faf1d5"))
-			draw_rect(Rect2(-32, -3, 12, 9), ink, false, 0.8)
-			if cycle_sequence > 0:
-				draw_line(Vector2(-30, 0), Vector2(-24, 0), Color("#839d7b"), 0.8)
+				var at := Vector2(-17 + index * 17, -3 - index % 2 * 5)
+				draw_colored_polygon(PackedVector2Array([at + Vector2(-13, 4), at + Vector2(-3, -1), at + Vector2(8, 2), at + Vector2(1, 7)]), Color("#829262"))
+				if reservation_state not in ["depleted", "regrowing"] and (not active or motion_phase < 0.6):
+					draw_circle(at + Vector2(2, -4), 5.3, Color("#875332"))
+					draw_circle(at + Vector2(1, -5), 3.8, Color("#be8650"))
+					draw_arc(at + Vector2(1, -5), 3.0, PI * 1.1, PI * 1.8, 8, Color("#f1ca8b"), 1.2)
 		"StudyBook":
 			if not has_embedded_furniture():
 				draw_texture_rect(STUDY_BOOK_TEXTURE, Rect2(-26, -13, 52, 27), false)

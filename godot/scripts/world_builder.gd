@@ -10,7 +10,7 @@ const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "review", "battle", "rest", "hamlet", "east_trail", "riverside"]
 const VISIBLE_LINKS := {
 	"central>meadow": "main", "meadow>forest": "trail",
-	"forest>forest_observe": "trail", "forest>study": "trail", "study>exam": "trail", "hamlet>battle": "trail",
+	"forest>forest_marron": "trail", "forest>study": "trail", "study>exam": "trail", "hamlet>battle": "trail",
 	"exam>review": "trail", "review>east_trail": "trail",
 	"rest>central": "main", "hamlet>rest": "main",
 	"east_trail>hamlet": "main", "east_trail>riverside": "trail",
@@ -64,7 +64,7 @@ func setup_paths() -> void:
 	junction_ids.clear()
 	for link in world.LINKS:
 		for end_name in [link[0], link[1]]:
-			if end_name == "forest_observe" and not world.zone_ids.has(end_name):
+			if end_name == "forest_marron" and not world.zone_ids.has(end_name):
 				world.zone_ids[end_name] = next_id
 				world.path_graph.add_point(next_id, world.ZONE_INFO[end_name].roadEntry)
 				next_id += 1
@@ -201,7 +201,7 @@ func setup_interactions() -> void:
 				# Keep the fruit bush low and beside the worker so gathering reads as
 				# picking from the forest edge, not reaching into a tree canopy.
 				prop_offset = Vector2(44, -8)
-			elif world.ZONE_OBJECTS[zone_name] == "ObservationPlant":
+			elif world.ZONE_OBJECTS[zone_name] == "MarronPatch":
 				prop_offset = Vector2(40, -9)
 			elif world.ZONE_OBJECTS[zone_name] == "TrainingMonster":
 				prop_offset = Vector2(20, 70)
@@ -210,7 +210,7 @@ func setup_interactions() -> void:
 			object.position = stand_at + prop_offset
 			object.configure(world.ZONE_OBJECTS[zone_name], "%s_%02d" % [zone_name, slot], stand_at)
 			object.show_cushion = not world.ZONE_INFO[zone_name].get("rewardCounter", {}).get("receiveSlots", []).has(slot)
-			if zone_name == "forest" and slot == 0:
+			if zone_name == "forest_marron" and slot == 0:
 				object.regrow_seconds = object.FORAGING_REGROW_SECONDS
 			elif zone_name == "battle" and slot == 0:
 				object.regrow_seconds = object.HUNTING_RESPAWN_SECONDS

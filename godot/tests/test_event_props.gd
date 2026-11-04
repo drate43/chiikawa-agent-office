@@ -9,7 +9,7 @@ const EventPerformance := preload("res://scripts/event_performance.gd")
 const IDS := ["V27", "V31", "V32", "V34", "V37", "V38", "V39", "V40"]
 const PHASE_SAMPLE := {"morning": 0.05, "day": 0.3, "evening": 0.6, "night": 0.8}
 const SIDES := [Vector2(110, 0), Vector2(-110, 0), Vector2(0, 110), Vector2(0, -110)]
-const QUIET := {"V38": ["forest", "researching"], "V39": ["meadow", "coding"], "V40": ["battle", "debugging"]}
+const QUIET := {"V38": ["forest_marron", "researching"], "V39": ["meadow", "coding"], "V40": ["battle", "debugging"]}
 var checks := 0
 var failures := 0
 var world

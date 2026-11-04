@@ -40,7 +40,7 @@ const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres
 const BACKGROUND_MAX_FPS := 30
 const FRAME_RATE_RULES := preload("res://scripts/rules/frame_rate_rules.gd")
 const MAX_MOCK_AGENTS := 10
-const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "forest_observe": "ObservationPlant", "study": "StudyBook", "exam": "ExamDesk", "review": "StickerDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
+const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "forest_marron": "MarronPatch", "study": "StudyBook", "exam": "ExamDesk", "review": "StickerDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
 const WORLD_SIZE := Vector2i(2048, 1152)
 const EXPANDED_SIZE := Vector2i(2304, 1280)
 var world_size := WORLD_SIZE
@@ -70,8 +70,8 @@ var STATE_ZONES: Dictionary = LAYOUT.activity_zones.duplicate(true)
 const ZONE_NAMES := {
 	"central": "생활 광장",
 	"meadow": "잡초 뽑기 풀밭",
-	"forest": "채집 숲",
-	"forest_observe": "식물 관찰 공터",
+	"forest": "숲 입구",
+	"forest_marron": "마롱글라세 숲길",
 	"study": "공부 공간",
 	"exam": "검정시험장",
 	"review": "스티커 작업 공간",

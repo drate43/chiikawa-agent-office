@@ -11,7 +11,7 @@ zones = {
 "riverside": Vector2(1911, 1002),
 "exam": Vector2(1300, 180),
 "forest": Vector2(272, 185),
-"forest_observe": Vector2(240, 418),
+"forest_marron": Vector2(240, 418),
 "hamlet": Vector2(1038, 1007),
 "meadow": Vector2(272, 632),
 "rest": Vector2(340, 1002),
@@ -20,7 +20,7 @@ zones = {
 }
 activity_zones = {
 "coding": "meadow",
-"researching": "forest",
+"researching": "forest_marron",
 "planning": "study",
 "testing": "exam",
 "debugging": "battle",
@@ -108,23 +108,23 @@ zone_info = {
 "interactionSlots": 10,
 "interactionPositions": [Vector2(75, 170), Vector2(180, 170), Vector2(285, 170), Vector2(390, 170), Vector2(75, 250), Vector2(180, 250), Vector2(285, 250), Vector2(390, 250), Vector2(80, 330), Vector2(180, 330)],
 "supportedActivities": ["researching"],
-"mapTitle": "채집 숲",
-"mapPurpose": "열매·약초 채집",
-"mapSessionWork": "리서치",
+"mapTitle": "숲 입구",
+"mapPurpose": "마롱글라세 숲길로 연결",
+"mapSessionWork": "",
 "mapSignPosition": Vector2(272, 74)
 },
-"forest_observe": {
+"forest_marron": {
 "roadEntry": Vector2(420, 418),
 "bounds": Rect2(58, 350, 368, 125),
 "entryPoints": [Vector2(420, 418)],
-"environmentProps": ["plants", "field_notes"],
-"interactionSlots": 3,
-"interactionPositions": [Vector2(110, 458), Vector2(215, 458), Vector2(320, 458)],
+"environmentProps": ["marron_patches"],
+"interactionSlots": 6,
+"interactionPositions": [Vector2(110, 400), Vector2(215, 400), Vector2(320, 400), Vector2(110, 458), Vector2(215, 458), Vector2(320, 458)],
 "supportedActivities": ["researching"],
-"mapTitle": "식물 관찰 공터",
-"mapPurpose": "식물 살피기·기록",
+"mapTitle": "마롱글라세 숲길",
+"mapPurpose": "마롱글라세 채취",
 "mapSessionWork": "리서치",
-"mapSignPosition": Vector2(425, 325)
+"mapSignPosition": Vector2(425, 300)
 },
 "hamlet": {
 "leisurePoints": [Vector2(1000, 915), Vector2(1120, 915)],
@@ -194,7 +194,7 @@ zone_info = {
 "mapSignPosition": Vector2(786, 75)
 }
 }
-links = [["central", "meadow", Vector2(534, 665)], ["meadow", "forest", Vector2(510, 450)], ["forest", "study", Vector2(560, 345)], ["study", "exam", Vector2(1028, 446)], ["exam", "review", Vector2(1594, 435)], ["review", "east_trail", Vector2(1570, 575)], ["east_trail", "hamlet", Vector2(1250, 690)], ["hamlet", "rest", Vector2(824, 855)], ["rest", "central", Vector2(498, 906)], ["hamlet", "battle", Vector2(1230, 820)], ["east_trail", "riverside", Vector2(1998, 712)], ["home_lane_fork", "plaza_north", Vector2(800, 700)], ["plaza_north", "study", Vector2(845, 428)], ["plaza_north", "study_lane_fork", Vector2(910, 455)], ["forest", "forest_observe", Vector2(450, 400)]]
+links = [["central", "meadow", Vector2(534, 665)], ["meadow", "forest", Vector2(510, 450)], ["forest", "study", Vector2(560, 345)], ["study", "exam", Vector2(1028, 446)], ["exam", "review", Vector2(1594, 435)], ["review", "east_trail", Vector2(1570, 575)], ["east_trail", "hamlet", Vector2(1250, 690)], ["hamlet", "rest", Vector2(824, 855)], ["rest", "central", Vector2(498, 906)], ["hamlet", "battle", Vector2(1230, 820)], ["east_trail", "riverside", Vector2(1998, 712)], ["home_lane_fork", "plaza_north", Vector2(800, 700)], ["plaza_north", "study", Vector2(845, 428)], ["plaza_north", "study_lane_fork", Vector2(910, 455)], ["forest", "forest_marron", Vector2(450, 400)]]
 junctions = {
 "home_lane_fork": Vector2(853, 900),
 "plaza_north": Vector2(860, 470),

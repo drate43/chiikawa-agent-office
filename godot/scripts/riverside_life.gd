@@ -76,7 +76,7 @@ func start(key: String) -> bool:
 		world.cast.stop_waiting_roam(index)
 		world.controllers[index].clear_assignment()
 		if is_rest_place and world.controllers[index].foraged_items > 0:
-			actor.set_carry_kind("berries")
+			actor.set_carry_kind("marron")
 	else:
 		world.house_interior.exit(key)
 		actor.set_strolling(false)
@@ -181,7 +181,7 @@ func _transfer_item() -> void:
 		return
 	var controller = world.controllers[index]
 	if not pantry_item and controller.foraged_items == 1:
-		visit.actor.set_carry_kind("berries")
+		visit.actor.set_carry_kind("marron")
 		visit.actor.begin_carry_transfer()
 		controller.foraged_items = 0
 		pantry_item = true
@@ -189,7 +189,7 @@ func _transfer_item() -> void:
 		visit["sharing"] = "deposit"
 	elif pantry_item and controller.foraged_items == 0 and pantry_donor != index:
 		controller.foraged_items = 1
-		visit.actor.set_carry_kind("berries")
+		visit.actor.set_carry_kind("marron")
 		pantry_item = false
 		pantry_donor = -1
 		visit["sharing"] = "pickup"

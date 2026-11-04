@@ -5013,7 +5013,7 @@
           ]
         ]
       },
-      "zone_quiet": "forest",
+      "zone_quiet": "forest_marron",
       "creature": {
         "sheet": {
           "path": "res://assets/candidates/event_props_20261103/request_scroll.png",
@@ -5036,7 +5036,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 채집 숲 동쪽 가장자리(stage.zone forest, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature)은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/request_scroll.png, 끈 묶은 두루마리, 글자 없음, 0.5배 약 24×37px)입니다(교체 지점: creature.sheet.path). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 채집 숲 동쪽 가장자리(stage.zone forest, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 연결된 마롱글라세 숲길에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature)은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/request_scroll.png, 끈 묶은 두루마리, 글자 없음, 0.5배 약 24×37px)입니다(교체 지점: creature.sheet.path). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {

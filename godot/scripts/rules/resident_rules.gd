@@ -2,8 +2,8 @@ extends RefCounted
 
 # Pure temporary-resident target decisions. Caller: resident_manager.gd (update_orca_resident).
 # Tests: tests/test_rules_unit.gd.
-const RESOURCE_ZONES := {"coding": "meadow", "testing": "exam", "debugging": "battle", "planning": "study"}
-const RESOURCE_LABELS := {"coding": "주민 · 잡초 뽑기 (게임)", "testing": "주민 · 시험 필기 (게임)",
+const RESOURCE_ZONES := {"coding": "meadow", "researching": "forest_marron", "testing": "exam", "debugging": "battle", "planning": "study"}
+const RESOURCE_LABELS := {"coding": "주민 · 잡초 뽑기 (게임)", "researching": "주민 · 마롱글라세 채취 (게임)", "testing": "주민 · 시험 필기 (게임)",
 	"debugging": "주민 · 토벌 (게임)", "planning": "주민 · 독서 (게임)"}
 
 
@@ -16,7 +16,7 @@ static func confirmed_resource(lifecycle: String, activity: String, record: Dict
 
 
 static func resource_zone(activity: String) -> String:
-	return RESOURCE_ZONES.get(activity, "forest")
+	return RESOURCE_ZONES.get(activity, "forest_marron")
 
 
 static func resource_label(activity: String) -> String:

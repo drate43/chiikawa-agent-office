@@ -1,12 +1,5 @@
 extends SceneTree
 
-const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
-
-
-func _next_gather(controller) -> void:
-	while ForestWorkRules.kind(hash([controller._character_id(), controller.agent_index, controller.gathering_visits + 1, "forest"]) & 0x7fffffff) != "gather":
-		controller.gathering_visits += 1
-
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -24,14 +17,13 @@ func _run() -> void:
 	var actor = world.agents[0]
 	var controller = world.controllers[0]
 	controller.clear_assignment()
-	var bush = world.interactions["forest"][0]
+	var bush = world.interactions["forest_marron"][0]
 	if bush.position.y >= bush.action_position.y or bush.position.distance_to(bush.action_position) > 60.0:
 		_fail("The low fruit tree is not placed beside its reachable forest stand")
 		return
 	if bush.regrow_seconds != bush.FORAGING_REGROW_SECONDS or bush.reservation_state != "available":
 		_fail("First forest bush is not an available living resource")
 		return
-	_next_gather(controller)
 	world.cast.assign_agent_state(0, "researching")
 	if controller.action_point != bush or bush.reservation_state != "occupied" or bush.reserved_by != 0:
 		_fail("Researching did not reserve the living bush")
@@ -47,7 +39,6 @@ func _run() -> void:
 	if controller.behavior_state != "Working" or bush.animation_state != "working":
 		_fail("The living bush did not begin a work cycle")
 		return
-	_next_gather(controller)
 	if DisplayServer.get_name() != "headless":
 		root.size = Vector2i(900, 600)
 		world.camera.global_position = bush.action_position + Vector2(38, -28)
@@ -64,7 +55,7 @@ func _run() -> void:
 	if bush.reservation_state not in ["depleted", "regrowing"] or bush.reserved_by != -1 or bush.work_tween != null:
 		_fail("A completed cycle did not deplete and release the bush")
 		return
-	if controller.action_point == null or controller.action_point == bush or controller.action_point.kind != "GatheringBush":
+	if controller.action_point == null or controller.action_point == bush or controller.action_point.kind != "MarronPatch":
 		_fail("Researching did not continue at another bush")
 		return
 	if controller.agent_activity != "researching" or actor.task_state != "researching":
@@ -74,7 +65,7 @@ func _run() -> void:
 		_fail("A depleted bush was reserved")
 		return
 	controller.clear_assignment()
-	if controller.action_point != null or world.interactions["forest"][1].reserved_by != -1:
+	if controller.action_point != null or world.interactions["forest_marron"][1].reserved_by != -1:
 		_fail("Worker ending did not release its next bush")
 		return
 	bush._process(0.01)
@@ -86,7 +77,6 @@ func _run() -> void:
 		_fail("The bush did not regrow for reuse")
 		return
 	bush.release(0)
-	_next_gather(controller)
 	world.cast.assign_agent_state(0, "researching")
 	if controller.action_point != bush:
 		_fail("Researching did not reuse the regrown bush")
@@ -103,16 +93,11 @@ func _run() -> void:
 	if bush.reserved_by != -1 or bush.reservation_state != "available" or bush.work_tween != null:
 		_fail("Interruption did not release an occupied bush")
 		return
-	for slot in range(1, world.interactions["forest"].size()):
-		var other = world.interactions["forest"][slot]
+	for slot in range(1, world.interactions["forest_marron"].size()):
+		var other = world.interactions["forest_marron"][slot]
 		if other.regrow_seconds > 0.0 or not other.reserve(100 + slot, "researching"):
 			_fail("Existing forest bushes changed behavior")
 			return
-	for slot in range(world.interactions["forest_observe"].size()):
-		if not world.interactions["forest_observe"][slot].reserve(200 + slot, "researching"):
-			_fail("Observation point could not be occupied for all-busy research fixture")
-			return
-	_next_gather(controller)
 	world.cast.assign_agent_state(0, "researching")
 	if not actor.route.is_empty():
 		actor.route_index = actor.route.size() - 1

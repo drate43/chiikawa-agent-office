@@ -2,7 +2,7 @@ extends SceneTree
 
 # Snapshot of the rebuilt layout; coordinates originate in world/village_layout.tres (docs/PAINTED_DISTRICTS_2026-10-29.md).
 const ORIGINAL_ZONES := {"central": Vector2(883, 627), "meadow": Vector2(272, 632), "forest": Vector2(272, 185), "study": Vector2(786, 218), "exam": Vector2(1300, 180), "battle": Vector2(1557, 831), "rest": Vector2(340, 1002), "hamlet": Vector2(1038, 1007)}
-const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "review", "waiting_approval": "central", "unknown": "rest", "idle": "rest", "completed": "central"}
+const ORIGINAL_STATES := {"coding": "meadow", "researching": "forest_marron", "planning": "study", "testing": "exam", "debugging": "battle", "reviewing": "review", "waiting_approval": "central", "unknown": "rest", "idle": "rest", "completed": "central"}
 var world
 
 

@@ -95,7 +95,7 @@ func configure(zone_positions: Dictionary, road_paths: Array[PackedVector2Array]
 		var point := Vector2(random.randf_range(26.0, map_size.x - 26.0), random.randf_range(30.0, map_size.y - 30.0))
 		if painted_rects.any(func(bounds: Rect2): return bounds.has_point(point)):
 			continue
-		if zone_info.has("forest_observe") and zone_info.forest_observe.bounds.has_point(point):
+		if zone_info.has("forest_marron") and zone_info.forest_marron.bounds.has_point(point):
 			continue
 		if _near_path(point, 58.0):
 			continue
@@ -282,9 +282,9 @@ func study_reading_rect() -> Rect2:
 
 func _draw_district_landmarks() -> void:
 	# Landmarks occupy the unused northern strip, not the reserved work rows.
-	if zones.has("forest_observe"):
-		for stand in zone_info.forest_observe.interactionPositions:
-			# Pale specimen patches sit below the three reserved plants; the plants and notes belong to their interaction nodes.
+	if zones.has("forest_marron"):
+		for stand in zone_info.forest_marron.interactionPositions:
+			# Warm leaf litter sits below each gathering point; the food is drawn by its interaction node.
 			var at: Vector2 = stand + Vector2(39, -2)
 			draw_colored_polygon(PackedVector2Array([at + Vector2(-35, 0), at + Vector2(-27, -8), at + Vector2(27, -7), at + Vector2(35, 0), at + Vector2(24, 6), at + Vector2(-25, 6)]), Color("#e8dfb9", 0.66))
 	draw_texture_rect_region(REST_MAT_TEXTURE, rest_mat_rect(), REST_MAT_SOURCE)

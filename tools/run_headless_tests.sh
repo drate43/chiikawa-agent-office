@@ -64,4 +64,9 @@ list=$(for _ in $(seq "$repeat"); do echo "$selected"; done)
 results=$(echo "$list" | xargs -P "$jobs" -I{} bash -c 'run_one {}')
 total=$(echo "$list" | grep -c .)
 echo "$results" | grep -v '^PASS' | sort | uniq -c
-echo "list=$total result=$(echo "$results" | grep -c .) PASS=$(echo "$results" | grep -c '^PASS')"
+result_count=$(echo "$results" | grep -c .)
+pass_count=$(echo "$results" | grep -c '^PASS')
+echo "list=$total result=$result_count PASS=$pass_count"
+if [ "$result_count" -ne "$total" ] || [ "$pass_count" -ne "$total" ]; then
+  exit 1
+fi

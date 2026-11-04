@@ -26,7 +26,7 @@ const BEHAVIOR_ACTIVITY := {
 }
 # Runtime copy of the catalog's canon_status per behavior (debug overlay). test_action_clips.gd compares it too.
 const BEHAVIOR_CANON := {
-	"idle": "inspired", "grass_pull": "verified", "gathering": "inspired", "studying": "verified",
+	"idle": "inspired", "grass_pull": "verified", "gathering": "verified", "studying": "verified",
 	"qualification_exam": "verified", "hunting": "verified", "waiting": "inspired", "receive_reward": "verified",
 	"eating": "verified", "resting": "inspired", "surprised": "inspired", "celebrating": "inspired", "disappointed": "inspired",
 	"sticker_work": "invented",

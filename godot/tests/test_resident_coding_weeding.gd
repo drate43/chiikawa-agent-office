@@ -193,7 +193,7 @@ func _run() -> void:
 	_snapshot()
 	assert(previous_point.reserved_by == -1 and resident.resource_activity == "researching")
 	resident._process(0.1)
-	assert(resident.foraging_point.kind == "GatheringBush")
+	assert(resident.foraging_point.kind == "MarronPatch")
 	child.activity = "coding"
 	_snapshot()
 	resident._process(0.1)

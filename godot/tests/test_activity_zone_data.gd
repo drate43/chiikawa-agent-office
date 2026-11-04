@@ -2,7 +2,7 @@ extends SceneTree
 
 const LAYOUT := preload("res://world/village_layout.tres")
 const EXPECTED := {
-	"coding": "meadow", "researching": "forest", "planning": "study",
+	"coding": "meadow", "researching": "forest_marron", "planning": "study",
 	"testing": "exam", "debugging": "battle", "reviewing": "review",
 	"waiting_approval": "central", "unknown": "rest", "idle": "rest",
 	"completed": "central",
@@ -27,7 +27,7 @@ func _run() -> void:
 			_fail("Layout activity has no matching work zone: " + activity)
 			return
 	world.STATE_ZONES["researching"] = "study"
-	if LAYOUT.activity_zones["researching"] != "forest":
+	if LAYOUT.activity_zones["researching"] != "forest_marron":
 		_fail("Runtime destination map modified the source layout")
 		return
 	print("ACTIVITY ZONE DATA PASS: destinations come from the layout and match supported zones")

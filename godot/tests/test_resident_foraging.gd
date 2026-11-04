@@ -42,7 +42,7 @@ func _run() -> void:
 		return
 	resident._process(0.01)
 	var bush = resident.foraging_point
-	assert(bush == world.interactions.forest[0] and bush.reserved_by == resident.get_instance_id())
+	assert(bush == world.interactions.forest_marron[0] and bush.reserved_by == resident.get_instance_id())
 	assert(world.orca_slots.size() == world.CHARACTER_CAST.size() and not world.orca_slots.has(KEY))
 	assert(not bush.reserve(0, "researching"))
 	var saved_route = resident.route.duplicate()
@@ -113,7 +113,7 @@ func _run() -> void:
 	_snapshot()
 	# All-busy polling leaves every existing owner untouched and resumes when free.
 	var held: Array = []
-	for point in world.interactions.forest:
+	for point in world.interactions.forest_marron:
 		if point.reserve(900, "researching"):
 			held.append(point)
 	resident._process(1.1)

@@ -42,20 +42,13 @@ static func draw_gathered_berry(canvas: CanvasItem, pose: Dictionary) -> void:
 	canvas.draw_circle(at + Vector2(-0.6, -0.7), 0.6, Color("#ffe8cc"))
 
 
-# Forest observing (ForestWorkRules.observe_pose): a small notebook held low on the far side while peering,
-# raised in front with a moving pencil while writing.
-static func draw_observe_note(canvas: CanvasItem, pose: Dictionary) -> void:
-	var at := Vector2(10, -30) if pose.writing else Vector2(-pose.side * 18.0, -20)
-	canvas.draw_set_transform(at, -0.15 if pose.writing else 0.0, Vector2.ONE)
-	canvas.draw_rect(Rect2(-7, -8, 14, 16), Color("#fff8e4"))
-	canvas.draw_rect(Rect2(-7, -8, 14, 16), INK, false, 1.2)
-	for y in [-4, -1, 2, 5]:
-		canvas.draw_line(Vector2(-5, y), Vector2(5, y), Color("#a9b7bd"), 0.8)
-	if pose.writing:
-		var tip: Vector2 = pose.pen
-		canvas.draw_line(tip, tip + Vector2(6, -9), Color("#e0a64f"), 2.2)
-		canvas.draw_line(tip, tip + Vector2(1.2, -1.8), INK, 1.6)
-	canvas.draw_set_transform(Vector2.ZERO)
+static func draw_gathered_marron(canvas: CanvasItem, pose: Dictionary) -> void:
+	if pose.is_empty() or not pose.has("position"):
+		return
+	var at: Vector2 = pose.position
+	canvas.draw_circle(at, 4.1, Color("#895530"))
+	canvas.draw_circle(at + Vector2(-0.6, -0.8), 3.0, Color("#bb8250"))
+	canvas.draw_arc(at + Vector2(-0.6, -0.8), 2.4, PI * 1.1, PI * 1.8, 8, Color("#f0ca8d"), 1.0)
 
 
 # transfer_remaining: seconds left of the 0.4s hand-over shrink (0 when carrying normally); lift raises it (px).
@@ -73,6 +66,12 @@ static func draw_travel_prop(canvas: CanvasItem, kind: String, facing: String, m
 		canvas.draw_polyline(wrap + PackedVector2Array([wrap[0]]), INK, 1.5)
 		for berry in [Vector2(-5, -3), Vector2(1, -5), Vector2(6, -2)]:
 			canvas.draw_circle(berry, 3.0, Color("#d97670"))
+	elif kind == "marron":
+		var wrap := PackedVector2Array([Vector2(-10, -1), Vector2(-6, 8), Vector2(6, 8), Vector2(10, -1), Vector2(3, 2), Vector2(-3, 2)])
+		canvas.draw_colored_polygon(wrap, Color("#f4e7bf"))
+		canvas.draw_polyline(wrap + PackedVector2Array([wrap[0]]), INK, 1.5)
+		for piece in [Vector2(-5, -3), Vector2(1, -5), Vector2(6, -2)]:
+			canvas.draw_circle(piece, 3.0, Color("#ac7342"))
 	elif kind == "reward":
 		canvas.draw_circle(Vector2(0, -3), 6.0, Color("#efc774"))
 		canvas.draw_texture_rect(REWARD_BASKET_TEXTURE, Rect2(-15, -12, 30, 23), false)

@@ -5,7 +5,7 @@ extends RefCounted
 
 # Work zones whose next slot is reached straight from inside the zone. The graph has one node per zone (its
 # entrance), so the graph route sent a worker out to the entrance and back between slots.
-const INSIDE_SKIP_ZONES := ["forest", "forest_observe", "meadow", "battle"]
+const INSIDE_SKIP_ZONES := ["forest", "forest_marron", "meadow", "battle"]
 const NEAR_BEST_RATIO := 1.3
 
 
