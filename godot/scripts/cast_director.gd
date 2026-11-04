@@ -8,6 +8,7 @@ extends Node
 # venue_visits.gd, agent_slots.gd and many tests read them as world.cast.<name>.
 const RoutePlanner := preload("res://scripts/route_planner.gd")
 const RouteVarietyRules := preload("res://scripts/rules/route_variety_rules.gd")
+const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
 const StrollVarietyRules := preload("res://scripts/rules/stroll_variety_rules.gd")
 const AGENT_SCENE := preload("res://scenes/mock_agent.tscn")
 const BEHAVIOR_CONTROLLER := preload("res://scripts/behavior_controller.gd")
@@ -375,9 +376,17 @@ func route_agent_state(agent_index: int, new_state: String, next_point: bool = f
 			return
 	var agent: CharacterBody2D = world.agents[agent_index]
 	var zone_name: String = world.STATE_ZONES[new_state]
+	if new_state == "researching":
+		var controller = world.controllers[agent_index]
+		var next_visit: int = controller.gathering_visits + 1
+		var seed := hash([controller._character_id(), agent_index, next_visit, "forest"]) & 0x7fffffff
+		zone_name = "forest_observe" if ForestWorkRules.kind(seed) == "observe" else "forest"
 	var action_point = find_action_point(zone_name, agent_index, new_state, next_point)
+	if action_point == null and new_state == "researching":
+		zone_name = "forest" if zone_name == "forest_observe" else "forest_observe"
+		action_point = find_action_point(zone_name, agent_index, new_state, next_point)
 	if action_point == null:
-		if zone_name in ["forest", "meadow", "battle"]:
+		if zone_name in ["forest", "forest_observe", "meadow", "battle"]:
 			world.controllers[agent_index].clear_assignment()
 			agent.task_state = new_state
 			world.controllers[agent_index].waiting_for_resource = true

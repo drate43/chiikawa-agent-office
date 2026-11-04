@@ -40,7 +40,7 @@ const DISTRICT_CANDIDATE := preload("res://world/village_district_candidate.tres
 const BACKGROUND_MAX_FPS := 30
 const FRAME_RATE_RULES := preload("res://scripts/rules/frame_rate_rules.gd")
 const MAX_MOCK_AGENTS := 10
-const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "study": "StudyBook", "exam": "ExamDesk", "review": "StickerDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
+const ZONE_OBJECTS := {"meadow": "Weed", "forest": "GatheringBush", "forest_observe": "ObservationPlant", "study": "StudyBook", "exam": "ExamDesk", "review": "StickerDesk", "battle": "TrainingMonster", "rest": "RestSpot", "central": "RestSpot", "hamlet": "RestSpot"}
 const WORLD_SIZE := Vector2i(2048, 1152)
 const EXPANDED_SIZE := Vector2i(2304, 1280)
 var world_size := WORLD_SIZE
@@ -65,12 +65,13 @@ const TILE_SIZE := 32
 # Fraction of the usable screen the first window takes; the view scales with the window, so this only sets the starting size.
 const WINDOW_FILL := 0.8
 const STATES := ["coding", "researching", "planning", "testing", "debugging", "reviewing", "waiting_approval", "unknown", "idle", "completed"]
-const STATE_LABELS := ["잡초 뽑기", "열매 따기", "공부", "검정시험 연출", "토벌", "검토", "승인 대기", "상태 미확인", "휴식", "보수 수령"]
+const STATE_LABELS := ["잡초 뽑기", "숲 조사", "공부", "검정시험 연출", "토벌", "검토", "승인 대기", "상태 미확인", "휴식", "보수 수령"]
 var STATE_ZONES: Dictionary = LAYOUT.activity_zones.duplicate(true)
 const ZONE_NAMES := {
 	"central": "생활 광장",
 	"meadow": "잡초 뽑기 풀밭",
 	"forest": "채집 숲",
+	"forest_observe": "식물 관찰 공터",
 	"study": "공부 공간",
 	"exam": "검정시험장",
 	"review": "스티커 작업 공간",

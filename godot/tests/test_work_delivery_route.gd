@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -47,6 +49,8 @@ func _run() -> void:
 		_fail("Actor retained the delivered bundle or lost the next work route")
 		return
 	controller.clear_assignment()
+	while ForestWorkRules.kind(hash([controller._character_id(), 0, controller.gathering_visits + 1, "forest"]) & 0x7fffffff) != "gather":
+		controller.gathering_visits += 1
 	world.cast.assign_agent_state(0, "researching")
 	if actor.carry_kind != "":
 		_fail("An empty basket appeared before gathering")
@@ -55,9 +59,6 @@ func _run() -> void:
 	actor.global_position = bush.action_position
 	actor._arrive()
 	controller._process(0.5)
-	# This route fixture follows a berry pickup; observe visits have their own test.
-	controller.forest_work = "gather"
-	actor.observe_forest(false)
 	await create_timer(1.1).timeout
 	if controller.foraged_items != 1 or actor.carry_kind != "":
 		_fail("Fruit basket appeared during continuing work instead of the return trip")

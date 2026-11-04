@@ -10,7 +10,7 @@ const VILLAGE_DAY_NIGHT := preload("res://scripts/village_day_night.gd")
 const ZONE_ORDER := ["central", "meadow", "forest", "study", "exam", "review", "battle", "rest", "hamlet", "east_trail", "riverside"]
 const VISIBLE_LINKS := {
 	"central>meadow": "main", "meadow>forest": "trail",
-	"forest>study": "trail", "study>exam": "trail", "hamlet>battle": "trail",
+	"forest>forest_observe": "trail", "forest>study": "trail", "study>exam": "trail", "hamlet>battle": "trail",
 	"exam>review": "trail", "review>east_trail": "trail",
 	"rest>central": "main", "hamlet>rest": "main",
 	"east_trail>hamlet": "main", "east_trail>riverside": "trail",
@@ -50,6 +50,7 @@ func setup_paths() -> void:
 	world.path_graph.clear()
 	world.zone_ids.clear()
 	var next_id := 0
+	# Keep existing path point ids stable; the new dead-end clearing is added after the old links.
 	for zone_name in ZONE_ORDER + (["outer_living"] if world.expanded_map else []):
 		world.zone_ids[zone_name] = next_id
 		# The battle clearing remains reachable, while ordinary through-traffic prefers the home-to-rest lane.
@@ -63,6 +64,11 @@ func setup_paths() -> void:
 	junction_ids.clear()
 	for link in world.LINKS:
 		for end_name in [link[0], link[1]]:
+			if end_name == "forest_observe" and not world.zone_ids.has(end_name):
+				world.zone_ids[end_name] = next_id
+				world.path_graph.add_point(next_id, world.ZONE_INFO[end_name].roadEntry)
+				next_id += 1
+				continue
 			if not world.zone_ids.has(end_name) and not junction_ids.has(end_name):
 				# A fork on an earlier road joins that road's own point; any other fork is a new free point.
 				var at: Vector2 = world.LAYOUT.junctions[end_name]
@@ -195,6 +201,8 @@ func setup_interactions() -> void:
 				# Keep the fruit bush low and beside the worker so gathering reads as
 				# picking from the forest edge, not reaching into a tree canopy.
 				prop_offset = Vector2(44, -8)
+			elif world.ZONE_OBJECTS[zone_name] == "ObservationPlant":
+				prop_offset = Vector2(40, -9)
 			elif world.ZONE_OBJECTS[zone_name] == "TrainingMonster":
 				prop_offset = Vector2(20, 70)
 			elif world.ZONE_OBJECTS[zone_name] in ["StudyBook", "ExamDesk", "StickerDesk"]:

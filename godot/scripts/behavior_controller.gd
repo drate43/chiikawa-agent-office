@@ -16,7 +16,6 @@ const STYLE_SOURCE := "game_reinterpretation"
 const STYLES := ["cautious", "cheerful", "energetic"]
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const GatheringVarietyRules := preload("res://scripts/rules/gathering_variety_rules.gd")
-const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
 const RestVarietyRules := preload("res://scripts/rules/rest_variety_rules.gd")
 const ACTIVITY_ACTIONS := {
 	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
@@ -276,7 +275,7 @@ func _start_work() -> void:
 				action_point.start_work(agent_index, action_speed)
 				if current_action_type == "gathering":
 					gathering_visits += 1
-					forest_work = ForestWorkRules.kind(hash([_character_id(), agent_index, gathering_visits, "forest"]) & 0x7fffffff)
+					forest_work = "observe" if zone_name == "forest_observe" else "gather"
 					actor.observe_forest(forest_work == "observe")
 					actor.vary_gathering({} if forest_work == "observe" else GatheringVarietyRules.plan(hash([_character_id(), agent_index, gathering_visits]) & 0x7fffffff))
 		var action_animation: String = actor.action_animation_for(current_action_type, actor.facing)

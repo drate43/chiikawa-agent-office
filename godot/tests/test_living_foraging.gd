@@ -1,5 +1,12 @@
 extends SceneTree
 
+const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
+
+
+func _next_gather(controller) -> void:
+	while ForestWorkRules.kind(hash([controller._character_id(), controller.agent_index, controller.gathering_visits + 1, "forest"]) & 0x7fffffff) != "gather":
+		controller.gathering_visits += 1
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -24,6 +31,7 @@ func _run() -> void:
 	if bush.regrow_seconds != bush.FORAGING_REGROW_SECONDS or bush.reservation_state != "available":
 		_fail("First forest bush is not an available living resource")
 		return
+	_next_gather(controller)
 	world.cast.assign_agent_state(0, "researching")
 	if controller.action_point != bush or bush.reservation_state != "occupied" or bush.reserved_by != 0:
 		_fail("Researching did not reserve the living bush")
@@ -39,6 +47,7 @@ func _run() -> void:
 	if controller.behavior_state != "Working" or bush.animation_state != "working":
 		_fail("The living bush did not begin a work cycle")
 		return
+	_next_gather(controller)
 	if DisplayServer.get_name() != "headless":
 		root.size = Vector2i(900, 600)
 		world.camera.global_position = bush.action_position + Vector2(38, -28)
@@ -77,6 +86,7 @@ func _run() -> void:
 		_fail("The bush did not regrow for reuse")
 		return
 	bush.release(0)
+	_next_gather(controller)
 	world.cast.assign_agent_state(0, "researching")
 	if controller.action_point != bush:
 		_fail("Researching did not reuse the regrown bush")
@@ -98,6 +108,11 @@ func _run() -> void:
 		if other.regrow_seconds > 0.0 or not other.reserve(100 + slot, "researching"):
 			_fail("Existing forest bushes changed behavior")
 			return
+	for slot in range(world.interactions["forest_observe"].size()):
+		if not world.interactions["forest_observe"][slot].reserve(200 + slot, "researching"):
+			_fail("Observation point could not be occupied for all-busy research fixture")
+			return
+	_next_gather(controller)
 	world.cast.assign_agent_state(0, "researching")
 	if not actor.route.is_empty():
 		actor.route_index = actor.route.size() - 1

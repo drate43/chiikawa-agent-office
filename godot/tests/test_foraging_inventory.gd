@@ -1,5 +1,14 @@
 extends SceneTree
 
+const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
+
+
+func _assign_gather(world, index: int) -> void:
+	var controller = world.controllers[index]
+	while ForestWorkRules.kind(hash([controller._character_id(), index, controller.gathering_visits + 1, "forest"]) & 0x7fffffff) != "gather":
+		controller.gathering_visits += 1
+	world.cast.assign_agent_state(index, "researching")
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -10,9 +19,6 @@ func _arrive(world, index: int) -> void:
 	actor.global_position = world.controllers[index].action_point.action_position
 	actor._arrive()
 	world.controllers[index]._process(0.4)
-	# This fixture checks the picking inventory; observe visits are covered by test_forest_observe.
-	world.controllers[index].forest_work = "gather"
-	actor.observe_forest(false)
 
 
 func _run() -> void:
@@ -30,7 +36,7 @@ func _run() -> void:
 		world.controllers[index].set_process(false)
 		world.agents[index].set_physics_process(false)
 		world.agents[index].controlled = false
-		world.cast.assign_agent_state(index, "researching")
+		_assign_gather(world, index)
 		_arrive(world, index)
 	await create_timer(1.05).timeout
 	for index in range(3):
@@ -52,7 +58,7 @@ func _run() -> void:
 			return
 	# Cancel before arrival: the gathered item remains owned by this character.
 	world.controllers[0].clear_assignment()
-	world.cast.assign_agent_state(0, "researching")
+	_assign_gather(world, 0)
 	var interrupted_bush = world.controllers[0].action_point
 	_arrive(world, 0)
 	world.controllers[0].clear_assignment()
@@ -95,7 +101,7 @@ func _run() -> void:
 	# A newly observed activity prevents a late in-flight gather from granting food.
 	var first = world.controllers[0]
 	first.clear_assignment()
-	world.cast.assign_agent_state(0, "researching")
+	_assign_gather(world, 0)
 	var pending_bush = first.action_point
 	world.cast.on_interaction_cycle(pending_bush.interaction_id)
 	_arrive(world, 0)
@@ -105,7 +111,7 @@ func _run() -> void:
 		_fail("An uncompleted or late gathering cycle granted an item after a state change")
 		return
 	first.clear_assignment()
-	world.cast.assign_agent_state(0, "researching")
+	_assign_gather(world, 0)
 	_arrive(world, 0)
 	var cycle_start: int = first.action_point.cycle_sequence
 	for _step in range(65):

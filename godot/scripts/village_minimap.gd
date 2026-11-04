@@ -124,7 +124,7 @@ func _draw() -> void:
 	draw_style_box(_panel_style(), Rect2(Vector2.ZERO, size))
 	draw_rect(map_rect(), Color("#d5e3bd"))
 	var zone_colors := {
-		"forest": Color("#72996d"), "battle": Color("#9ba78b"),
+		"forest": Color("#72996d"), "forest_observe": Color("#afbd8b"), "battle": Color("#9ba78b"),
 		"meadow": Color("#c8d996"), "study": Color("#e4c899"),
 		"exam": Color("#dae6d8"), "hamlet": Color("#e5dbae"),
 		"rest": Color("#b7cc9d"), "riverside": Color("#a7c8c4"),

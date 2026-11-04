@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Forest observe visits (ForestWorkRules) reuse the gathering slot, arrival, cycles and zone but pick no berry;
-# gather visits still yield one. Visible pose: observing shows the notebook and no gathered berry.
+# Research visits choose a gathering bush or a separate observation clearing before walking there.
+# Both use the existing work cycle; only gathering yields a berry.
 const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
 
 
@@ -9,7 +9,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
-# Set the visit counter so the next bush visit draws the wanted kind from the real seed.
+# Set the visit counter so the next research assignment draws the wanted destination from the real seed.
 func _next_visit_kind(controller, kind: String) -> void:
 	var visits := 0
 	while ForestWorkRules.kind(hash([controller._character_id(), controller.agent_index, visits + 1, "forest"]) & 0x7fffffff) != kind:
@@ -25,8 +25,12 @@ func _visit(world, index: int, kind: String) -> bool:
 	_next_visit_kind(controller, kind)
 	world.cast.assign_agent_state(index, "researching")
 	var point = controller.action_point
-	if point == null or point.kind != "GatheringBush" or controller.zone_name != "forest" or point.reserved_by != index:
-		return _fail("%s visit did not reserve a forest bush (zone %s)" % [kind, controller.zone_name])
+	var zone := "forest_observe" if kind == "observe" else "forest"
+	var point_kind := "ObservationPlant" if kind == "observe" else "GatheringBush"
+	if point == null or point.kind != point_kind or controller.zone_name != zone or point.reserved_by != index:
+		return _fail("%s visit did not reserve its own work point (zone %s)" % [kind, controller.zone_name])
+	if world.zone_ids.forest == world.zone_ids.forest_observe or world.path_graph.get_id_path(world.zone_ids.forest, world.zone_ids.forest_observe).size() < 2:
+		return _fail("forest and observation clearing are not separate connected destinations")
 	actor.global_position = point.action_position
 	actor._arrive()
 	controller._process(0.4)
@@ -42,7 +46,7 @@ func _visit(world, index: int, kind: String) -> bool:
 		return _fail("gather visit showed the observe pose")
 	var cycles: int = controller.completed_cycles
 	world.cast.on_interaction_cycle(point.interaction_id)
-	point.cycle_sequence += 1 # a real completed cycle, as the bush's own timer would emit it
+	point.cycle_sequence += 1 # a real completed cycle, as the work point's own timer would emit it
 	world.cast.on_interaction_cycle(point.interaction_id)
 	if controller.completed_cycles <= cycles:
 		return _fail("%s visit did not complete a cycle" % kind)
@@ -76,7 +80,7 @@ func _run() -> void:
 		for kind in ["observe", "gather"]:
 			if not _visit(world, index, kind):
 				return
-	print("FOREST OBSERVE PASS: observe and gather visits share slot, zone, arrival and cycles; only gather yields a berry")
+	print("FOREST OBSERVE PASS: research visits reach distinct connected work zones; only gathering yields a berry")
 	quit(0)
 
 

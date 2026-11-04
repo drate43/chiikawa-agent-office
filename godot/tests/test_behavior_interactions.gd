@@ -33,7 +33,8 @@ func _run() -> void:
 		controller.dwell_remaining = 0.0
 		world.cast.assign_agent_state(0, activity)
 		var point = controller.action_point
-		if point == null or point.kind != ACTIONS[activity] or point.reserved_by != 0:
+		var expected_kind: String = "ObservationPlant" if activity == "researching" and controller.zone_name == "forest_observe" else ACTIONS[activity]
+		if point == null or point.kind != expected_kind or point.reserved_by != 0:
 			_fail("Missing reserved interaction for " + activity)
 			return
 		if actor.route.is_empty() or actor.route[-1].distance_to(point.action_position) > 0.1:
