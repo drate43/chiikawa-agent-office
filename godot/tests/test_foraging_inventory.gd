@@ -10,6 +10,9 @@ func _arrive(world, index: int) -> void:
 	actor.global_position = world.controllers[index].action_point.action_position
 	actor._arrive()
 	world.controllers[index]._process(0.4)
+	# This fixture checks the picking inventory; observe visits are covered by test_forest_observe.
+	world.controllers[index].forest_work = "gather"
+	actor.observe_forest(false)
 
 
 func _run() -> void:

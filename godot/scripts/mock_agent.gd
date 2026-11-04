@@ -15,6 +15,7 @@ const SteeringRules := preload("res://scripts/rules/steering_rules.gd")
 const ActorPoseRules := preload("res://scripts/rules/actor_pose_rules.gd")
 const AgentArt := preload("res://scripts/agent_art.gd")
 const GatheringVarietyRules := preload("res://scripts/rules/gathering_variety_rules.gd")
+const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
 const RestVarietyRules := preload("res://scripts/rules/rest_variety_rules.gd")
 const DIRECTIONS := SteeringRules.DIRECTIONS
 const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
@@ -88,6 +89,9 @@ var look_remaining := 0.0
 var gather_plan := {} # forest bush visit only (vary_gathering): one optional gesture; bind_action_point clears it
 var gather_clock := 0.0
 var gather_gesture := {}
+var forest_observing := false # forest bush visit only (observe_forest): observe instead of gather; bind_action_point clears it
+var observe_clock := 0.0
+var observe_pose := {}
 var rest_plan := {} # idle RestSpot visit only (vary_resting): one optional gesture; bind_action_point clears it
 var rest_clock := 0.0
 var rest_gesture := {}
@@ -151,7 +155,7 @@ func _ready() -> void:
 	gathering_visual.name = "GatheringVisual"
 	gathering_visual.z_index = 2
 	add_child(gathering_visual)
-	gathering_visual.draw.connect(func() -> void: AgentArt.draw_gathered_berry(gathering_visual, gathering_effect_pose()))
+	gathering_visual.draw.connect(_draw_gathering_visual)
 	carry_visual = Node2D.new()
 	carry_visual.name = "TravelProp"
 	carry_visual.z_index = 0
@@ -196,6 +200,9 @@ func bind_action_point(point: Node2D, action_type: String = "") -> void:
 	gather_plan = {}
 	gather_clock = 0.0
 	gather_gesture = {}
+	forest_observing = false
+	observe_clock = 0.0
+	observe_pose = {}
 	rest_plan = {}
 	rest_clock = 0.0
 	rest_gesture = {}
@@ -308,6 +315,12 @@ func look_around(look: Dictionary) -> void:
 func vary_gathering(visit_plan: Dictionary) -> void:
 	gather_plan = visit_plan
 	gather_clock = 0.0
+
+
+# Opt-in for forest gathering only: observe the plant (ForestWorkRules) instead of picking. Call after bind_action_point.
+func observe_forest(on: bool) -> void:
+	forest_observing = on
+	observe_clock = 0.0
 
 
 # Opt-in for idle rest only: RestVarietyRules.plan ({"kind", "start", "seconds"} or {}). Call after bind_action_point.
@@ -433,6 +446,7 @@ func _physics_process(delta: float) -> void:
 				task_state = "idle"
 				velocity = Vector2.ZERO
 				navigation_failed.emit()
+	observe_pose = _observe_pose(delta)
 	if velocity.length_squared() > 1.0:
 		_stop_action_motion()
 		sprite.rotation = 0.0
@@ -470,6 +484,8 @@ func _physics_process(delta: float) -> void:
 			if not response.is_empty():
 				sprite.position += response.position
 				sprite.rotation = response.rotation
+		elif not observe_pose.is_empty():
+			_play_observe_pose()
 		elif not gather_gesture.is_empty():
 			_play_gathering_gesture()
 		elif not rest_gesture.is_empty():
@@ -707,7 +723,7 @@ func hunting_weapon_pose() -> Dictionary:
 
 
 func gathering_effect_pose() -> Dictionary:
-	if active_action_type != "gathering" or active_action_point == null or active_action_point.animation_state != "working" or velocity.length_squared() > 1.0 or unique_action != "" or sleeping:
+	if forest_observing or active_action_type != "gathering" or active_action_point == null or active_action_point.animation_state != "working" or velocity.length_squared() > 1.0 or unique_action != "" or sleeping:
 		return {}
 	if not gather_gesture.is_empty():
 		var dx: float = active_action_point.global_position.x - global_position.x
@@ -729,6 +745,41 @@ func _gathering_gesture(delta: float) -> Dictionary:
 		return {}
 	gather_clock += delta
 	return GatheringVarietyRules.playing(gather_plan, gather_clock, gather_plan.kind == "glance" and _gathering_partner() != null)
+
+
+# Observe pose now ({"position", "rotation", "writing", "pen", "side"}) or {}; its clock only runs while observing is allowed.
+func _observe_pose(delta: float) -> Dictionary:
+	if not forest_observing or active_action_point == null:
+		return {}
+	var state := {"task_state": task_state, "action_type": active_action_type, "working": active_action_point.animation_state == "working",
+		"moving": velocity.length_squared() > 1.0 or not route.is_empty(), "controlled": controlled, "sleeping": sleeping, "unique_action": unique_action}
+	if not ForestWorkRules.observing("observe", state):
+		return {}
+	observe_clock += delta
+	var side := ActorPoseRules.side_toward(active_action_point.global_position.x - global_position.x)
+	var pose := ForestWorkRules.observe_pose(observe_clock, side)
+	pose.side = side
+	return pose
+
+
+# Pose only, like _play_gathering_gesture: peer at the bush side, or face front to write in the drawn notebook.
+func _play_observe_pose() -> void:
+	_stop_action_motion()
+	var look: String = "S" if observe_pose.writing else ("E" if observe_pose.side > 0.0 else "W")
+	var idle_animation := "idle_" + look
+	idle_animation = idle_animation if sprite.sprite_frames.has_animation(idle_animation) else "idle_S"
+	if sprite.animation != idle_animation or not sprite.is_playing():
+		sprite.play(idle_animation)
+	sprite.scale = _base_sprite_scale()
+	sprite.position = _base_sprite_position() + observe_pose.position
+	sprite.rotation = observe_pose.rotation
+
+
+func _draw_gathering_visual() -> void:
+	if observe_pose.is_empty():
+		AgentArt.draw_gathered_berry(gathering_visual, gathering_effect_pose())
+	else:
+		AgentArt.draw_observe_note(gathering_visual, observe_pose)
 
 
 # Another actor working a bush in the same zone (interaction ids are "<zone>_<slot>"), or null.

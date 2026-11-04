@@ -55,6 +55,9 @@ func _run() -> void:
 	actor.global_position = bush.action_position
 	actor._arrive()
 	controller._process(0.5)
+	# This route fixture follows a berry pickup; observe visits have their own test.
+	controller.forest_work = "gather"
+	actor.observe_forest(false)
 	await create_timer(1.1).timeout
 	if controller.foraged_items != 1 or actor.carry_kind != "":
 		_fail("Fruit basket appeared during continuing work instead of the return trip")

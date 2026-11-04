@@ -42,6 +42,22 @@ static func draw_gathered_berry(canvas: CanvasItem, pose: Dictionary) -> void:
 	canvas.draw_circle(at + Vector2(-0.6, -0.7), 0.6, Color("#ffe8cc"))
 
 
+# Forest observing (ForestWorkRules.observe_pose): a small notebook held low on the far side while peering,
+# raised in front with a moving pencil while writing.
+static func draw_observe_note(canvas: CanvasItem, pose: Dictionary) -> void:
+	var at := Vector2(10, -30) if pose.writing else Vector2(-pose.side * 18.0, -20)
+	canvas.draw_set_transform(at, -0.15 if pose.writing else 0.0, Vector2.ONE)
+	canvas.draw_rect(Rect2(-7, -8, 14, 16), Color("#fff8e4"))
+	canvas.draw_rect(Rect2(-7, -8, 14, 16), INK, false, 1.2)
+	for y in [-4, -1, 2, 5]:
+		canvas.draw_line(Vector2(-5, y), Vector2(5, y), Color("#a9b7bd"), 0.8)
+	if pose.writing:
+		var tip: Vector2 = pose.pen
+		canvas.draw_line(tip, tip + Vector2(6, -9), Color("#e0a64f"), 2.2)
+		canvas.draw_line(tip, tip + Vector2(1.2, -1.8), INK, 1.6)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
 # transfer_remaining: seconds left of the 0.4s hand-over shrink (0 when carrying normally); lift raises it (px).
 static func draw_travel_prop(canvas: CanvasItem, kind: String, facing: String, moving: bool, transfer_remaining: float, lift: float = 0.0) -> void:
 	if kind.is_empty():

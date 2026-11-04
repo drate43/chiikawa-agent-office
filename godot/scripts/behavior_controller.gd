@@ -16,6 +16,7 @@ const STYLE_SOURCE := "game_reinterpretation"
 const STYLES := ["cautious", "cheerful", "energetic"]
 const BehaviorStyles := preload("res://scripts/behavior_styles.gd")
 const GatheringVarietyRules := preload("res://scripts/rules/gathering_variety_rules.gd")
+const ForestWorkRules := preload("res://scripts/rules/forest_work_rules.gd")
 const RestVarietyRules := preload("res://scripts/rules/rest_variety_rules.gd")
 const ACTIVITY_ACTIONS := {
 	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
@@ -42,6 +43,7 @@ var foraged_items := 0
 var weed_bundle_pending := false
 var last_foraging_cycle := 0
 var gathering_visits := 0 # seeds the per-visit gathering gesture (GatheringVarietyRules.plan)
+var forest_work := "" # this bush visit's ForestWorkRules.kind; "observe" yields no berry
 var rest_visits := 0 # seeds the per-visit rest gesture (RestVarietyRules.plan)
 var idle_meal_started := false
 var rest_idle_seconds := 0.0
@@ -274,7 +276,9 @@ func _start_work() -> void:
 				action_point.start_work(agent_index, action_speed)
 				if current_action_type == "gathering":
 					gathering_visits += 1
-					actor.vary_gathering(GatheringVarietyRules.plan(hash([_character_id(), agent_index, gathering_visits]) & 0x7fffffff))
+					forest_work = ForestWorkRules.kind(hash([_character_id(), agent_index, gathering_visits, "forest"]) & 0x7fffffff)
+					actor.observe_forest(forest_work == "observe")
+					actor.vary_gathering({} if forest_work == "observe" else GatheringVarietyRules.plan(hash([_character_id(), agent_index, gathering_visits]) & 0x7fffffff))
 		var action_animation: String = actor.action_animation_for(current_action_type, actor.facing)
 		if not action_animation.is_empty() and actor.sprite.sprite_frames.has_animation(action_animation):
 			current_animation = action_animation
@@ -325,7 +329,7 @@ func on_interaction_cycle(interaction_id: String) -> void:
 		if action_point.cycle_sequence <= last_foraging_cycle:
 			return
 		last_foraging_cycle = action_point.cycle_sequence
-		if actor.task_state == "researching" and agent_activity == "researching" and behavior_state in ["Working", "Reacting"] and action_point.reserved_by == agent_index:
+		if actor.task_state == "researching" and agent_activity == "researching" and behavior_state in ["Working", "Reacting"] and action_point.reserved_by == agent_index and forest_work != "observe":
 			foraged_items = 1
 	if action_point.regrow_seconds > 0.0 and action_point.reservation_state == "depleted":
 		actor.bind_action_point(null)
