@@ -99,6 +99,9 @@ func _run() -> void:
 	for frame in range(60 * 60):
 		await physics_frame
 		for index in range(3):
+			# Venue/event walks also use task_state "idle"; measure only this fixture's waiting roam.
+			if not cast.waiting_roam.has(index) or (not world.agents[index].route.is_empty() and not world.agents[index].booth_safe_stroll):
+				continue
 			if ambient.in_booth(world.agents[index].position, 0.0):
 				booth_frames += 1
 				if booth_frames <= 3:

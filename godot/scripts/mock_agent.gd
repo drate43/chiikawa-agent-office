@@ -49,6 +49,7 @@ var manual_input_suspended := false
 var task_state := "idle"
 var route := PackedVector2Array()
 var route_index := 0
+var booth_safe_stroll := false # only CastDirector waiting-roam routes use painted-booth avoidance
 var facing := "S"
 var action_clock := 0.0
 var behavior_style := "cautious"
@@ -278,6 +279,7 @@ func assign_task(new_state: String, new_route: PackedVector2Array) -> void:
 	task_state = new_state
 	route = new_route
 	route_index = 0
+	booth_safe_stroll = false
 	pace = 1.0
 	look_index = -1
 	look_remaining = 0.0
@@ -343,7 +345,11 @@ func _physics_process(delta: float) -> void:
 		velocity = manual_direction * move_speed
 	elif route_index < route.size():
 		var waypoint: Vector2 = route[route_index]
-		if global_position.distance_to(waypoint) <= SteeringRules.waypoint_radius(waypoint == delivery_waypoint, route_index >= route.size() - 1):
+		var reach_radius := SteeringRules.waypoint_radius(waypoint == delivery_waypoint, route_index >= route.size() - 1)
+		var ambient = get_parent().get("ambient_villagers") if booth_safe_stroll and get_parent() != null else null
+		if ambient != null and route_index < route.size() - 1 and ambient.in_booth(waypoint, SteeringRules.PASS_RADIUS):
+			reach_radius = SteeringRules.BOOTH_PASS_RADIUS
+		if global_position.distance_to(waypoint) <= reach_radius:
 			if waypoint == delivery_waypoint:
 				delivery_waypoint = Vector2.INF
 				delivery_pause_remaining = 0.4
@@ -392,7 +398,16 @@ func _physics_process(delta: float) -> void:
 
 	var ground_before := global_position
 	if velocity != Vector2.ZERO:
-		move_and_slide()
+		# The navigation mesh runs beneath painted shop booths; a crowded stroll can
+		# resume its route from a sidestep and cut a booth corner between waypoints.
+		var booth_guard = get_parent().get("ambient_villagers") if booth_safe_stroll and route_index < route.size() and get_parent() != null else null
+		if booth_guard != null and booth_guard.in_booth(global_position + velocity * delta, 0.0):
+			velocity = Vector2.ZERO
+		else:
+			move_and_slide()
+			if booth_guard != null and booth_guard.in_booth(global_position, 0.0):
+				global_position = ground_before
+				velocity = Vector2.ZERO
 	ground_motion.emit(self, ground_before, global_position, delta)
 	if route_index < route.size() and manual_direction == Vector2.ZERO:
 		var waypoint: Vector2 = route[route_index]
@@ -556,7 +571,7 @@ func _begin_yield(other: CharacterBody2D, direction: Vector2, side_offset: Vecto
 			continue
 		var pass_target := NavigationServer2D.map_get_closest_point(map, other.global_position + direction * SteeringRules.PASS_AHEAD + offset)
 		var ambient = get_parent().get("ambient_villagers") if get_parent() != null else null
-		if ambient != null and SteeringRules.sidestep_enters_booth(global_position, candidate, pass_target, Callable(ambient, "in_booth")):
+		if ambient != null and SteeringRules.sidestep_enters_booth(global_position, candidate, pass_target, Callable(ambient, "in_booth"), route[route_index] if booth_safe_stroll and route_index < route.size() else Vector2.INF):
 			continue
 		yield_target = candidate
 		yield_pass_target = pass_target
@@ -591,6 +606,7 @@ func _character_id() -> String:
 func _arrive() -> void:
 	route.clear()
 	route_index = 0
+	booth_safe_stroll = false
 	velocity = Vector2.ZERO
 	action_clock = 0.0
 	arrived.emit(task_state)

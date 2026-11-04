@@ -101,6 +101,7 @@ func stop_waiting_roam(index: int) -> void:
 	var actor: CharacterBody2D = world.agents[index]
 	actor.route.clear()
 	actor.route_index = 0
+	actor.booth_safe_stroll = false
 	actor.social_destination = Vector2.INF
 	actor.velocity = Vector2.ZERO
 
@@ -108,6 +109,10 @@ func stop_waiting_roam(index: int) -> void:
 func _route_waiting_actor(index: int) -> bool:
 	var actor: CharacterBody2D = world.agents[index]
 	var map: RID = world.navigation_region.get_navigation_map()
+	# Initial scene setup can run before the navigation map has synchronized.
+	# The waiting-roam loop retries after two seconds when this returns false.
+	if NavigationServer2D.map_get_iteration_id(map) == 0:
+		return false
 	var destinations: Array[int] = []
 	# Any lane point outside the zones that show a session state (StrollVarietyRules.state_zones): a stroll
 	# ending in the meadow or at the plaza would read as coding or waiting for approval.
@@ -127,12 +132,14 @@ func _route_waiting_actor(index: int) -> bool:
 				if _roam_clearing_available(point, index):
 					clearings.append(point)
 		if not clearings.is_empty():
-			var destination: Vector2 = clearings[roam_random.randi_range(0, clearings.size() - 1)]
-			var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.global_position, destination, RoutePlanner.stroll_seed(world, actor))
-			route.append(destination)
-			waiting_roam[index]["clearing"] = true
-			_assign_stroll(actor, route)
-			return true
+			var first := roam_random.randi_range(0, clearings.size() - 1)
+			for offset in range(clearings.size()):
+				var destination: Vector2 = clearings[(first + offset) % clearings.size()]
+				var route: PackedVector2Array = RoutePlanner.plan_to(world.path_graph, actor.global_position, destination, RoutePlanner.stroll_seed(world, actor))
+				route.append(destination)
+				if _assign_stroll(actor, route):
+					waiting_roam[index]["clearing"] = true
+					return true
 	waiting_roam[index]["clearing"] = false
 	if destinations.is_empty():
 		return false
@@ -149,17 +156,34 @@ func _route_waiting_actor(index: int) -> bool:
 				break
 		if occupied:
 			continue
-		_assign_stroll(actor, route)
-		return true
+		if _assign_stroll(actor, route):
+			return true
 	return false
 
 
 # Waiting-roam stroll: per-trip pace, sideways lane offset and look-around stop (none of these on work trips).
-func _assign_stroll(actor: CharacterBody2D, route: PackedVector2Array) -> void:
+func _assign_stroll(actor: CharacterBody2D, route: PackedVector2Array) -> bool:
 	var variety: Dictionary = world.ambient_villagers.stroll_variety(actor, route) if world.ambient_villagers != null else {"route": route, "look": {}}
+	if not _stroll_route_clear(actor.global_position, variety.route):
+		return false
 	actor.assign_task("idle", variety.route)
+	actor.booth_safe_stroll = true
 	actor.vary_pace()
 	actor.look_around(variety.look)
+	return true
+
+
+func _stroll_route_clear(start: Vector2, route: PackedVector2Array) -> bool:
+	if world.ambient_villagers == null:
+		return true
+	var previous := start
+	for waypoint in route:
+		var steps := maxi(1, ceili(previous.distance_to(waypoint) / 12.0))
+		for step in range(1, steps + 1):
+			if world.ambient_villagers.in_booth(previous.lerp(waypoint, float(step) / steps), 0.0):
+				return false
+		previous = waypoint
+	return true
 
 
 func _roam_clearing_available(point: Vector2, index: int) -> bool:

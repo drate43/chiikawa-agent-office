@@ -6,6 +6,7 @@ extends RefCounted
 # Tests: tests/test_mock_agent_rules_unit.gd (scene-free), tests/test_cast_booth_stall_guard.gd (in the village).
 const DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const PASS_RADIUS := 48.0 # intermediate waypoints are passed loosely
+const BOOTH_PASS_RADIUS := 8.0 # keep the painted booth outside a stroll's corner-cutting radius
 const ARRIVE_RADIUS := 12.0 # the last waypoint and a delivery stop
 const YIELD_REACHED := 8.0
 const SIDESTEP := 64.0
@@ -15,7 +16,7 @@ const HEAD_ON_MIN := 65.0
 const HEAD_ON_MAX := 116.0
 const BLOCK_DISTANCE := 80.0
 const STALL_SECONDS := 1.2
-const YIELD_TIMEOUT := 1.2
+const YIELD_TIMEOUT := 0.6 # abandon a crowded sidestep before two walkers travel together away from their goals
 const PROGRESS_STEP := 2.0
 const MAX_REPATHS := 12
 const BOOTH_END_MARGIN := 20.0
@@ -58,9 +59,18 @@ static func stall_offset(direction: Vector2, repath_attempts: int) -> Vector2:
 
 # The mesh runs under a shop booth's art in front of its counter: a sidestep that ends there or cuts across its
 # corner reads as walking into the shop. in_booth is ambient_villagers.in_booth(point, margin) -> bool.
-static func sidestep_enters_booth(start: Vector2, candidate: Vector2, pass_target: Vector2, in_booth: Callable) -> bool:
+static func sidestep_enters_booth(start: Vector2, candidate: Vector2, pass_target: Vector2, in_booth: Callable, return_target: Vector2 = Vector2.INF) -> bool:
 	if in_booth.call(candidate, BOOTH_END_MARGIN) or in_booth.call(pass_target, BOOTH_END_MARGIN):
 		return true
-	return range(1, BOOTH_PATH_SAMPLES).any(func(step: int) -> bool:
-		var t := step / float(BOOTH_PATH_SAMPLES)
-		return in_booth.call(start.lerp(candidate, t), 0.0) or in_booth.call(candidate.lerp(pass_target, t), 0.0))
+	for segment in [[start, candidate], [candidate, pass_target]]:
+		if segment_enters_booth(segment[0], segment[1], in_booth):
+			return true
+	if return_target != Vector2.INF:
+		return segment_enters_booth(candidate, return_target, in_booth) or segment_enters_booth(pass_target, return_target, in_booth)
+	return false
+
+
+static func segment_enters_booth(start: Vector2, end: Vector2, in_booth: Callable) -> bool:
+	var steps := maxi(BOOTH_PATH_SAMPLES, ceili(start.distance_to(end) / 12.0))
+	return range(1, steps + 1).any(func(step: int) -> bool:
+		return in_booth.call(start.lerp(end, float(step) / steps), 0.0))

@@ -61,6 +61,7 @@ func _initialize() -> void:
 	_eq("sidestep ending within the end margin", Steer.sidestep_enters_booth(Vector2(150, 40), Vector2(150, 85), Vector2(300, 85), in_booth), true)
 	_eq("sidestep end just outside the margin", Steer.sidestep_enters_booth(Vector2(150, 40), Vector2(150, 79), Vector2(300, 79), in_booth), false)
 	_eq("passing leg cuts the corner", Steer.sidestep_enters_booth(Vector2(50, 150), Vector2(50, 50), Vector2(250, 250), in_booth), true)
+	_eq("return from passing leg cuts the corner", Steer.sidestep_enters_booth(Vector2(0, 0), Vector2(50, 50), Vector2(50, 250), in_booth, Vector2(250, 50)), true)
 	# Poses.
 	_eq("side toward the right", Pose.side_toward(3.0), 1.0)
 	_eq("side toward the left", Pose.side_toward(-3.0), -1.0)

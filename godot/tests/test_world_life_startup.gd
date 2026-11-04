@@ -11,6 +11,7 @@ var attempt_samples: Array = []
 var transitions: Array = []
 var opportunities: Array = []
 var ambient_animations := {}
+var visible_ambient := {}
 var invariant_failures := {}
 
 
@@ -116,13 +117,16 @@ func _run() -> void:
 		largest_ambient_count = maxi(largest_ambient_count, world.ambient_villagers.actors.size())
 		for actor in world.ambient_villagers.actors:
 			ambient_animations[String(actor.sprite.animation)] = true
+			if actor.visible and actor.directional_frames_available:
+				visible_ambient[actor] = true
 		if elapsed >= next_diagnostic:
 			next_diagnostic += 1.0
 			_diagnose_events(elapsed)
 	_check(largest_ambient_count == 2 and world.ambient_villagers.actors.size() == 2, "two background residents spawn naturally on the base map")
 	_check(world.ambient_villagers.pending_spawns.is_empty(), "startup residents naturally acquire safe spawn points")
 	for actor in world.ambient_villagers.actors:
-		_check(actor.visible and actor.directional_frames_available, "natural resident is visible with directional frames")
+		# A resident may be hidden at exactly 120 seconds while inside a venue.
+		_check(visible_ambient.has(actor), "natural resident was visible with directional frames during observation")
 		var frames: SpriteFrames = actor.sprite.sprite_frames
 		for direction in actor.DIRECTIONS:
 			_check(frames.has_animation("walk_" + direction) and frames.get_frame_count("walk_" + direction) == 4 and frames.has_animation("idle_" + direction) and frames.get_frame_count("idle_" + direction) == 1, "connected four-frame walk and single idle: " + direction)

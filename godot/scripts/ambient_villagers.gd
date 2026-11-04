@@ -166,9 +166,10 @@ func _process(delta: float) -> void:
 				if forward == Vector2.ZERO:
 					forward = actor.global_position.direction_to(other_mob.global_position)
 				var away: Vector2 = actor.global_position.direction_to(other_mob.global_position) * -1.0
-				for offset in [forward.rotated(PI * 0.5) * 72.0, forward.rotated(-PI * 0.5) * 72.0, away * 72.0]:
+				for offset in [forward.rotated(PI * 0.5) * 48.0, forward.rotated(-PI * 0.5) * 48.0, forward.rotated(PI * 0.5) * 72.0, forward.rotated(-PI * 0.5) * 72.0, away * 72.0]:
 					var requested: Vector2 = actor.global_position + offset
-					var point := safe_point(requested)
+					# A brief sidestep may pass near an empty work point; visible workers still have 96px clearance.
+					var point := safe_point(requested, 44.0)
 					if point != Vector2.INF and point.distance_to(requested) < 12.0 and point.distance_to(other_mob.global_position) > 52.0:
 						actor.yield_target = point
 						break
@@ -215,7 +216,7 @@ func add_prop_destination(points: PackedVector2Array, position: Vector2, kind: S
 	for offset in [Vector2(0, 90), Vector2(90, 0), Vector2(-90, 0), Vector2(0, -90)]:
 		var requested: Vector2 = position + offset
 		var approach := safe_point(requested)
-		if approach == Vector2.INF or approach.distance_to(requested) > 8.0:
+		if approach == Vector2.INF or approach.distance_to(requested) > 8.0 or safe_point(approach + Vector2(0, 4)) == Vector2.INF:
 			continue
 		var blocked := false
 		for obstacle in world.blocking_props:
@@ -251,7 +252,7 @@ func stroll_variety(walker: Node2D, route: PackedVector2Array) -> Dictionary:
 	return {"route": varied, "look": StrollVarietyRules.look_pause(varied, walker.global_position, seed)}
 
 
-func safe_point(point: Vector2) -> Vector2:
+func safe_point(point: Vector2, work_clearance: float = 76.0) -> Vector2:
 	var map: RID = world.navigation_region.get_navigation_map()
 	var candidate := NavigationServer2D.map_get_closest_point(map, point)
 	if not Rect2(Vector2(24, 24), Vector2(world.world_size) - Vector2(48, 48)).has_point(candidate):
@@ -261,7 +262,7 @@ func safe_point(point: Vector2) -> Vector2:
 			return Vector2.INF
 	for objects in world.interactions.values():
 		for object in objects:
-			if candidate.distance_to(object.action_position) < 76.0:
+			if candidate.distance_to(object.action_position) < work_clearance:
 				return Vector2.INF
 	for staff in world.LAYOUT.staff:
 		if candidate.distance_to(staff.position) < 90.0:
