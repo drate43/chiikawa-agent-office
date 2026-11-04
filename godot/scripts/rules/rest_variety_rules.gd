@@ -57,6 +57,8 @@ static func playing(visit_plan: Dictionary, clock: float, has_partner: bool, can
 
 # Marker over the head at t: the hummer sings in the first half, the partner answers in the second half.
 static func mark(kind: String, t: float) -> String:
+	if kind in ["yawn", "sky"]:
+		return kind
 	if kind == "hum":
 		return "note" if t < 0.5 else ""
 	if kind == "hum_reply":
@@ -69,7 +71,7 @@ static func pose(kind: String, t: float) -> Dictionary:
 	var pulse := sin(clampf(t, 0.0, 1.0) * PI)
 	match kind:
 		"yawn":
-			return {"position": Vector2(0, -2.0 * pulse), "rotation": 0.0, "stretch": Vector2(1.0 - 0.04 * pulse, 1.0 + 0.08 * pulse)}
+			return {"position": Vector2(0, -4.0 * pulse), "rotation": 0.0, "stretch": Vector2(1.0 - 0.07 * pulse, 1.0 + 0.14 * pulse)}
 		"sky":
-			return {"position": Vector2(0, -1.5 * pulse), "rotation": 0.05 * sin(clampf(t, 0.0, 1.0) * TAU) * pulse, "stretch": Vector2.ONE}
+			return {"position": Vector2(0, -3.0 * pulse), "rotation": 0.09 * sin(clampf(t, 0.0, 1.0) * TAU) * pulse, "stretch": Vector2.ONE}
 	return {"position": Vector2.ZERO, "rotation": 0.0, "stretch": Vector2.ONE}

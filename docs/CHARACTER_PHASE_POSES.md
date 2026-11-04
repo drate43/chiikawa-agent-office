@@ -30,7 +30,7 @@
 | usagi | `grass_pull` ← usagi/field-work | `gathering` ← usagi/field-work | `studying` ← usagi/look-around | `qualification_exam` ← usagi/look-around | `hunting` ← usagi/pole (E/W) | `sticker_work` ← usagi/look-around |
 | momonga | `momonga_v1_field_work` ← momonga/field-work | `gathering` ← GPT 열매 바구니 후보 | `studying` ← momonga/look-around | `qualification_exam` ← momonga/look-around | `hunting` ← momonga/field-work | `sticker_work` ← momonga/look-around |
 | kurimanju | `kurimanju_v1_field_work` ← kuri/field-work | `gathering` ← GPT 열매·바구니 후보 | `kurimanju_v1_lesson` ← kuri/lesson | `qualification_exam` ← kuri/lesson | `hunting` ← kuri/field-work | `sticker_work` ← kuri/lesson |
-| rakko | `rakko_v1_field_work` ← rakko/field-work | `gathering` ← GPT 열매 수풀 후보 | `rakko_v1_mentor` ← rakko/mentor | `qualification_exam` ← rakko/mentor | `hunting` ← rakko/field-work | `sticker_work` ← rakko/mentor |
+| rakko | `rakko_v1_field_work` ← rakko/field-work | `gathering` ← GPT 열매 수풀 후보 | `rakko_v1_read` ← rakko/read | `qualification_exam` ← rakko/mentor | `hunting` ← rakko/field-work | `sticker_work` ← rakko/mentor + 임시 접촉 몸 모션 |
 | shisa | `shisa_v1_field_work` ← shisa/field-work | `gathering` ← GPT 열매 바구니 후보 | `shisa_v1_study` ← shisa/study | `qualification_exam` ← shisa/study | `hunting` ← shisa/field-work | `sticker_work` ← shisa/study |
 | kani | `kani_v1_field_work` ← kani/field-work | `gathering` ← GPT 열매 수풀 후보 | `kani_v1_book` ← kani/book | `qualification_exam` ← kani/book | `hunting` ← kani/field-work | `sticker_work` ← kani/book |
 
@@ -43,7 +43,7 @@
 | usagi | `waiting` ← usagi/look-around | `receive_reward` ← usagi/grass-inspection | `resting` ← usagi/rice-ball | `eating` ← usagi/ramen | `celebrating` ← usagi/signature-reaction |
 | momonga | `momonga_v1_look_around` ← momonga/look-around | `momonga_v1_grass_inspection` ← momonga/grass-inspection | `momonga_v1_tail` ← momonga/tail | `momonga_v1_ramen` ← momonga/ramen | `momonga_v1_cute_pose` ← momonga/cute-pose |
 | kurimanju | `kurimanju_v1_look_around` ← kuri/look-around | `kurimanju_v1_grass_inspection` ← kuri/grass-inspection | `resting` ← kuri/look-around | `kurimanju_v1_ramen` ← kuri/ramen | `kurimanju_v1_signature_reaction` ← kuri/signature-reaction |
-| rakko | `rakko_v1_look_around` ← rakko/look-around | `rakko_v1_grass_inspection` ← rakko/grass-inspection | `resting` ← rakko/look-around | `rakko_v1_ramen` ← rakko/ramen | `rakko_v1_signature_reaction` ← rakko/signature-reaction |
+| rakko | `rakko_v1_look_around` ← rakko/look-around | `rakko_v1_grass_inspection` ← rakko/grass-inspection | `rakko_rest_coffee` ← 기존 `ambient_rakko_coffee_20261029` 로컬 후보(런타임 전용, 계약 클립 아님) | `rakko_v1_ramen` ← rakko/ramen | `rakko_v1_signature_reaction` ← rakko/signature-reaction |
 | shisa | `shisa_v1_look_around` ← shisa/look-around | `shisa_v1_serve` ← shisa/serve | `resting` ← shisa/look-around | `shisa_v1_ramen` ← shisa/ramen | `shisa_v1_signature_reaction` ← shisa/signature-reaction |
 | kani | `kani_v1_look_around` ← kani/look-around | `kani_v1_gift` ← kani/gift | `kani_v1_rice_ball` ← kani/rice-ball | `kani_v1_ramen` ← kani/ramen | `kani_v1_signature_reaction` ← kani/signature-reaction |
 

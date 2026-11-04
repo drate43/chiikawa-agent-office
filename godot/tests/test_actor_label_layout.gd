@@ -51,6 +51,16 @@ func _run() -> void:
 			_check(world.agent_labels[index].size.x > 10.0, "compact character name retains a readable width")
 	_check(compact_badges >= 7, "crowded routine badges no longer repeat")
 	_check(world.agent_labels[0].text == original_name and world.agent_badges[0].text == "작업 중", "selected actor preserves full name/status")
+	var event_cue: Label = world.social_effects[0]
+	event_cue.text = "잠깐 쉬자!"
+	event_cue.set_meta("event_cue", event_cue.text)
+	world.overview.refresh_overview()
+	_check(world.agent_badges[0].text.is_empty() and world.agent_badges[0].self_modulate.a == 0.0, "event cue folds routine badge")
+	_check(event_cue.position.y + event_cue.size.y < world.agent_labels[0].position.y, "event cue stays just above character name")
+	event_cue.text = ""
+	event_cue.set_meta("event_cue", false)
+	world.overview.refresh_overview()
+	_check(world.agent_badges[0].text == "작업 중" and event_cue.self_modulate.a == 0.0, "routine badge returns without an empty event panel")
 	_check(records == world.registry.records, "display pass preserves registry")
 	_check(_overlaps(world) == 0, "crowded retained names and badges do not overlap")
 	_check(_body_overlaps(world) == 0, "crowded retained labels clear actor faces/bodies")

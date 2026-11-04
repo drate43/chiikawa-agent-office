@@ -46,6 +46,13 @@ func _run() -> void:
 	if world.get_node_or_null("KurimanjuGuest") != null:
 		_fail("Kurimanju has both an actor and a rest guest")
 		return
+	var rakko = world.agents[5]
+	var read_clip: String = rakko.action_animation_for("studying", "S")
+	var exam_clip: String = rakko.action_animation_for("exam", "S")
+	var rest_clip: String = rakko.action_animation_for("resting", "S")
+	if read_clip != "clip_rakko_v1_read_S" or exam_clip == read_clip or rest_clip != rakko.RAKKO_REST_COFFEE or not rakko.sprite.sprite_frames.has_animation(rest_clip):
+		_fail("Rakko's planning, exam and rest motions are not distinct")
+		return
 	world.guest_visitors.start_momonga_guest_demo()
 	world.guest_visitors.start_shisa_guest_demo()
 	if world.guest_visitors.momonga_guest != null or world.guest_visitors.shisa_guest != null:

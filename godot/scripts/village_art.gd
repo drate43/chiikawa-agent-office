@@ -6,6 +6,7 @@ const BOOKSHELF_TEXTURE := preload("res://assets/candidates/village_bookshelf_20
 const STUDY_TABLE_TEXTURE := preload("res://assets/candidates/village_study_table_v1/table.png")
 const STUDY_READING_SPOT_TEXTURE := preload("res://assets/candidates/study_reading_spot_soft_20261030/spot_100x55.png")
 const REST_MAT_TEXTURE := preload("res://assets/candidates/village_rest_mat_20261030/mat.png")
+const REST_CUSHION_TEXTURE := preload("res://assets/candidates/village_rest_cushion_v1/cushion.png")
 # Keep the woven edge/fringe; omit the source's large transparent upper/lower margins.
 const REST_MAT_SOURCE := Rect2(16, 220, 1589, 610)
 const ROUND_SHELTER_TEXTURE := preload("res://assets/candidates/village_round_shelter_v1/shelter.png")
@@ -283,6 +284,10 @@ func study_reading_rect() -> Rect2:
 func _draw_district_landmarks() -> void:
 	# Landmarks occupy the unused northern strip, not the reserved work rows.
 	draw_texture_rect_region(REST_MAT_TEXTURE, rest_mat_rect(), REST_MAT_SOURCE)
+	# Three quiet rear-row seats pair with reserved rest slots; leave the road-side slots open.
+	for index in [5, 6, 8]:
+		var foot: Vector2 = zone_info.rest.interactionPositions[index]
+		draw_texture_rect(REST_CUSHION_TEXTURE, Rect2(foot + Vector2(-24, -4), Vector2(48, 30)), false)
 	var study: Vector2 = zones.study + Vector2(-8, -162)
 	draw_texture_rect_region(BOOKSHELF_TEXTURE, Rect2(study + Vector2(130, -10), Vector2(100, 61)), Rect2(337, 173, 1020, 623))
 	# This reading spot belongs to an existing reserved study position.

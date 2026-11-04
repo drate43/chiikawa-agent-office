@@ -50,7 +50,8 @@ func _initialize() -> void:
 	_check("t runs 0-1", is_equal_approx(Rules.playing(hum, 2.8, true, true).t, 0.5))
 	_check("hummer sings first, partner answers second", Rules.mark("hum", 0.2) == "note" and Rules.mark("hum", 0.7) == "" \
 		and Rules.mark("hum_reply", 0.2) == "" and Rules.mark("hum_reply", 0.7) == "note")
-	for kind in ["yawn", "sky", "snack", ""]:
+	_check("yawn and sky have visible cues", Rules.mark("yawn", 0.3) == "yawn" and Rules.mark("sky", 0.3) == "sky")
+	for kind in ["snack", ""]:
 		_check("%s draws no marker" % kind, Rules.mark(kind, 0.3) == "")
 
 	var resting := {"activity": "idle", "task_state": "idle", "action_type": "resting", "point_kind": "RestSpot", "working": true, "food_visible": false,
@@ -78,8 +79,8 @@ func _initialize() -> void:
 			and Rules.pose(kind, 1.0).stretch.is_equal_approx(Vector2.ONE))
 		for step in range(11):
 			var at: Dictionary = Rules.pose(kind, step / 10.0)
-			_check("%s stays small" % kind, at.position.length() <= 2.5 and absf(at.rotation) <= 0.06 and absf(at.stretch.y - 1.0) <= 0.081 and absf(at.stretch.x - 1.0) <= 0.041)
-	_check("yawn stretches up", Rules.pose("yawn", 0.5).stretch.y > 1.07)
+			_check("%s stays near rest spot" % kind, at.position.length() <= 4.1 and absf(at.rotation) <= 0.1 and absf(at.stretch.y - 1.0) <= 0.141 and absf(at.stretch.x - 1.0) <= 0.071)
+	_check("yawn stretches visibly", Rules.pose("yawn", 0.5).stretch.y > 1.13)
 	if failures > 0:
 		quit(1)
 		return

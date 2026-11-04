@@ -127,6 +127,18 @@ static func draw_sleep_mark(canvas: CanvasItem, seconds: float) -> void:
 
 
 static func draw_rest_mark(canvas: CanvasItem, mark: String) -> void:
+	if mark.is_empty():
+		return
+	if mark == "yawn":
+		var ink := Color("#7a6b89", 0.82)
+		canvas.draw_arc(Vector2(33, -88), 7.0, PI * 0.2, PI * 0.8, 10, ink, 2.0)
+		canvas.draw_arc(Vector2(44, -94), 4.0, PI * 0.2, PI * 0.8, 8, ink, 1.5)
+		return
+	if mark == "sky":
+		var glint := Color("#e7c86e", 0.9)
+		for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			canvas.draw_line(Vector2(36, -94) + direction * 4.0, Vector2(36, -94) + direction * 8.0, glint, 1.5)
+		return
 	if mark != "note":
 		return
 	var color := Color("#f3e3f0")

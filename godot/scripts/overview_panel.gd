@@ -155,6 +155,14 @@ func layout_actor_labels() -> void:
 		# Reserve the body and head, including Usagi's ears, rather than only the collision disc.
 		var height := 120.0 if actor.behavior_profile.character_id == "usagi" else 96.0
 		bodies.append(actor.get_global_transform_with_canvas() * Rect2(-42, -height, 84, height))
+		var cue: Label = world.social_effects[index]
+		cue.self_modulate.a = 0.0 if cue.text.is_empty() else 1.0
+		var event_cue: bool = not cue.text.is_empty() and cue.get_meta("event_cue", "") == cue.text
+		var base_name: Vector2 = actor_label_layout[index].name_position if actor_label_layout.has(index) else label.position
+		var base_badge: Vector2 = actor_label_layout[index].badge_position if actor_label_layout.has(index) else badge.position
+		cue.position = base_name + Vector2(2, -35) if event_cue else base_badge + Vector2(0, -33)
+		if cue.visible and not cue.text.is_empty():
+			bodies.append(cue.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, cue.size))
 		if not label.visible or not badge.visible:
 			continue
 		if not actor_label_layout.has(index):
@@ -175,6 +183,11 @@ func layout_actor_labels() -> void:
 		badge.add_theme_stylebox_override("normal", saved.style)
 		badge.size = saved.badge_size.max(badge.get_combined_minimum_size())
 		badge.self_modulate.a = 0.0 if badge.text.is_empty() else 1.0
+		if event_cue:
+			badge.text = ""
+			badge.add_theme_stylebox_override("normal", empty_badge_style)
+			badge.size = Vector2.ZERO
+			badge.self_modulate.a = 0.0
 		var key: String = world.actor_keys[index]
 		var record: Dictionary = world.registry.records.get(key, {})
 		var progress: Dictionary = record.get("taskProgress", {})

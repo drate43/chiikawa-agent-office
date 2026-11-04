@@ -25,7 +25,7 @@ func _run() -> void:
 	_check(cycle.cycling and cycle.phase < 0.01, "starts in daytime and cycles by default")
 	# District scenery and its booth layer tint too; props under a painted plate are not spawned (district_scenery.json).
 	var scenery = world.get_node("DistrictScenery")
-	var spawned_props: int = world.PROP_CANDIDATES.filter(func(item): return not scenery.replaces_decoration(item[1])).size()
+	var spawned_props: int = world.PROP_CANDIDATES.filter(func(item): return item[0] == "rest_petals" or not scenery.replaces_decoration(item[1])).size()
 	_check(cycle.environment_items.size() == 3 + 2 + world.get_node("VillageTileBackground").get_child_count() + spawned_props + _interaction_count(world), "ground, background tile layers, art, dust, district scenery and existing environment renderers registered")
 	_check(world.ground.get_used_cells().size() == (world.WORLD_SIZE.x / world.TILE_SIZE) * (world.WORLD_SIZE.y / world.TILE_SIZE), "existing 2048x1152 ground is complete")
 	_check(world.modulate == Color.WHITE and world.self_modulate == Color.WHITE, "world parent remains untinted")
@@ -68,8 +68,9 @@ func _run() -> void:
 			_check(item.self_modulate.is_equal_approx(tint), "environment follows " + sample[0])
 		for agent in world.agents:
 			_check(agent.modulate == Color.WHITE and agent.self_modulate == Color.WHITE, "character preserved " + sample[0])
-		for ui in [world.minimap, world.monitor_panel, world.control_panel.controls_host, world.status_label, world.agent_badges[0], world.social_effects[0]]:
+		for ui in [world.minimap, world.monitor_panel, world.control_panel.controls_host, world.status_label, world.agent_badges[0]]:
 			_check(ui.modulate == Color.WHITE and ui.self_modulate == Color.WHITE, "UI preserved " + sample[0])
+		_check(world.social_effects[0].modulate == Color.WHITE and world.social_effects[0].self_modulate.a == 0.0, "empty event cue stays hidden " + sample[0])
 		if sample[0] == "day":
 			_check(tint == Color.WHITE, "day restores original artwork")
 		elif sample[0] == "evening":

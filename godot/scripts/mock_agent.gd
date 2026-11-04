@@ -21,6 +21,7 @@ const BASE_SPRITE_POSITION := FrameGeometry.SPRITE_OFFSET + Vector2(0, FrameGeom
 const IDLE_ASSET_DIR := "res://assets/candidates/chiikawa_user_sheet/"
 const GRASS_PULL_PREVIEW := "grass_pull_N_preview"
 const GRASS_PULL_FINAL := "grass_pull_N"
+const RAKKO_REST_COFFEE := "rakko_rest_coffee"
 const ACTION_MARKERS := AgentArt.ACTION_MARKERS
 const UNIQUE_POSES := {
 	"grass_pull_hard": [Vector2(0, -12), -0.17, 0.11],
@@ -110,6 +111,19 @@ func _ready() -> void:
 	var character_id: String = behavior_profile.character_id if behavior_profile != null else action_manifest.character_id if action_manifest != null else ""
 	clips = ActionClips.new(character_id)
 	clips.merge_into(sprite.sprite_frames)
+	if character_id == "rakko":
+		# Reuse the existing 160 px local candidate without altering its source frames.
+		var coffee_sheet: Texture2D = load("res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png")
+		if coffee_sheet != null:
+			clips.display_scales[RAKKO_REST_COFFEE] = 1.05
+			sprite.sprite_frames.add_animation(RAKKO_REST_COFFEE)
+			sprite.sprite_frames.set_animation_speed(RAKKO_REST_COFFEE, 2.5)
+			sprite.sprite_frames.set_animation_loop(RAKKO_REST_COFFEE, true)
+			for frame in range(4):
+				var frame_texture := AtlasTexture.new()
+				frame_texture.atlas = coffee_sheet
+				frame_texture.region = Rect2(frame * 160, 0, 160, 160)
+				sprite.sprite_frames.add_frame(RAKKO_REST_COFFEE, frame_texture)
 	for direction in DIRECTIONS:
 		var animation: String = "idle_" + direction
 		if sprite.sprite_frames.has_animation(animation):
@@ -220,6 +234,8 @@ func _on_sprite_animation_changed() -> void:
 
 
 func action_animation_for(action_type: String, direction: String) -> String:
+	if action_type == "resting" and behavior_profile != null and behavior_profile.character_id == "rakko" and sprite.sprite_frames.has_animation(RAKKO_REST_COFFEE):
+		return RAKKO_REST_COFFEE
 	if action_type == "gathering" and active_action_point != null and active_action_point.kind == "MarronPatch":
 		# Existing gathering clips depict berries. Until a sourced marron pose exists, use a neutral body and the game-drawn pickup prop.
 		return "idle_E" if sprite.sprite_frames.has_animation("idle_E") else "idle_S"
@@ -537,6 +553,12 @@ func _physics_process(delta: float) -> void:
 						if not staged.is_empty():
 							sprite.position += staged.position
 							sprite.rotation = staged.rotation
+					elif active_action_type == "sticker_work" and behavior_profile != null and behavior_profile.character_id == "rakko":
+						# The temporary mentor picture also serves review. A separate reach-and-place
+						# beat follows the desk's sticker cycle until a reviewed pose exists.
+						var reach := sin(active_action_point.motion_phase * PI)
+						sprite.position += Vector2(4.0 * reach, 2.0 * reach)
+						sprite.rotation = -0.07 * reach
 			else:
 				var idle_animation := "idle_" + facing
 				if sprite.animation != idle_animation or not sprite.is_playing():

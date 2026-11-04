@@ -320,11 +320,22 @@ func spawn_agent(index: int) -> void:
 	world.agent_badges.append(badge)
 	var social_effect := Label.new()
 	social_effect.name = "SocialEffect"
+	# Ordinary social cues stay above the task badge. Scene dialogue moves closer
+	# to the speaker while the routine badge folds (overview_panel.layout_actor_labels).
 	social_effect.position = badge.position + Vector2(0, -33)
 	social_effect.size.x = 156.0
+	social_effect.size.y = 29.0
 	social_effect.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	social_effect.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	social_effect.add_theme_font_size_override("font_size", 18)
 	social_effect.add_theme_color_override("font_color", Color("#714d83"))
+	var cue_style := StyleBoxFlat.new()
+	cue_style.bg_color = Color("#fff9ef", 0.96)
+	cue_style.border_color = Color("#d9bdd6")
+	cue_style.set_border_width_all(1)
+	cue_style.set_corner_radius_all(10)
+	social_effect.add_theme_stylebox_override("normal", cue_style)
+	social_effect.self_modulate.a = 0.0
 	social_effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	agent.add_child(social_effect)
 	world.social_effects.append(social_effect)

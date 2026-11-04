@@ -112,7 +112,7 @@ func setup_props() -> void:
 	var props: Array = world.PROP_CANDIDATES
 	for index in range(props.size()):
 		var item: Array = props[index]
-		if scenery.replaces_decoration(item[1]):
+		if item[0] != "rest_petals" and scenery.replaces_decoration(item[1]):
 			continue
 		var prop = VILLAGE_PROP.new()
 		prop.position = item[1]

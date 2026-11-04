@@ -467,6 +467,7 @@ func _say(actor: Node2D, text: String) -> void:
 	var index: int = world.agents.find(actor) if actor is CharacterBody2D else -1 # a staff figure is a plain Node2D (typed-array find errors)
 	if index >= 0:
 		world.social_effects[index].text = text
+		world.social_effects[index].set_meta("event_cue", text)
 		labels.append([world.social_effects[index], text])
 		return
 	# Residents have no cue label; a temporary one in the same style.
@@ -487,6 +488,7 @@ func _unsay(actor: Node2D, text: String) -> void:
 	if index >= 0:
 		if world.social_effects[index].text == text:
 			world.social_effects[index].text = ""
+			world.social_effects[index].set_meta("event_cue", false)
 		return
 	for label in mob_labels:
 		if is_instance_valid(label) and label.get_parent() == actor and label.text == text:
@@ -517,6 +519,7 @@ func stop() -> void:
 	for entry in labels:
 		if is_instance_valid(entry[0]) and entry[0].text == entry[1]:
 			entry[0].text = ""
+			entry[0].set_meta("event_cue", false)
 	labels.clear()
 	for label in mob_labels:
 		if is_instance_valid(label):

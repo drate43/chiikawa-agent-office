@@ -37,6 +37,9 @@ func react_to_ambient() -> void:
 
 
 func _process(delta: float) -> void:
+	if kind == "rest_petals":
+		queue_redraw()
+		return
 	reaction_remaining = maxf(0.0, reaction_remaining - delta)
 	queue_redraw()
 	if reaction_remaining == 0.0:
@@ -46,6 +49,8 @@ func _process(delta: float) -> void:
 func configure(prop_kind: String, variant: int) -> void:
 	kind = prop_kind
 	seed_value = variant
+	if kind == "rest_petals":
+		set_process(true)
 	if kind in ["tree", "rock", "log"]:
 		var body := StaticBody2D.new()
 		body.collision_layer = 4
@@ -72,6 +77,16 @@ func _draw() -> void:
 		var angle := sin(phase) * strength * (0.08 if kind in ["bush", "flower_bush"] else 0.04 if kind == "tree" else 0.015)
 		draw_set_transform(Vector2(0, -absf(sin(phase)) * strength * 2.0), angle, Vector2.ONE)
 	match kind:
+		"rest_petals":
+			# Low, nonblocking ground flowers mark the quiet edge of the rest area.
+			var sway := sin(Time.get_ticks_msec() / 850.0 + float(seed_value)) * 1.5
+			for center: Vector2 in [Vector2(-5, 2), Vector2(4, -2)]:
+				var bloom: Vector2 = center + Vector2(sway, 0)
+				for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+					draw_circle(bloom + direction * 3.0, 2.3, Color("#fff1df"))
+				draw_circle(bloom, 2.1, Color("#e9c66e"))
+			draw_line(Vector2(-10, 6), Vector2(-7, 1), Color("#799f62", 0.8), 1.3)
+			draw_line(Vector2(10, 5), Vector2(7, 0), Color("#799f62", 0.8), 1.3)
 		"tree":
 			_draw_oval(Vector2(0, 5), Vector2(30, 10), Color("#6a915c", 0.35))
 			var tree_index := 3 if seed_value % 7 == 0 else seed_value % 3

@@ -495,6 +495,7 @@ func _mark(participant: Dictionary, text: String) -> void:
 	if text.is_empty():
 		return
 	world.social_effects[participant.index].text = text
+	world.social_effects[participant.index].set_meta("event_cue", text)
 	participant.mark = text
 	active.mark_until = active.elapsed + float(catalog.reaction_mark_seconds)
 
@@ -504,6 +505,7 @@ func _clear_marks(scene: Dictionary) -> void:
 		var label: Label = world.social_effects[participant.index] if participant.index < world.social_effects.size() else null
 		if participant.has("mark") and label != null and label.text == participant.mark:
 			label.text = ""
+			label.set_meta("event_cue", false)
 		participant.erase("mark")
 
 
