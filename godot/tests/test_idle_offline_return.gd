@@ -23,14 +23,14 @@ func _run() -> void:
 		return
 	file.store_string(JSON.stringify({"materials": 1, "placed_props": {"cushion": true},
 		"discovered_scenes": {"daily_work": 2},
-		"saved_at": int(Time.get_unix_time_from_system()) - 3600}))
+		"saved_at": int(Time.get_unix_time_from_system()) - 86400}))
 	file.close()
 	var village := SCENE.instantiate()
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
 	var snapshot: Dictionary = village.game_snapshot()
-	_check(snapshot.materials == 4, "offline material gain is capped at three after an hour")
+	_check(snapshot.materials == 4, "offline material gain is capped at three after a day")
 	_check(snapshot.placed_props.has("cushion"), "placed village props survive an offline return")
 	_check(snapshot.discovered_scenes.size() == 1 and int(snapshot.discovered_scenes.get("daily_work", 0)) == 2,
 		"unwatched offline time does not invent album scenes")
