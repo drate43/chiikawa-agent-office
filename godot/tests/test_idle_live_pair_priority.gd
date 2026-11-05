@@ -34,18 +34,27 @@ func _run() -> void:
 			break
 	_check(village.pair_session.get("phase", "") == "act", "the shared meal is underway")
 	var before_materials: int = village.materials
+	var before_positions := [village.resident_nodes[0].position, village.resident_nodes[1].position]
 	village.live_sessions.on_connection(true)
 	village.live_sessions.on_snapshot([])
 	village.live_sessions.on_session({"key": "codex:pair-fixture", "provider": "codex", "sessionId": "pair-fixture",
 		"eventSequence": 1, "lastEvent": "turn_started", "lifecycle": "running",
 		"currentActivity": "coding", "connected": true, "taskProgress": {"startedAt": 1}})
 	_check(village.resident_states[0].phase == "pair_act", "a real turn does not interrupt a two-person meal mid-action")
+	_check(village.resident_states[1].phase == "pair_act", "the partner keeps eating")
+	_check(village.resident_nodes[0].position == before_positions[0]
+		and village.resident_nodes[1].position == before_positions[1], "the request does not teleport either resident")
+	_check(village.resident_nodes[0].cue_label.text == "실제 업무가 시작됐어요",
+		"the requested resident shows a factual overhead message")
 	for step in range(480):
 		village.tick_game(0.25)
 		if village.resident_states[0].phase == "live_act":
 			break
 	_check(village.garden_state.meal_served and village.resident_states[0].phase == "live_act",
 		"the pair finishes before the resident reaches actual work")
+	_check(village.resident_states[1].phase != "live_act", "only the requested resident goes to work")
+	_check(village.resident_nodes[0].cue_label.text == "실제 코드 작성 중",
+		"the workstation shows the provider activity overhead")
 	_check(village.materials == before_materials, "the real turn does not add virtual materials")
 	village.queue_free()
 	await process_frame
