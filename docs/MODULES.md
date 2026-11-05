@@ -16,7 +16,7 @@
 
 일터의 `activities.work.visual_slots`는 같은 순서의 `approaches`마다 별도 잡초 소품의 중심을 정합니다. 두 주민은 상대의 현재 목표와 남은 이동 경로에 있는 작업 접근점을 피합니다. 작업을 마친 주민은 실제 작업 노드에서 경로를 시작해 다른 작업 자리를 경유하지 않습니다([작업 자리 검사](../godot/tests/test_idle_work_slots.gd)). 새 장면 알림은 게임 시간 6초, 복귀 요약은 8초 뒤 숨기며 [알림 수명 검사](../godot/tests/test_idle_summary_lifetime.gd)와 [오프라인 복귀 검사](../godot/tests/test_idle_offline_return.gd)가 확인합니다.
 
-캐릭터별 SpriteFrames 병합은 기존 `action_clips.gd`, 후보 걷기·방석·돗자리·잡초 그림은 기존 에셋을 재사용합니다. 배포 승인 상태와 실제 화면 크기 검수는 [에셋 경계](ASSET_ARCHITECTURE.md)를 따릅니다. 기존 `community_restoration.gd`의 실제 AI 완료 기여를 새 가상 재료에 연결하지 않습니다. 옛 `village_world.gd`의 지도·사건 조정자를 새 씬에 통째로 붙이지 않습니다.
+캐릭터별 SpriteFrames 병합은 기존 `action_clips.gd`, 후보 걷기·방석·돗자리·잡초 그림은 기존 에셋을 재사용합니다. 런타임 참조 파일의 해시·후보 기록은 [`tools/audit_idle_release_assets.mjs`](../tools/audit_idle_release_assets.mjs)가 읽어 [사전 감사 목록](evidence/idle_game_20261105/asset_release_audit.md)을 생성합니다. 배포 승인 상태와 실제 화면 크기 검수는 [에셋 경계](ASSET_ARCHITECTURE.md)를 따릅니다. 기존 `community_restoration.gd`의 실제 AI 완료 기여를 새 가상 재료에 연결하지 않습니다. 옛 `village_world.gd`의 지도·사건 조정자를 새 씬에 통째로 붙이지 않습니다.
 
 공동 그늘막의 해금 소품·관찰 장면·단계 비용·레이어 경로는 같은 `village.json`의 최상위 `restoration`이 원본입니다. [`idle_restoration_rules.gd`](../godot/scripts/rules/idle_restoration_rules.gd)는 해금·다음 비용을 순수 함수로 판정하고, 루트의 `restore_shared_shade()`가 가상 재료 차감·단계 저장·그림 갱신을 맡습니다. 완성 뒤에만 `shared_shade` 2인 활동이 후보에 들어갑니다. [복원 회귀](../godot/tests/test_idle_restoration.gd)는 실제 관찰 해금, 단계별 차감·중복 방지, 재시작, 2인 완료 앨범을 검사합니다. [30분 가속 선택 순서 검사](../godot/tests/test_idle_30min_progression.gd)는 세 소품 배치부터 복원 완성과 2인 장면까지의 보상 연결을 확인합니다.
 
