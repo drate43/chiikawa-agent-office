@@ -197,6 +197,7 @@
     "required_scene": "shared_shade",
     "point": [820, 445],
     "stage_seconds": [0, 240, 600, 900],
+    "growth_cues": ["", "새싹이 올라왔네", "잎이 자랐어"],
     "variants": ["flower", "berry"],
     "scene_ids": {"flower": "garden_flower", "berry": "garden_berry"},
     "state_paths": {

@@ -26,7 +26,7 @@ const WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_2026103
 var materials := 0
 var restoration_stage := 0
 var garden_state := {"variant": "", "elapsed_game_seconds": 0.0, "observed_scene": false,
-	"cycle": 0, "meal_prepared": false, "meal_served": false}
+	"cycle": 0, "meal_prepared": false, "meal_served": false, "noticed_stage": 0}
 var placed_props := {}
 var discovered_scenes := {}
 var resident_states: Array[Dictionary] = []
@@ -112,7 +112,7 @@ func _ready() -> void:
 		resident_states.append({"id": definition.id, "action": "home", "phase": "act", "remaining": 1.0,
 			"position": actor.position, "goal": actor.position, "goal_id": int(definition.home_node), "visits": 0, "recent": [], "recent_goal_ids": [],
 			"used_props": {}, "route": PackedVector2Array(), "route_index": 0,
-			"pending_pair": "", "last_work_time": -INF})
+			"pending_pair": "", "last_work_time": -INF, "growth_notice_stage": 0})
 		actor.play_action("home", Vector2.DOWN)
 	var workstation := Sprite2D.new()
 	var station_rect: Array = content.live_workstation.rect
@@ -231,7 +231,8 @@ func plant_garden(variant: String) -> bool:
 		return false
 	materials -= int(content.garden.cost)
 	garden_state = {"variant": variant, "elapsed_game_seconds": 0.0, "observed_scene": false,
-		"cycle": int(garden_state.get("cycle", 0)) + 1, "meal_prepared": false, "meal_served": false}
+		"cycle": int(garden_state.get("cycle", 0)) + 1, "meal_prepared": false, "meal_served": false,
+		"noticed_stage": 0}
 	activity_log.append({"resident": "player", "action": "plant_garden", "prop_id": variant,
 		"scene_id": "", "time": game_seconds})
 	_refresh_garden_view()
@@ -446,7 +447,13 @@ func _tick_resident(index: int, delta: float) -> void:
 				state.remaining = _duration(action)
 				var facing := _action_facing(actor.position, action)
 				actor.play_action(_actor_action(action), facing)
-				actor.show_cue(_arrival_cue(action), _duration(action) if action == "garden_tend" else 1.8)
+				var noticed_stage: int = int(state.growth_notice_stage)
+				if action == "garden_tend" and noticed_stage == IdleGardenRules.next_stage(garden_state, content.garden):
+					garden_state.noticed_stage = noticed_stage
+					actor.show_cue(String(content.garden.growth_cues[noticed_stage]), _duration(action))
+					_save_game()
+				else:
+					actor.show_cue(_arrival_cue(action), 1.8)
 			else:
 				actor.play_action("walk", route[int(state.route_index)] - actor.position)
 	elif state.phase == "act":
@@ -533,6 +540,7 @@ func _schedule_next_action(index: int) -> void:
 	var previous_goal_id: int = int(state.goal_id)
 	var next_action := _choose_next_action(index)
 	state.action = next_action
+	state.growth_notice_stage = IdleGardenRules.next_stage(garden_state, content.garden) if next_action == "garden_tend" else 0
 	state.phase = "travel"
 	state.goal_id = _choose_goal_id(index, next_action)
 	state.goal = path_graph.get_point_position(int(state.goal_id))
@@ -569,13 +577,13 @@ func _choose_next_action(index: int) -> String:
 			and pair_action.is_empty():
 		_request_pair(index, "shared_shade")
 	var garden_stage := IdleGardenRules.next_stage(garden_state, content.garden)
+	if garden_stage in [1, 2] and index == garden_stage - 1 \
+			and int(garden_state.noticed_stage) < garden_stage:
+		return "garden_tend"
 	if garden_stage == content.garden.stage_seconds.size() - 1 and not bool(garden_state.observed_scene) \
 			and pair_action.is_empty():
 		_request_pair(index, "garden_%s" % garden_state.variant)
 	var candidates: Array[String] = ["work", "rest", "eat", "home"]
-	if garden_stage >= 0 and garden_stage < content.garden.stage_seconds.size() - 1 \
-			and int(game_seconds / 90.0) % 3 == index:
-		candidates.append("garden_tend")
 	if game_seconds - last_friend_time >= float(content.settings.friend_cooldown):
 		candidates.append("friend")
 	for prop_id in prop_definitions:
@@ -1260,8 +1268,13 @@ func _load_game() -> void:
 			"observed_scene": bool(loaded_garden.get("observed_scene", false)),
 			"cycle": maxi(1, int(loaded_garden.get("cycle", 1))),
 			"meal_prepared": bool(loaded_garden.get("meal_prepared", false)),
-			"meal_served": bool(loaded_garden.get("meal_served", false))}
+			"meal_served": bool(loaded_garden.get("meal_served", false)),
+			"noticed_stage": clampi(int(loaded_garden.get("noticed_stage", 0)), 0, 2)}
+		var saved_stage := IdleGardenRules.next_stage(garden_state, content.garden)
 		garden_state = IdleGardenRules.advance_elapsed(garden_state, float(offline_seconds))
+		var returned_stage := IdleGardenRules.next_stage(garden_state, content.garden)
+		if returned_stage > saved_stage:
+			garden_state.noticed_stage = maxi(int(garden_state.noticed_stage), mini(returned_stage, 2))
 	var gained := mini(int(content.settings.offline_material_cap), offline_seconds / int(content.settings.offline_seconds_per_material))
 	if gained > 0:
 		materials += gained

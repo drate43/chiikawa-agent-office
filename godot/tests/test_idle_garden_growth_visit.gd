@@ -1,0 +1,116 @@
+extends SceneTree
+
+const SCENE := preload("res://scenes/idle_village.tscn")
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("IDLE GARDEN GROWTH VISIT FAIL: " + message)
+
+
+func _run() -> void:
+	var save_path := "/private/tmp/idle-garden-growth-%d.json" % OS.get_process_id()
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"materials": 0, "placed_props": {},
+		"discovered_scenes": {"shared_shade": 1}, "restoration_stage": 3,
+		"garden": {"variant": "flower", "elapsed_game_seconds": 239.0,
+			"observed_scene": false, "cycle": 1, "noticed_stage": 0},
+		"saved_at": int(Time.get_unix_time_from_system())}))
+	file.close()
+	var village := SCENE.instantiate()
+	village.save_path = save_path
+	village.live_bridge_enabled = false
+	root.add_child(village)
+	village.set_process(false)
+	var sprout_actor := -1
+	for step in range(250):
+		village.tick_game(1.0)
+		if int(village.garden_state.noticed_stage) == 1:
+			sprout_actor = _acting_resident(village)
+			break
+	_check(sprout_actor == 0, "first resident notices the new sprout at the bush")
+	_check(village.resident_nodes[0].cue_label.text == "새싹이 올라왔네", "sprout reaction appears overhead")
+	village._save_game()
+	village.queue_free()
+	await process_frame
+
+	var returned := SCENE.instantiate()
+	returned.save_path = save_path
+	returned.live_bridge_enabled = false
+	root.add_child(returned)
+	returned.set_process(false)
+	_check(int(returned.garden_state.noticed_stage) == 1, "noticed stage survives a restart")
+	for step in range(45):
+		returned.tick_game(1.0)
+	_check(int(returned.garden_state.noticed_stage) == 1, "restart does not replay the sprout visit")
+	returned.garden_state.elapsed_game_seconds = 599.0
+	var leaves_actor := -1
+	for step in range(250):
+		returned.tick_game(1.0)
+		if int(returned.garden_state.noticed_stage) == 2:
+			leaves_actor = _acting_resident(returned)
+			break
+	_check(leaves_actor == 1, "second resident notices the new leaves at the bush")
+	_check(returned.resident_nodes[1].cue_label.text == "잎이 자랐어", "leaf reaction differs overhead")
+	_check(not returned.discovered_scenes.has("garden_flower"),
+		"growth reactions do not discover the mature flower scene")
+	returned.queue_free()
+	await process_frame
+
+	file = FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"materials": 0, "placed_props": {},
+		"discovered_scenes": {"shared_shade": 1}, "restoration_stage": 3,
+		"garden": {"variant": "flower", "elapsed_game_seconds": 239.0,
+			"observed_scene": false, "cycle": 1, "noticed_stage": 0},
+		"saved_at": int(Time.get_unix_time_from_system())}))
+	file.close()
+	var busy := SCENE.instantiate()
+	busy.save_path = save_path
+	busy.live_bridge_enabled = false
+	root.add_child(busy)
+	busy.set_process(false)
+	busy.live_sessions.on_connection(true)
+	busy.live_sessions.on_snapshot([])
+	busy.live_sessions.on_session({"key": "codex:growth-fixture", "provider": "codex",
+		"sessionId": "growth-fixture", "eventSequence": 1, "lastEvent": "turn_started",
+		"lifecycle": "running", "currentActivity": "coding", "connected": true,
+		"taskProgress": {"startedAt": 1}})
+	for step in range(50):
+		busy.tick_game(1.0)
+	_check(int(busy.garden_state.noticed_stage) == 0 and busy.resident_states[0].action == "live",
+		"a real turn takes priority over the sprout visit")
+	busy.queue_free()
+	await process_frame
+
+	file = FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"materials": 0, "placed_props": {},
+		"discovered_scenes": {"shared_shade": 1}, "restoration_stage": 3,
+		"garden": {"variant": "flower", "elapsed_game_seconds": 239.0,
+			"observed_scene": false, "cycle": 1, "noticed_stage": 0},
+		"saved_at": int(Time.get_unix_time_from_system()) - 500}))
+	file.close()
+	var offline := SCENE.instantiate()
+	offline.save_path = save_path
+	offline.live_bridge_enabled = false
+	root.add_child(offline)
+	offline.set_process(false)
+	_check(int(offline.garden_state.noticed_stage) == 2,
+		"offline stage changes do not queue old resident visits")
+	offline.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(save_path)
+	print("IDLE GARDEN GROWTH VISIT: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
+	quit(0 if failures == 0 else 1)
+
+
+func _acting_resident(village: Node) -> int:
+	for index in range(village.resident_states.size()):
+		if village.resident_states[index].action == "garden_tend" and village.resident_states[index].phase == "act":
+			return index
+	return -1
