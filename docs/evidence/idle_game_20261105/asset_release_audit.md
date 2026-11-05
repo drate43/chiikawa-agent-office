@@ -2,7 +2,7 @@
 
 `node tools/audit_idle_release_assets.mjs`로 재생성합니다. 파일 해시는 현재 런타임 입력의 SHA-256입니다. 후보 폴더의 기록은 출처 추적용이며 공식성·배포 승인이 아닙니다.
 
-참조 파일 38개, 후보·누락 38개(실제 파일 누락 0개), 폴더 출처 기록 없음 1개. **릴리스 미통과**. 기존 배포 게이트는 `node tools/build_standalone_app.mjs --check`입니다. 이 목록은 시각 검수나 승인 기록을 대체하지 않습니다.
+참조 파일 38개, 후보·누락 38개(실제 파일 누락 0개), 폴더 출처 기록 없음 0개. **릴리스 미통과**. 기존 배포 게이트는 `node tools/build_standalone_app.mjs --check`입니다. 이 목록은 시각 검수나 승인 기록을 대체하지 않습니다.
 
 | 런타임 파일 | SHA-256 | 후보 기록 | 상태 |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@
 | `res://assets/candidates/chiikawa_action_clips/surprised/sheet.png` | `1d2fab74b86cb1b5d8817f3172f07c9f4a265caa5dc6246b4f83b1b35dc44ed0` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/surprised/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/chiikawa_actions_gpt_v1/everyday/resting_S_0.png` | `955713e35c6dd31b44730e32e135a73fe5f46b1950ef190802c11187efbc2bdb` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/shade_seat_local/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/chiikawa_sleep_context_v1/sleep_S_0.png` | `d9923ec4dd89fbc54a54fc7ef1cc27c0a59f6352aed8907139dbcd9ec8b7d0a2` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/context_sleeping/action.json) | 로컬 후보·배포 불가 |
-| `res://assets/candidates/chiikawa_walk_s_round_v3/walk.res` | `8fef3a47187a5b2dc1c19373ca0c9892e16173d9acdd57083bb972cdd2b2ec52` | 없음 | 로컬 후보·배포 불가 |
+| `res://assets/candidates/chiikawa_walk_s_round_v3/walk.res` | `8fef3a47187a5b2dc1c19373ca0c9892e16173d9acdd57083bb972cdd2b2ec52` | [기록](../../../godot/assets/candidates/chiikawa_walk_s_round_v3/SOURCE.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/codex_minipet_pack/chiikawa/idle.png` | `a742b1f4e453d8144cd34080538ab682cf24d18351aab3092b61bad7c6043baa` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/codex_idle/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/codex_minipet_pack/chiikawa/look_first_half.png` | `a800b565691292aab8c398ddaec395a2352263bff1adc50cfc34d80336a946e4` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/garden_look_local/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/codex_minipet_pack/hachiware/idle.png` | `e65c4b86b14584d9b9329563ec52b2546ca234ad85e64956d9d756ed21b0a85d` | [기록](../../../godot/assets/candidates/hachiware_action_clips/codex_idle/action.json) | 로컬 후보·배포 불가 |
