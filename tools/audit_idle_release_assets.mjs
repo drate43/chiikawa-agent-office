@@ -28,7 +28,7 @@ for (const source of sources) {
   for (const match of content.matchAll(/res:\/\/assets\/[a-zA-Z0-9_./-]+/g)) add(match[0], source);
 }
 
-// IdleResident loads every clip in each resident's index, including its image sheet.
+// IdleResident loads only the clip IDs selected by the scene content.
 const village = JSON.parse(await readFile(join(root, "godot/data/idle_game/village.json"), "utf8"));
 for (const resident of village.residents) {
   const generatedIndex = `res://assets/generated/${resident.id}_action_clips/index.json`;
@@ -36,7 +36,10 @@ for (const resident of village.residents) {
   const indexFile = join(godot, index.slice(6));
   if (!await exists(indexFile)) throw Error(`Missing action index: ${index}`);
   const clips = JSON.parse(await readFile(indexFile, "utf8")).clips;
+  const selected = new Set();
   for (const clip of clips) {
+    if (!village.action_clip_ids.includes(clip.split("/")[0])) continue;
+    selected.add(clip.split("/")[0]);
     const manifestFile = join(dirname(indexFile), clip);
     const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
     const sheet = String(manifest.sheet_path);
@@ -44,6 +47,8 @@ for (const resident of village.residents) {
     add(sheetPath, `godot/${relative(godot, manifestFile)}`);
     declaredHashes.set(sheetPath, manifest.sheet_sha256);
   }
+  const missingClips = village.action_clip_ids.filter(id => !selected.has(id));
+  if (missingClips.length) throw Error(`${resident.id}: missing selected action clips: ${missingClips.join(", ")}`);
 }
 
 const rows = [];
@@ -74,7 +79,7 @@ const lines = [
   "| --- | --- | --- | --- |",
   ...rows.map(row => `| \`${row.asset}\` | \`${row.sha256}\` | ${row.record === "없음" ? "없음" : `[기록](../../../${row.record})`} | ${row.status} |`),
   "",
-  "행동 클립은 `action_clips.gd`가 캐릭터별 index의 모든 manifest를 로드하므로 각 시트를 포함했습니다. 개별 manifest의 배포 권한은 별도 승인 대상입니다. 현재 배포 빌드는 행동 클립용 승인 경로가 없어 generated 클립도 차단합니다.",
+  "새 마을은 `village.json`의 `action_clip_ids`에 있는 행동 클립만 로드합니다. 이 목록의 파일도 아직 후보이며 개별 승인·권한 검수가 필요합니다. 행동 클립의 기술적 릴리스 게이트는 준비됐지만 실제 승인된 클립은 없습니다.",
   "",
 ];
 const output = join(root, "docs/evidence/idle_game_20261105/asset_release_audit.md");

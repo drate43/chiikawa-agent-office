@@ -55,7 +55,7 @@ var animation_canons := {} # animation -> manifest canon_status
 var animation_approvals := {} # animation -> release gate result
 
 
-func _init(character_id: String) -> void:
+func _init(character_id: String, clip_ids: Array = []) -> void:
 	self.character_id = character_id
 	frames.remove_animation(&"default")
 	for root in roots:
@@ -63,7 +63,8 @@ func _init(character_id: String) -> void:
 		var index = _read_json(index_path)
 		if index is Dictionary and index.get("clips") is Array:
 			for entry in index.clips:
-				_load_clip(index_path.get_base_dir(), String(entry))
+				if clip_ids.is_empty() or clip_ids.has(String(entry).get_base_dir()):
+					_load_clip(index_path.get_base_dir(), String(entry))
 			return
 
 

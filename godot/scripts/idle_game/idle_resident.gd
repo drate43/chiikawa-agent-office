@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_child(cue_label)
 
 
-func configure(id: String, label: String, frames_path: String) -> void:
+func configure(id: String, label: String, frames_path: String, clip_ids: Array) -> void:
 	character_id = id
 	display_name = label
 	name_label.text = label
@@ -44,7 +44,7 @@ func configure(id: String, label: String, frames_path: String) -> void:
 	if source == null:
 		return
 	var frames := source.duplicate(true) as SpriteFrames
-	clips = ActionClips.new(id)
+	clips = ActionClips.new(id, clip_ids)
 	clips.merge_into(frames)
 	for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
 		var idle_name: String = "idle_" + direction

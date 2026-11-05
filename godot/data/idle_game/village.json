@@ -4,6 +4,7 @@
     {"id": "chiikawa", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_s_round_v3/walk.res", "home": [150, 575], "home_node": 1, "speed": 82, "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
     {"id": "hachiware", "name": "하치와레", "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res", "home": [420, 473], "home_node": 4, "speed": 94, "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}}
   ],
+  "action_clip_ids": ["context_sleeping", "grass_pull", "codex_idle", "shade_seat_local", "garden_look_local", "gathering", "surprised", "receive_reward", "eating"],
   "paths": {
     "nodes": [
       {"id": 1, "point": [150, 575]},

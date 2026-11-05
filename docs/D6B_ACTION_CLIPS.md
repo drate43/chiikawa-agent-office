@@ -16,6 +16,8 @@
 
 형식 예시는 `godot/tests/fixtures/action_clips/chiikawa_action_clips/`(합성 시트이며 에셋이 아님)입니다. 스키마와 어긋나거나 시트 크기가 틀린 클립은 경고(`Action clip skipped`)와 함께 건너뛰고 기존 연출을 씁니다. 한 behavior에 클립이 여럿이면 캐릭터 프로필의 `behavior_variants`가 요청한 `animation_id`를 먼저 찾고, 없으면 인덱스에서 먼저 나온 클립을 씁니다. `animation_id`를 생략하면 `action_id`가 재생 ID입니다.
 
+`ActionClips.new(character_id)`는 기존처럼 전체 인덱스를 로드합니다. 독립 새 마을은 `ActionClips.new(character_id, clip_ids)`로 `village.json.action_clip_ids`의 클립 폴더만 로드합니다. 이 선택 목록은 실제 사용 행동의 시트 의존성을 나타내며 후보의 승인 상태를 바꾸지 않습니다.
+
 ## 재생 규칙
 
 - `display_scale`은 선택 양수이며 클립의 모든 프레임에 적용하는 명시적 균일 배율입니다. 귀·꼬리·갈기·소품을 제외한 얼굴 기준으로 크기를 맞출 때 사용하며, 지정하면 `body_height` 자동 맞춤보다 우선합니다. 프레임마다 배율을 달리하지 않습니다. 생략하면 기존 `body_height` 또는 캐릭터 기본 배율을 사용합니다.
