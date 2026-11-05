@@ -1309,6 +1309,7 @@ func _load_game() -> void:
 			if remaining_cooldown > 0.0:
 				pair_cooldowns[action] = remaining_cooldown
 	var loaded_garden: Variant = parsed.get("garden", {})
+	var garden_ready_message := ""
 	if loaded_garden is Dictionary and content.garden.variants.has(String(loaded_garden.get("variant", ""))):
 		garden_state = {"variant": String(loaded_garden.variant),
 			"elapsed_game_seconds": maxf(0.0, float(loaded_garden.get("elapsed_game_seconds", 0.0))),
@@ -1322,10 +1323,15 @@ func _load_game() -> void:
 		var returned_stage := IdleGardenRules.next_stage(garden_state, content.garden)
 		if returned_stage > saved_stage:
 			garden_state.noticed_stage = maxi(int(garden_state.noticed_stage), mini(returned_stage, 2))
+			if returned_stage == content.garden.stage_seconds.size() - 1 and not bool(garden_state.observed_scene):
+				garden_ready_message = "꽃이 피었어요 · 함께 살펴볼 차례예요." if garden_state.variant == "flower" else "열매가 익었어요 · 함께 살펴볼 차례예요."
 	var gained := mini(int(content.settings.offline_material_cap), offline_seconds / int(content.settings.offline_seconds_per_material))
 	if gained > 0:
 		materials += gained
 		last_visit_report = "돌아오는 동안 마을 재료 %d개가 모였어요." % gained
+	if not garden_ready_message.is_empty():
+		last_visit_report += ("\n" if not last_visit_report.is_empty() else "") + garden_ready_message
+	if not last_visit_report.is_empty():
 		summary_expires_at = game_seconds + 8.0
 
 
