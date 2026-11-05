@@ -9,6 +9,8 @@ const IdleRouteGraph := preload("res://scripts/idle_game/idle_route_graph.gd")
 const IdleRestorationRules := preload("res://scripts/rules/idle_restoration_rules.gd")
 const IdleGardenRules := preload("res://scripts/rules/idle_garden_rules.gd")
 const IdleGardenView := preload("res://scripts/idle_game/idle_garden_view.gd")
+const IdleLiveSessions := preload("res://scripts/idle_game/idle_live_sessions.gd")
+const LiveAgentBridge := preload("res://scripts/live_agent_bridge.gd")
 const CONTENT_PATH := "res://data/idle_game/village.json"
 const REST_MAT_TEXTURE := preload("res://assets/candidates/village_rest_mat_20261030/mat_runtime_150x90.png")
 const GROUND_TEXTURE := preload("res://assets/candidates/idle_village_loop_ground_right_wide_20261105/right_wide_ground_1440x810.png")
@@ -19,6 +21,7 @@ const WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_2026103
 
 @export var save_path := "user://idle_village.json"
 @export var observing_enabled := true
+@export var live_bridge_enabled := true
 
 var materials := 0
 var restoration_stage := 0
@@ -58,13 +61,21 @@ var prop_definitions: Dictionary = {}
 var prop_textures: Dictionary = {}
 var path_graph: AStar2D
 var shade_layers: Array[Texture2D] = []
+var live_work_texture: Texture2D
+var live_sessions: Node
+var live_bridge: Node
+var live_requests := {}
+var live_releases := {}
+var live_queue_label := Label.new()
 
 
 func _load_content() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTENT_PATH))
-	assert(parsed is Dictionary and parsed.has("residents") and parsed.has("activities") and parsed.has("props") and parsed.has("scenes") and parsed.has("settings") and parsed.has("paths") and parsed.has("restoration") and parsed.has("garden"), "Invalid idle village content")
+	assert(parsed is Dictionary and parsed.has("residents") and parsed.has("activities") and parsed.has("props") and parsed.has("scenes") and parsed.has("settings") and parsed.has("paths") and parsed.has("restoration") and parsed.has("garden") and parsed.has("live_workstation"), "Invalid idle village content")
 	content = parsed
 	path_graph = IdleRouteGraph.build(content.paths)
+	live_work_texture = load(String(content.live_workstation.asset))
+	assert(live_work_texture != null, "Missing live workstation texture")
 	for definition: Dictionary in content.props:
 		var prop_id: String = definition.id
 		prop_definitions[prop_id] = definition
@@ -101,9 +112,19 @@ func _ready() -> void:
 			"used_props": {}, "route": PackedVector2Array(), "route_index": 0,
 			"pending_pair": "", "last_work_time": -INF})
 		actor.play_action("home", Vector2.DOWN)
+	var workstation := Sprite2D.new()
+	var station_rect: Array = content.live_workstation.rect
+	workstation.texture = live_work_texture
+	workstation.position = Vector2(float(station_rect[0]) + float(station_rect[2]) / 2.0,
+		float(station_rect[1]) + float(station_rect[3]) / 2.0)
+	workstation.scale = Vector2(float(station_rect[2]) / live_work_texture.get_width(),
+		float(station_rect[3]) / live_work_texture.get_height())
+	workstation.z_index = 1
+	add_child(workstation)
 	_layout_resident_labels()
 	queue_redraw()
 	_refresh_ui()
+	_setup_live_sessions()
 
 
 func _process(delta: float) -> void:
@@ -116,6 +137,7 @@ func tick_game(delta: float) -> void:
 		var step := minf(remaining, 0.25)
 		remaining -= step
 		game_seconds += step
+		live_sessions.tick(step)
 		if not String(garden_state.variant).is_empty():
 			garden_state = IdleGardenRules.advance_elapsed(garden_state, step)
 			_refresh_garden_view()
@@ -235,9 +257,135 @@ func game_snapshot() -> Dictionary:
 		"activity_log": activity_log.duplicate(true), "pair_metrics": pair_metrics.duplicate(true)}
 
 
+func _setup_live_sessions() -> void:
+	live_sessions = IdleLiveSessions.new()
+	live_sessions.configure(resident_nodes.size())
+	live_sessions.control_requested.connect(_on_live_control)
+	live_sessions.state_changed.connect(_on_live_state)
+	live_sessions.release_requested.connect(_on_live_release)
+	live_sessions.queue_changed.connect(_on_live_queue)
+	add_child(live_sessions)
+	if live_bridge_enabled:
+		live_bridge = LiveAgentBridge.new()
+		live_bridge.connection_changed.connect(live_sessions.on_connection)
+		live_bridge.snapshot_received.connect(live_sessions.on_snapshot)
+		live_bridge.session_update.connect(live_sessions.on_session)
+		add_child(live_bridge)
+
+
+func _on_live_control(slot: int, key: String, state: Dictionary) -> void:
+	live_requests[slot] = {"key": key, "state": state}
+	resident_nodes[slot].show_cue("실제 업무가 시작됐어요", 3.0)
+	if not pair_session.is_empty() and pair_session.phase == "invited" and pair_session.indices.has(slot):
+		_cancel_pair()
+
+
+func _on_live_state(slot: int, key: String, state: Dictionary) -> void:
+	if not live_requests.has(slot) or live_requests[slot].key != key:
+		return
+	live_requests[slot].state = state
+	if resident_states[slot].phase == "live_act":
+		resident_nodes[slot].play_action("live_work" if state.gesture == "work" else "home", Vector2.DOWN)
+		resident_nodes[slot].show_cue(String(state.text), 60.0)
+	elif state.status == "confirming":
+		resident_nodes[slot].show_cue(String(state.text), 15.0)
+
+
+func _on_live_release(slot: int, key: String, state: Dictionary) -> void:
+	if not live_requests.has(slot) or live_requests[slot].key != key:
+		return
+	live_releases[slot] = state
+	resident_nodes[slot].show_cue(String(state.text), 2.0)
+	if resident_states[slot].phase == "live_act":
+		_start_live_reaction(slot)
+
+
+func _on_live_queue(keys: Array[String]) -> void:
+	live_queue_label.text = "실제 세션 %d개 · 배역 대기" % keys.size()
+	live_queue_label.visible = not keys.is_empty()
+
+
+func _try_begin_live_transition(index: int) -> bool:
+	if live_releases.has(index):
+		_start_live_reaction(index)
+		return true
+	if not live_requests.has(index):
+		return false
+	var state: Dictionary = resident_states[index]
+	var actor: Node2D = resident_nodes[index]
+	var approaches: Array = content.live_workstation.approaches
+	var target_id: int = int(approaches[index % approaches.size()])
+	var start_id := path_graph.get_closest_point(actor.position)
+	var route := path_graph.get_point_path(start_id, target_id)
+	if not route.is_empty() and route[0].distance_to(actor.position) <= 1.0:
+		route.remove_at(0)
+	state.action = "live"
+	state.phase = "live_travel"
+	state.goal_id = target_id
+	state.goal = path_graph.get_point_position(target_id)
+	state.route = route
+	state.route_index = 0
+	resident_states[index] = state
+	if route.is_empty():
+		state.phase = "live_act"
+		resident_states[index] = state
+		live_sessions.actor_ready(index, String(live_requests[index].key))
+	else:
+		actor.play_action("walk", route[0] - actor.position)
+		actor.show_cue("실제 업무 자리로 가요", 3.0)
+	return true
+
+
+func _start_live_reaction(index: int) -> void:
+	var state: Dictionary = resident_states[index]
+	state.action = "live"
+	state.phase = "live_react"
+	state.remaining = 2.0
+	resident_states[index] = state
+	resident_nodes[index].play_action("home", Vector2.DOWN)
+	resident_nodes[index].show_cue(String(live_releases[index].text), 2.0)
+
+
+func _tick_live_travel(index: int, delta: float) -> void:
+	var state: Dictionary = resident_states[index]
+	var actor: Node2D = resident_nodes[index]
+	var route: PackedVector2Array = state.route
+	var target: Vector2 = route[int(state.route_index)]
+	actor.position = actor.position.move_toward(target, float(content.residents[index].speed) * delta)
+	state.position = actor.position
+	if actor.position.distance_to(target) <= 1.0:
+		state.route_index = int(state.route_index) + 1
+		resident_states[index] = state
+		if live_releases.has(index):
+			_start_live_reaction(index)
+		elif int(state.route_index) >= route.size():
+			state.phase = "live_act"
+			resident_states[index] = state
+			live_sessions.actor_ready(index, String(live_requests[index].key))
+		else:
+			actor.play_action("walk", route[int(state.route_index)] - actor.position)
+	else:
+		resident_states[index] = state
+
+
 func _tick_resident(index: int, delta: float) -> void:
 	var state: Dictionary = resident_states[index]
 	var actor: Node2D = resident_nodes[index]
+	if state.phase == "live_travel":
+		_tick_live_travel(index, delta)
+		return
+	if state.phase == "live_act":
+		return
+	if state.phase == "live_react":
+		state.remaining = float(state.remaining) - delta
+		resident_states[index] = state
+		if state.remaining <= 0.0:
+			var key: String = String(live_requests[index].key)
+			live_requests.erase(index)
+			live_releases.erase(index)
+			live_sessions.actor_released(index, key)
+			_schedule_next_action(index)
+		return
 	if state.phase in ["pair_gather", "pair_travel", "pair_arrived", "pair_act"]:
 		return
 	if state.phase == "narrow_yield":
@@ -271,6 +419,9 @@ func _tick_resident(index: int, delta: float) -> void:
 		actor.position = actor.position.move_toward(target, speed * delta)
 		state.position = actor.position
 		if actor.position.distance_to(target) <= 1.0:
+			resident_states[index] = state
+			if pair_session.is_empty() and _try_begin_live_transition(index):
+				return
 			state.route_index = int(state.route_index) + 1
 			if int(state.route_index) >= route.size():
 				var action: String = state.action
@@ -278,7 +429,7 @@ func _tick_resident(index: int, delta: float) -> void:
 				state.remaining = _duration(action)
 				var facing := _action_facing(actor.position, action)
 				actor.play_action(_actor_action(action), facing)
-				actor.show_cue(_arrival_cue(action), 1.8)
+				actor.show_cue(_arrival_cue(action), _duration(action) if action == "garden_tend" else 1.8)
 			else:
 				actor.play_action("walk", route[int(state.route_index)] - actor.position)
 	elif state.phase == "act":
@@ -357,17 +508,29 @@ func _narrow_passage_cleared() -> bool:
 
 
 func _schedule_next_action(index: int) -> void:
+	if _try_begin_live_transition(index):
+		return
 	var actor: Node2D = resident_nodes[index]
 	var state: Dictionary = resident_states[index]
+	var previous_action: String = state.action
+	var previous_goal_id: int = int(state.goal_id)
 	var next_action := _choose_next_action(index)
 	state.action = next_action
 	state.phase = "travel"
 	state.goal_id = _choose_goal_id(index, next_action)
 	state.goal = path_graph.get_point_position(int(state.goal_id))
-	state.route = IdleRouteGraph.route(path_graph, actor.position, int(state.goal_id), -1)
+	if (previous_action == "work" or next_action == "work") and actor.position.distance_to(path_graph.get_point_position(previous_goal_id)) <= 1.0:
+		var exit_route: PackedVector2Array = path_graph.get_point_path(previous_goal_id, int(state.goal_id))
+		if exit_route.size() > 1:
+			exit_route.remove_at(0)
+		state.route = exit_route
+	else:
+		state.route = IdleRouteGraph.route(path_graph, actor.position, int(state.goal_id), -1)
 	state.route_index = 0
 	resident_states[index] = state
 	actor.play_action("walk", state.route[0] - actor.position)
+	if previous_action == "garden_tend":
+		actor.show_cue("", 0.0)
 
 
 func _choose_next_action(index: int) -> String:
@@ -469,9 +632,20 @@ func _choose_goal_id(index: int, action: String) -> int:
 				continue
 			var occupied := false
 			for other_index in range(resident_states.size()):
-				if other_index != index and int(resident_states[other_index].get("goal_id", -1)) == slot_id:
+				if other_index == index:
+					continue
+				var other: Dictionary = resident_states[other_index]
+				if int(other.get("goal_id", -1)) == slot_id:
 					occupied = true
 					break
+				if action == "work" and other.phase == "travel":
+					var other_route: PackedVector2Array = other.route
+					for route_index in range(int(other.route_index), other_route.size()):
+						if other_route[route_index] == path_graph.get_point_position(slot_id):
+							occupied = true
+							break
+					if occupied:
+						break
 			if not occupied:
 				return slot_id
 	return int(slots[start])
@@ -883,6 +1057,12 @@ func _build_ui() -> void:
 	summary_label.add_theme_font_size_override("font_size", 16)
 	summary_label.add_theme_color_override("font_color", Color("#736579"))
 	ui.add_child(summary_label)
+	live_queue_label.position = Vector2(590, 20)
+	live_queue_label.size = Vector2(290, 52)
+	live_queue_label.add_theme_font_size_override("font_size", 16)
+	live_queue_label.add_theme_color_override("font_color", Color("#624c57"))
+	live_queue_label.visible = false
+	ui.add_child(live_queue_label)
 	garden_label.position = Vector2(30, 185)
 	garden_label.size = Vector2(470, 60)
 	garden_label.add_theme_font_size_override("font_size", 16)
@@ -905,13 +1085,19 @@ func _refresh_ui() -> void:
 		_refresh_album()
 	summary_label.text = last_visit_report if game_seconds < summary_expires_at else ""
 	summary_label.visible = not summary_label.text.is_empty()
+	var available_prop_index := 0
 	for prop_id in prop_buttons:
 		var button: Button = prop_buttons[prop_id]
 		var definition: Dictionary = prop_definitions[prop_id]
-		button.text = "%s  %d" % [definition.title, definition.cost] if not placed_props.has(prop_id) else "%s 놓았어요" % definition.title
-		button.disabled = placed_props.has(prop_id) or materials < int(definition.cost)
+		button.visible = not placed_props.has(prop_id)
+		button.position = Vector2(30 + available_prop_index * 185, 125)
+		if button.visible:
+			available_prop_index += 1
+		button.text = "%s  %d" % [definition.title, definition.cost]
+		button.disabled = materials < int(definition.cost)
 	var costs: Array = content.restoration.stage_costs
 	var unlocked: bool = IdleRestorationRules.unlocked(placed_props, discovered_scenes, content.restoration)
+	restoration_button.visible = restoration_stage < costs.size()
 	if restoration_stage >= costs.size():
 		restoration_label.text = "공동 그늘막 · 완성"
 		restoration_button.text = "함께 쉴 수 있어요"
@@ -937,6 +1123,8 @@ func _refresh_ui() -> void:
 			restoration_label.size = Vector2(510, 78)
 		restoration_button.disabled = not unlocked or materials < cost
 	var garden_unlocked := _garden_unlocked()
+	var garden_top := 125 if available_prop_index == 0 else 185
+	garden_label.position.y = garden_top
 	garden_label.visible = garden_unlocked
 	var garden_stage := IdleGardenRules.next_stage(garden_state, content.garden)
 	if garden_unlocked:
@@ -949,6 +1137,7 @@ func _refresh_ui() -> void:
 			garden_label.text = "공동 수풀 · %s 완성\n%s" % ["꽃" if garden_state.variant == "flower" else "열매", "다른 품종으로 다시 심을 수 있어요" if garden_state.observed_scene else "친구와 함께 살펴볼 차례예요"]
 	for variant in garden_buttons:
 		var button: Button = garden_buttons[variant]
+		button.position.y = garden_top + 65
 		button.visible = garden_unlocked
 		button.text = "%s 심기 · 재료 %d" % ["꽃" if variant == "flower" else "열매", int(content.garden.cost)]
 		button.disabled = not IdleGardenRules.can_plant(variant, materials, garden_state, garden_unlocked, content.garden)

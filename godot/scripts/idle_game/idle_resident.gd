@@ -76,7 +76,13 @@ func play_action(action: String, direction: Vector2) -> void:
 			animation = clips.animation_for("sleeping", "S", "context_sleeping")
 		elif action == "work":
 			animation = clips.animation_for("grass_pull", facing)
-		elif action in ["tidy", "garden_tend"]:
+		elif action == "live_work":
+			animation = clips.animation_for("idle", "S", "codex_idle")
+		elif action == "shade":
+			animation = clips.animation_for("resting", "S", "shade_seat_local")
+		elif action == "garden_tend":
+			animation = clips.animation_for("gathering", "S", "garden_look_local")
+		elif action == "tidy":
 			animation = clips.animation_for("gathering", facing)
 		elif action == "garden_flower":
 			animation = clips.animation_for("surprised", facing)
@@ -147,8 +153,5 @@ func _process(delta: float) -> void:
 	if current_action in ["work", "tidy", "share", "friend"]:
 		action_clock += delta
 		sprite.rotation = sin(action_clock * 6.0) * 0.035
-	elif current_action == "shade":
-		action_clock += delta
-		sprite.rotation = sin(action_clock * 1.4) * 0.015
 	else:
 		sprite.rotation = 0.0

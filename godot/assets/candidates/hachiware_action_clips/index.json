@@ -23,7 +23,9 @@
     "hachiware_unique_03/action.json",
     "sticker_work/action.json",
     "grass_pull_hard/action.json",
-    "hachiware_unique_01/action.json"
+    "hachiware_unique_01/action.json",
+    "shade_seat_local/action.json",
+    "garden_look_local/action.json"
   ],
   "version": 1.0
 }

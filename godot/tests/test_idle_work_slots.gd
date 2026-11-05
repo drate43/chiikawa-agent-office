@@ -42,18 +42,24 @@ func _run() -> void:
 			_check(prop_position.distance_to(_point(visuals[other_index])) >= 110.0,
 				"two work props are visibly separate")
 	var simultaneous := 0
-	for elapsed_second in range(300):
-		village.tick_game(1.0)
+	var unsafe_crossings := 0
+	for step in range(1200):
+		village.tick_game(0.25)
 		var first: Dictionary = village.resident_states[0]
 		var second: Dictionary = village.resident_states[1]
+		if (first.action == "work" and first.phase == "act" and second.phase == "travel") \
+				or (second.action == "work" and second.phase == "act" and first.phase == "travel"):
+			if village.resident_nodes[0].position.distance_to(village.resident_nodes[1].position) < 65.0:
+				unsafe_crossings += 1
 		if first.action == "work" and second.action == "work" and first.phase == "act" and second.phase == "act":
 			simultaneous += 1
 			_check(int(first.goal_id) != int(second.goal_id), "simultaneous workers reserve different approaches")
 			_check(village.resident_nodes[0].position.distance_to(village.resident_nodes[1].position) >= 100.0,
 				"simultaneous workers keep separate body positions")
 	_check(simultaneous > 0, "the two-worker case is exercised in five minutes")
+	_check(unsafe_crossings == 0, "a departing resident does not cross through an active worker")
 	village.queue_free()
 	DirAccess.remove_absolute(save_path)
-	print("IDLE WORK SLOTS: %s, simultaneous_seconds=%d" % [
-		"PASS" if failures == 0 else "%d FAIL" % failures, simultaneous])
+	print("IDLE WORK SLOTS: %s, simultaneous_steps=%d, unsafe_crossings=%d" % [
+		"PASS" if failures == 0 else "%d FAIL" % failures, simultaneous, unsafe_crossings])
 	quit(0 if failures == 0 else 1)

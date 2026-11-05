@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "character_id": "hachiware",
+  "action_id": "shade_seat_local",
+  "animation_id": "shade_seat_local",
+  "behavior": "resting",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 1,
+  "fps": 1,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "minimum_duration": 0.5,
+  "interrupt_priority": 0,
+  "canon_status": "invented",
+  "review_status": "canon_review_pending",
+  "distribution_allowed": false,
+  "original_reference_url": "",
+  "representative_picture": false,
+  "sheet_path": "res://assets/candidates/hachiware_actions_gpt_v1/everyday/resting_S_0.png",
+  "sheet_sha256": "a13d6b848a68fde35519d18365aef83cb1ec585010a36b0c1828f377015035d3",
+  "display_scale": 1.0,
+  "temporary_source": "Existing same-character local candidate, original pixels unchanged; game reconstruction, canon review pending",
+  "source_manifest": "res://assets/candidates/hachiware_actions_gpt_v1/everyday/manifest.json"
+}

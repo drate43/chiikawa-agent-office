@@ -66,7 +66,11 @@
       {"id": 59, "point": [805, 310]},
       {"id": 60, "point": [895, 300]},
       {"id": 61, "point": [755, 478]},
-      {"id": 62, "point": [885, 478]}
+      {"id": 62, "point": [885, 478]},
+      {"id": 63, "point": [350, 570]},
+      {"id": 64, "point": [340, 646]},
+      {"id": 65, "point": [500, 570]},
+      {"id": 66, "point": [480, 646]}
     ],
     "edges": [
       [1, 2],
@@ -129,7 +133,11 @@
       [57, 55],
       [36, 56],
       [8, 61],
-      [13, 62]
+      [13, 62],
+      [3, 63],
+      [63, 64],
+      [5, 65],
+      [65, 66]
     ],
     "narrow_passage": {"west_entry": [1128, 660], "east_entry": [1229, 600], "west_mid": [1165, 640], "east_mid": [1202, 620], "west_yield": [1145, 565], "east_yield": [1340, 510], "west_clear": [1070, 678], "east_clear": [1266, 480]}
   },
@@ -147,6 +155,7 @@
     "garden_flower": {"goal": [820, 445], "approaches": [61, 62], "duration": 18, "actor_action": "garden_flower", "cue": "꽃이 피었어!", "scene_id": "garden_flower", "paired": true},
     "garden_berry": {"goal": [820, 445], "approaches": [61, 62], "duration": 18, "actor_action": "garden_berry", "cue": "열매를 나눌까?", "scene_id": "garden_berry", "paired": true}
   },
+  "live_workstation": {"asset": "res://assets/candidates/village_sticker_workbench_20261030/sticker_workbench.png", "rect": [325, 619, 170, 81], "approaches": [64, 66]},
   "props": [
     {"id": "cushion", "title": "방석", "cost": 2, "visual": {"asset": "res://assets/candidates/idle_rest_cushion_20261105/rest_cushion_110x70.png", "size": [110, 70], "pivot": [55, 35]}},
     {"id": "snack_basket", "title": "간식 바구니", "cost": 3, "visual": {"asset": "res://assets/candidates/idle_snack_basket_20261105/snack_basket_56x42.png", "size": [56, 42], "pivot": [28, 40]}},
@@ -179,7 +188,7 @@
     "cost": 4,
     "required_scene": "shared_shade",
     "point": [820, 445],
-    "stage_seconds": [0, 300, 900, 1200],
+    "stage_seconds": [0, 240, 600, 900],
     "variants": ["flower", "berry"],
     "scene_ids": {"flower": "garden_flower", "berry": "garden_berry"},
     "state_paths": {

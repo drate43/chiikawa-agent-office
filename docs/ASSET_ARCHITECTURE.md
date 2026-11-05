@@ -1,6 +1,8 @@
 # Asset Architecture v0.4
 
-새 방치형 씬의 연속 지면은 [로컬 후보 제작·해시 기록](../godot/assets/candidates/idle_village_ground_20261104/REPORT.md)의 `ground_symbol_free_1440x810.png`를 사용합니다. [치이카와 집 후보](../godot/assets/candidates/idle_chiikawa_home_20261104/REPORT.md)와 [하치와레 집 후보](../godot/assets/candidates/idle_hachiware_home_20261104/REPORT.md)는 실제 GUI 배율과 귀환 동선을 확인한 뒤 연결했습니다. [공동 그늘막 3단계 후보](../godot/assets/candidates/idle_shared_shade_20261104/REPORT.md)는 레이어와 단계별 시트를 각각 보존했고, 3단계 변화와 두 주민 자리는 실제 GUI에서 확인했습니다. [빈 식사 상 후보](../godot/assets/candidates/idle_noodle_table_20261104/REPORT.md)는 실제 먹기·통행 GUI에서 그릇 중복 없이 수용했습니다. 원본과 비교 이미지는 후보 폴더에 보존하고, 시설·캐릭터·소품은 지면에 합치지 않습니다. 다섯 그림은 `invented`, `distribution_allowed: false`인 PoC 후보이며 `generated/`의 승인 에셋이 아닙니다. 런타임 경로와 씬 경계는 [모듈 기록](MODULES.md#독립-방치형-마을-씬--2026-11-04)을 따릅니다.
+새 방치형 씬의 현재 지면은 [오른쪽 고리까지 이어지는 수채 후보](../godot/assets/candidates/idle_village_loop_ground_right_wide_20261105/REPORT.md)입니다. 이전 [두 갈래 지면](../godot/assets/candidates/idle_village_ground_20261104/REPORT.md)은 원본으로 보존했습니다. [두 집](../godot/assets/candidates/idle_hachiware_home_20261104/REPORT.md), [보정 그늘막](../godot/assets/candidates/idle_shared_shade_refined_20261104/REPORT.md), [빈 식사 상](../godot/assets/candidates/idle_noodle_table_20261104/REPORT.md), [공동 수풀](../godot/assets/candidates/idle_shared_garden_bush_20261105/REPORT.md)은 각각 분리된 후보입니다. 런타임의 정확한 에셋 경로·크기·좌표는 [`village.json`](../godot/data/idle_game/village.json)이 원본이며, 시설·캐릭터·소품을 지면 그림에 합치지 않습니다. 로컬 PoC 후보는 배포 승인 에셋이 아닙니다. `generated/`에는 검수·권한을 통과한 결과만 넣습니다.
+
+새 그림이나 동작을 만들기 전에 이전 버전과 기존 후보의 화풍·실루엣·상태 구분을 실제 게임 크기로 비교해 재사용합니다. 새 제작은 해당 장면에서 부족한 한 요소로 좁히고, 원본·파생·해시·검수 결과를 후보 폴더에 남깁니다. 그늘막 착석·수풀 살펴보기에는 기존 로컬 resting/look 후보를 연결했고, AI 세션 자리에는 기존 스티커 작업대를 재사용했습니다. 모두 로컬 PoC 후보이며 원작 검수·배포 승인을 뜻하지 않습니다.
 
 ## 데이터 이동 흐름
 

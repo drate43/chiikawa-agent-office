@@ -1,0 +1,456 @@
+{
+  "report_type": "summary",
+  "render_mode": "Godot --script viewport, no native OS window",
+  "wall_seconds": 2605.644,
+  "game_seconds": 2562.92905300389,
+  "milestones": [
+    {
+      "activities": 0,
+      "game": 0,
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "garden_label": "",
+      "label": "0min",
+      "materials": 0,
+      "pairs": {
+        "cancelled": 0,
+        "completed": 0,
+        "invited": 0,
+        "max_arrival_wait_seconds": 0,
+        "max_departure_delta_seconds": 0,
+        "started": 0,
+        "wait_over_20_seconds": 0
+      },
+      "props": {},
+      "restoration_label": "공동 그늘막 · 잠김\n방석·간식 바구니를 놓고,\n방석 낮잠·간식 나눠 먹기를 보세요.",
+      "scenes": {},
+      "shade": 0,
+      "trips": 0,
+      "wall": 0
+    },
+    {
+      "activities": 21,
+      "game": 285.139491000019,
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "garden_label": "",
+      "label": "5min",
+      "materials": 1,
+      "pairs": {
+        "cancelled": 1,
+        "completed": 1,
+        "invited": 2,
+        "max_arrival_wait_seconds": 0,
+        "max_departure_delta_seconds": 0,
+        "started": 1,
+        "wait_over_20_seconds": 0
+      },
+      "props": {
+        "cushion": true,
+        "snack_basket": true
+      },
+      "restoration_label": "공동 그늘막 · 잠김\n방석·간식 바구니를 놓고,\n방석 낮잠·간식 나눠 먹기를 보세요.",
+      "scenes": {
+        "cushion_nap": 2,
+        "daily_meal": 3,
+        "daily_rest": 2,
+        "daily_work": 6,
+        "friends_greet": 1
+      },
+      "shade": 0,
+      "trips": 25,
+      "wall": 304.373
+    },
+    {
+      "activities": 59,
+      "game": 872.226096666233,
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "garden_label": "",
+      "label": "15min",
+      "materials": 2,
+      "pairs": {
+        "cancelled": 3,
+        "completed": 5,
+        "invited": 9,
+        "max_arrival_wait_seconds": 1.9832539999984,
+        "max_departure_delta_seconds": 0,
+        "started": 6,
+        "wait_over_20_seconds": 0
+      },
+      "props": {
+        "cushion": true,
+        "snack_basket": true,
+        "tidy_basket": true
+      },
+      "restoration_label": "공동 그늘막 · 2/3단계",
+      "scenes": {
+        "cushion_nap": 4,
+        "daily_meal": 9,
+        "daily_rest": 9,
+        "daily_work": 17,
+        "friends_greet": 1,
+        "snack_share": 2,
+        "tidy_help": 2
+      },
+      "shade": 2,
+      "trips": 80,
+      "wall": 900.002
+    },
+    {
+      "activities": 119,
+      "game": 1764.92582433215,
+      "garden": {
+        "elapsed_game_seconds": 572.975824333171,
+        "observed_scene": false,
+        "variant": "flower"
+      },
+      "garden_label": "공동 수풀 · 꽃 자라는 중 (2/4단계)\n다음 변화까지 327초",
+      "label": "30min",
+      "materials": 7,
+      "pairs": {
+        "cancelled": 3,
+        "completed": 14,
+        "invited": 17,
+        "max_arrival_wait_seconds": 1.9832539999984,
+        "max_departure_delta_seconds": 0,
+        "started": 15,
+        "wait_over_20_seconds": 0
+      },
+      "props": {
+        "cushion": true,
+        "snack_basket": true,
+        "tidy_basket": true
+      },
+      "restoration_label": "공동 그늘막 · 완성",
+      "scenes": {
+        "cushion_nap": 8,
+        "daily_meal": 19,
+        "daily_rest": 18,
+        "daily_work": 29,
+        "friends_greet": 3,
+        "shared_shade": 3,
+        "snack_share": 6,
+        "tidy_help": 2
+      },
+      "shade": 3,
+      "trips": 165,
+      "wall": 1800.002
+    }
+  ],
+  "garden_changes": [
+    {
+      "game": 0.266666666666667,
+      "observed": false,
+      "stage": -1,
+      "variant": "",
+      "wall": 0.712
+    },
+    {
+      "game": 1191.98945366597,
+      "observed": false,
+      "stage": 0,
+      "variant": "flower",
+      "wall": 1223.869
+    },
+    {
+      "game": 1491.96389733237,
+      "observed": false,
+      "stage": 1,
+      "variant": "flower",
+      "wall": 1525.518
+    },
+    {
+      "game": 2091.95583799901,
+      "observed": false,
+      "stage": 2,
+      "variant": "flower",
+      "wall": 2127.853
+    },
+    {
+      "game": 2391.96365033551,
+      "observed": false,
+      "stage": 3,
+      "variant": "flower",
+      "wall": 2430.783
+    },
+    {
+      "game": 2456.16519966954,
+      "observed": true,
+      "stage": 3,
+      "variant": "flower",
+      "wall": 2496.064
+    },
+    {
+      "game": 2485.42355466973,
+      "observed": false,
+      "stage": 0,
+      "variant": "berry",
+      "wall": 2526.064
+    }
+  ],
+  "unlocks": [
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "cushion",
+      "kind": "prop",
+      "materials": 2,
+      "seen_at": 43.344
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "snack_basket",
+      "kind": "prop",
+      "materials": 3,
+      "seen_at": 267.62
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "tidy_basket",
+      "kind": "prop",
+      "materials": 4,
+      "seen_at": 531.535
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "stage_1",
+      "kind": "shade",
+      "materials": 3,
+      "seen_at": 644.685
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "stage_2",
+      "kind": "shade",
+      "materials": 3,
+      "seen_at": 766.169
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "stage_3",
+      "kind": "shade",
+      "materials": 3,
+      "seen_at": 906.819
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 0,
+        "observed_scene": false,
+        "variant": ""
+      },
+      "id": "flower",
+      "kind": "garden",
+      "materials": 4,
+      "seen_at": 1193.853
+    },
+    {
+      "garden": {
+        "elapsed_game_seconds": 1264.18186633257,
+        "observed_scene": true,
+        "variant": "flower"
+      },
+      "id": "berry",
+      "kind": "garden",
+      "materials": 18,
+      "seen_at": 2496.064
+    }
+  ],
+  "clicks": [
+    {
+      "after": 0,
+      "before": 2,
+      "game": 70.4420706666643,
+      "id": "cushion",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "prop",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 74.271
+    },
+    {
+      "after": 1,
+      "before": 4,
+      "game": 285.066666666686,
+      "id": "snack_basket",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "prop",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 297.65
+    },
+    {
+      "after": 1,
+      "before": 5,
+      "game": 538.047492999858,
+      "id": "tidy_basket",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "prop",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 561.535
+    },
+    {
+      "after": 0,
+      "before": 3,
+      "game": 649.764095999763,
+      "id": "stage_1",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "shade",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 674.685
+    },
+    {
+      "after": 0,
+      "before": 3,
+      "game": 769.876830999654,
+      "id": "stage_2",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "shade",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 796.17
+    },
+    {
+      "after": 0,
+      "before": 3,
+      "game": 907.449999999535,
+      "id": "stage_3",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "shade",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 936.819
+    },
+    {
+      "after": 0,
+      "before": 4,
+      "game": 1191.9499999993,
+      "id": "flower",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "garden",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 1223.869
+    },
+    {
+      "after": 14,
+      "before": 18,
+      "game": 2485.38333333639,
+      "id": "berry",
+      "intentional_ux_wait_seconds": 30,
+      "kind": "garden",
+      "method": "InputEventMouseButton",
+      "observed_after": false,
+      "success": true,
+      "wall": 2526.064
+    }
+  ],
+  "activity_count": 172,
+  "trip_count": 235,
+  "pair_metrics": {
+    "cancelled": 3,
+    "completed": 20,
+    "invited": 23,
+    "max_arrival_wait_seconds": 4.7333333333936,
+    "max_departure_delta_seconds": 0,
+    "started": 21,
+    "wait_over_20_seconds": 0
+  },
+  "overlap_candidates": 82,
+  "overlap_examples": [
+    {
+      "a": {
+        "action": "work",
+        "phase": "act",
+        "pos": "(1150.0, 419.7471)"
+      },
+      "b": {
+        "action": "eat",
+        "phase": "travel",
+        "pos": "(1149.93, 352.8307)"
+      },
+      "game": 39.0144386666658,
+      "wall": 39.327
+    },
+    {
+      "a": {
+        "action": "work",
+        "phase": "act",
+        "pos": "(1150.0, 419.7471)"
+      },
+      "b": {
+        "action": "eat",
+        "phase": "travel",
+        "pos": "(1212.228, 352.0186)"
+      },
+      "game": 41.9168342222213,
+      "wall": 42.693
+    }
+  ],
+  "final": {
+    "materials": 16,
+    "placed_props": {
+      "cushion": true,
+      "snack_basket": true,
+      "tidy_basket": true
+    },
+    "restoration_stage": 3,
+    "discovered_scenes": {
+      "cushion_nap": 12,
+      "daily_meal": 30,
+      "daily_rest": 25,
+      "daily_work": 42,
+      "friends_greet": 3,
+      "garden_flower": 1,
+      "shared_shade": 4,
+      "snack_share": 9,
+      "tidy_help": 3
+    },
+    "garden": {
+      "elapsed_game_seconds": 77.5457196666646,
+      "observed_scene": false,
+      "variant": "berry"
+    }
+  }
+}

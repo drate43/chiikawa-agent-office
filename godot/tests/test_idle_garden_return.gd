@@ -50,7 +50,10 @@ func _run() -> void:
 	returned.set_process(false)
 	var snapshot: Dictionary = returned.game_snapshot()
 	_check(snapshot.materials == 3, "offline material gain remains capped at three")
-	_check(snapshot.garden.variant == "flower" and float(snapshot.garden.elapsed_game_seconds) >= 1200.0,
+	var garden_config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/idle_game/village.json")).garden
+	var maturity_seconds: float = float(garden_config.stage_seconds.back())
+	_check(snapshot.garden.variant == "flower" and float(snapshot.garden.elapsed_game_seconds) >= maturity_seconds,
 		"offline time grows the saved garden to maturity")
 	_check(not snapshot.garden.observed_scene and not snapshot.discovered_scenes.has("garden_flower"),
 		"offline growth does not invent a watched garden scene")

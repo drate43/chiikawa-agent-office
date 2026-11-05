@@ -6,10 +6,17 @@
 | --- | --- |
 | `old_two_branch_30min.json` | 이전 두 갈래 길의 30분 이동·활동·복원 원본 로그 |
 | `new_loop_30min.json` · `new_loop_30min.png` | 새 순환 지면의 30분 로그·종료 화면. 작업자 몸 관통 수정 전 기록 |
-| `work_crossing_fixed.png` | 수정 뒤 별도 연속 fixture의 주길·작업자 분리 화면. 30분 재관람 증거는 아님 |
+| `work_crossing_fixture_pass.png` | 좌표 이동 뒤 짧은 fixture에서 작업자와 통행자가 분리된 화면. 다음 장시간 관람에서는 다시 겹쳐 P1로 재개됨 |
+| `work_crossing_recur_39s.png` · `work_crossing_recur_43s.png` | 새 30~60분 관람 초반에 재발한 작업자 머리 위 통과 화면 |
 | `shade_pair.png` | 보정 그늘막과 두 주민의 대면·머리 위 대사 |
 | `garden_offline_return.png` | 별도 프로세스 복귀의 성숙한 수풀·요약 화면 |
 | `garden_flower_pair.png` | 복귀 뒤 공동 꽃 관찰 장면 |
 | `garden_pair_departure_fixed_0s.png` | 공동 수풀 출발 프레임 겹침 수정 뒤 두 주민·이름·문구 분리 화면 |
+| `garden_43min_report.json` · `garden_30min.png` | 수풀 포함 43분26초 실시간 렌더의 주요 장면·선택·최종 상태 요약과 30분 화면. 프레임별 위치 기록은 제외했고 일터 통행 겹침 수정 전 결과입니다. |
+| `flower_plant_unlocked_before_ui.png` · `berry_replant_unlocked.png` | 완료 버튼 정리 전 꽃/열매 선택의 화면 우선순위 |
+| `garden_flower_observed_41min.png` | 41분36초 2인 꽃 관찰 뒤 앨범·재심기 해금 화면 |
+| `work_corridor_fixed_654.png` | 654초 겹침과 같은 출발·목표·점유 조건에서 작업 자리 경유를 고친 1배속 화면 |
+| `garden_look_cue_6s.png` | 기존 look 클립과 12초 머리 위 ‘수풀을 살펴요’ 문구의 1배속 화면 |
+| `live_workbench_fixture.png` | fixture 세션 두 건의 중립 포즈·전경 작업대·각자 머리 위 사실 문구. 실제 Provider 이벤트 화면은 아님 |
 
 옛 로그의 즉시 역주행 `98/121`에는 전체 목적지 전환이 들어가고, 새 로그의 `0/106`은 연속 **단독 이동** 전환입니다. 분모와 집계 범위가 달라 같은 지표로 직접 비교하지 않습니다. `ROADMAP.md`의 판정과 `NEXT_TASKS.md`의 미완료 게이트를 함께 확인합니다.

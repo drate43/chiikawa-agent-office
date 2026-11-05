@@ -8,13 +8,17 @@
 
 2026-11-05 순환 지면에서도 `paths`·`activities.*.approaches`가 발 동선의 원본입니다. 주민의 미사용 `rest_slot` 복사본은 제거했습니다. 그늘막 보정 레이어와 방석·바구니 그림은 각각 `restoration.stage_layers`와 `props[].visual` 경로에서 읽으며, 코드에 같은 경로를 복제하지 않습니다. 짝 초대·동행·완료는 `idle_village.gd`의 일시적 실행 상태이며 저장하지 않습니다. `game_snapshot().pair_metrics`는 검사용 숫자이고 실제 앨범·재료와 섞지 않습니다.
 
-일터의 `activities.work.visual_slots`는 같은 순서의 `approaches`마다 별도 잡초 소품의 중심을 정합니다. 두 주민은 점유하지 않은 접근점을 골라 동시 작업 때 소품이 겹치지 않게 합니다([작업 자리 검사](../godot/tests/test_idle_work_slots.gd)). 새 장면 알림은 게임 시간 6초, 복귀 요약은 8초 뒤 숨기며 [알림 수명 검사](../godot/tests/test_idle_summary_lifetime.gd)와 [오프라인 복귀 검사](../godot/tests/test_idle_offline_return.gd)가 확인합니다.
+일터의 `activities.work.visual_slots`는 같은 순서의 `approaches`마다 별도 잡초 소품의 중심을 정합니다. 두 주민은 상대의 현재 목표와 남은 이동 경로에 있는 작업 접근점을 피합니다. 작업을 마친 주민은 실제 작업 노드에서 경로를 시작해 다른 작업 자리를 경유하지 않습니다([작업 자리 검사](../godot/tests/test_idle_work_slots.gd)). 새 장면 알림은 게임 시간 6초, 복귀 요약은 8초 뒤 숨기며 [알림 수명 검사](../godot/tests/test_idle_summary_lifetime.gd)와 [오프라인 복귀 검사](../godot/tests/test_idle_offline_return.gd)가 확인합니다.
 
 캐릭터별 SpriteFrames 병합은 기존 `action_clips.gd`, 후보 걷기·방석·돗자리·잡초 그림은 기존 에셋을 재사용합니다. 배포 승인 상태와 실제 화면 크기 검수는 [에셋 경계](ASSET_ARCHITECTURE.md)를 따릅니다. 기존 `community_restoration.gd`의 실제 AI 완료 기여를 새 가상 재료에 연결하지 않습니다. 옛 `village_world.gd`의 지도·사건 조정자를 새 씬에 통째로 붙이지 않습니다.
 
 공동 그늘막의 해금 소품·관찰 장면·단계 비용·레이어 경로는 같은 `village.json`의 최상위 `restoration`이 원본입니다. [`idle_restoration_rules.gd`](../godot/scripts/rules/idle_restoration_rules.gd)는 해금·다음 비용을 순수 함수로 판정하고, 루트의 `restore_shared_shade()`가 가상 재료 차감·단계 저장·그림 갱신을 맡습니다. 완성 뒤에만 `shared_shade` 2인 활동이 후보에 들어갑니다. [복원 회귀](../godot/tests/test_idle_restoration.gd)는 실제 관찰 해금, 단계별 차감·중복 방지, 재시작, 2인 완료 앨범을 검사합니다. [30분 가속 선택 순서 검사](../godot/tests/test_idle_30min_progression.gd)는 세 소품 배치부터 복원 완성과 2인 장면까지의 보상 연결을 확인합니다.
 
 공동 수풀의 비용·성장 시각·품종·장면·이미지는 같은 `village.json`의 `garden`이 원본입니다. [`idle_garden_rules.gd`](../godot/scripts/rules/idle_garden_rules.gd)는 해금·성장·재심기·관찰 가능 여부를 상태 없는 함수로 판정하고, [`idle_garden_view.gd`](../godot/scripts/idle_game/idle_garden_view.gd)는 5상태 그림만 표시합니다. `idle_village.gd`는 `plant_garden(variant)`·시간 진행·저장과 2인 장면 완료 후 앨범 기록을 연결합니다. 오프라인 시간은 성장과 재료에만 적용하며 장면 발견은 [수풀 복귀 검사](../godot/tests/test_idle_garden_return.gd)에서 확인합니다.
+
+실제 AI 턴의 상태 문구는 [`idle_live_session_rules.gd`](../godot/scripts/rules/idle_live_session_rules.gd), 두 배역·초과 대기·중복 sequence·단절 유예는 [`idle_live_sessions.gd`](../godot/scripts/idle_game/idle_live_sessions.gd)가 소유합니다. `idle_village.gd`는 기존 `live_agent_bridge.gd`의 신호를 어댑터에 전달하고 주민이 안전한 경계에서 [`live_workstation`](../godot/data/idle_game/village.json)의 전용 접근점까지 걸어가도록 합니다. 사실 문구는 주민 머리 위에 표시하며 Provider 이벤트에서 가상 재료·앨범·복원을 늘리지 않습니다. [실제 턴 통합 검사](../godot/tests/test_idle_live_world.gd)는 배역 이동·승인 문구·턴 종료·가상 보상 불변을 확인합니다. 전체 상태 계약은 [AI 세션 연결 설계](IDLE_LIVE_SESSION_INTEGRATION.md)에 있습니다.
+
+루트의 UI 생성·갱신·앨범은 약 145줄, 저장·로드는 약 39줄이며 현재 게임 상태와 직접 맞닿아 있습니다. 2026-11-05 디렉터 검토에서는 UI/저장을 별도 노드로 옮길 때 상태 전달과 신호 경계가 더 늘어 분리를 보류했습니다. 독립 화면이나 복잡한 메뉴가 생길 때 책임을 다시 검토합니다.
 
 `godot/scripts/village_world.gd`는 조립 지점(composition root)입니다. 책임 하나를 모듈 하나로 옮기고, 월드는 모듈을 만들고 입력·이벤트를 넘기는 일만 합니다. 분리는 동작 변경 없이 코드만 옮기는 작업입니다. 기준 구현은 [`camera_director.gd`](../godot/scripts/camera_director.gd)입니다.
 
