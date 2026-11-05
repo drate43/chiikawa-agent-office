@@ -468,6 +468,20 @@ func _tick_resident(index: int, delta: float) -> void:
 		if state.remaining <= 0.0:
 			_finish_action(index)
 			_mark_pair_ready(index)
+			if _start_post_action_dwell(index):
+				return
+			_schedule_next_action(index)
+			return
+	elif state.phase == "dwell":
+		if _try_begin_live_transition(index):
+			return
+		if not pair_session.is_empty() and pair_session.indices.has(index):
+			return
+		state.remaining = float(state.remaining) - delta
+		if state.remaining <= 0.0:
+			activity_log.append({"resident": state.id, "action": "dwell", "after_action": state.action,
+				"duration": float(content.residents[index].dwell_seconds[state.action]),
+				"prop_id": "", "scene_id": "", "time": game_seconds})
 			_schedule_next_action(index)
 			return
 	elif state.phase == "recover":
@@ -504,7 +518,7 @@ func _maybe_yield_narrow_passage() -> void:
 				continue
 			if west_inside:
 				for occupant: Dictionary in resident_states:
-					if occupant.phase == "act" and occupant.action == "rest" and int(occupant.goal_id) == int(content.activities.rest.approaches[1]):
+					if occupant.phase in ["act", "dwell"] and occupant.action == "rest" and int(occupant.goal_id) == int(content.activities.rest.approaches[1]):
 						return
 			var yielding: int = eastbound if west_inside else westbound
 			var passing: int = westbound if west_inside else eastbound
@@ -536,6 +550,20 @@ func _narrow_passage_cleared() -> bool:
 	if narrow_passage_yield.side == "east":
 		return passing.position.x >= clear_point.x and passing.position.y <= clear_point.y
 	return passing.position.x <= clear_point.x and passing.position.y >= clear_point.y
+
+
+func _start_post_action_dwell(index: int) -> bool:
+	var state: Dictionary = resident_states[index]
+	var dwell: Dictionary = content.residents[index].get("dwell_seconds", {})
+	if not dwell.has(state.action) or (not pair_session.is_empty() and pair_session.indices.has(index)) \
+			or live_requests.has(index) or live_releases.has(index):
+		return false
+	state.phase = "dwell"
+	state.remaining = float(dwell[state.action])
+	resident_states[index] = state
+	resident_nodes[index].play_action("look" if state.action == "rest" else "home",
+		_action_facing(resident_nodes[index].position, String(state.action)))
+	return true
 
 
 func _schedule_next_action(index: int) -> void:
@@ -637,9 +665,9 @@ func _request_pair(index: int, action: String) -> void:
 	if partner_index < 0:
 		return
 	var partner: Dictionary = resident_states[partner_index]
-	if partner.phase != "act" or content.activities[String(partner.action)].get("paired", false):
+	if partner.phase not in ["act", "dwell"] or content.activities[String(partner.action)].get("paired", false):
 		return
-	pair_session = {"action": action, "indices": [index, partner_index], "ready": {index: true, partner_index: false},
+	pair_session = {"action": action, "indices": [index, partner_index], "ready": {index: true, partner_index: partner.phase == "dwell"},
 		"phase": "invited", "invited_at": game_seconds, "last_progress_at": game_seconds,
 		"arrived_at": {}, "departed_at": {}, "speeds": {}}
 	pair_metrics.invited = int(pair_metrics.invited) + 1

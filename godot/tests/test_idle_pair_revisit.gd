@@ -52,7 +52,12 @@ func _run() -> void:
 				"%s does not repeat before its revisit interval" % action)
 	_check(completed.get("snack_basket", []).size() <= 3,
 		"snack sharing appears at most three times instead of five")
-	var saved_cooldown: float = float(village.pair_cooldowns.get("shared_shade", 0.0))
+	var saved_action := ""
+	var saved_cooldown := 0.0
+	for action: String in village.pair_cooldowns:
+		if float(village.pair_cooldowns[action]) > saved_cooldown:
+			saved_action = action
+			saved_cooldown = float(village.pair_cooldowns[action])
 	_check(saved_cooldown > 0.0, "a naturally completed pair scene has a remaining interval")
 	village._save_game()
 	village.queue_free()
@@ -62,9 +67,9 @@ func _run() -> void:
 	returned.live_bridge_enabled = false
 	root.add_child(returned)
 	returned.set_process(false)
-	_check(float(returned.pair_cooldowns.get("shared_shade", 0.0)) > 0.0,
-		"a restart retains the remaining shade revisit interval")
-	returned._request_pair(0, "shared_shade")
+	_check(float(returned.pair_cooldowns.get(saved_action, 0.0)) > 0.0,
+		"a restart retains the remaining pair revisit interval")
+	returned._request_pair(0, saved_action)
 	_check(returned.pair_session.is_empty(), "a saved interval prevents an immediate duplicate invitation")
 	returned.queue_free()
 	await process_frame

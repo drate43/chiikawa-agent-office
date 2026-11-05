@@ -25,6 +25,8 @@
 
 후반 생활의 간식·정리·그늘막 반복은 `village.json`의 `settings.pair_revisit_seconds`로 조정합니다. `test_idle_pair_revisit.gd`가 첫 친구 인사, 20분 짝 장면 간격, 저장·오프라인 경과를 확인합니다. 실제 장시간 화면 체감은 다음 관람 게이트에 남겼습니다.
 
+쉼·식사 뒤 체류는 같은 데이터의 주민별 `dwell_seconds`를 사용합니다. `test_idle_post_action_dwell.gd`가 10분 진행, AI 요청 즉시 전환, 짝 초대, 재료·앨범 불변을 확인합니다. 화면 체감은 아직 최종 판정하지 않았습니다.
+
 ## 검증 명령
 
 macOS에는 `timeout`이 없어 `perl alarm`을 씁니다. 실행마다 포트를 다르게 줍니다(사용자 Bridge가 8765를 씁니다).
