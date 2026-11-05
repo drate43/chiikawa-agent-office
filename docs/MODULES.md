@@ -10,7 +10,9 @@
 
 주민·목적지·활동/장면·소품 가격·오프라인/방문 간격 값의 원본은 [`village.json`](../godot/data/idle_game/village.json) 한 곳입니다. `paths.nodes/edges`와 각 활동의 `approaches`, 주민의 `home_node`도 이 데이터가 소유합니다. [`idle_route_graph.gd`](../godot/scripts/idle_game/idle_route_graph.gd)는 이 점들을 AStar2D에 연결하고 기존 `route_planner.gd`의 경로 판정만 재사용합니다. 상태 없는 목적지 선택·짝 참여 판정은 [`idle_resident_rules.gd`](../godot/scripts/rules/idle_resident_rules.gd)에 둡니다. 루트의 공개 검사 계약은 `save_path`, `tick_game(delta)`, `place_prop(prop_id)`, `game_snapshot()`이며, 테스트는 저장 경로를 트리 진입 전에 주입합니다. 재료/장면 기록은 새 게임 데이터에만 저장하고 실제 Provider 완료 기록과 합치지 않습니다. 콘텐츠 참조·순수 판정과 AI 없는 게임 루프는 [`test_idle_resident_rules_unit.gd`](../godot/tests/test_idle_resident_rules_unit.gd)·[`test_idle_game_loop.gd`](../godot/tests/test_idle_game_loop.gd)가 확인하고, 길 연결은 [`test_idle_route_graph.gd`](../godot/tests/test_idle_route_graph.gd)가 확인합니다.
 
-새 마을 저장은 [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)의 `_save_game()`이 `.tmp` 완성본을 검사한 뒤 기본 파일을 `.bak`으로 교체하고 게시합니다. `_load_game()`은 기본 JSON이 없거나 손상됐을 때 `.bak`을 읽으며, 이전 형식의 누락 필드는 기존 기본값으로 복원합니다. [복구 검사](../godot/tests/test_idle_save_recovery.gd)는 정상 파일 우선·손상/누락 파일 복구·재저장·이전 저장 호환을 확인합니다.
+새 마을 저장은 [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)의 `_save_game()`이 `.tmp` 완성본을 검사한 뒤 기본 파일을 `.bak`으로 교체하고 게시합니다. `_load_game()`은 기본 JSON이 없거나 손상됐을 때 `.bak`을 읽으며, 이전 형식의 누락 필드는 기존 기본값으로 복원합니다. `schema_version`의 원본은 같은 파일의 `SAVE_SCHEMA_VERSION`입니다. 이전 저장의 버전 필드가 없으면 기존 기본값으로 읽고, 더 새로운 버전은 진행과 저장을 잠가 파일을 보존합니다. [복구 검사](../godot/tests/test_idle_save_recovery.gd)는 정상 파일 우선·손상/누락 파일 복구·재저장·이전/미래 저장 호환을 확인합니다.
+
+새 씬의 지면·두 집·일터 잡초·휴식 돗자리·식탁 그림 경로는 [`village.json`](../godot/data/idle_game/village.json)의 `visual_assets`가 원본이며, `idle_village.gd`는 이를 시작 시 한 번 로드합니다. 승인된 그림으로 교체할 때 경로 변경과 릴리스 감사의 입력은 같은 JSON입니다.
 
 2026-11-05 순환 지면에서도 `paths`·`activities.*.approaches`가 발 동선의 원본입니다. 주민의 미사용 `rest_slot` 복사본은 제거했습니다. 그늘막 보정 레이어와 방석·바구니 그림은 각각 `restoration.stage_layers`와 `props[].visual` 경로에서 읽으며, 코드에 같은 경로를 복제하지 않습니다. 짝 초대·동행·완료는 `idle_village.gd`의 일시적 실행 상태이며 저장하지 않습니다. `game_snapshot().pair_metrics`는 검사용 숫자이고 실제 앨범·재료와 섞지 않습니다.
 

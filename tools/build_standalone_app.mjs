@@ -10,6 +10,14 @@ const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const godotProject = join(root, "godot");
 const output = join(root, "dist", "Chiikawa Agent Office.app");
 const checkOnly = process.argv.includes("--check");
+const idleMvp = process.argv.includes("--idle-mvp");
+
+// Idle artwork has no release approval contract or candidate-to-generated mapping yet.
+// Do not let the legacy export path package the entire project for this mode.
+if (idleMvp) {
+  console.error("BLOCKED: --idle-mvp 릴리스 입력은 아직 구현되지 않았습니다. 승인 에셋 계약과 의존성 스테이징이 필요합니다.");
+  process.exit(1);
+}
 
 async function exists(path) {
   try { await access(path); return true; } catch { return false; }

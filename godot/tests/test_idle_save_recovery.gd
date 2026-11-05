@@ -41,6 +41,8 @@ func _run() -> void:
 	village._save_game()
 	_check(FileAccess.file_exists(path) and FileAccess.file_exists(path + ".bak"),
 		"a completed replacement retains the previous save")
+	_check(int(JSON.parse_string(FileAccess.get_file_as_string(path)).get("schema_version", -1)) == 1,
+		"new saves declare their schema version")
 	village.queue_free()
 	await process_frame
 
@@ -82,6 +84,25 @@ func _run() -> void:
 	_check(previous.materials == 3 and previous.album_seen_count == 1,
 		"older saves without new fields remain compatible")
 	previous.queue_free()
+	await process_frame
+	var backup := FileAccess.open(path + ".bak", FileAccess.WRITE)
+	backup.store_string(FileAccess.get_file_as_string(path))
+	backup.close()
+	var future := FileAccess.open(path, FileAccess.WRITE)
+	future.store_string(JSON.stringify({"schema_version": 2, "materials": 99,
+		"saved_at": int(Time.get_unix_time_from_system())}))
+	future.close()
+	var future_text := FileAccess.get_file_as_string(path)
+	var older := _village(path)
+	_check(older.save_read_only and older.summary_label.visible and older.materials == 0,
+		"a newer save blocks fallback to an older backup and explains why")
+	_check(not older.place_prop("cushion") and not older.plant_garden("flower"),
+		"a newer save cannot spend or unlock progress")
+	older.tick_game(30.0)
+	older._save_game()
+	_check(FileAccess.get_file_as_string(path) == future_text,
+		"a newer save is never overwritten by this version")
+	older.queue_free()
 	await process_frame
 	for suffix in ["", ".tmp", ".bak"]:
 		DirAccess.remove_absolute(path + suffix)

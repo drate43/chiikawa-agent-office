@@ -12,12 +12,7 @@ const IdleGardenView := preload("res://scripts/idle_game/idle_garden_view.gd")
 const IdleLiveSessions := preload("res://scripts/idle_game/idle_live_sessions.gd")
 const LiveAgentBridge := preload("res://scripts/live_agent_bridge.gd")
 const CONTENT_PATH := "res://data/idle_game/village.json"
-const REST_MAT_TEXTURE := preload("res://assets/candidates/village_rest_mat_20261030/mat_runtime_150x90.png")
-const GROUND_TEXTURE := preload("res://assets/candidates/idle_village_loop_ground_right_wide_20261105/right_wide_ground_1440x810.png")
-const CHIIKAWA_HOME_TEXTURE := preload("res://assets/candidates/idle_chiikawa_home_20261104/chiikawa_home_174x138.png")
-const HACHIWARE_HOME_TEXTURE := preload("res://assets/candidates/idle_hachiware_home_20261104/hachiware_home_180x138.png")
-const NOODLE_TABLE_TEXTURE := preload("res://assets/candidates/idle_noodle_table_20261104/noodle_table_empty_144x65.png")
-const WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_20261030/work_weed.png")
+const SAVE_SCHEMA_VERSION := 1
 
 @export var save_path := "user://idle_village.json"
 @export var observing_enabled := true
@@ -51,6 +46,7 @@ var shared_meal_button := Button.new()
 var garden_view: Node2D
 var last_visit_report := ""
 var summary_expires_at := 0.0
+var save_read_only := false
 var pair_action := ""
 var pair_finished := 0
 var pair_session := {}
@@ -63,6 +59,7 @@ var pair_cooldowns := {}
 var content: Dictionary = {}
 var prop_definitions: Dictionary = {}
 var prop_textures: Dictionary = {}
+var visual_textures: Dictionary = {}
 var path_graph: AStar2D
 var shade_layers: Array[Texture2D] = []
 var live_work_texture: Texture2D
@@ -75,9 +72,13 @@ var live_queue_label := Label.new()
 
 func _load_content() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTENT_PATH))
-	assert(parsed is Dictionary and parsed.has("residents") and parsed.has("activities") and parsed.has("props") and parsed.has("scenes") and parsed.has("settings") and parsed.has("paths") and parsed.has("restoration") and parsed.has("garden") and parsed.has("live_workstation"), "Invalid idle village content")
+	assert(parsed is Dictionary and parsed.has("residents") and parsed.has("activities") and parsed.has("props") and parsed.has("scenes") and parsed.has("settings") and parsed.has("paths") and parsed.has("restoration") and parsed.has("garden") and parsed.has("live_workstation") and parsed.has("visual_assets"), "Invalid idle village content")
 	content = parsed
 	path_graph = IdleRouteGraph.build(content.paths)
+	for asset_id in content.visual_assets:
+		var texture: Texture2D = load(String(content.visual_assets[asset_id]))
+		assert(texture != null, "Missing idle visual texture: %s" % asset_id)
+		visual_textures[asset_id] = texture
 	live_work_texture = load(String(content.live_workstation.asset))
 	assert(live_work_texture != null, "Missing live workstation texture")
 	for definition: Dictionary in content.props:
@@ -136,6 +137,8 @@ func _process(delta: float) -> void:
 
 
 func tick_game(delta: float) -> void:
+	if save_read_only:
+		return
 	var remaining := maxf(0.0, delta)
 	while remaining > 0.0:
 		var step := minf(remaining, 0.25)
@@ -206,7 +209,7 @@ func _label_position_clear(index: int, bounds: Rect2) -> bool:
 
 
 func place_prop(prop_id: String) -> bool:
-	if not prop_definitions.has(prop_id) or placed_props.has(prop_id) or materials < int(prop_definitions[prop_id].cost):
+	if save_read_only or not prop_definitions.has(prop_id) or placed_props.has(prop_id) or materials < int(prop_definitions[prop_id].cost):
 		return false
 	materials -= int(prop_definitions[prop_id].cost)
 	placed_props[prop_id] = true
@@ -219,6 +222,8 @@ func place_prop(prop_id: String) -> bool:
 
 
 func restore_shared_shade() -> bool:
+	if save_read_only:
+		return false
 	var definition: Dictionary = content.restoration
 	if not IdleRestorationRules.can_restore(restoration_stage, materials, placed_props,
 			discovered_scenes, definition):
@@ -235,7 +240,7 @@ func restore_shared_shade() -> bool:
 
 
 func plant_garden(variant: String) -> bool:
-	if not IdleGardenRules.can_plant(variant, materials, garden_state, _garden_unlocked(), content.garden):
+	if save_read_only or not IdleGardenRules.can_plant(variant, materials, garden_state, _garden_unlocked(), content.garden):
 		return false
 	materials -= int(content.garden.cost)
 	garden_state = {"variant": variant, "elapsed_game_seconds": 0.0, "observed_scene": false,
@@ -251,7 +256,7 @@ func plant_garden(variant: String) -> bool:
 
 
 func prepare_shared_meal() -> bool:
-	if not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden):
+	if save_read_only or not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden):
 		return false
 	materials -= int(content.garden.shared_meal_cost)
 	garden_state.meal_prepared = true
@@ -1266,24 +1271,24 @@ func _refresh_album() -> void:
 
 
 func _draw() -> void:
-	draw_texture_rect(GROUND_TEXTURE, Rect2(0, 0, 1440, 810), false)
+	draw_texture_rect(visual_textures["ground"], Rect2(0, 0, 1440, 810), false)
 	for stage_index in range(mini(restoration_stage, shade_layers.size())):
 		draw_texture(shade_layers[stage_index], _point(content.activities.shared_shade.goal) - Vector2(125, 75))
 	# House fronts remain behind their separated approach points, not under the actors.
 	for resident: Dictionary in content.residents:
 		var home := _point(resident.home)
 		if resident.id == "chiikawa":
-			draw_texture(CHIIKAWA_HOME_TEXTURE, home - Vector2(87, 136))
+			draw_texture(visual_textures["chiikawa_home"], home - Vector2(87, 136))
 			continue
 		if resident.id == "hachiware":
-			draw_texture(HACHIWARE_HOME_TEXTURE, home - Vector2(90, 134))
+			draw_texture(visual_textures["hachiware_home"], home - Vector2(90, 134))
 	for visual_slot in content.activities.work.visual_slots:
-		draw_texture_rect(WEED_TEXTURE, Rect2(_point(visual_slot) - Vector2(45, 42), Vector2(90, 83)), false)
+		draw_texture_rect(visual_textures["work_weed"], Rect2(_point(visual_slot) - Vector2(45, 42), Vector2(90, 83)), false)
 	for slot_id in content.activities.rest.approaches:
 		var spot: Vector2 = path_graph.get_point_position(int(slot_id))
-		draw_texture_rect(REST_MAT_TEXTURE, Rect2(spot + Vector2(-70, -55), Vector2(150, 90)), false)
+		draw_texture_rect(visual_textures["rest_mat"], Rect2(spot + Vector2(-70, -55), Vector2(150, 90)), false)
 	var eat_goal := _point(content.activities.eat.goal)
-	draw_texture(NOODLE_TABLE_TEXTURE, eat_goal - Vector2(72, 70))
+	draw_texture(visual_textures["noodle_table"], eat_goal - Vector2(72, 70))
 	if bool(garden_state.meal_prepared):
 		draw_texture_rect(prop_textures["snack_basket"], Rect2(eat_goal + Vector2(-28, -60), Vector2(56, 42)), false)
 	for prop_id in ["cushion", "snack_basket", "tidy_basket"]:
@@ -1298,9 +1303,15 @@ func _draw() -> void:
 
 func _load_game() -> void:
 	var parsed: Variant = _read_save(save_path)
+	if parsed is Dictionary and int(parsed.get("schema_version", 0)) > SAVE_SCHEMA_VERSION:
+		_reject_newer_save()
+		return
 	if not parsed is Dictionary:
 		parsed = _read_save(save_path + ".bak")
 	if not parsed is Dictionary:
+		return
+	if int(parsed.get("schema_version", 0)) > SAVE_SCHEMA_VERSION:
+		_reject_newer_save()
 		return
 	materials = maxi(0, int(parsed.get("materials", 0)))
 	placed_props = parsed.get("placed_props", {}) if parsed.get("placed_props", {}) is Dictionary else {}
@@ -1343,11 +1354,14 @@ func _load_game() -> void:
 
 
 func _save_game() -> void:
+	if save_read_only:
+		return
 	var temporary_path := save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"materials": materials, "placed_props": placed_props,
+	file.store_string(JSON.stringify({"schema_version": SAVE_SCHEMA_VERSION,
+		"materials": materials, "placed_props": placed_props,
 		"discovered_scenes": discovered_scenes, "album_seen_count": album_seen_count,
 		"restoration_stage": restoration_stage, "garden": garden_state,
 		"pair_cooldowns": pair_cooldowns,
@@ -1382,6 +1396,12 @@ func _read_save(path: String) -> Variant:
 		return null
 	var json := JSON.new()
 	return json.data if json.parse(file.get_as_text()) == OK else null
+
+
+func _reject_newer_save() -> void:
+	save_read_only = true
+	last_visit_report = "더 새로운 버전의 마을 저장 파일입니다. 이 버전에서는 진행할 수 없어요."
+	summary_expires_at = INF
 
 
 func _notification(what: int) -> void:

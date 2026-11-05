@@ -5,12 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const godotDir = resolve(root, "godot");
-const app = resolve(root, "dist/Chiikawa Agent Office Dev.app");
-const zip = resolve(root, "dist/Chiikawa Agent Office Dev.zip");
+const idleMvp = process.argv.includes("--idle-mvp");
+const appName = `Chiikawa Agent Office ${idleMvp ? "MVP" : "Dev"}`;
+const app = resolve(root, `dist/${appName}.app`);
+const zip = resolve(root, `dist/${appName}.zip`);
 const contents = resolve(app, "Contents");
 const macOS = resolve(contents, "MacOS");
 const resources = resolve(contents, "Resources");
-const executable = resolve(macOS, "Chiikawa Agent Office Dev");
+const executable = resolve(macOS, appName);
 const godot = process.env.CHIIKAWA_GODOT_BIN ?? spawnSync("which", ["godot"], { encoding: "utf8" }).stdout.trim();
 
 if (!godot) throw Error("Godot must be installed and available on PATH (or set CHIIKAWA_GODOT_BIN).");
@@ -144,7 +146,7 @@ await scanForImported(resolve(godotDir, "scenes"));
 await scanForImported(resolve(godotDir, "world"));
 
 // Pictures named only in data files (shop and house interiors) never appear in a .gd, so scan them too.
-for (const dataFile of ["district_scenery.json", "venues.json", "house_interiors.json"]) {
+for (const dataFile of ["district_scenery.json", "venues.json", "house_interiors.json", ...(idleMvp ? ["idle_game/village.json"] : [])]) {
   for (const m of (await readFile(resolve(godotDir, "data", dataFile), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
     if (await isFile(resolve(godotDir, m[1]))) importedFiles.add(m[1]);
   }
@@ -250,10 +252,10 @@ await cp(resolve(godotDir, "app_icon.png"), resolve(bundledGodot, "app_icon.png"
 await writeFile(resolve(contents, "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>local.chiikawa-agent-office.dev</string>
-  <key>CFBundleName</key><string>Chiikawa Dev</string>
-  <key>CFBundleDisplayName</key><string>Chiikawa Agent Office Dev</string>
-  <key>CFBundleExecutable</key><string>Chiikawa Agent Office Dev</string>
+  <key>CFBundleIdentifier</key><string>local.chiikawa-agent-office.${idleMvp ? "mvp" : "dev"}</string>
+  <key>CFBundleName</key><string>Chiikawa ${idleMvp ? "MVP" : "Dev"}</string>
+  <key>CFBundleDisplayName</key><string>${appName}</string>
+  <key>CFBundleExecutable</key><string>${appName}</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
@@ -288,9 +290,9 @@ if [ -z "\${CHIIKAWA_NODE_BIN:-}" ]; then
 fi
 export CHIIKAWA_NODE_BIN="\${CHIIKAWA_NODE_BIN:-}" CHIIKAWA_GODOT_BIN
 if [ -n "$CHIIKAWA_NODE_BIN" ] && [ -x "$CHIIKAWA_NODE_BIN" ]; then
-  exec "$CHIIKAWA_NODE_BIN" "$project_dir/tools/launch_local.mjs" "$@"
+  exec "$CHIIKAWA_NODE_BIN" "$project_dir/tools/launch_local.mjs" "$@"${idleMvp ? ' res://scenes/idle_village.tscn' : ''}
 else
-  exec "$CHIIKAWA_GODOT_BIN" --path "$project_dir/godot" "$@"
+  exec "$CHIIKAWA_GODOT_BIN" --path "$project_dir/godot" "$@"${idleMvp ? ' res://scenes/idle_village.tscn' : ''}
 fi
 `);
 await chmod(executable, 0o755);
