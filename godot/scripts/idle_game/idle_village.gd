@@ -58,6 +58,7 @@ var pair_metrics := {"invited": 0, "started": 0, "completed": 0, "cancelled": 0,
 	"max_departure_delta_seconds": 0.0, "max_arrival_wait_seconds": 0.0, "wait_over_20_seconds": 0}
 var cushion_owner := -1
 var last_friend_time := -INF
+var pair_cooldowns := {}
 var content: Dictionary = {}
 var prop_definitions: Dictionary = {}
 var prop_textures: Dictionary = {}
@@ -139,6 +140,12 @@ func tick_game(delta: float) -> void:
 		var step := minf(remaining, 0.25)
 		remaining -= step
 		game_seconds += step
+		for action in pair_cooldowns.keys():
+			var remaining_cooldown: float = float(pair_cooldowns[action]) - step
+			if remaining_cooldown <= 0.0:
+				pair_cooldowns.erase(action)
+			else:
+				pair_cooldowns[action] = remaining_cooldown
 		live_sessions.tick(step)
 		if not String(garden_state.variant).is_empty():
 			garden_state = IdleGardenRules.advance_elapsed(garden_state, step)
@@ -587,9 +594,10 @@ func _choose_next_action(index: int) -> String:
 	if game_seconds - last_friend_time >= float(content.settings.friend_cooldown):
 		candidates.append("friend")
 	for prop_id in prop_definitions:
-		if placed_props.has(prop_id) and (prop_id != "cushion" or cushion_owner < 0 or cushion_owner == index):
+		if placed_props.has(prop_id) and (prop_id != "cushion" or cushion_owner < 0 or cushion_owner == index) \
+				and not pair_cooldowns.has(prop_id):
 			candidates.append(prop_id)
-	if restoration_stage >= content.restoration.stage_costs.size():
+	if restoration_stage >= content.restoration.stage_costs.size() and not pair_cooldowns.has("shared_shade"):
 		candidates.append("shared_shade")
 	if garden_stage == content.garden.stage_seconds.size() - 1 and not bool(garden_state.observed_scene):
 		candidates.append("garden_%s" % garden_state.variant)
@@ -623,7 +631,7 @@ func _choose_next_action(index: int) -> String:
 
 
 func _request_pair(index: int, action: String) -> void:
-	if not pair_session.is_empty() or not pair_action.is_empty():
+	if not pair_session.is_empty() or not pair_action.is_empty() or pair_cooldowns.has(action):
 		return
 	var partner_index: int = IdleResidentRules.partner_index(resident_states, index)
 	if partner_index < 0:
@@ -987,6 +995,8 @@ func _finish_action(index: int) -> void:
 		if pair_finished >= 2:
 			completed_pair = true
 			scene_id = String(definition.get("scene_id", ""))
+			if content.settings.pair_revisit_seconds.has(action):
+				pair_cooldowns[action] = float(content.settings.pair_revisit_seconds[action])
 			if action == "shared_meal":
 				garden_state.meal_prepared = false
 				garden_state.meal_served = true
@@ -1261,6 +1271,13 @@ func _load_game() -> void:
 	discovered_scenes = parsed.get("discovered_scenes", {}) if parsed.get("discovered_scenes", {}) is Dictionary else {}
 	restoration_stage = clampi(int(parsed.get("restoration_stage", 0)), 0, content.restoration.stage_costs.size())
 	var offline_seconds := maxi(0, int(Time.get_unix_time_from_system()) - int(parsed.get("saved_at", 0)))
+	var loaded_cooldowns: Variant = parsed.get("pair_cooldowns", {})
+	if loaded_cooldowns is Dictionary:
+		for action in content.settings.pair_revisit_seconds:
+			var remaining_cooldown: float = clampf(float(loaded_cooldowns.get(action, 0.0)) - offline_seconds,
+				0.0, float(content.settings.pair_revisit_seconds[action]))
+			if remaining_cooldown > 0.0:
+				pair_cooldowns[action] = remaining_cooldown
 	var loaded_garden: Variant = parsed.get("garden", {})
 	if loaded_garden is Dictionary and content.garden.variants.has(String(loaded_garden.get("variant", ""))):
 		garden_state = {"variant": String(loaded_garden.variant),
@@ -1288,6 +1305,7 @@ func _save_game() -> void:
 		return
 	file.store_string(JSON.stringify({"materials": materials, "placed_props": placed_props,
 		"discovered_scenes": discovered_scenes, "restoration_stage": restoration_stage, "garden": garden_state,
+		"pair_cooldowns": pair_cooldowns,
 		"saved_at": int(Time.get_unix_time_from_system())}))
 
 

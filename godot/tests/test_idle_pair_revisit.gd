@@ -1,0 +1,90 @@
+extends SceneTree
+
+const SCENE := preload("res://scenes/idle_village.tscn")
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("IDLE PAIR REVISIT FAIL: " + message)
+
+
+func _run() -> void:
+	var save_path := "/private/tmp/idle-pair-revisit-%d.json" % OS.get_process_id()
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"materials": 12,
+		"placed_props": {"cushion": true, "snack_basket": true, "tidy_basket": true},
+		"discovered_scenes": {"shared_shade": 1, "cushion_nap": 1, "snack_share": 1},
+		"garden": {"variant": "berry", "elapsed_game_seconds": 0.0, "observed_scene": false,
+			"cycle": 3, "meal_prepared": false, "meal_served": false, "noticed_stage": 0},
+		"restoration_stage": 3, "saved_at": int(Time.get_unix_time_from_system())}))
+	file.close()
+	var village := SCENE.instantiate()
+	village.save_path = save_path
+	village.live_bridge_enabled = false
+	root.add_child(village)
+	village.set_process(false)
+	village.tick_game(1200.0)
+	var scene_actions := {"snack_share": "snack_basket", "tidy_help": "tidy_basket",
+		"shared_shade": "shared_shade"}
+	var completed := {}
+	var first_friend := INF
+	for entry: Dictionary in village.activity_log:
+		if entry.scene_id == "friends_greet":
+			first_friend = minf(first_friend, float(entry.time))
+		if scene_actions.has(String(entry.scene_id)):
+			var action: String = scene_actions[String(entry.scene_id)]
+			if not completed.has(action):
+				completed[action] = []
+			completed[action].append(float(entry.time))
+	_check(first_friend <= 300.0, "the first friendship scene still appears within five minutes")
+	for action in scene_actions.values():
+		var times: Array = completed.get(action, [])
+		_check(not times.is_empty(), "%s still appears during the 20-minute village visit" % action)
+		var minimum: float = float(village.content.settings.pair_revisit_seconds[action])
+		for index in range(1, times.size()):
+			_check(float(times[index]) - float(times[index - 1]) >= minimum - 0.25,
+				"%s does not repeat before its revisit interval" % action)
+	_check(completed.get("snack_basket", []).size() <= 3,
+		"snack sharing appears at most three times instead of five")
+	var saved_cooldown: float = float(village.pair_cooldowns.get("shared_shade", 0.0))
+	_check(saved_cooldown > 0.0, "a naturally completed pair scene has a remaining interval")
+	village._save_game()
+	village.queue_free()
+	await process_frame
+	var returned := SCENE.instantiate()
+	returned.save_path = save_path
+	returned.live_bridge_enabled = false
+	root.add_child(returned)
+	returned.set_process(false)
+	_check(float(returned.pair_cooldowns.get("shared_shade", 0.0)) > 0.0,
+		"a restart retains the remaining shade revisit interval")
+	returned._request_pair(0, "shared_shade")
+	_check(returned.pair_session.is_empty(), "a saved interval prevents an immediate duplicate invitation")
+	returned.queue_free()
+	await process_frame
+	var offline_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	offline_save.saved_at = int(Time.get_unix_time_from_system()) - 500
+	offline_save.pair_cooldowns = {"snack_basket": 420.0, "shared_shade": 600.0}
+	file = FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(offline_save))
+	file.close()
+	var offline := SCENE.instantiate()
+	offline.save_path = save_path
+	offline.live_bridge_enabled = false
+	root.add_child(offline)
+	offline.set_process(false)
+	_check(not offline.pair_cooldowns.has("snack_basket")
+		and float(offline.pair_cooldowns.get("shared_shade", 0.0)) <= 100.0,
+		"offline time clears expired pair waits and reduces a longer one")
+	offline.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(save_path)
+	print("IDLE PAIR REVISIT: %s, counts=%s" % ["PASS" if failures == 0 else "%d FAIL" % failures,
+		JSON.stringify(completed)])
+	quit(0 if failures == 0 else 1)

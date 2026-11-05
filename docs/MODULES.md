@@ -8,6 +8,8 @@
 
 2026-11-05 순환 지면에서도 `paths`·`activities.*.approaches`가 발 동선의 원본입니다. 주민의 미사용 `rest_slot` 복사본은 제거했습니다. 그늘막 보정 레이어와 방석·바구니 그림은 각각 `restoration.stage_layers`와 `props[].visual` 경로에서 읽으며, 코드에 같은 경로를 복제하지 않습니다. 짝 초대·동행·완료는 `idle_village.gd`의 일시적 실행 상태이며 저장하지 않습니다. `game_snapshot().pair_metrics`는 검사용 숫자이고 실제 앨범·재료와 섞지 않습니다.
 
+반복되는 짝 장면의 재방문 간격은 `village.json`의 `settings.pair_revisit_seconds`가 원본입니다. `idle_village.gd`는 장면 완료 때 해당 간격을 시작하고 남은 시간을 저장하며, 복귀 시 오프라인 경과를 뺍니다. 첫 친구 인사와 수풀·공동 식탁의 회차 장면에는 적용하지 않습니다. [짝 장면 간격 검사](../godot/tests/test_idle_pair_revisit.gd)는 20분 후반 생활, 재시작, 오프라인 경과를 확인합니다.
+
 일터의 `activities.work.visual_slots`는 같은 순서의 `approaches`마다 별도 잡초 소품의 중심을 정합니다. 두 주민은 상대의 현재 목표와 남은 이동 경로에 있는 작업 접근점을 피합니다. 작업을 마친 주민은 실제 작업 노드에서 경로를 시작해 다른 작업 자리를 경유하지 않습니다([작업 자리 검사](../godot/tests/test_idle_work_slots.gd)). 새 장면 알림은 게임 시간 6초, 복귀 요약은 8초 뒤 숨기며 [알림 수명 검사](../godot/tests/test_idle_summary_lifetime.gd)와 [오프라인 복귀 검사](../godot/tests/test_idle_offline_return.gd)가 확인합니다.
 
 캐릭터별 SpriteFrames 병합은 기존 `action_clips.gd`, 후보 걷기·방석·돗자리·잡초 그림은 기존 에셋을 재사용합니다. 배포 승인 상태와 실제 화면 크기 검수는 [에셋 경계](ASSET_ARCHITECTURE.md)를 따릅니다. 기존 `community_restoration.gd`의 실제 AI 완료 기여를 새 가상 재료에 연결하지 않습니다. 옛 `village_world.gd`의 지도·사건 조정자를 새 씬에 통째로 붙이지 않습니다.
