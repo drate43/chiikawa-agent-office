@@ -27,7 +27,9 @@
 
 쉼·식사 뒤 체류는 같은 데이터의 주민별 `dwell_seconds`를 사용합니다. `test_idle_post_action_dwell.gd`가 10분 진행, AI 요청 즉시 전환, 짝 초대, 재료·앨범 불변을 확인합니다. 화면 체감은 아직 최종 판정하지 않았습니다.
 
-후반 가상 일 빈도는 `village.json`의 `settings.stocked_work_penalty`를 사용하며, 그늘막 완성·`garden.shared_meal_cost` 이상의 재료가 조건입니다. [60분 비교 검사](../godot/tests/test_idle_stocked_work_rhythm.gd)에서 첫 소품 45초·그늘막 810초는 유지되고 완성 후 일은 36→29회였습니다. 꽃 장면·열매 재심기·식탁 비용 확보 및 잔액 부족 후 일 재개를 확인했습니다. 실제 1배속 관람 판정은 남았습니다.
+후반 가상 일 빈도는 `village.json`의 `settings.stocked_work_penalty`를 사용하며, 그늘막 완성·`garden.shared_meal_cost` 이상의 재료가 조건입니다. 재배 방문 교대까지 포함한 [60분 비교 검사](../godot/tests/test_idle_stocked_work_rhythm.gd)에서 첫 소품 45초·그늘막 810초는 유지되고 완성 후 일은 38→30회였습니다. 꽃·열매 식사를 모두 차려 재료 2개가 남았고 잔액 부족 후 일이 재개됐습니다. 실제 1배속 관람 판정은 남았습니다.
+
+수풀의 싹·잎 방문자는 저장된 `garden_state.cycle`의 홀짝에 따라 교대합니다. 기존 look 클립과 문구를 쓰며 [성장 방문 검사](../godot/tests/test_idle_garden_growth_visit.gd)가 두 회차의 단계별 1회 방문·재시작·AI 우선·오프라인 지난 단계 건너뛰기를 확인합니다.
 
 목적지 점수에 거리 감점을 추가한 실험은 30분 이동거리 약 5%를 줄였지만 60분 후반 경제 검사에서 식탁 비용을 확보하지 못해 코드를 원복했습니다. 디렉터는 거리와 경제 점수를 동시에 재조정하지 않고 실제 화면에서 길 반복 체감을 먼저 판정하기로 했습니다. 미완료 항목은 [작업 목록](NEXT_TASKS.md)에 남겼습니다.
 

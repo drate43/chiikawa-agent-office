@@ -71,15 +71,19 @@ func _run() -> void:
 		"the shared shade completion retains its original timing")
 	_check(baseline.work_before_shade == tuned.work_before_shade,
 		"the first progression uses the original material rate")
-	_check(tuned.work_after_shade < baseline.work_after_shade,
-		"stocked residents choose fewer virtual jobs after restoration")
+	_check(tuned.work_after_shade <= baseline.work_after_shade - 7,
+		"stocked residents meaningfully reduce virtual jobs after restoration")
 	_check(villages[1].discovered_scenes.has("garden_flower") and int(villages[1].garden_state.cycle) >= 2,
 		"lower job frequency still funds the first garden scene and berry replanting")
 	_check(villages[1].materials >= 0, "the resource balance never becomes negative")
 	var tuned_village = villages[1]
 	var stocked_materials: int = tuned_village.materials
-	_check(stocked_materials >= int(tuned_village.content.garden.shared_meal_cost),
-		"the tuned village retains enough materials for a shared meal")
+	var prepared_meals := 0
+	for entry: Dictionary in tuned_village.activity_log:
+		if entry.action == "prepare_shared_meal":
+			prepared_meals += 1
+	_check(stocked_materials >= int(tuned_village.content.garden.shared_meal_cost) or prepared_meals >= 2,
+		"the tuned village funds the next meal or has already prepared both garden meals")
 	tuned_village.materials = 0
 	tuned_village.tick_game(360.0)
 	var work_after_spending := 0
@@ -87,9 +91,9 @@ func _run() -> void:
 		if entry.action == "work" and float(entry.time) > 3600.0:
 			work_after_spending += 1
 	_check(work_after_spending >= 2, "residents resume virtual work when the reserve is depleted")
-	print("IDLE STOCKED WORK RHYTHM: %s, baseline=%s, tuned=%s, stocked_materials=%d, recovered_work=%d" % [
+	print("IDLE STOCKED WORK RHYTHM: %s, baseline=%s, tuned=%s, stocked_materials=%d, meals=%d, garden=%s, recovered_work=%d" % [
 		"PASS" if failures == 0 else "%d FAIL" % failures, JSON.stringify(baseline), JSON.stringify(tuned),
-		stocked_materials, work_after_spending])
+		stocked_materials, prepared_meals, JSON.stringify(tuned_village.garden_state), work_after_spending])
 	for village in villages:
 		village.queue_free()
 	await process_frame

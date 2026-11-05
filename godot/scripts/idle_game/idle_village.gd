@@ -612,7 +612,7 @@ func _choose_next_action(index: int) -> String:
 			and pair_action.is_empty():
 		_request_pair(index, "shared_shade")
 	var garden_stage := IdleGardenRules.next_stage(garden_state, content.garden)
-	if garden_stage in [1, 2] and index == garden_stage - 1 \
+	if garden_stage in [1, 2] and index == (garden_stage + int(garden_state.cycle) - 2) % resident_states.size() \
 			and int(garden_state.noticed_stage) < garden_stage:
 		return "garden_tend"
 	if garden_stage == content.garden.stage_seconds.size() - 1 and not bool(garden_state.observed_scene) \

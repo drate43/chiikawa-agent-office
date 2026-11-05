@@ -60,7 +60,48 @@ func _run() -> void:
 	_check(returned.resident_nodes[1].cue_label.text == "잎이 자랐어", "leaf reaction differs overhead")
 	_check(not returned.discovered_scenes.has("garden_flower"),
 		"growth reactions do not discover the mature flower scene")
+	returned.garden_state.elapsed_game_seconds = 900.0
+	returned.garden_state.observed_scene = true
+	returned.materials = 4
+	_check(returned.plant_garden("berry") and int(returned.garden_state.cycle) == 2,
+		"replanting creates a second visit cycle")
 	returned.queue_free()
+	await process_frame
+	var second_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	second_save.garden.elapsed_game_seconds = 239.0
+	file = FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(second_save))
+	file.close()
+	var second := SCENE.instantiate()
+	second.save_path = save_path
+	second.live_bridge_enabled = false
+	root.add_child(second)
+	second.set_process(false)
+	var second_sprout_actor := -1
+	for step in range(250):
+		second.tick_game(1.0)
+		if int(second.garden_state.noticed_stage) == 1:
+			second_sprout_actor = _acting_resident(second)
+			break
+	_check(second_sprout_actor == 1, "the second cycle gives the sprout visit to the other resident")
+	_check(second.resident_nodes[1].cue_label.text == "새싹이 올라왔네", "the original sprout cue is reused")
+	second.tick_game(40.0)
+	second.garden_state.elapsed_game_seconds = 599.0
+	var second_leaves_actor := -1
+	for step in range(250):
+		second.tick_game(1.0)
+		if int(second.garden_state.noticed_stage) == 2:
+			second_leaves_actor = _acting_resident(second)
+			break
+	_check(second_leaves_actor == 0, "the second cycle gives the leaf visit to the first resident")
+	second.tick_game(40.0)
+	var second_visits := 0
+	for entry: Dictionary in second.activity_log:
+		if entry.action == "garden_tend":
+			second_visits += 1
+	_check(second_visits == 2 and not second.discovered_scenes.has("garden_berry"),
+		"each growth stage is visited once without inventing a mature scene")
+	second.queue_free()
 	await process_frame
 
 	file = FileAccess.open(save_path, FileAccess.WRITE)
