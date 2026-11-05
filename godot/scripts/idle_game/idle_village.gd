@@ -1061,7 +1061,7 @@ func _finish_action(index: int) -> void:
 		discovered_scenes[scene_id] = int(discovered_scenes.get(scene_id, 0)) + 1
 		if first_time:
 			resident_nodes[index].show_cue("새 장면 발견!", 2.3)
-			last_visit_report = "%s의 새 생활 장면을 보았습니다." % content.residents[index].name
+			last_visit_report = "%s의 새 장면 · %s" % [content.residents[index].name, content.scenes[scene_id].title]
 			summary_expires_at = game_seconds + 6.0
 	if garden_scene_completed:
 		_save_game()
