@@ -20,5 +20,7 @@
 | `live_workbench_fixture.png` | fixture 세션 두 건의 중립 포즈·전경 작업대·각자 머리 위 사실 문구. 실제 Provider 이벤트 화면은 아님 |
 | `shared_meal_garden_gather.png` · `shared_meal_both_eating.png` | 수풀을 함께 본 재배 회차의 공동 식탁: 수풀 양쪽 합류 뒤 같은 상과 바구니를 두고 2인 식사하는 1배속 화면 |
 | `live_pair_meal_request.png` · `live_pair_after_meal_travel.png` · `live_pair_at_workstation.png` | fixture AI 요청의 1배속 화면: 식사 중 요청에도 두 주민은 자리를 지키고, 식사 종료 뒤 한 명만 걸어서 작업대로 이동해 머리 위 상태를 표시합니다. 실제 Provider 이벤트 화면은 아닙니다. |
+| `meal_late_20min_report.json` · `meal_late_berry_observed.png` · `meal_late_finished.png` | 식사를 한 번 마친 저장 상태에서 열매를 재심고 실제 1배속 20분 관람: 약 16분 열매 2인 관찰, 약 17분 두 번째 공동 식사 완료. 재료는 재심기 직후 12→관찰 시 22→식탁 준비 후 14→종료 16개입니다. |
+| `hachiware_walk_E_0_current.png` · `hachiware_walk_E_1_current.png` | 현재 하치와레 E방향 `walk_placeholder.res`에서 추출한 128px 두 프레임. 6fps로 실제 교체되지만 발 교대가 게임 크기에서 거의 안 보입니다. |
 
 옛 로그의 즉시 역주행 `98/121`에는 전체 목적지 전환이 들어가고, 새 로그의 `0/106`은 연속 **단독 이동** 전환입니다. 분모와 집계 범위가 달라 같은 지표로 직접 비교하지 않습니다. `ROADMAP.md`의 판정과 `NEXT_TASKS.md`의 미완료 게이트를 함께 확인합니다.
