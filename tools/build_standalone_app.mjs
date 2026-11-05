@@ -4,6 +4,7 @@ import { access, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile, chmod } f
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateActionClips } from "./asset_pipeline/action_release_gate.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const godotProject = join(root, "godot");
@@ -32,11 +33,12 @@ const runtimeDirs = ["scripts", "scenes", "world", "data"];
 const errors = [];
 const generated = await filesUnder(join(godotProject, "assets/generated"));
 const approved = await filesUnder(join(root, "reviews/approved"));
+errors.push(...await validateActionClips(root, generated, approved));
 const validReviews = [];
 for (const path of approved.filter(path => path.endsWith(".json"))) {
   try {
     const review = JSON.parse(await readFile(path, "utf8"));
-    if (review.manual_approved === true && review.stale === false && review.official_reference_exists === true) validReviews.push(review);
+    if (review.kind !== "action_clip" && review.manual_approved === true && review.stale === false && review.official_reference_exists === true) validReviews.push(review);
   } catch { /* Invalid approval records do not satisfy the release gate. */ }
 }
 if (!validReviews.length) errors.push("reviews/approved/에 유효한 수동 승인 기록이 없습니다.");
@@ -48,7 +50,6 @@ for (const path of generated) {
   const name = basename(path);
   if (name === ".gitkeep") continue;
   if (path.includes("_action_clips/")) {
-    errors.push(`${relative(root, path)}: 행동 클립의 승인·배포 권한 검증 경로가 아직 없어 앱에 포함할 수 없습니다.`);
     continue;
   }
   const base = name.replace(/\.(?:uid|import)$/, "");
@@ -90,7 +91,11 @@ for (const dir of runtimeDirs) {
     if (path.includes("/scripts/sprite_studio/")) continue;
     if (!/\.(gd|tscn|tres|json|cfg)$/.test(path)) continue;
     const source = await readFile(path, "utf8");
-    const match = source.match(/res:\/\/(?:assets\/(?:candidates|samples)|addons|tests)\//);
+    // ActionClips checks generated first; candidate roots are useful in local PoC and absent from the release stage.
+    const checkedSource = relative(godotProject, path) === "scripts/action_clips.gd"
+      ? source.replace('static var roots: Array = ["res://assets/generated/", "res://assets/candidates/"]', "")
+      : source;
+    const match = checkedSource.match(/res:\/\/(?:assets\/(?:candidates|samples)|addons|tests)\//);
     if (match) errors.push(`${relative(root, path)}: 미승인 또는 개발 전용 경로 ${match[0]} 참조`);
   }
 }
@@ -121,6 +126,12 @@ if (errors.length) {
         recursive: true,
         filter: path => !path.includes("/scripts/sprite_studio/")
       });
+    }
+    const stagedClips = join(stage, "scripts/action_clips.gd");
+    if (await exists(stagedClips)) {
+      const source = await readFile(stagedClips, "utf8");
+      await writeFile(stagedClips, source.replace('static var roots: Array = ["res://assets/generated/", "res://assets/candidates/"]',
+        'static var roots: Array = ["res://assets/generated/"]'));
     }
     await mkdir(join(stage, "assets"), { recursive: true });
     await cp(join(godotProject, "assets/generated"), join(stage, "assets/generated"), { recursive: true });

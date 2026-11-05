@@ -146,6 +146,10 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "distribution_allowed": {
+      "type": "boolean",
+      "description": "Separate rights decision required for release; local candidates use false."
+    },
     "mirrored_from": {
       "type": "object",
       "propertyNames": {

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approved action clip review v1",
+  "type": "object",
+  "required": ["version", "kind", "character_id", "action_id", "sheet_path", "sheet_hash", "reference_path", "reference_hash", "official_reference_exists", "manual_approved", "stale"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "action_clip" },
+    "character_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "action_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$" },
+    "sheet_path": { "type": "string", "pattern": "^res://assets/generated/[a-z0-9_-]+_action_clips/[a-z0-9_-]+/sheet\\.png$" },
+    "sheet_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "reference_path": { "type": "string", "minLength": 1 },
+    "reference_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "official_reference_exists": { "const": true },
+    "manual_approved": { "const": true },
+    "stale": { "const": false }
+  },
+  "additionalProperties": true
+}

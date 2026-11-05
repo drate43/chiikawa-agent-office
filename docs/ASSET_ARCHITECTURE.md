@@ -6,6 +6,8 @@
 
 새 마을의 실제 런타임 참조는 [릴리스 사전 감사 목록](evidence/idle_game_20261105/asset_release_audit.md)에서 해시와 후보 기록을 확인합니다. 목록은 `tools/audit_idle_release_assets.mjs`로 갱신하며, 기존 패키징 게이트는 `tools/build_standalone_app.mjs --check`입니다. 목록의 후보 기록은 배포 승인 증거가 아닙니다.
 
+행동 클립의 릴리스 경로는 [D6B 계약](D6B_ACTION_CLIPS.md#클립-추가-방법)과 [`action_approval.schema.json`](../contracts/schemas/action_approval.schema.json)을 따릅니다. 배포 빌드는 승인된 클립의 시트·참고 파일 해시와 권한을 확인하고 후보 검색 루트를 패키지에서 제거합니다. 현재 실제 승인된 클립은 없습니다.
+
 ## 데이터 이동 흐름
 
 ```mermaid

@@ -8,6 +8,8 @@
 2. 클립마다 `action.json`(스키마 필수 필드 + `sheet_path`)과 시트 PNG를 둡니다. `behavior`는 `contracts/action_catalog.json`의 ID입니다. 시트는 128px 셀이며 **행 = `directions` 순서의 그린 방향(`mirrored_from`의 키는 행이 없음), 열 = 프레임**입니다. 크기는 `frames_per_direction*128` × `그린 방향 수*128`이어야 합니다.
 3. 같은 폴더의 `index.json`에 매니페스트 경로를 한 줄 추가합니다.
 
+릴리스용 클립은 `godot/assets/generated/<character_id>_action_clips/<clip_id>/action.json`·`sheet.png`와 index를 사용합니다. manifest의 `distribution_allowed: true`는 권한 확인 후에만 설정합니다. 각 시트에는 [`action_approval.schema.json`](../contracts/schemas/action_approval.schema.json)에 맞는 별도 승인 기록을 `reviews/approved/`에 둡니다. 기록의 `sheet_path`·SHA-256·캐릭터/행동 ID가 실제 파일과 같고, 수동 승인·공식 참고 존재·참고 파일 해시가 확인되어야 배포 검사를 통과합니다. `generated/`로 복사만 해서는 승인되지 않습니다. 배포 빌드는 `ActionClips`의 후보 검색 루트를 임시 내보내기 입력에서 제거합니다. 현재 후보들은 이 조건을 통과하지 않았습니다.
+
 ```json
 { "version": 1, "character_id": "chiikawa", "clips": ["hunting/action.json", "surprised/action.json"] }
 ```

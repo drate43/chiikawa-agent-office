@@ -27,9 +27,12 @@ test("release packager copies only allowlisted project and Bridge files", async 
       "bridge/node_modules/ws"];
     for (const dir of dirs) await mkdir(join(temporary, dir), { recursive: true });
     await cp(join(root, "tools/build_standalone_app.mjs"), join(temporary, "tools/build_standalone_app.mjs"));
+    await mkdir(join(temporary, "tools/asset_pipeline"), { recursive: true });
+    await cp(join(root, "tools/asset_pipeline/action_release_gate.mjs"), join(temporary, "tools/asset_pipeline/action_release_gate.mjs"));
     await cp(join(root, "tools/standalone_launcher.mjs"), join(temporary, "tools/standalone_launcher.mjs"));
     await writeFile(join(temporary, "godot/project.godot"), '[application]\nconfig/name="Fixture"\n');
     await writeFile(join(temporary, "godot/scripts/main.gd"), "extends Node\n");
+    await writeFile(join(temporary, "godot/scripts/action_clips.gd"), 'static var roots: Array = ["res://assets/generated/", "res://assets/candidates/"]\n');
     await writeFile(join(temporary, "godot/scenes/main.tscn"), '[gd_scene format=3]\n');
     await writeFile(join(temporary, "godot/world/layout.tres"), '[gd_resource type="Resource" format=3]\n');
     await writeFile(join(temporary, "godot/data/actions.json"), "{}\n");
@@ -62,19 +65,59 @@ test("release packager copies only allowlisted project and Bridge files", async 
     assert.match(mismatched.stderr, /일치하는 승인 시트 해시가 없습니다/);
     await writeFile(reviewPath, JSON.stringify(review));
     const clipDir = join(temporary, "godot/assets/generated/chiikawa_action_clips");
-    await mkdir(clipDir, { recursive: true });
-    await writeFile(join(clipDir, "index.json"), '{"version":1,"clips":[]}');
+    const actionDir = join(clipDir, "hunting");
+    await mkdir(actionDir, { recursive: true });
+    const actionSheet = join(actionDir, "sheet.png");
+    await cp(join(root, "godot/tests/fixtures/action_clips/chiikawa_action_clips/hunting/sheet.png"), actionSheet);
+    const actionHash = createHash("sha256").update(await readFile(actionSheet)).digest("hex");
+    await writeFile(join(clipDir, "index.json"), JSON.stringify({ version: 1, character_id: "chiikawa", clips: ["hunting/action.json"] }));
+    const action = { version: 1, character_id: "chiikawa", action_id: "hunting", behavior: "hunting",
+      directions: ["S"], frames_per_direction: 2, fps: 8, frame_size: 128, foot_pivot: [64, 114],
+      loop_policy: "loop", canon_status: "inspired", sheet_path: "sheet.png", sheet_sha256: actionHash,
+      distribution_allowed: true };
+    await writeFile(join(actionDir, "action.json"), JSON.stringify(action));
     const unapprovedClip = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--check"], {
       cwd: temporary, encoding: "utf8"
     });
     assert.equal(unapprovedClip.status, 1);
-    assert.match(unapprovedClip.stderr, /행동 클립의 승인·배포 권한 검증 경로가 아직 없어/);
-    await rm(clipDir, { recursive: true, force: true });
+    assert.match(unapprovedClip.stderr, /일치하는 행동 클립 승인 기록이 없습니다/);
+    const actionReviewPath = join(temporary, "reviews/approved/chiikawa_hunting.json");
+    await mkdir(join(temporary, "references"), { recursive: true });
+    await cp(actionSheet, join(temporary, "references/fixture.png"));
+    const actionReview = { version: 1, kind: "action_clip", character_id: "chiikawa", action_id: "hunting",
+      sheet_path: "res://assets/generated/chiikawa_action_clips/hunting/sheet.png", sheet_hash: actionHash,
+      reference_path: "references/fixture.png", reference_hash: actionHash,
+      official_reference_exists: true, manual_approved: true, stale: false };
+    await writeFile(actionReviewPath, JSON.stringify({ ...actionReview, stale: true }));
+    const staleClip = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(staleClip.status, 1);
+    assert.match(staleClip.stderr, /일치하는 행동 클립 승인 기록이 없습니다/);
+    await writeFile(actionReviewPath, JSON.stringify(actionReview));
+    await writeFile(join(actionDir, "action.json"), JSON.stringify({ ...action, distribution_allowed: false }));
+    const noRights = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(noRights.status, 1);
+    assert.match(noRights.stderr, /행동 클립 계약 또는 배포 권한/);
+    await writeFile(join(actionDir, "action.json"), JSON.stringify(action));
+    await writeFile(actionReviewPath, JSON.stringify({ ...actionReview, reference_hash: "0".repeat(64) }));
+    const wrongReference = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(wrongReference.status, 1);
+    assert.match(wrongReference.stderr, /Reference 파일 또는 해시/);
+    await writeFile(actionReviewPath, JSON.stringify(actionReview));
+    const approvedClip = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(approvedClip.status, 0, approvedClip.stderr);
     await writeFile(join(temporary, "bridge/server.ts"), "console.log('fixture')\n");
     await writeFile(join(temporary, "bridge/package.json"), '{"type":"module"}\n');
     await writeFile(join(temporary, "bridge/node_modules/ws/package.json"), '{"name":"ws"}\n');
     const fakeGodot = join(temporary, "godot-export");
-    await writeFile(fakeGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];if(fs.existsSync(path.join(stage,'assets/candidates'))||!fs.existsSync(path.join(stage,'assets/generated/chiikawa/walk.png')))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
+    await writeFile(fakeGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];if(fs.existsSync(path.join(stage,'assets/candidates'))||!fs.existsSync(path.join(stage,'assets/generated/chiikawa/walk.png'))||!fs.existsSync(path.join(stage,'assets/generated/chiikawa_action_clips/hunting/sheet.png'))||fs.readFileSync(path.join(stage,'scripts/action_clips.gd'),'utf8').includes('assets/candidates'))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
     await chmod(fakeGodot, 0o755);
     const result = spawnSync(process.execPath, ["tools/build_standalone_app.mjs"], {
       cwd: temporary, env: { ...process.env, CHIIKAWA_GODOT_BIN: fakeGodot }, encoding: "utf8"
