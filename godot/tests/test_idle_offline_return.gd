@@ -34,6 +34,7 @@ func _run() -> void:
 	_check(snapshot.placed_props.has("cushion"), "placed village props survive an offline return")
 	_check(snapshot.discovered_scenes.size() == 1 and int(snapshot.discovered_scenes.get("daily_work", 0)) == 2,
 		"unwatched offline time does not invent album scenes")
+	_check(village.album_button.text == "앨범 보기", "offline material gain does not invent unread scenes")
 	_check(village.last_visit_report.contains("3개"), "return summary states the earned amount")
 	_check(not village.last_visit_report.contains("수풀") and not village.last_visit_report.contains("꽃"),
 		"a village without a planted garden keeps the material-only summary")

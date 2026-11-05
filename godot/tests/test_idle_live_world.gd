@@ -30,6 +30,7 @@ func _run() -> void:
 	root.add_child(village)
 	village.set_process(false)
 	var before: Dictionary = village.game_snapshot()
+	var album_before: String = village.album_button.text
 	village.live_sessions.on_connection(true)
 	village.live_sessions.on_snapshot([])
 	village.live_sessions.on_session(_record(1, "turn_started", "running"))
@@ -61,6 +62,7 @@ func _run() -> void:
 	_check(after.materials == before.materials and after.discovered_scenes == before.discovered_scenes
 		and after.restoration_stage == before.restoration_stage and after.garden == before.garden,
 		"real Provider events do not grant virtual progress")
+	_check(village.album_button.text == album_before, "real Provider events do not create unread scenes")
 	village.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(save_path)

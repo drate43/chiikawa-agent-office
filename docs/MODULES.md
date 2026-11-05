@@ -2,6 +2,8 @@
 
 ## 독립 방치형 마을 씬 · 2026-11-04
 
+앨범 버튼의 `새 장면 N`은 `discovered_scenes.size()`와 저장한 `album_seen_count`의 차이입니다. 앨범을 열 때 현재 발견 수를 읽음으로 저장하고, 필드가 없는 이전 저장은 현재 발견 수로 초기화합니다. 재방문 횟수·오프라인 재료·실제 AI 상태는 미열람 수를 늘리지 않습니다([앨범 미열람 검사](../godot/tests/test_idle_album_unread.gd)).
+
 새 게임의 첫 씬은 [`idle_village.tscn`](../godot/scenes/idle_village.tscn)이며 기존 `main.tscn`의 `village_world.gd`와 별도로 실행됩니다. [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)는 조립·게임 상태·tick 순서·고정 배치 UI·저장을 소유하고, [`idle_resident.gd`](../godot/scripts/idle_game/idle_resident.gd)는 걷기/행동 클립과 머리 위 cue를 표시합니다. AI Bridge를 연결하지 않아도 게임이 진행됩니다. 기존 시작 씬은 아직 바꾸지 않았습니다.
 
 주민·목적지·활동/장면·소품 가격·오프라인/방문 간격 값의 원본은 [`village.json`](../godot/data/idle_game/village.json) 한 곳입니다. `paths.nodes/edges`와 각 활동의 `approaches`, 주민의 `home_node`도 이 데이터가 소유합니다. [`idle_route_graph.gd`](../godot/scripts/idle_game/idle_route_graph.gd)는 이 점들을 AStar2D에 연결하고 기존 `route_planner.gd`의 경로 판정만 재사용합니다. 상태 없는 목적지 선택·짝 참여 판정은 [`idle_resident_rules.gd`](../godot/scripts/rules/idle_resident_rules.gd)에 둡니다. 루트의 공개 검사 계약은 `save_path`, `tick_game(delta)`, `place_prop(prop_id)`, `game_snapshot()`이며, 테스트는 저장 경로를 트리 진입 전에 주입합니다. 재료/장면 기록은 새 게임 데이터에만 저장하고 실제 Provider 완료 기록과 합치지 않습니다. 콘텐츠 참조·순수 판정과 AI 없는 게임 루프는 [`test_idle_resident_rules_unit.gd`](../godot/tests/test_idle_resident_rules_unit.gd)·[`test_idle_game_loop.gd`](../godot/tests/test_idle_game_loop.gd)가 확인하고, 길 연결은 [`test_idle_route_graph.gd`](../godot/tests/test_idle_route_graph.gd)가 확인합니다.

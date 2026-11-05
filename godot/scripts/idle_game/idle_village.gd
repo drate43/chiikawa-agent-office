@@ -29,6 +29,7 @@ var garden_state := {"variant": "", "elapsed_game_seconds": 0.0, "observed_scene
 	"cycle": 0, "meal_prepared": false, "meal_served": false, "noticed_stage": 0}
 var placed_props := {}
 var discovered_scenes := {}
+var album_seen_count := 0
 var resident_states: Array[Dictionary] = []
 var activity_log: Array[Dictionary] = []
 var game_seconds := 0.0
@@ -1095,10 +1096,8 @@ func _build_ui() -> void:
 	ui.add_child(album_label)
 	album_button.text = "앨범 보기"
 	album_button.position = Vector2(270, 56)
-	album_button.size = Vector2(100, 32)
-	album_button.pressed.connect(func() -> void:
-		album_panel.visible = not album_panel.visible
-		_refresh_album())
+	album_button.size = Vector2(190, 32)
+	album_button.pressed.connect(_toggle_album)
 	ui.add_child(album_button)
 	album_panel.position = Vector2(30, 100)
 	album_panel.custom_minimum_size = Vector2(410, 610)
@@ -1168,6 +1167,8 @@ func _build_ui() -> void:
 func _refresh_ui() -> void:
 	material_label.text = "마을 재료  %d" % materials
 	album_label.text = "발견한 장면  %d" % discovered_scenes.size()
+	var unread_scenes := maxi(0, discovered_scenes.size() - album_seen_count)
+	album_button.text = "앨범 보기 · 새 장면 %d" % unread_scenes if unread_scenes > 0 else "앨범 보기"
 	if album_panel.visible:
 		_refresh_album()
 	summary_label.text = last_visit_report if game_seconds < summary_expires_at else ""
@@ -1241,6 +1242,14 @@ func _refresh_ui() -> void:
 	shared_meal_button.disabled = not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden)
 
 
+func _toggle_album() -> void:
+	album_panel.visible = not album_panel.visible
+	if album_panel.visible:
+		album_seen_count = discovered_scenes.size()
+		_save_game()
+	_refresh_ui()
+
+
 func _refresh_album() -> void:
 	var lines: Array[String] = ["마을 앨범 · 가상 생활 기록", ""]
 	if discovered_scenes.is_empty():
@@ -1299,6 +1308,7 @@ func _load_game() -> void:
 	materials = maxi(0, int(parsed.get("materials", 0)))
 	placed_props = parsed.get("placed_props", {}) if parsed.get("placed_props", {}) is Dictionary else {}
 	discovered_scenes = parsed.get("discovered_scenes", {}) if parsed.get("discovered_scenes", {}) is Dictionary else {}
+	album_seen_count = clampi(int(parsed.get("album_seen_count", discovered_scenes.size())), 0, discovered_scenes.size())
 	restoration_stage = clampi(int(parsed.get("restoration_stage", 0)), 0, content.restoration.stage_costs.size())
 	var offline_seconds := maxi(0, int(Time.get_unix_time_from_system()) - int(parsed.get("saved_at", 0)))
 	var loaded_cooldowns: Variant = parsed.get("pair_cooldowns", {})
@@ -1340,7 +1350,8 @@ func _save_game() -> void:
 	if file == null:
 		return
 	file.store_string(JSON.stringify({"materials": materials, "placed_props": placed_props,
-		"discovered_scenes": discovered_scenes, "restoration_stage": restoration_stage, "garden": garden_state,
+		"discovered_scenes": discovered_scenes, "album_seen_count": album_seen_count,
+		"restoration_stage": restoration_stage, "garden": garden_state,
 		"pair_cooldowns": pair_cooldowns,
 		"saved_at": int(Time.get_unix_time_from_system())}))
 
