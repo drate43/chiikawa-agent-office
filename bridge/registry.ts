@@ -28,6 +28,8 @@ export class SessionRegistry {
     const key = `${event.provider}:${event.sessionId}`;
     const previous = this.sessions.get(key);
     if (event.kind === "session_end" && !previous) return null;
+    // A transcript can flush its final idle line after process presence has ended.
+    if (event.kind === "session_idle" && (previous?.lifecycle === "disconnected" || this.pending.has(key))) return null;
     const time = Number.isFinite(event.time) ? Number(event.time) : Date.now();
     if (previous && time < previous.lastEventAt) return null;
     // One Claude completion per turn: the hook Stop and the log-inferred completion can both arrive.

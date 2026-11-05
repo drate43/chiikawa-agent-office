@@ -45,7 +45,7 @@ static func classify(record: Dictionary) -> Dictionary:
 		status = "working"
 		var titles := {"coding": "코드 작성 중", "researching": "자료 확인 중", "planning": "계획 중",
 			"reviewing": "검토 중", "testing": "테스트 중", "debugging": "문제 수정 중", "waiting_approval": "승인 확인 중"}
-		text = "실제 " + String(titles.get(activity, "활동 확인 중"))
+		text = "실제 " + String(titles.get(activity, "작업 중"))
 		if estimated:
 			text += " (추정)"
 		gesture = "work"

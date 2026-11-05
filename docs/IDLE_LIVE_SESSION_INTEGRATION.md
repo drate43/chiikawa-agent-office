@@ -33,3 +33,7 @@ flowchart LR
 새 순수 판정은 `godot/scripts/rules/`에, Bridge 이벤트를 주민별 상태로 바꾸는 어댑터는 `godot/scripts/idle_game/`에 둡니다. [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)는 생활 행동과 실제 세션 사이의 좁은 전환 접점만, [`idle_resident.gd`](../godot/scripts/idle_game/idle_resident.gd)는 확인된 포즈·머리 위 문구만 담당합니다. 업무 자리와 경로는 기존 [`village.json`](../godot/data/idle_game/village.json)의 실제 접근점을 활용하고, 새 그림은 1배속 화면에서 재사용으로 읽히지 않을 때만 만듭니다.
 
 검사는 단독 시작·작업·턴 종료, 진행 중인 2인 생활 장면, 이동 중 종료, 승인/입력/실패/중단, 세 세션 대기, 중복·역순·재접속·단절을 포함합니다. 이벤트 전후 가상 재료·앨범·복원·수풀 상태가 같아야 합니다. Fixture 이벤트 검증과 실제 Claude·Codex Bridge 이벤트 화면 검증은 별도로 기록합니다.
+
+실제 Claude Code CLI의 읽기 전용 턴을 격리 Bridge와 headless 새 마을에 연결한 결과는 [검증 기록](evidence/idle_game_20261105/claude_live_headless_report.json)에 있습니다. CLI 로그의 `session_end` 뒤에 늦게 도착한 `session_idle`이 종료 상태를 되돌리지 않도록 [`bridge/registry.ts`](../bridge/registry.ts)가 걸러냅니다. 실제 턴에서는 `turn_completed`가 관측되지 않아 종료 후 생활 복귀는 `session_end`로 확인했습니다. 실제 승인·입력 대기와 네이티브 화면은 별도 검증이 필요합니다.
+
+읽기 전용 `pwd`가 명령 종류 `other`인데도 코드 작성으로 표시된 문제는 [`bridge/activity.ts`](../bridge/activity.ts)의 분류와 [`idle_live_session_rules.gd`](../godot/scripts/rules/idle_live_session_rules.gd)의 중립 문구를 고쳤습니다. 분류 근거가 없는 명령은 `실제 작업 중 (추정)`으로 표시합니다. 교정된 문구는 Bridge·Godot 회귀로 확인했으며 실제 Claude 새 턴 화면 재검증은 남았습니다.

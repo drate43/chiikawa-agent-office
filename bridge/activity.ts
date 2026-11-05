@@ -50,7 +50,7 @@ export function resolveActivity(event: SafeEvent): Activity | null {
   if (event.commandKind === "debug") return "debugging";
   if (event.commandKind === "test") return "testing";
   if (event.commandKind === "read") return "researching";
-  if (event.tool === "commandExecution") return "coding";
+  if (event.tool === "commandExecution") return "unknown";
   if (/^(Read|Glob|Grep|WebSearch|WebFetch|webSearch|imageView)$/i.test(event.tool ?? "")) return "researching";
   if (isEditingTool(event.tool)) return "coding";
   if (/^(TodoWrite|EnterPlanMode|ExitPlanMode|plan)$/i.test(event.tool ?? "")) return "planning";

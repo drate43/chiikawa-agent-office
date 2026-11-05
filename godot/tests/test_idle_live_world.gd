@@ -44,10 +44,16 @@ func _run() -> void:
 		"real work uses the dedicated workstation approach")
 	_check("코드 작성" in village.resident_nodes[0].cue_label.text,
 		"actual work is shown above the resident")
-	village.live_sessions.on_session(_record(2, "approval", "running"))
+	var shell_record := _record(2, "tool_started", "running")
+	shell_record.currentActivity = "unknown"
+	shell_record.activitySource = {"confidence": "heuristic"}
+	village.live_sessions.on_session(shell_record)
+	_check(village.resident_nodes[0].cue_label.text == "실제 작업 중 (추정)",
+		"an unclassified shell command is not called code editing")
+	village.live_sessions.on_session(_record(3, "approval", "running"))
 	_check("승인" in village.resident_nodes[0].cue_label.text,
 		"approval wait replaces the work message")
-	village.live_sessions.on_session(_record(3, "turn_completed", "completed"))
+	village.live_sessions.on_session(_record(4, "turn_completed", "completed"))
 	_check(village.resident_states[0].phase == "live_react", "turn completion starts a short factual reaction")
 	village.tick_game(2.25)
 	_check(not village.live_sessions.snapshot().slots.has(0), "slot is returned after the reaction")

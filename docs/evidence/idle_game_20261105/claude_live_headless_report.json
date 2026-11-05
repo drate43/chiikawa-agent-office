@@ -1,0 +1,17 @@
+{
+  "source": "Claude Code CLI 2.1.318, real read-only pwd turn",
+  "bridge": "isolated local ClaudeLogMonitor, target session filtered in temporary QA server",
+  "world": "idle_village.tscn, headless, game tick advanced approximately 10x wall time",
+  "wall_seconds": 65.295,
+  "bridge_connected": true,
+  "observed_events": ["session_started", "tool_started", "session_idle", "session_end"],
+  "target_resident_phases": ["act", "live_travel", "live_act", "live_react"],
+  "observed_overhead_cues": ["실제 업무가 시작됐어요", "실제 업무 자리로 가요", "실제 코드 작성 중 (추정)", "실제 세션 대기"],
+  "classification_correction": "The observed code-writing cue was inaccurate for pwd. Unclassified shell commands now use 실제 작업 중 (추정); bridge and Godot regression tests passed after the correction. The corrected cue was not rerun against a new real Claude session.",
+  "final_lifecycle": "disconnected",
+  "final_resident_actions": ["work", "eat"],
+  "virtual_materials": 8,
+  "virtual_work_completions": 8,
+  "virtual_materials_match_work": true,
+  "notes": "The actual CLI run emitted no turn_completed event. A late session_idle after session_end previously restored waiting; the registry now ignores that stale idle line. Native screen and actual approval/input events remain unverified."
+}
