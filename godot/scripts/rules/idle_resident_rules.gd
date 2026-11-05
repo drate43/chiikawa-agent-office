@@ -37,7 +37,8 @@ static func priority_action(state: Dictionary, props: Array, placed_props: Dicti
 
 
 static func choose_action(state: Dictionary, resident: Dictionary, candidates: Array[String], materials: int,
-		game_seconds: float, work_cooldown: float, route_reversals: Dictionary = {}, route_lengths: Dictionary = {}) -> String:
+		game_seconds: float, work_cooldown: float, route_reversals: Dictionary = {}, route_lengths: Dictionary = {},
+		stocked_work_penalty: float = 0.0) -> String:
 	var best := "work"
 	var best_score := -INF
 	var all_reverse := not candidates.is_empty()
@@ -54,6 +55,8 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 			score -= 0.4
 		if candidate == "work" and materials >= 2 and game_seconds - float(state.get("last_work_time", -INF)) < work_cooldown:
 			score -= 3.0
+		if candidate == "work":
+			score -= stocked_work_penalty
 		var reverse_cost := minf(float(route_reversals.get(candidate, 0)) * 0.45, 1.8)
 		if candidate == "work" and materials < 2:
 			reverse_cost = minf(reverse_cost, 0.2)

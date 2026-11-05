@@ -208,6 +208,6 @@
       "berry": "res://assets/candidates/idle_shared_garden_bush_20261105/state_04_berries.png"
     }
   },
-  "settings": {"offline_seconds_per_material": 300, "offline_material_cap": 3, "first_friend_after": 90, "friend_cooldown": 360, "work_cooldown": 65,
+  "settings": {"offline_seconds_per_material": 300, "offline_material_cap": 3, "first_friend_after": 90, "friend_cooldown": 360, "work_cooldown": 65, "stocked_work_penalty": 2.0,
     "pair_revisit_seconds": {"snack_basket": 420, "tidy_basket": 600, "shared_shade": 600}}
 }

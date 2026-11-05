@@ -27,6 +27,8 @@
 
 쉼·식사 뒤 체류는 같은 데이터의 주민별 `dwell_seconds`를 사용합니다. `test_idle_post_action_dwell.gd`가 10분 진행, AI 요청 즉시 전환, 짝 초대, 재료·앨범 불변을 확인합니다. 화면 체감은 아직 최종 판정하지 않았습니다.
 
+후반 가상 일 빈도는 `village.json`의 `settings.stocked_work_penalty`를 사용하며, 그늘막 완성·`garden.shared_meal_cost` 이상의 재료가 조건입니다. [60분 비교 검사](../godot/tests/test_idle_stocked_work_rhythm.gd)에서 첫 소품 45초·그늘막 810초는 유지되고 완성 후 일은 36→29회였습니다. 꽃 장면·열매 재심기·식탁 비용 확보 및 잔액 부족 후 일 재개를 확인했습니다. 실제 1배속 관람 판정은 남았습니다.
+
 ## 검증 명령
 
 macOS에는 `timeout`이 없어 `perl alarm`을 씁니다. 실행마다 포트를 다르게 줍니다(사용자 Bridge가 8765를 씁니다).

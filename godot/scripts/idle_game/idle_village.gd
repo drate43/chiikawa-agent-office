@@ -646,13 +646,15 @@ func _choose_next_action(index: int) -> String:
 			previous_index -= 1
 		route_reversals[candidate] = reversed
 		route_lengths[candidate] = _route_length(resident_nodes[index].position, proposed)
+	var stocked_work_penalty := float(content.settings.stocked_work_penalty) if restoration_stage >= content.restoration.stage_costs.size() \
+		and materials >= int(content.garden.shared_meal_cost) else 0.0
 	var best: String = IdleResidentRules.choose_action(state, content.residents[index], candidates,
-		materials, game_seconds, float(content.settings.work_cooldown), route_reversals, route_lengths)
+		materials, game_seconds, float(content.settings.work_cooldown), route_reversals, route_lengths, stocked_work_penalty)
 	while content.activities[best].get("paired", false):
 		_request_pair(index, best)
 		candidates.erase(best)
 		best = IdleResidentRules.choose_action(state, content.residents[index], candidates,
-			materials, game_seconds, float(content.settings.work_cooldown), route_reversals, route_lengths)
+			materials, game_seconds, float(content.settings.work_cooldown), route_reversals, route_lengths, stocked_work_penalty)
 	if best == "cushion":
 		cushion_owner = index
 	return best
