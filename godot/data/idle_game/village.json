@@ -70,7 +70,9 @@
       {"id": 63, "point": [350, 570]},
       {"id": 64, "point": [340, 646]},
       {"id": 65, "point": [500, 570]},
-      {"id": 66, "point": [480, 646]}
+      {"id": 66, "point": [480, 646]},
+      {"id": 67, "point": [920, 650]},
+      {"id": 68, "point": [1080, 650]}
     ],
     "edges": [
       [1, 2],
@@ -137,7 +139,11 @@
       [3, 63],
       [63, 64],
       [5, 65],
-      [65, 66]
+      [65, 66],
+      [36, 67],
+      [67, 35],
+      [35, 68],
+      [68, 34]
     ],
     "narrow_passage": {"west_entry": [1128, 660], "east_entry": [1229, 600], "west_mid": [1165, 640], "east_mid": [1202, 620], "west_yield": [1145, 565], "east_yield": [1340, 510], "west_clear": [1070, 678], "east_clear": [1266, 480]}
   },
@@ -153,7 +159,8 @@
     "shared_shade": {"goal": [720, 150], "approaches": [45, 46], "duration": 20, "actor_action": "shade", "cue": "그늘막에 같이 가요", "scene_id": "shared_shade", "paired": true},
     "garden_tend": {"goal": [820, 445], "approaches": [61, 62], "duration": 12, "actor_action": "garden_tend", "cue": "수풀을 살펴요"},
     "garden_flower": {"goal": [820, 445], "approaches": [61, 62], "duration": 18, "actor_action": "garden_flower", "cue": "꽃이 피었어!", "scene_id": "garden_flower", "paired": true},
-    "garden_berry": {"goal": [820, 445], "approaches": [61, 62], "duration": 18, "actor_action": "garden_berry", "cue": "열매를 나눌까?", "scene_id": "garden_berry", "paired": true}
+    "garden_berry": {"goal": [820, 445], "approaches": [61, 62], "duration": 18, "actor_action": "garden_berry", "cue": "열매를 나눌까?", "scene_id": "garden_berry", "paired": true},
+    "shared_meal": {"goal": [1000, 640], "approaches": [67, 68], "duration": 18, "actor_action": "eat", "cue": "함께 식탁에 가요", "paired": true}
   },
   "live_workstation": {"asset": "res://assets/candidates/village_sticker_workbench_20261030/sticker_workbench.png", "rect": [325, 619, 170, 81], "approaches": [64, 66]},
   "props": [
@@ -186,6 +193,7 @@
   },
   "garden": {
     "cost": 4,
+    "shared_meal_cost": 8,
     "required_scene": "shared_shade",
     "point": [820, 445],
     "stage_seconds": [0, 240, 600, 900],

@@ -16,7 +16,14 @@ static func can_replant(variant: String, state: Dictionary, definition: Dictiona
 static func can_plant(variant: String, materials: int, state: Dictionary,
 		is_unlocked: bool, definition: Dictionary) -> bool:
 	return is_unlocked and materials >= int(definition.cost) and definition.variants.has(variant) \
+		and not bool(state.get("meal_prepared", false)) \
 		and (state.get("variant", "") == "" or can_replant(variant, state, definition))
+
+
+static func can_prepare_shared_meal(materials: int, state: Dictionary, definition: Dictionary) -> bool:
+	return materials >= int(definition.shared_meal_cost) and bool(state.get("observed_scene", false)) \
+		and not bool(state.get("meal_prepared", false)) and not bool(state.get("meal_served", false)) \
+		and next_stage(state, definition) == definition.stage_seconds.size() - 1
 
 
 static func next_stage(state: Dictionary, definition: Dictionary) -> int:

@@ -25,7 +25,8 @@ const WEED_TEXTURE := preload("res://assets/candidates/village_work_weed_2026103
 
 var materials := 0
 var restoration_stage := 0
-var garden_state := {"variant": "", "elapsed_game_seconds": 0.0, "observed_scene": false}
+var garden_state := {"variant": "", "elapsed_game_seconds": 0.0, "observed_scene": false,
+	"cycle": 0, "meal_prepared": false, "meal_served": false}
 var placed_props := {}
 var discovered_scenes := {}
 var resident_states: Array[Dictionary] = []
@@ -45,6 +46,7 @@ var restoration_button := Button.new()
 var restoration_label := Label.new()
 var garden_label := Label.new()
 var garden_buttons := {}
+var shared_meal_button := Button.new()
 var garden_view: Node2D
 var last_visit_report := ""
 var summary_expires_at := 0.0
@@ -228,10 +230,25 @@ func plant_garden(variant: String) -> bool:
 	if not IdleGardenRules.can_plant(variant, materials, garden_state, _garden_unlocked(), content.garden):
 		return false
 	materials -= int(content.garden.cost)
-	garden_state = {"variant": variant, "elapsed_game_seconds": 0.0, "observed_scene": false}
+	garden_state = {"variant": variant, "elapsed_game_seconds": 0.0, "observed_scene": false,
+		"cycle": int(garden_state.get("cycle", 0)) + 1, "meal_prepared": false, "meal_served": false}
 	activity_log.append({"resident": "player", "action": "plant_garden", "prop_id": variant,
 		"scene_id": "", "time": game_seconds})
 	_refresh_garden_view()
+	_refresh_ui()
+	_save_game()
+	game_changed.emit(game_snapshot())
+	return true
+
+
+func prepare_shared_meal() -> bool:
+	if not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden):
+		return false
+	materials -= int(content.garden.shared_meal_cost)
+	garden_state.meal_prepared = true
+	activity_log.append({"resident": "player", "action": "prepare_shared_meal", "prop_id": "",
+		"scene_id": "", "time": game_seconds, "cycle": garden_state.cycle})
+	queue_redraw()
 	_refresh_ui()
 	_save_game()
 	game_changed.emit(game_snapshot())
@@ -535,6 +552,9 @@ func _schedule_next_action(index: int) -> void:
 
 func _choose_next_action(index: int) -> String:
 	var state: Dictionary = resident_states[index]
+	if bool(garden_state.meal_prepared) and not bool(garden_state.meal_served) \
+			and pair_action.is_empty() and pair_session.is_empty():
+		_request_pair(index, "shared_meal")
 	var priority: String = IdleResidentRules.priority_action(state, content.props, placed_props, cushion_owner,
 		index, game_seconds, last_friend_time, pair_action, content.settings)
 	if not priority.is_empty():
@@ -565,6 +585,8 @@ func _choose_next_action(index: int) -> String:
 		candidates.append("shared_shade")
 	if garden_stage == content.garden.stage_seconds.size() - 1 and not bool(garden_state.observed_scene):
 		candidates.append("garden_%s" % garden_state.variant)
+	if bool(garden_state.meal_prepared) and not bool(garden_state.meal_served):
+		candidates.append("shared_meal")
 	var route_reversals := {}
 	var route_lengths := {}
 	var previous_route: PackedVector2Array = state.route
@@ -664,6 +686,7 @@ func _tick_pair_session(delta: float) -> void:
 		return
 	var action: String = pair_session.action
 	if (action == "shared_shade" and restoration_stage < content.restoration.stage_costs.size()) \
+			or (action == "shared_meal" and not bool(garden_state.meal_prepared)) \
 			or (action.begins_with("garden_") and (IdleGardenRules.next_stage(garden_state, content.garden) \
 				< content.garden.stage_seconds.size() - 1 or action != "garden_%s" % garden_state.variant)) \
 			or (prop_definitions.has(action) and not placed_props.has(action)):
@@ -751,6 +774,15 @@ func _tick_pair_session(delta: float) -> void:
 
 func _begin_pair_gather() -> void:
 	var indices: Array = pair_session.indices
+	if pair_session.action == "shared_meal":
+		var approaches: Array = content.activities.garden_flower.approaches
+		var garden_center := _point(content.garden.point)
+		var targets := {}
+		for index in indices:
+			targets[index] = {"node": int(approaches[int(index) % approaches.size()]),
+				"point": garden_center + Vector2(-40 if int(index) == 0 else 40, 30)}
+		_begin_pair_routes("gather", targets)
+		return
 	var first_id: int = path_graph.get_closest_point(resident_nodes[int(indices[0])].position)
 	var second_id: int = path_graph.get_closest_point(resident_nodes[int(indices[1])].position)
 	var between: PackedInt64Array = path_graph.get_id_path(first_id, second_id)
@@ -912,11 +944,11 @@ func _start_pair(first_index: int, second_index: int) -> void:
 	for side_index in range(pair_indices.size()):
 		var actor: Node2D = resident_nodes[pair_indices[side_index]]
 		var other: Node2D = resident_nodes[pair_indices[1 - side_index]]
-		var actor_action := "shade" if pair_action == "shared_shade" else "share" if pair_action == "snack_basket" else "tidy" if pair_action == "tidy_basket" and side_index == 0 else "garden_flower" if pair_action == "garden_flower" and side_index == 0 else "work" if pair_action == "garden_berry" and side_index == 0 else "garden_receive" if pair_action == "garden_berry" else "friend"
+		var actor_action := "shade" if pair_action == "shared_shade" else "eat" if pair_action == "shared_meal" else "share" if pair_action == "snack_basket" else "tidy" if pair_action == "tidy_basket" and side_index == 0 else "garden_flower" if pair_action == "garden_flower" and side_index == 0 else "work" if pair_action == "garden_berry" and side_index == 0 else "garden_receive" if pair_action == "garden_berry" else "friend"
 		var facing := _point(content.garden.point) - actor.position if pair_action == "garden_flower" else other.position - actor.position
 		actor.play_action(actor_action, facing)
 		actor.place_pair_labels(-1 if actor.position.x < other.position.x else 1)
-		var line: String = ["바람이 시원해", "응, 같이 쉬자"][side_index] if pair_action == "shared_shade" else ["친구야!", "응!"][side_index] if pair_action == "friend" else ["나눠 먹자", "고마워!"][side_index] if pair_action == "snack_basket" else ["같이 정리하자", "좋아!"][side_index] if pair_action == "tidy_basket" else ["꽃이 피었어!", "응, 예쁘다"][side_index] if pair_action == "garden_flower" else ["열매를 딸게", "같이 나눠 먹자"][side_index]
+		var line: String = ["바람이 시원해", "응, 같이 쉬자"][side_index] if pair_action == "shared_shade" else ["친구야!", "응!"][side_index] if pair_action == "friend" else ["나눠 먹자", "고마워!"][side_index] if pair_action == "snack_basket" else ["같이 먹자", "응, 잘 먹을게!"][side_index] if pair_action == "shared_meal" else ["같이 정리하자", "좋아!"][side_index] if pair_action == "tidy_basket" else ["꽃이 피었어!", "응, 예쁘다"][side_index] if pair_action == "garden_flower" else ["열매를 딸게", "같이 나눠 먹자"][side_index]
 		actor.show_cue(line, 2.5)
 
 
@@ -947,6 +979,10 @@ func _finish_action(index: int) -> void:
 		if pair_finished >= 2:
 			completed_pair = true
 			scene_id = String(definition.get("scene_id", ""))
+			if action == "shared_meal":
+				garden_state.meal_prepared = false
+				garden_state.meal_served = true
+				_save_game()
 			if action == "friend":
 				last_friend_time = game_seconds
 			for pair_index in pair_session.indices:
@@ -1075,6 +1111,9 @@ func _build_ui() -> void:
 		button.pressed.connect(func() -> void: plant_garden(String(variant)))
 		ui.add_child(button)
 		garden_buttons[String(variant)] = button
+	shared_meal_button.size = Vector2(260, 42)
+	shared_meal_button.pressed.connect(prepare_shared_meal)
+	ui.add_child(shared_meal_button)
 	album_panel.move_to_front()
 
 
@@ -1134,13 +1173,24 @@ func _refresh_ui() -> void:
 			var next_seconds: int = int(content.garden.stage_seconds[garden_stage + 1] - float(garden_state.elapsed_game_seconds))
 			garden_label.text = "공동 수풀 · %s 자라는 중 (%d/%d단계)\n다음 변화까지 %d초" % ["꽃" if garden_state.variant == "flower" else "열매", garden_stage + 1, content.garden.stage_seconds.size(), maxi(0, next_seconds)]
 		else:
-			garden_label.text = "공동 수풀 · %s 완성\n%s" % ["꽃" if garden_state.variant == "flower" else "열매", "다른 품종으로 다시 심을 수 있어요" if garden_state.observed_scene else "친구와 함께 살펴볼 차례예요"]
+			var next_line := "친구와 함께 살펴볼 차례예요"
+			if garden_state.meal_prepared:
+				next_line = "식탁을 차렸어요 · 함께 먹을 차례예요"
+			elif garden_state.meal_served:
+				next_line = "함께 먹었어요 · 다른 품종으로 심어 보세요"
+			elif garden_state.observed_scene:
+				next_line = "식탁을 차리거나 다른 품종을 심어 보세요"
+			garden_label.text = "공동 수풀 · %s 완성\n%s" % ["꽃" if garden_state.variant == "flower" else "열매", next_line]
 	for variant in garden_buttons:
 		var button: Button = garden_buttons[variant]
 		button.position.y = garden_top + 65
 		button.visible = garden_unlocked
 		button.text = "%s 심기 · 재료 %d" % ["꽃" if variant == "flower" else "열매", int(content.garden.cost)]
 		button.disabled = not IdleGardenRules.can_plant(variant, materials, garden_state, garden_unlocked, content.garden)
+	shared_meal_button.position = Vector2(30, garden_top + 120)
+	shared_meal_button.visible = garden_unlocked and bool(garden_state.observed_scene) and not bool(garden_state.meal_served)
+	shared_meal_button.text = "공동 식탁 차리기 · 재료 %d" % int(content.garden.shared_meal_cost) if not garden_state.meal_prepared else "식탁을 차렸어요 · 함께 먹기 기다려요"
+	shared_meal_button.disabled = not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden)
 
 
 func _refresh_album() -> void:
@@ -1177,6 +1227,8 @@ func _draw() -> void:
 		draw_texture_rect(REST_MAT_TEXTURE, Rect2(spot + Vector2(-70, -55), Vector2(150, 90)), false)
 	var eat_goal := _point(content.activities.eat.goal)
 	draw_texture(NOODLE_TABLE_TEXTURE, eat_goal - Vector2(72, 70))
+	if bool(garden_state.meal_prepared):
+		draw_texture_rect(prop_textures["snack_basket"], Rect2(eat_goal + Vector2(-28, -60), Vector2(56, 42)), false)
 	for prop_id in ["cushion", "snack_basket", "tidy_basket"]:
 		if not placed_props.has(prop_id):
 			continue
@@ -1205,7 +1257,10 @@ func _load_game() -> void:
 	if loaded_garden is Dictionary and content.garden.variants.has(String(loaded_garden.get("variant", ""))):
 		garden_state = {"variant": String(loaded_garden.variant),
 			"elapsed_game_seconds": maxf(0.0, float(loaded_garden.get("elapsed_game_seconds", 0.0))),
-			"observed_scene": bool(loaded_garden.get("observed_scene", false))}
+			"observed_scene": bool(loaded_garden.get("observed_scene", false)),
+			"cycle": maxi(1, int(loaded_garden.get("cycle", 1))),
+			"meal_prepared": bool(loaded_garden.get("meal_prepared", false)),
+			"meal_served": bool(loaded_garden.get("meal_served", false))}
 		garden_state = IdleGardenRules.advance_elapsed(garden_state, float(offline_seconds))
 	var gained := mini(int(content.settings.offline_material_cap), offline_seconds / int(content.settings.offline_seconds_per_material))
 	if gained > 0:
