@@ -1297,12 +1297,9 @@ func _draw() -> void:
 
 
 func _load_game() -> void:
-	if not FileAccess.file_exists(save_path):
-		return
-	var file := FileAccess.open(save_path, FileAccess.READ)
-	if file == null:
-		return
-	var parsed = JSON.parse_string(file.get_as_text())
+	var parsed: Variant = _read_save(save_path)
+	if not parsed is Dictionary:
+		parsed = _read_save(save_path + ".bak")
 	if not parsed is Dictionary:
 		return
 	materials = maxi(0, int(parsed.get("materials", 0)))
@@ -1346,7 +1343,8 @@ func _load_game() -> void:
 
 
 func _save_game() -> void:
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	var temporary_path := save_path + ".tmp"
+	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		return
 	file.store_string(JSON.stringify({"materials": materials, "placed_props": placed_props,
@@ -1354,6 +1352,36 @@ func _save_game() -> void:
 		"restoration_stage": restoration_stage, "garden": garden_state,
 		"pair_cooldowns": pair_cooldowns,
 		"saved_at": int(Time.get_unix_time_from_system())}))
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK or not _read_save(temporary_path) is Dictionary:
+		return
+	var primary_path := ProjectSettings.globalize_path(save_path)
+	var backup_path := ProjectSettings.globalize_path(save_path + ".bak")
+	var temporary_absolute := ProjectSettings.globalize_path(temporary_path)
+	var rotated := false
+	if _read_save(save_path) is Dictionary:
+		if FileAccess.file_exists(save_path + ".bak"):
+			if DirAccess.remove_absolute(backup_path) != OK:
+				return
+		if DirAccess.rename_absolute(primary_path, backup_path) != OK:
+			return
+		rotated = true
+	if DirAccess.rename_absolute(temporary_absolute, primary_path) != OK:
+		if rotated:
+			DirAccess.rename_absolute(backup_path, primary_path)
+		push_warning("마을 저장 파일을 교체하지 못했습니다.")
+
+
+func _read_save(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return null
+	var json := JSON.new()
+	return json.data if json.parse(file.get_as_text()) == OK else null
 
 
 func _notification(what: int) -> void:
