@@ -48,6 +48,17 @@ func _run() -> void:
 		"four real Bridge events create one visit and three presentation waits")
 	_check("4개 진행" in village.live_queue_label.text and "3건" in village.live_queue_label.text,
 		"the visible count separates live sessions from screen visits")
+	await _send("idle-e2e-four", "approval", "")
+	await _send("idle-e2e-three", "input_required", "")
+	await _send("idle-e2e-four", "approval", "")
+	for attempt in range(40):
+		if "승인 필요 1건" in village.live_queue_label.text and "입력 필요 1건" in village.live_queue_label.text:
+			break
+		await create_timer(0.05).timeout
+	_check("승인 필요 1건" in village.live_queue_label.text
+		and "입력 필요 1건" in village.live_queue_label.text
+		and village.live_sessions.snapshot().queue == [sent_keys[3], sent_keys[2], sent_keys[1]],
+		"a queued session's approval and input are immediately visible and prioritized once per key")
 	if failures > 0:
 		await _finish(village, save_path)
 		return
@@ -56,6 +67,9 @@ func _run() -> void:
 	var saw_manager := false
 	var saw_work := false
 	var other_lived := false
+	var resolved_approval := false
+	var resolved_input := false
+	var attention_visited_manager := false
 	for step in range(1600):
 		var phase: String = String(village.resident_states[first_slot].phase)
 		if phase == "live_manager":
@@ -64,13 +78,29 @@ func _run() -> void:
 			saw_work = true
 		if int(village.resident_states[other_slot].visits) > 0:
 			other_lived = true
+		for live_slot in village.live_requests.keys():
+			if String(village.live_requests[live_slot].key) in [sent_keys[2], sent_keys[3]] \
+					and String(village.resident_states[live_slot].phase).begins_with("live_manager"):
+				attention_visited_manager = true
 		village.tick_game(0.25)
+		if not resolved_approval and _presenting(village, sent_keys[3]):
+			await _send("idle-e2e-four", "session_idle", "")
+			resolved_approval = true
+			_check(not "승인 필요" in village.live_queue_label.text or "승인 필요 0건" in village.live_queue_label.text,
+				"resolved approval clears from the live HUD")
+		if not resolved_input and _presenting(village, sent_keys[2]):
+			await _send("idle-e2e-three", "session_idle", "")
+			resolved_input = true
+			_check(not "입력 필요" in village.live_queue_label.text or "입력 필요 0건" in village.live_queue_label.text,
+				"resolved input clears from the live HUD")
 		if presentations.size() == 4 and village.live_sessions.snapshot().slots.is_empty():
 			break
 	_check(saw_manager and saw_work, "the first confirmed work visits labor armor before the workstation")
 	_check(other_lived, "the other resident continues its independent idle life")
-	_check(presentations == sent_keys,
+	_check(presentations == [sent_keys[0], sent_keys[3], sent_keys[2], sent_keys[1]],
 		"Bridge transitions receive four short visits without skipped or duplicate presentations")
+	_check(resolved_approval and resolved_input, "both actionable states were resolved after their safe visits")
+	_check(not attention_visited_manager, "approval and input visits do not invent labor assignments")
 	_check(village.live_sessions.snapshot().records.size() == 4
 		and village.live_sessions.snapshot().slots.is_empty()
 		and village.live_sessions.snapshot().queue.is_empty(),
@@ -122,6 +152,13 @@ func _send(id: String, kind: String, tool: String) -> void:
 		var response: Array = await request.request_completed
 		_check(int(response[1]) == 204, "the Bridge accepts the synthetic event")
 	request.queue_free()
+
+
+func _presenting(village: Node, key: String) -> bool:
+	for slot in village.live_requests.keys():
+		if String(village.live_requests[slot].key) == key and village.resident_states[slot].phase == "live_act":
+			return true
+	return false
 
 
 func village_endpoint() -> String:

@@ -312,6 +312,7 @@ func _setup_live_sessions() -> void:
 	live_sessions.state_changed.connect(_on_live_state)
 	live_sessions.release_requested.connect(_on_live_release)
 	live_sessions.queue_changed.connect(_on_live_queue)
+	live_sessions.records_changed.connect(_refresh_live_status)
 	add_child(live_sessions)
 	if live_bridge_enabled:
 		live_bridge = LiveAgentBridge.new()
@@ -363,11 +364,24 @@ func _refresh_live_status() -> void:
 		live_queue_label.visible = not current.records.is_empty()
 		return
 	var active_count := 0
+	var approval_count := 0
+	var input_count := 0
 	for record in current.records.values():
-		if IdleLiveSessionRules.classify(record).active:
+		var state: Dictionary = IdleLiveSessionRules.classify(record)
+		if state.active:
 			active_count += 1
+		if state.status == "approval":
+			approval_count += 1
+		elif state.status == "input":
+			input_count += 1
 	var waiting_count: int = current.queue.size()
-	live_queue_label.text = "실제 세션 %d개 진행 · 화면 방문 대기 %d건" % [active_count, waiting_count]
+	var status_line := "실제 세션 %d개 진행 · 화면 방문 대기 %d건" % [active_count, waiting_count]
+	var attention: Array[String] = []
+	if approval_count > 0:
+		attention.append("승인 필요 %d건" % approval_count)
+	if input_count > 0:
+		attention.append("입력 필요 %d건" % input_count)
+	live_queue_label.text = " · ".join(attention) + "\n" + status_line if not attention.is_empty() else status_line
 	live_queue_label.visible = active_count > 0 or waiting_count > 0
 
 

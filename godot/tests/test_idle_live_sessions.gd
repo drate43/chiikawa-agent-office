@@ -26,11 +26,11 @@ func _initialize() -> void:
 	sessions.on_session(record("d", 2, "approval"))
 	sessions.on_session(record("d", 2, "approval"))
 	sessions.on_session(record("d", 1))
-	check(sessions.queue == ["codex:d", "codex:b", "codex:c", "codex:d"], "attention priority and duplicate suppression")
+	check(sessions.queue == ["codex:d", "codex:b", "codex:c"], "attention priority coalesces the same session")
 	var before := sessions.records.duplicate(true)
-	var expected_slots := [0, 1, 0, 1, 1]
+	var expected_slots := [0, 1, 0, 1]
 	var visit_index := 0
-	for expected in ["codex:a", "codex:d", "codex:b", "codex:c", "codex:d"]:
+	for expected in ["codex:a", "codex:d", "codex:b", "codex:c"]:
 		var slot: int = sessions.slots.keys()[0]
 		check(slot == expected_slots[visit_index], "new keys alternate, returning keys retain affinity")
 		visit_index += 1

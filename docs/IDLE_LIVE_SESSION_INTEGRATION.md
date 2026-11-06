@@ -27,7 +27,7 @@ flowchart LR
 
 ## 배역과 재접속
 
-실제 세션 기록은 계속 유지하지만 화면 방문은 한 번에 주민 한 명만 맡고 6초 뒤 생활로 복귀합니다. 다른 주민은 자율 생활을 계속합니다. 새 `eventSequence` 방문은 대기열에서 순서대로 진행하며, 승인·입력 대기를 우선합니다. 확인된 `coding`·`researching`·`planning`·`reviewing`·`testing`·`debugging`의 첫 활동만 기존 노동 갑옷 앞에서 잠깐 멈춥니다. 같은 활동의 후속 이벤트·미확인 활동·승인/입력 대기·완료·재접속 기준선은 경유하지 않습니다. 이는 [고증 근거](VILLAGE_CANON_RESEARCH.md)에서 분리한 게임 연출입니다.
+실제 세션 기록은 계속 유지하지만 화면 방문은 한 번에 주민 한 명만 맡고 6초 뒤 생활로 복귀합니다. 다른 주민은 자율 생활을 계속합니다. 새 `eventSequence` 방문은 대기열에서 순서대로 진행하며, 승인·입력 대기를 우선합니다. 같은 세션의 대기 이벤트는 최신 상태 하나로 합칩니다. 승인·입력 상태는 주민 방문 순서와 관계없이 상단에 즉시 표시하고, 확인된 해소 이벤트가 오면 지웁니다. 확인된 `coding`·`researching`·`planning`·`reviewing`·`testing`·`debugging`의 첫 활동만 기존 노동 갑옷 앞에서 잠깐 멈춥니다. 같은 활동의 후속 이벤트·미확인 활동·승인/입력 대기·완료·재접속 기준선은 경유하지 않습니다. 이는 [고증 근거](VILLAGE_CANON_RESEARCH.md)에서 분리한 게임 연출입니다.
 
 세션 식별자는 `provider:sessionId`, 업데이트 순서는 `eventSequence`를 사용합니다. 같은 세션에서 이미 처리한 sequence 이하의 이벤트는 이동·반응을 다시 시작하지 않습니다. 최초 연결·재접속 스냅샷은 사실 기록의 기준선으로 삼고 화면 방문을 재생하지 않습니다. `session_end`는 예약을 해제합니다. Bridge 단절 직후에는 진행 중인 방문을 최대 15초간 보존하며 `연결 확인 중`으로 표시합니다. 짧은 방문의 자체 시간이 먼저 끝나면 주민은 생활로 복귀하고, 유예가 먼저 끝나도 배역을 반환합니다. 이 유예값은 검사에서 주입할 수 있게 둡니다. Bridge 인스턴스 ID가 없으므로 프로세스 재시작을 가로지르는 완전한 전역 순서는 보장하지 못합니다.
 
@@ -41,7 +41,7 @@ flowchart LR
 
 [단절·재접속 월드 검사](../godot/tests/test_idle_live_reconnect_world.gd)는 짧은 업무 방문 중 재접속이 새 방문을 만들거나 위치를 옮기지 않고, 장시간 단절에서도 주민이 영구 점유되지 않는 경계를 확인합니다. 실제 Provider·네이티브 화면의 연결 단절 관찰은 별개입니다.
 
-[격리 Bridge 전체 경로 검사](../tools/test_idle_live_bridge_e2e.mjs)는 임시 포트·토큰에서 실제 Bridge 서버와 Godot 새 마을을 시작하고 합성 Codex 세션 4개를 HTTP로 보냅니다. 한 명씩 노동 갑옷 경유·작업대 방문·생활 복귀, 다른 주민의 자율 생활, UI 진행/방문 대기 수, 재접속 스냅샷의 중복 방문 방지, 종료 뒤 표시 해제를 확인했습니다. 유료 Provider나 기존 실행 중 앱의 Bridge를 사용하지 않았으며 검사 PASS입니다.
+[격리 Bridge 전체 경로 검사](../tools/test_idle_live_bridge_e2e.mjs)는 임시 포트·토큰에서 실제 Bridge 서버와 Godot 새 마을을 시작하고 합성 Codex 세션 4개를 HTTP로 보냅니다. 한 명씩 노동 갑옷 경유·작업대 방문·생활 복귀, 다른 주민의 자율 생활, UI 진행/방문 대기 수, 뒤쪽 세션의 승인·입력 즉시 표시와 중복 합치기·우선 방문·해소 뒤 표시 제거, 재접속 스냅샷의 중복 방문 방지, 종료 뒤 표시 해제를 확인했습니다. 유료 Provider나 기존 실행 중 앱의 Bridge를 사용하지 않았으며 검사 PASS입니다.
 
 실제 Claude Code CLI의 읽기 전용 턴을 격리 Bridge와 headless 새 마을에 연결한 결과는 [검증 기록](evidence/idle_game_20261105/claude_live_headless_report.json)에 있습니다. CLI 로그의 `session_end` 뒤에 늦게 도착한 `session_idle`이 종료 상태를 되돌리지 않도록 [`bridge/registry.ts`](../bridge/registry.ts)가 걸러냅니다. 실제 턴에서는 `turn_completed`가 관측되지 않아 종료 후 생활 복귀는 `session_end`로 확인했습니다. 실제 승인·입력 대기와 네이티브 화면은 별도 검증이 필요합니다.
 

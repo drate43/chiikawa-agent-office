@@ -5,6 +5,7 @@ signal control_requested(slot: int, key: String, state: Dictionary)
 signal state_changed(slot: int, key: String, state: Dictionary)
 signal release_requested(slot: int, key: String, state: Dictionary)
 signal queue_changed(keys: Array[String])
+signal records_changed
 
 const Rules := preload("res://scripts/rules/idle_live_session_rules.gd")
 
@@ -80,6 +81,7 @@ func on_session(record: Dictionary) -> void:
 				_finish_snapshot()
 		return
 	records[key] = record.duplicate(true)
+	records_changed.emit()
 	if baseline:
 		_snapshot_pending.erase(key)
 		if _snapshot_pending.is_empty():
@@ -90,14 +92,20 @@ func on_session(record: Dictionary) -> void:
 	_apply_record(key)
 	if Rules.classify(record).active:
 		var event := record.duplicate(true)
+		var previous_attention_index := -1
+		for index in range(_pending_events.size()):
+			if _pending_events[index].key == key and Rules.classify(_pending_events[index]).status in ["approval", "input"]:
+				previous_attention_index = index
+				break
+		_pending_events = _pending_events.filter(func(pending): return pending.key != key)
 		if Rules.classify(event).status in ["approval", "input"]:
 			var index := 0
 			while index < _pending_events.size() and Rules.classify(_pending_events[index]).status in ["approval", "input"]:
 				index += 1
+			if previous_attention_index >= 0:
+				index = mini(index, previous_attention_index)
 			_pending_events.insert(index, event)
 		else:
-			_pending_events = _pending_events.filter(func(pending):
-				return pending.key != key or Rules.classify(pending).status in ["approval", "input"])
 			_pending_events.append(event)
 	else:
 		_pending_events = _pending_events.filter(func(event): return event.key != key)
@@ -164,6 +172,7 @@ func _finish_snapshot() -> void:
 	for key in records.keys():
 		if not _snapshot_keys.has(key):
 			records[key]["connected"] = false
+	records_changed.emit()
 	for slot in slots.keys():
 		var key: String = slots[slot].key
 		var state := Rules.classify(records[key])
