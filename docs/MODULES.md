@@ -42,6 +42,8 @@
 
 [단절·재접속 월드 검사](../godot/tests/test_idle_live_reconnect_world.gd)는 짧은 방문 중 스냅샷 복구·중복 방문 방지·장시간 단절 뒤 생활 복귀와 가상 보상 불변을 확인합니다.
 
+[격리 Bridge 전체 경로 검사](../tools/test_idle_live_bridge_e2e.mjs)는 실제 WebSocket 스냅샷·HTTP 이벤트를 거쳐 새 씬에 네 세션을 전달합니다. 외부 AI 호출 없이 한 명씩 짧은 방문과 매니저 경유, 다른 주민의 생활, 재접속 중복 방지를 확인합니다.
+
 루트의 UI 생성·갱신·앨범은 약 145줄, 저장·로드는 약 39줄이며 현재 게임 상태와 직접 맞닿아 있습니다. 2026-11-05 디렉터 검토에서는 UI/저장을 별도 노드로 옮길 때 상태 전달과 신호 경계가 더 늘어 분리를 보류했습니다. 독립 화면이나 복잡한 메뉴가 생길 때 책임을 다시 검토합니다.
 
 `godot/scripts/village_world.gd`는 조립 지점(composition root)입니다. 책임 하나를 모듈 하나로 옮기고, 월드는 모듈을 만들고 입력·이벤트를 넘기는 일만 합니다. 분리는 동작 변경 없이 코드만 옮기는 작업입니다. 기준 구현은 [`camera_director.gd`](../godot/scripts/camera_director.gd)입니다.

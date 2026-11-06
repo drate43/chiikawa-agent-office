@@ -41,6 +41,8 @@ flowchart LR
 
 [단절·재접속 월드 검사](../godot/tests/test_idle_live_reconnect_world.gd)는 짧은 업무 방문 중 재접속이 새 방문을 만들거나 위치를 옮기지 않고, 장시간 단절에서도 주민이 영구 점유되지 않는 경계를 확인합니다. 실제 Provider·네이티브 화면의 연결 단절 관찰은 별개입니다.
 
+[격리 Bridge 전체 경로 검사](../tools/test_idle_live_bridge_e2e.mjs)는 임시 포트·토큰에서 실제 Bridge 서버와 Godot 새 마을을 시작하고 합성 Codex 세션 4개를 HTTP로 보냅니다. 한 명씩 노동 갑옷 경유·작업대 방문·생활 복귀, 다른 주민의 자율 생활, UI 진행/방문 대기 수, 재접속 스냅샷의 중복 방문 방지, 종료 뒤 표시 해제를 확인했습니다. 유료 Provider나 기존 실행 중 앱의 Bridge를 사용하지 않았으며 검사 PASS입니다.
+
 실제 Claude Code CLI의 읽기 전용 턴을 격리 Bridge와 headless 새 마을에 연결한 결과는 [검증 기록](evidence/idle_game_20261105/claude_live_headless_report.json)에 있습니다. CLI 로그의 `session_end` 뒤에 늦게 도착한 `session_idle`이 종료 상태를 되돌리지 않도록 [`bridge/registry.ts`](../bridge/registry.ts)가 걸러냅니다. 실제 턴에서는 `turn_completed`가 관측되지 않아 종료 후 생활 복귀는 `session_end`로 확인했습니다. 실제 승인·입력 대기와 네이티브 화면은 별도 검증이 필요합니다.
 
 읽기 전용 `pwd`가 명령 종류 `other`인데도 코드 작성으로 표시된 문제는 [`bridge/activity.ts`](../bridge/activity.ts)의 분류와 [`idle_live_session_rules.gd`](../godot/scripts/rules/idle_live_session_rules.gd)의 중립 문구를 고쳤습니다. 분류 근거가 없는 명령은 `실제 작업 중 (추정)`으로 표시합니다. 교정된 문구는 Bridge·Godot 회귀로 확인했으며 실제 Claude 새 턴 화면 재검증은 남았습니다.
