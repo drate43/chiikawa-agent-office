@@ -44,7 +44,7 @@ func _run() -> void:
 	_check(village.resident_states[1].phase == "pair_act", "the partner keeps eating")
 	_check(village.resident_nodes[0].position == before_positions[0]
 		and village.resident_nodes[1].position == before_positions[1], "the request does not teleport either resident")
-	_check(village.resident_nodes[0].cue_label.text == "실제 업무가 시작됐어요",
+	_check(village.resident_nodes[0].cue_label.text == "실제 세션을 확인하러 가요",
 		"the requested resident shows a factual overhead message")
 	for step in range(480):
 		village.tick_game(0.25)

@@ -2,7 +2,7 @@
 
 `node tools/audit_idle_release_assets.mjs`로 재생성합니다. 파일 해시는 현재 런타임 입력의 SHA-256입니다. 후보 폴더의 기록은 출처 추적용이며 공식성·배포 승인이 아닙니다.
 
-참조 파일 38개, 후보·누락 38개(실제 파일 누락 0개), 폴더 출처 기록 없음 0개. **릴리스 미통과**. 기존 배포 게이트는 `node tools/build_standalone_app.mjs --check`입니다. 이 목록은 시각 검수나 승인 기록을 대체하지 않습니다.
+참조 파일 42개, 후보·누락 42개(실제 파일 누락 0개), 폴더 출처 기록 없음 0개. **릴리스 미통과**. 기존 배포 게이트는 `node tools/build_standalone_app.mjs --check`입니다. 이 목록은 시각 검수나 승인 기록을 대체하지 않습니다.
 
 | 런타임 파일 | SHA-256 | 후보 기록 | 상태 |
 | --- | --- | --- | --- |
@@ -12,19 +12,21 @@
 | `res://assets/candidates/chiikawa_action_clips/receive_reward/sheet.png` | `ef128657666f30ea371346025bc5ee12df5689ee756c81fcc931d23c5fe41897` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/receive_reward/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/chiikawa_action_clips/surprised/sheet.png` | `1d2fab74b86cb1b5d8817f3172f07c9f4a265caa5dc6246b4f83b1b35dc44ed0` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/surprised/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/chiikawa_actions_gpt_v1/everyday/resting_S_0.png` | `955713e35c6dd31b44730e32e135a73fe5f46b1950ef190802c11187efbc2bdb` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/shade_seat_local/action.json) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.res` | `c111f5919b7f1c941e64ffee393538b1bedaad75ea326918333cf86fc5edd994` | [기록](../../../godot/assets/candidates/chiikawa_agy_motion_poc/SOURCE.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/chiikawa_sleep_context_v1/sleep_S_0.png` | `d9923ec4dd89fbc54a54fc7ef1cc27c0a59f6352aed8907139dbcd9ec8b7d0a2` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/context_sleeping/action.json) | 로컬 후보·배포 불가 |
-| `res://assets/candidates/chiikawa_walk_s_round_v3/walk.res` | `8fef3a47187a5b2dc1c19373ca0c9892e16173d9acdd57083bb972cdd2b2ec52` | [기록](../../../godot/assets/candidates/chiikawa_walk_s_round_v3/SOURCE.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/codex_minipet_pack/chiikawa/idle.png` | `a742b1f4e453d8144cd34080538ab682cf24d18351aab3092b61bad7c6043baa` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/codex_idle/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/codex_minipet_pack/chiikawa/look_first_half.png` | `a800b565691292aab8c398ddaec395a2352263bff1adc50cfc34d80336a946e4` | [기록](../../../godot/assets/candidates/chiikawa_action_clips/garden_look_local/action.json) | 로컬 후보·배포 불가 |
-| `res://assets/candidates/codex_minipet_pack/hachiware/idle.png` | `e65c4b86b14584d9b9329563ec52b2546ca234ad85e64956d9d756ed21b0a85d` | [기록](../../../godot/assets/candidates/hachiware_action_clips/codex_idle/action.json) | 로컬 후보·배포 불가 |
-| `res://assets/candidates/codex_minipet_pack/hachiware/look_second_half.png` | `4123b535dad9042f629d83dd25edb3fcbe072d36a80ec8270f3f98d644012d36` | [기록](../../../godot/assets/candidates/hachiware_action_clips/garden_look_local/action.json) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/codex_minipet_pack/hachiware/idle.png` | `e65c4b86b14584d9b9329563ec52b2546ca234ad85e64956d9d756ed21b0a85d` | [기록](../../../godot/assets/candidates/codex_minipet_pack/hachiware/SOURCE.md) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/codex_minipet_pack/hachiware/look_second_half.png` | `4123b535dad9042f629d83dd25edb3fcbe072d36a80ec8270f3f98d644012d36` | [기록](../../../godot/assets/candidates/codex_minipet_pack/hachiware/SOURCE.md) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/codex_minipet_pack/hachiware/running_left.png` | `821bd21b1e4319ec429219a80c5237b81f03c55b9b0c6b779ad4dccf213c32b9` | [기록](../../../godot/assets/candidates/codex_minipet_pack/hachiware/SOURCE.md) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/codex_minipet_pack/hachiware/running_right.png` | `a451f4dae0f4933bbd8e2fc375e1c29365ab87e9f8945b67277ad1e320bffcf6` | [기록](../../../godot/assets/candidates/codex_minipet_pack/hachiware/SOURCE.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_action_clips/eating/sheet.png` | `3d10efced4e2ef2ddc596dd18783b1cfbc7b5fe154849b2a1c0b12defe91a2d2` | [기록](../../../godot/assets/candidates/hachiware_action_clips/eating/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_action_clips/gathering/sheet.png` | `d964c50760f91f0caaed0c8b5f79f4ed22b3b785145909114f3294fae95ad424` | [기록](../../../godot/assets/candidates/hachiware_action_clips/gathering/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_action_clips/grass_pull/sheet.png` | `6def299d0918c352444d5d54ca04208e9261280752ba9e7850ae700b72ed0b6c` | [기록](../../../godot/assets/candidates/hachiware_action_clips/grass_pull/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_action_clips/receive_reward/sheet.png` | `8a84f7e32621c3a07da329787b72401bcc0ae8d18a064d388598d827ed6cdbe4` | [기록](../../../godot/assets/candidates/hachiware_action_clips/receive_reward/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_action_clips/surprised/sheet.png` | `36798e092dc58e910442f340bb8b7dca66b3b673bdfad51f2b5bf070b7e21de6` | [기록](../../../godot/assets/candidates/hachiware_action_clips/surprised/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_actions_gpt_v1/everyday/resting_S_0.png` | `a13d6b848a68fde35519d18365aef83cb1ec585010a36b0c1828f377015035d3` | [기록](../../../godot/assets/candidates/hachiware_action_clips/shade_seat_local/action.json) | 로컬 후보·배포 불가 |
-| `res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res` | `ae60eaa26bd820e4b24972d430d8abe70f7d00f0524c6a5ead96f2c72544b47e` | [기록](../../../godot/assets/candidates/hachiware_existing_walk_20261105/SOURCE.md) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/hachiware_actions_v2/walk_placeholder.res` | `8447a0be813d4da60d9063aa10eb2747c28256782f214b4d9d95e8d8f28b4669` | [기록](../../../godot/assets/candidates/hachiware_actions_v2/SOURCE.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/hachiware_sleep_context_v1/sleeping.png` | `7e687c000b3311d6a0a1175617345cf4f6f4424655083e888186a616f607c3ce` | [기록](../../../godot/assets/candidates/hachiware_action_clips/context_sleeping/action.json) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/idle_chiikawa_home_20261104/chiikawa_home_174x138.png` | `50b00255330cf4a7f8abe3a6368c527593665e775f33d1a519e7c60684d95467` | [기록](../../../godot/assets/candidates/idle_chiikawa_home_20261104/REPORT.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/idle_hachiware_home_20261104/hachiware_home_180x138.png` | `f22fc593286648de718267c314145206b405faa30165aa5aec58692cc140c4d5` | [기록](../../../godot/assets/candidates/idle_hachiware_home_20261104/REPORT.md) | 로컬 후보·배포 불가 |
@@ -40,6 +42,8 @@
 | `res://assets/candidates/idle_shared_shade_refined_20261104/layer_03_roof.png` | `b4958f1391408c410d3875fcb342ef5cba0fa8bf74ecf26a2bc9881d0347983d` | [기록](../../../godot/assets/candidates/idle_shared_shade_refined_20261104/REPORT.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/idle_snack_basket_20261105/snack_basket_56x42.png` | `bd0a16ac5deaf5c6ff9a66b773a6dd77dd6ae22c8e577c49574c26973265be80` | [기록](../../../godot/assets/candidates/idle_snack_basket_20261105/REPORT.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/idle_village_loop_ground_right_wide_20261105/right_wide_ground_1440x810.png` | `66a4594ea2345cc7a6ee71ab109e45f068cea5ffa75ef92541bd3099627c89bf` | [기록](../../../godot/assets/candidates/idle_village_loop_ground_right_wide_20261105/REPORT.md) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/labor_armor_actions_gpt_v1/idle.png` | `d06ee32002dd4be27cf28da95b8a39306b362961a9ed2203f980a9e81efceca9` | [기록](../../../godot/assets/candidates/labor_armor_actions_gpt_v1/SOURCE.md) | 로컬 후보·배포 불가 |
+| `res://assets/candidates/labor_armor_actions_gpt_v1/point.png` | `926b37067e5be19e4d760c262188989ac475f9ae2b3f91deb20834fff0e66f59` | [기록](../../../godot/assets/candidates/labor_armor_actions_gpt_v1/SOURCE.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/village_pantry_basket_20261030/basket.png` | `6476ca8f9f9980e9b9dc7a0d914a4a9b5452efce27bbfd50cfa64b8251289643` | [기록](../../../godot/assets/candidates/village_pantry_basket_20261030/REPORT.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/village_rest_mat_20261030/mat_runtime_150x90.png` | `5390d1b7bf2c07eca6724d0b438a18ae41aa2d5c8bba891bedb06dd3cba09766` | [기록](../../../godot/assets/candidates/village_rest_mat_20261030/REPORT.md) | 로컬 후보·배포 불가 |
 | `res://assets/candidates/village_sticker_workbench_20261030/sticker_workbench.png` | `84d69114a67f8afc6594f0795bb6dafccea2442ba1221b11c97b7df7bb6e9001` | [기록](../../../godot/assets/candidates/village_sticker_workbench_20261030/REPORT.md) | 로컬 후보·배포 불가 |

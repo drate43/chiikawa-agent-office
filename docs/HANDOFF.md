@@ -1,5 +1,7 @@
 # 이어받기 안내
 
+2026-11-06 현재: 새 방치형 MVP에서 실제 세션이 주민을 영구 점유해 둘 다 작업대에 서 있던 문제를 고쳤습니다. 실제 기록은 유지하고 1회에 한 주민만 짧게 방문하며, 확인된 첫 작업은 V1의 노동 갑옷 접수 지점을 경유합니다. 구현·검사는 [`idle_live_sessions.gd`](../godot/scripts/idle_game/idle_live_sessions.gd), [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd), [AI 세션 계약](IDLE_LIVE_SESSION_INTEGRATION.md)을 확인하세요. 기존 월드 코드는 수정하지 않았습니다. 실제 세션 5개가 표시된 네이티브 화면에서 두 주민의 생활과 매니저 방문을 확인했고, 갑옷의 작업대 겹침은 위치를 옮겨 해소했습니다. 사용자 지적으로 새 걷기 후보를 철회하고 치이카와·하치와레 앞뒤는 V1 걷기, 하치와레 좌우·대각은 [기존 코덱스펫 8프레임](../godot/assets/candidates/codex_minipet_pack/hachiware/SOURCE.md)을 사용합니다. 전 방향 1배속 보행 수용은 남았습니다. 에셋 감사 현재 42개 참조, 모두 미승인 후보입니다.
+
 다른 AI 세션(Claude Code·Codex·Antigravity)이 이 작업을 이어받을 때 먼저 읽는 문서입니다. 진행 상태의 원본은 아래 ROADMAP이며, 이 문서에는 재시작에 필요한 검증 결과를 남깁니다. 마지막 갱신 2026-11-05.
 
 ## 먼저 읽을 문서

@@ -35,10 +35,16 @@ func _run() -> void:
 	village.live_sessions.on_snapshot([])
 	village.live_sessions.on_session(_record(1, "turn_started", "running"))
 	_check(village.live_requests.has(0), "the running turn requests a resident")
+	var saw_manager := false
 	for step in range(400):
 		village.tick_game(0.25)
+		if village.resident_states[0].phase == "live_manager":
+			saw_manager = true
 		if village.resident_states[0].phase == "live_act":
 			break
+	_check(saw_manager, "a confirmed new work activity visits the labor armor first")
+	_check(village.manager_seen.get("codex:world-fixture", "") == "coding",
+		"the manager handoff is recorded once per observed activity")
 	_check(village.resident_states[0].phase == "live_act", "resident walks to the real work point")
 	var target_id: int = int(village.content.live_workstation.approaches[0])
 	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(target_id)) <= 1.0,

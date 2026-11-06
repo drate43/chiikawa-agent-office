@@ -6,6 +6,8 @@
 
 새 마을의 행동 클립 선택 목록은 [`village.json`](../godot/data/idle_game/village.json)의 `action_clip_ids`가 원본입니다. `idle_resident.gd`가 이 목록을 기존 `ActionClips` 로더의 선택 인자로 전달해 필요한 시트만 병합합니다. 기존 월드는 선택 인자 없이 전체 인덱스를 읽습니다. [선택 로딩 검사](../godot/tests/test_idle_action_clip_scope.gd)가 실제 행동과 방향 폴백을 확인하고, [에셋 감사](evidence/idle_game_20261105/asset_release_audit.md)는 같은 목록의 시트만 셉니다.
 
+주민 기본 걷기 리소스와 하치와레 좌우 코덱스펫 줄 경로는 같은 `village.json.residents[].walk`·`side_walk`가 원본입니다. `idle_resident.gd`는 기존 앞뒤 SpriteFrames를 유지하고 `side_walk`가 있으면 E·NE·SE와 W·NW·SW의 8프레임 줄만 교체합니다. V1 원본 그림은 수정하지 않습니다([걷기 재사용 검사](../godot/tests/test_idle_hachiware_existing_walk.gd)).
+
 새 게임의 첫 씬은 [`idle_village.tscn`](../godot/scenes/idle_village.tscn)이며 기존 `main.tscn`의 `village_world.gd`와 별도로 실행됩니다. [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)는 조립·게임 상태·tick 순서·고정 배치 UI·저장을 소유하고, [`idle_resident.gd`](../godot/scripts/idle_game/idle_resident.gd)는 걷기/행동 클립과 머리 위 cue를 표시합니다. AI Bridge를 연결하지 않아도 게임이 진행됩니다. 기존 시작 씬은 아직 바꾸지 않았습니다.
 
 주민·목적지·활동/장면·소품 가격·오프라인/방문 간격 값의 원본은 [`village.json`](../godot/data/idle_game/village.json) 한 곳입니다. `paths.nodes/edges`와 각 활동의 `approaches`, 주민의 `home_node`도 이 데이터가 소유합니다. [`idle_route_graph.gd`](../godot/scripts/idle_game/idle_route_graph.gd)는 이 점들을 AStar2D에 연결하고 기존 `route_planner.gd`의 경로 판정만 재사용합니다. 상태 없는 목적지 선택·짝 참여 판정은 [`idle_resident_rules.gd`](../godot/scripts/rules/idle_resident_rules.gd)에 둡니다. 루트의 공개 검사 계약은 `save_path`, `tick_game(delta)`, `place_prop(prop_id)`, `game_snapshot()`이며, 테스트는 저장 경로를 트리 진입 전에 주입합니다. 재료/장면 기록은 새 게임 데이터에만 저장하고 실제 Provider 완료 기록과 합치지 않습니다. 콘텐츠 참조·순수 판정과 AI 없는 게임 루프는 [`test_idle_resident_rules_unit.gd`](../godot/tests/test_idle_resident_rules_unit.gd)·[`test_idle_game_loop.gd`](../godot/tests/test_idle_game_loop.gd)가 확인하고, 길 연결은 [`test_idle_route_graph.gd`](../godot/tests/test_idle_route_graph.gd)가 확인합니다.
@@ -34,11 +36,11 @@
 
 성장 중 싹·잎 단계 방문은 `idle_village.gd`가 기존 `garden_tend` 경로와 look 클립으로 연결합니다. 방문자는 저장된 `garden_state.cycle`의 홀짝에 따라 다음 재배 회차에서 서로 교대합니다. 단계별 문구는 `village.json`의 `garden.growth_cues`가 원본이며, 방문 완료 단계는 `garden_state.noticed_stage`에 저장합니다. 단계가 지난 방문은 쌓지 않고 실제 AI 업무가 우선합니다. [성장 방문 검사](../godot/tests/test_idle_garden_growth_visit.gd)는 두 회차의 주민·문구, 단계별 중복 방지, 재시작, AI 우선, 오프라인 단계 건너뛰기를 확인합니다.
 
-실제 AI 턴의 상태 문구는 [`idle_live_session_rules.gd`](../godot/scripts/rules/idle_live_session_rules.gd), 두 배역·초과 대기·중복 sequence·단절 유예는 [`idle_live_sessions.gd`](../godot/scripts/idle_game/idle_live_sessions.gd)가 소유합니다. `idle_village.gd`는 기존 `live_agent_bridge.gd`의 신호를 어댑터에 전달하고 주민이 안전한 경계에서 [`live_workstation`](../godot/data/idle_game/village.json)의 전용 접근점까지 걸어가도록 합니다. 사실 문구는 주민 머리 위에 표시하며 Provider 이벤트에서 가상 재료·앨범·복원을 늘리지 않습니다. [실제 턴 통합 검사](../godot/tests/test_idle_live_world.gd)는 배역 이동·승인 문구·턴 종료·가상 보상 불변을 확인합니다. 전체 상태 계약은 [AI 세션 연결 설계](IDLE_LIVE_SESSION_INTEGRATION.md)에 있습니다.
+실제 AI 턴의 상태 문구는 [`idle_live_session_rules.gd`](../godot/scripts/rules/idle_live_session_rules.gd), 한 번에 한 주민의 짧은 방문·대기열·중복 sequence·단절 유예는 [`idle_live_sessions.gd`](../godot/scripts/idle_game/idle_live_sessions.gd)가 소유합니다. `idle_village.gd`는 기존 `live_agent_bridge.gd`의 신호를 어댑터에 전달하고 주민이 안전한 경계에서 [`live_manager`·`live_workstation`](../godot/data/idle_game/village.json)의 접근점까지 걸어가도록 합니다. 노동 갑옷 접수 경유는 확인된 첫 작업 활동에만 적용합니다. 사실 문구는 주민 머리 위에 표시하며 Provider 이벤트에서 가상 재료·앨범·복원을 늘리지 않습니다. [실제 턴 통합 검사](../godot/tests/test_idle_live_world.gd)는 접수 경유·업무 자리·승인 문구·턴 종료·가상 보상 불변을 확인합니다. 전체 상태 계약은 [AI 세션 연결 설계](IDLE_LIVE_SESSION_INTEGRATION.md)에 있습니다.
 
-[3세션 대기·인계 월드 검사](../godot/tests/test_idle_live_queue_world.gd)는 두 주민 배역과 세 번째 대기 표시, 한 턴 종료 후 빈 배역 인계·안전 이동·가상 보상 불변을 확인합니다.
+[다중 세션 대기·방문 월드 검사](../godot/tests/test_idle_live_queue_world.gd)는 네 실제 세션에 한 주민씩 짧게 반응하고, 다른 주민이 생활을 계속하며, 방문 후에도 실제 기록이 남는 것을 확인합니다.
 
-[단절·재접속 월드 검사](../godot/tests/test_idle_live_reconnect_world.gd)는 같은 배역의 업무 자리 유지·15초 이내 스냅샷 복구·유예 만료 뒤 생활 복귀와 가상 보상 불변을 확인합니다.
+[단절·재접속 월드 검사](../godot/tests/test_idle_live_reconnect_world.gd)는 짧은 방문 중 스냅샷 복구·중복 방문 방지·장시간 단절 뒤 생활 복귀와 가상 보상 불변을 확인합니다.
 
 루트의 UI 생성·갱신·앨범은 약 145줄, 저장·로드는 약 39줄이며 현재 게임 상태와 직접 맞닿아 있습니다. 2026-11-05 디렉터 검토에서는 UI/저장을 별도 노드로 옮길 때 상태 전달과 신호 경계가 더 늘어 분리를 보류했습니다. 독립 화면이나 복잡한 메뉴가 생길 때 책임을 다시 검토합니다.
 

@@ -122,10 +122,10 @@ func _run() -> void:
 		"sessionId": "growth-fixture", "eventSequence": 1, "lastEvent": "turn_started",
 		"lifecycle": "running", "currentActivity": "coding", "connected": true,
 		"taskProgress": {"startedAt": 1}})
-	for step in range(50):
-		busy.tick_game(1.0)
+	for step in range(4):
+		busy.tick_game(0.25)
 	_check(int(busy.garden_state.noticed_stage) == 0 and busy.resident_states[0].action == "live",
-		"a real turn takes priority over the sprout visit")
+		"a new real turn takes priority over the sprout visit at its safe boundary")
 	busy.queue_free()
 	await process_frame
 

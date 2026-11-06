@@ -10,9 +10,13 @@ const IdleRestorationRules := preload("res://scripts/rules/idle_restoration_rule
 const IdleGardenRules := preload("res://scripts/rules/idle_garden_rules.gd")
 const IdleGardenView := preload("res://scripts/idle_game/idle_garden_view.gd")
 const IdleLiveSessions := preload("res://scripts/idle_game/idle_live_sessions.gd")
+const IdleLiveSessionRules := preload("res://scripts/rules/idle_live_session_rules.gd")
 const LiveAgentBridge := preload("res://scripts/live_agent_bridge.gd")
 const CONTENT_PATH := "res://data/idle_game/village.json"
 const SAVE_SCHEMA_VERSION := 1
+const LIVE_VISIT_SECONDS := 6.0
+const LIVE_MANAGER_SECONDS := 1.5
+const MANAGER_ACTIVITIES := ["coding", "researching", "planning", "reviewing", "testing", "debugging"]
 
 @export var save_path := "user://idle_village.json"
 @export var observing_enabled := true
@@ -68,11 +72,15 @@ var live_bridge: Node
 var live_requests := {}
 var live_releases := {}
 var live_queue_label := Label.new()
+var live_manager_sprite := Sprite2D.new()
+var live_manager_idle: Texture2D
+var live_manager_point: Texture2D
+var manager_seen := {}
 
 
 func _load_content() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONTENT_PATH))
-	assert(parsed is Dictionary and parsed.has("residents") and parsed.has("activities") and parsed.has("props") and parsed.has("scenes") and parsed.has("settings") and parsed.has("paths") and parsed.has("restoration") and parsed.has("garden") and parsed.has("live_workstation") and parsed.has("visual_assets"), "Invalid idle village content")
+	assert(parsed is Dictionary and parsed.has("residents") and parsed.has("activities") and parsed.has("props") and parsed.has("scenes") and parsed.has("settings") and parsed.has("paths") and parsed.has("restoration") and parsed.has("garden") and parsed.has("live_workstation") and parsed.has("live_manager") and parsed.has("visual_assets"), "Invalid idle village content")
 	content = parsed
 	path_graph = IdleRouteGraph.build(content.paths)
 	for asset_id in content.visual_assets:
@@ -81,6 +89,9 @@ func _load_content() -> void:
 		visual_textures[asset_id] = texture
 	live_work_texture = load(String(content.live_workstation.asset))
 	assert(live_work_texture != null, "Missing live workstation texture")
+	live_manager_idle = load(String(content.live_manager.idle_asset))
+	live_manager_point = load(String(content.live_manager.point_asset))
+	assert(live_manager_idle != null and live_manager_point != null, "Missing live manager texture")
 	for definition: Dictionary in content.props:
 		var prop_id: String = definition.id
 		prop_definitions[prop_id] = definition
@@ -110,7 +121,8 @@ func _ready() -> void:
 		var actor := IdleResident.new()
 		actor.position = _point(definition.home)
 		add_child(actor)
-		actor.configure(String(definition.id), String(definition.name), String(definition.walk), content.action_clip_ids)
+		actor.configure(String(definition.id), String(definition.name), String(definition.walk),
+			content.action_clip_ids, definition.get("side_walk", {}))
 		resident_nodes.append(actor)
 		resident_states.append({"id": definition.id, "action": "home", "phase": "act", "remaining": 1.0,
 			"position": actor.position, "goal": actor.position, "goal_id": int(definition.home_node), "visits": 0, "recent": [], "recent_goal_ids": [],
@@ -126,6 +138,11 @@ func _ready() -> void:
 		float(station_rect[3]) / live_work_texture.get_height())
 	workstation.z_index = 1
 	add_child(workstation)
+	live_manager_sprite.texture = live_manager_idle
+	live_manager_sprite.position = _point(content.live_manager.position)
+	live_manager_sprite.scale = Vector2.ONE * float(content.live_manager.scale)
+	live_manager_sprite.z_index = 2
+	add_child(live_manager_sprite)
 	_layout_resident_labels()
 	queue_redraw()
 	_refresh_ui()
@@ -305,8 +322,10 @@ func _setup_live_sessions() -> void:
 
 
 func _on_live_control(slot: int, key: String, state: Dictionary) -> void:
-	live_requests[slot] = {"key": key, "state": state}
-	resident_nodes[slot].show_cue("실제 업무가 시작됐어요", 3.0)
+	var manager_visit: bool = state.status == "working" and state.activity in MANAGER_ACTIVITIES \
+		and manager_seen.get(key, "") != state.activity
+	live_requests[slot] = {"key": key, "state": state, "manager_visit": manager_visit}
+	resident_nodes[slot].show_cue("실제 세션을 확인하러 가요", 3.0)
 	if not pair_session.is_empty() and pair_session.phase == "invited" and pair_session.indices.has(slot):
 		_cancel_pair()
 
@@ -332,8 +351,24 @@ func _on_live_release(slot: int, key: String, state: Dictionary) -> void:
 
 
 func _on_live_queue(keys: Array[String]) -> void:
-	live_queue_label.text = "실제 세션 %d개 · 배역 대기" % keys.size()
-	live_queue_label.visible = not keys.is_empty()
+	_refresh_live_status()
+
+
+func _refresh_live_status() -> void:
+	if live_sessions == null:
+		return
+	var current: Dictionary = live_sessions.snapshot()
+	if not bool(current.connected) or bool(current.awaiting_snapshot):
+		live_queue_label.text = "실제 세션 연결 확인 중" if not current.records.is_empty() else ""
+		live_queue_label.visible = not current.records.is_empty()
+		return
+	var active_count := 0
+	for record in current.records.values():
+		if IdleLiveSessionRules.classify(record).active:
+			active_count += 1
+	var waiting_count: int = current.queue.size()
+	live_queue_label.text = "실제 세션 %d개 진행 · 화면 방문 대기 %d건" % [active_count, waiting_count]
+	live_queue_label.visible = active_count > 0 or waiting_count > 0
 
 
 func _try_begin_live_transition(index: int) -> bool:
@@ -342,29 +377,52 @@ func _try_begin_live_transition(index: int) -> bool:
 		return true
 	if not live_requests.has(index):
 		return false
+	var visit_manager: bool = bool(live_requests[index].get("manager_visit", false))
+	var approaches: Array = content.live_manager.approaches if visit_manager else content.live_workstation.approaches
+	var target_id: int = int(approaches[index % approaches.size()])
+	_start_live_route(index, target_id, visit_manager)
+	return true
+
+
+func _start_live_route(index: int, target_id: int, visit_manager: bool) -> void:
 	var state: Dictionary = resident_states[index]
 	var actor: Node2D = resident_nodes[index]
-	var approaches: Array = content.live_workstation.approaches
-	var target_id: int = int(approaches[index % approaches.size()])
 	var start_id := path_graph.get_closest_point(actor.position)
 	var route := path_graph.get_point_path(start_id, target_id)
 	if not route.is_empty() and route[0].distance_to(actor.position) <= 1.0:
 		route.remove_at(0)
 	state.action = "live"
-	state.phase = "live_travel"
+	state.phase = "live_manager_travel" if visit_manager else "live_travel"
 	state.goal_id = target_id
 	state.goal = path_graph.get_point_position(target_id)
 	state.route = route
 	state.route_index = 0
 	resident_states[index] = state
 	if route.is_empty():
-		state.phase = "live_act"
-		resident_states[index] = state
-		live_sessions.actor_ready(index, String(live_requests[index].key))
+		_arrive_live_route(index)
 	else:
 		actor.play_action("walk", route[0] - actor.position)
-		actor.show_cue("실제 업무 자리로 가요", 3.0)
-	return true
+		actor.show_cue("노동 접수처에 들러요" if visit_manager else "실제 세션을 확인하러 가요", 3.0)
+
+
+func _arrive_live_route(index: int) -> void:
+	if resident_states[index].phase == "live_manager_travel":
+		var observed: Dictionary = live_requests[index].state
+		if observed.status != "working" or observed.activity not in MANAGER_ACTIVITIES:
+			var work_approaches: Array = content.live_workstation.approaches
+			_start_live_route(index, int(work_approaches[index % work_approaches.size()]), false)
+			return
+		var state: Dictionary = resident_states[index]
+		state.phase = "live_manager"
+		state.remaining = LIVE_MANAGER_SECONDS
+		resident_states[index] = state
+		var key: String = String(live_requests[index].key)
+		manager_seen[key] = String(live_requests[index].state.activity)
+		live_manager_sprite.texture = live_manager_point
+		resident_nodes[index].play_action("look", live_manager_sprite.position - resident_nodes[index].position)
+		resident_nodes[index].show_cue("노동 갑옷에게 인사해요", LIVE_MANAGER_SECONDS)
+	else:
+		_start_live_act(index)
 
 
 func _start_live_reaction(index: int) -> void:
@@ -375,6 +433,16 @@ func _start_live_reaction(index: int) -> void:
 	resident_states[index] = state
 	resident_nodes[index].play_action("home", Vector2.DOWN)
 	resident_nodes[index].show_cue(String(live_releases[index].text), 2.0)
+
+
+func _start_live_act(index: int) -> void:
+	var state: Dictionary = resident_states[index]
+	state.phase = "live_act"
+	state.remaining = LIVE_VISIT_SECONDS
+	state.live_look_done = false
+	state.live_idle_resumed = false
+	resident_states[index] = state
+	live_sessions.actor_ready(index, String(live_requests[index].key))
 
 
 func _tick_live_travel(index: int, delta: float) -> void:
@@ -390,9 +458,7 @@ func _tick_live_travel(index: int, delta: float) -> void:
 		if live_releases.has(index):
 			_start_live_reaction(index)
 		elif int(state.route_index) >= route.size():
-			state.phase = "live_act"
-			resident_states[index] = state
-			live_sessions.actor_ready(index, String(live_requests[index].key))
+			_arrive_live_route(index)
 		else:
 			actor.play_action("walk", route[int(state.route_index)] - actor.position)
 	else:
@@ -402,10 +468,31 @@ func _tick_live_travel(index: int, delta: float) -> void:
 func _tick_resident(index: int, delta: float) -> void:
 	var state: Dictionary = resident_states[index]
 	var actor: Node2D = resident_nodes[index]
-	if state.phase == "live_travel":
+	if state.phase in ["live_manager_travel", "live_travel"]:
 		_tick_live_travel(index, delta)
 		return
+	if state.phase == "live_manager":
+		state.remaining = float(state.remaining) - delta
+		resident_states[index] = state
+		if float(state.remaining) <= 0.0:
+			live_manager_sprite.texture = live_manager_idle
+			if live_releases.has(index):
+				_start_live_reaction(index)
+			else:
+				var approaches: Array = content.live_workstation.approaches
+				_start_live_route(index, int(approaches[index % approaches.size()]), false)
+		return
 	if state.phase == "live_act":
+		state.remaining = float(state.remaining) - delta
+		if not bool(state.live_look_done) and float(state.remaining) <= 4.0:
+			actor.play_action("look", Vector2.DOWN)
+			state.live_look_done = true
+		elif bool(state.live_look_done) and not bool(state.live_idle_resumed) and float(state.remaining) <= 2.5:
+			actor.play_action("live_work" if live_requests[index].state.gesture == "work" else "home", Vector2.DOWN)
+			state.live_idle_resumed = true
+		resident_states[index] = state
+		if float(state.remaining) <= 0.0:
+			live_sessions.presentation_finished(index, String(live_requests[index].key))
 		return
 	if state.phase == "live_react":
 		state.remaining = float(state.remaining) - delta
@@ -1170,6 +1257,7 @@ func _build_ui() -> void:
 
 
 func _refresh_ui() -> void:
+	_refresh_live_status()
 	material_label.text = "마을 재료  %d" % materials
 	album_label.text = "발견한 장면  %d" % discovered_scenes.size()
 	var unread_scenes := maxi(0, discovered_scenes.size() - album_seen_count)

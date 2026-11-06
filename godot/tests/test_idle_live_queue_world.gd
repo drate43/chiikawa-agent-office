@@ -14,12 +14,10 @@ func _check(condition: bool, message: String) -> void:
 		push_error("IDLE LIVE QUEUE WORLD FAIL: " + message)
 
 
-func _record(provider: String, id: String, sequence: int, event: String,
-		lifecycle: String, started_at: int) -> Dictionary:
-	return {"key": "%s:%s" % [provider, id], "provider": provider, "sessionId": id,
-		"eventSequence": sequence, "lastEvent": event, "lifecycle": lifecycle,
-		"currentActivity": "coding", "connected": true,
-		"taskProgress": {"startedAt": started_at}}
+func _record(id: String, sequence: int, event: String = "tool_started") -> Dictionary:
+	return {"key": "codex:" + id, "provider": "codex", "sessionId": id,
+		"eventSequence": sequence, "lastEvent": event, "lifecycle": "running",
+		"currentActivity": "coding", "connected": true, "taskProgress": {"startedAt": sequence}}
 
 
 func _run() -> void:
@@ -30,55 +28,51 @@ func _run() -> void:
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
-	var initial_positions := [village.resident_nodes[0].position, village.resident_nodes[1].position]
+	var presentations: Array[String] = []
+	village.live_sessions.control_requested.connect(func(_slot: int, key: String, _state: Dictionary): presentations.append(key))
 	village.live_sessions.on_connection(true)
 	village.live_sessions.on_snapshot([])
-	village.live_sessions.on_session(_record("codex", "first", 1, "turn_started", "running", 1))
-	village.live_sessions.on_session(_record("claude", "second", 1, "tool_started", "running", 2))
-	village.live_sessions.on_session(_record("codex", "third", 1, "turn_started", "running", 3))
-	var assigned: Dictionary = village.live_sessions.snapshot().slots
-	_check(assigned.size() == 2 and assigned[0].key == "codex:first" and assigned[1].key == "claude:second",
-		"only two live sessions occupy the two residents")
-	_check(village.live_sessions.snapshot().queue == ["codex:third"]
-		and village.live_queue_label.visible and "1개" in village.live_queue_label.text,
-		"the third session is shown in the waiting queue")
-	_check(village.resident_nodes.size() == 2 and not village.live_requests.values().any(func(request): return request.key == "codex:third"),
-		"a queued session has no extra actor or overhead cue")
-	_check(village.resident_nodes[0].position == initial_positions[0]
-		and village.resident_nodes[1].position == initial_positions[1],
-		"assignment does not teleport residents out of their current action")
-	for step in range(720):
+	var before_materials: int = village.materials
+	for id in ["first", "second", "third", "fourth"]:
+		village.live_sessions.on_session(_record(id, 1))
+	_check(village.live_sessions.snapshot().slots.size() == 1
+		and village.live_sessions.snapshot().queue.size() == 3,
+		"four active sessions produce one short visit and three presentation waits")
+	_check(village.materials == before_materials and village.discovered_scenes.is_empty(),
+		"provider events do not award village progress")
+	_check("4개 진행" in village.live_queue_label.text and "3건" in village.live_queue_label.text,
+		"the UI separates active sessions from pending screen visits")
+	var first_slot: int = int(village.live_sessions.snapshot().slots.keys()[0])
+	var other_slot := 1 - first_slot
+	for step in range(500):
 		village.tick_game(0.25)
-		if village.resident_states[0].phase == "live_act" and village.resident_states[1].phase == "live_act":
+		if village.resident_states[first_slot].phase == "live_act":
 			break
-	_check(village.resident_states[0].phase == "live_act" and village.resident_states[1].phase == "live_act",
-		"the first two sessions reach separate work positions")
-	for index in [0, 1]:
-		var target_id: int = int(village.content.live_workstation.approaches[index])
-		_check(village.resident_nodes[index].position.distance_to(village.path_graph.get_point_position(target_id)) <= 1.0,
-			"assigned resident %d stands at its own work approach" % index)
-	_check(village.materials == 0 and village.discovered_scenes.is_empty(),
-		"live sessions do not award virtual materials or scenes")
-	village.live_sessions.on_session(_record("codex", "first", 2, "turn_completed", "completed", 1))
-	_check(village.resident_states[0].phase == "live_react" and village.resident_states[1].phase == "live_act",
-		"one completed turn releases only its own resident")
-	village.tick_game(2.25)
-	assigned = village.live_sessions.snapshot().slots
-	_check(assigned.size() == 2 and assigned[0].key == "codex:third" and assigned[1].key == "claude:second",
-		"the waiting session receives the freed resident")
-	_check(village.live_sessions.snapshot().queue.is_empty() and not village.live_queue_label.visible,
-		"the waiting indicator disappears after assignment")
-	for step in range(480):
+	_check(village.resident_states[first_slot].phase == "live_act", "the first resident reaches the work point")
+	_check(village.resident_states[other_slot].phase not in ["live_travel", "live_act", "live_react"],
+		"the other resident remains in the autonomous village loop")
+	var other_start: Vector2 = village.resident_nodes[other_slot].position
+	village.tick_game(5.0)
+	_check(village.resident_nodes[other_slot].position != other_start
+		or int(village.resident_states[other_slot].visits) > 0,
+		"the unassigned resident continues living while the first presents AI status")
+	for step in range(1000):
 		village.tick_game(0.25)
-		if village.resident_states[0].phase == "live_act":
+		if presentations.size() == 4 and village.live_sessions.snapshot().slots.is_empty():
 			break
-	_check(village.resident_states[0].phase == "live_act" and village.resident_states[1].phase == "live_act",
-		"the queued session walks to work without displacing the other resident")
-	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(
-		int(village.content.live_workstation.approaches[0]))) <= 1.0,
-		"the newly assigned resident reaches the real work approach")
-	_check(village.materials == 0 and village.discovered_scenes.is_empty(),
-		"queue handoff grants no virtual reward or album scene")
+	_check(presentations == ["codex:first", "codex:second", "codex:third", "codex:fourth"],
+		"each distinct session receives one visit in order")
+	_check(village.live_sessions.snapshot().slots.is_empty()
+		and village.live_sessions.snapshot().queue.is_empty(),
+		"all presentation leases end without ending the real sessions")
+	_check("4개 진행" in village.live_queue_label.text,
+		"ongoing provider sessions remain visible after residents return to life")
+	var visits_after: int = int(village.resident_states[0].visits) + int(village.resident_states[1].visits)
+	village.tick_game(60.0)
+	_check(int(village.resident_states[0].visits) + int(village.resident_states[1].visits) > visits_after,
+		"both residents continue the idle loop during long running sessions")
+	_check(village.live_sessions.snapshot().records.size() == 4,
+		"presentation completion never fabricates provider completion")
 	village.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(save_path)

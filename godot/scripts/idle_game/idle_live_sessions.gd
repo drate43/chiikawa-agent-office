@@ -13,6 +13,8 @@ var slots := {}
 var preferences := {}
 var queue: Array[String] = []
 var slot_count := 2
+var _pending_events: Array[Dictionary] = []
+var _next_slot := 0
 var disconnect_grace_seconds := 15.0
 var connected := false
 var awaiting_snapshot := true
@@ -43,6 +45,7 @@ func on_connection(value: bool) -> void:
 	for slot in slots.keys():
 		if slots[slot].phase != "releasing":
 			state_changed.emit(slot, slots[slot].key, _confirming(slots[slot].key))
+	_pending_events.clear()
 	_set_queue([])
 
 
@@ -85,6 +88,19 @@ func on_session(record: Dictionary) -> void:
 	if not connected or awaiting_snapshot:
 		return
 	_apply_record(key)
+	if Rules.classify(record).active:
+		var event := record.duplicate(true)
+		if Rules.classify(event).status in ["approval", "input"]:
+			var index := 0
+			while index < _pending_events.size() and Rules.classify(_pending_events[index]).status in ["approval", "input"]:
+				index += 1
+			_pending_events.insert(index, event)
+		else:
+			_pending_events = _pending_events.filter(func(pending):
+				return pending.key != key or Rules.classify(pending).status in ["approval", "input"])
+			_pending_events.append(event)
+	else:
+		_pending_events = _pending_events.filter(func(event): return event.key != key)
 	_drain_queue()
 
 
@@ -116,6 +132,16 @@ func actor_ready(slot: int, key: String) -> void:
 		return
 	slots[slot].phase = "ready"
 	state_changed.emit(slot, key, state)
+
+
+# Ends only the presentation lease; the Provider record stays untouched.
+func presentation_finished(slot: int, key: String) -> void:
+	if not slots.has(slot) or slots[slot].key != key or slots[slot].phase == "releasing":
+		return
+	var state := Rules.classify(records[key])
+	state.gesture = "idle"
+	state.terminal = false
+	_request_release(slot, state)
 
 
 func actor_released(slot: int, key: String) -> void:
@@ -193,33 +219,17 @@ func _set_queue(keys: Array[String]) -> void:
 func _drain_queue() -> void:
 	if not connected or awaiting_snapshot:
 		return
-	var candidates: Array[Dictionary] = []
-	for key in records:
-		if not Rules.classify(records[key]).active:
-			continue
-		var assigned := false
-		for slot in slots:
-			if slots[slot].key == key:
-				assigned = true
-		if not assigned:
-			candidates.append(records[key])
-	candidates.sort_custom(Rules.queue_before)
-	var waiting: Array[String] = []
-	for record in candidates:
+	if slots.is_empty() and slot_count > 0 and not _pending_events.is_empty():
+		var record: Dictionary = _pending_events.pop_front()
 		var key: String = record.key
-		var available := -1
-		var preferred := int(preferences.get(key, -1))
-		if preferred >= 0 and preferred < slot_count and not slots.has(preferred):
-			available = preferred
-		else:
-			for slot in range(slot_count):
-				if not slots.has(slot):
-					available = slot
-					break
-		if available < 0:
-			waiting.append(key)
-			continue
+		var available := int(preferences.get(key, -1))
+		if available < 0 or available >= slot_count:
+			available = _next_slot % slot_count
+			_next_slot = (available + 1) % slot_count
 		slots[available] = {"key": key, "phase": "requested"}
 		preferences[key] = available
-		control_requested.emit(available, key, Rules.classify(record))
+		control_requested.emit(available, key, Rules.classify(records[key]))
+	var waiting: Array[String] = []
+	for event in _pending_events:
+		waiting.append(String(event.key))
 	_set_queue(waiting)

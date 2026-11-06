@@ -36,37 +36,44 @@ func _run() -> void:
 		village.tick_game(0.25)
 		if village.resident_states[0].phase == "live_act":
 			break
-	_check(village.resident_states[0].phase == "live_act", "the resident first reaches the real work point")
-	var work_position: Vector2 = village.resident_nodes[0].position
+	_check(village.resident_states[0].phase == "live_act", "resident reaches the real work point")
 	var work_slot: int = int(village.content.live_workstation.approaches[0])
-	_check(work_position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
-		"the resident uses the configured work approach")
+	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
+		"resident uses the configured work approach")
 	village.live_sessions.on_connection(false)
 	_check(village.live_sessions.snapshot().slots.has(0)
 		and village.resident_nodes[0].cue_label.text == "연결 확인 중",
-		"a disconnect keeps the resident assigned and shows confirmation overhead")
-	village.tick_game(7.0)
-	_check(village.resident_states[0].phase == "live_act" and village.resident_nodes[0].position == work_position,
-		"the resident waits at work during the disconnect grace")
+		"disconnect keeps the short visit assigned during its grace")
+	village.tick_game(2.0)
+	_check(village.live_sessions.snapshot().slots.has(0), "a short disconnect does not release the visit")
 	village.live_sessions.on_connection(true)
 	village.live_sessions.on_snapshot(["claude:reconnect-fixture"])
 	village.live_sessions.on_session(_record(2))
 	_check(village.live_sessions.snapshot().slots.has(0)
 		and village.live_sessions.snapshot().slots[0].key == "claude:reconnect-fixture",
-		"the restored snapshot keeps the same resident assignment")
-	_check(village.resident_states[0].phase == "live_act" and village.resident_nodes[0].position == work_position,
-		"reconnect does not teleport or restart the work route")
-	_check(village.resident_nodes[0].cue_label.text == "실제 코드 작성 중",
-		"confirmed activity replaces the temporary connection message")
+		"restored snapshot keeps the current visit without creating another")
+	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
+		"reconnect does not teleport the resident")
+	for step in range(100):
+		village.tick_game(0.25)
+		if village.live_sessions.snapshot().slots.is_empty():
+			break
+	_check(village.live_sessions.snapshot().slots.is_empty()
+		and village.live_sessions.snapshot().queue.is_empty(),
+		"presentation ends once while the real record remains running")
+	_check(village.live_sessions.snapshot().records["claude:reconnect-fixture"].lifecycle == "running",
+		"reconnect and presentation do not fabricate completion")
+	village.live_sessions.on_session(_record(3))
+	_check(village.live_sessions.snapshot().slots.has(0), "a later provider transition starts a new visit")
 	village.live_sessions.on_connection(false)
 	village.tick_game(15.25)
-	_check(village.resident_states[0].phase == "live_react"
-		and village.resident_nodes[0].cue_label.text == "연결 끊김 · 생활로 돌아가요",
-		"the expired grace starts a factual return reaction")
+	_check(village.live_sessions.snapshot().slots.is_empty()
+		or village.resident_states[0].phase == "live_react",
+		"the short visit does not trap a resident throughout a long disconnect")
 	village.tick_game(2.25)
-	_check(not village.live_sessions.snapshot().slots.has(0)
+	_check(village.live_sessions.snapshot().slots.is_empty()
 		and village.resident_states[0].action != "live",
-		"the resident releases the actual session and resumes village life")
+		"resident releases the visit and resumes village life")
 	_check(village.materials == 0 and village.discovered_scenes.is_empty(),
 		"disconnect and reconnect add no virtual reward or album scene")
 	village.queue_free()

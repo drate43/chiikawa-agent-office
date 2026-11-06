@@ -25,18 +25,24 @@ func _ready() -> void:
 	name_label.size = Vector2(116, 25)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 16)
-	name_label.add_theme_color_override("font_color", Color("#604f58"))
+	name_label.add_theme_color_override("font_color", Color("#45383e"))
+	name_label.add_theme_color_override("font_outline_color", Color("#fff8e9"))
+	name_label.add_theme_constant_override("outline_size", 3)
+	name_label.z_index = 10
 	add_child(name_label)
-	cue_label.position = Vector2(-69, -151)
-	cue_label.size = Vector2(138, 26)
+	cue_label.position = Vector2(-120, -151)
+	cue_label.size = Vector2(240, 26)
 	cue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cue_label.add_theme_font_size_override("font_size", 14)
-	cue_label.add_theme_color_override("font_color", Color("#72536d"))
+	cue_label.add_theme_font_size_override("font_size", 15)
+	cue_label.add_theme_color_override("font_color", Color("#523b49"))
+	cue_label.add_theme_color_override("font_outline_color", Color("#fff8e9"))
+	cue_label.add_theme_constant_override("outline_size", 3)
+	cue_label.z_index = 10
 	cue_label.visible = false
 	add_child(cue_label)
 
 
-func configure(id: String, label: String, frames_path: String, clip_ids: Array) -> void:
+func configure(id: String, label: String, frames_path: String, clip_ids: Array, side_walk: Dictionary = {}) -> void:
 	character_id = id
 	display_name = label
 	name_label.text = label
@@ -44,6 +50,8 @@ func configure(id: String, label: String, frames_path: String, clip_ids: Array) 
 	if source == null:
 		return
 	var frames := source.duplicate(true) as SpriteFrames
+	if not side_walk.is_empty():
+		_apply_side_walk(frames, side_walk)
 	clips = ActionClips.new(id, clip_ids)
 	clips.merge_into(frames)
 	for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
@@ -55,6 +63,30 @@ func configure(id: String, label: String, frames_path: String, clip_ids: Array) 
 	sprite.sprite_frames = frames
 	standing_scale = FrameGeometry.fit_scale(frames)
 	play_action("rest", Vector2.DOWN)
+
+
+func _apply_side_walk(frames: SpriteFrames, side_walk: Dictionary) -> void:
+	for side in ["right", "left"]:
+		if not side_walk.has(side):
+			continue
+		var strip: Texture2D = load(String(side_walk[side]))
+		if strip == null or strip.get_height() != FrameGeometry.FRAME_SIZE \
+				or strip.get_width() != FrameGeometry.FRAME_SIZE * 8:
+			continue
+		var directions: Array = ["E", "NE", "SE"] if side == "right" else ["W", "NW", "SW"]
+		for direction in directions:
+			var animation: String = "walk_" + direction
+			if frames.has_animation(animation):
+				frames.remove_animation(animation)
+			frames.add_animation(animation)
+			frames.set_animation_speed(animation, 8.0)
+			frames.set_animation_loop(animation, true)
+			for index in range(8):
+				var atlas := AtlasTexture.new()
+				atlas.atlas = strip
+				atlas.region = Rect2(index * FrameGeometry.FRAME_SIZE, 0,
+					FrameGeometry.FRAME_SIZE, FrameGeometry.FRAME_SIZE)
+				frames.add_frame(animation, atlas)
 
 
 func play_action(action: String, direction: Vector2) -> void:
@@ -135,7 +167,7 @@ func sprite_bounds() -> Rect2:
 
 func _apply_label_positions() -> void:
 	var name_x := -116 if pair_label_side < 0 else 0 if pair_label_side > 0 else -58
-	var cue_x := -138 if pair_label_side < 0 else 0 if pair_label_side > 0 else -69
+	var cue_x := -240 if pair_label_side < 0 else 0 if pair_label_side > 0 else -120
 	var horizontal_shift := safe_label_offset
 	var vertical_shift := -16 if safe_label_offset != 0 else 0
 	name_label.position = Vector2(name_x + horizontal_shift, -120 + vertical_shift)

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "residents": [
-    {"id": "chiikawa", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_s_round_v3/walk.res", "home": [150, 575], "home_node": 1, "speed": 82, "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
-    {"id": "hachiware", "name": "하치와레", "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res", "home": [420, 473], "home_node": 4, "speed": 94, "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}}
+    {"id": "chiikawa", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_agy_motion_poc/chiikawa_walk_8dir.res", "home": [150, 575], "home_node": 1, "speed": 82, "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
+    {"id": "hachiware", "name": "하치와레", "walk": "res://assets/candidates/hachiware_actions_v2/walk_placeholder.res", "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/hachiware/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/hachiware/running_left.png"}, "home": [420, 473], "home_node": 4, "speed": 94, "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}}
   ],
   "action_clip_ids": ["context_sleeping", "grass_pull", "codex_idle", "shade_seat_local", "garden_look_local", "gathering", "surprised", "receive_reward", "eating"],
   "visual_assets": {
@@ -172,6 +172,7 @@
     "shared_meal": {"goal": [1000, 640], "approaches": [67, 68], "duration": 18, "actor_action": "eat", "cue": "함께 식탁에 가요", "paired": true}
   },
   "live_workstation": {"asset": "res://assets/candidates/village_sticker_workbench_20261030/sticker_workbench.png", "rect": [325, 619, 170, 81], "approaches": [64, 66]},
+  "live_manager": {"idle_asset": "res://assets/candidates/labor_armor_actions_gpt_v1/idle.png", "point_asset": "res://assets/candidates/labor_armor_actions_gpt_v1/point.png", "position": [420, 525], "scale": 0.6, "approaches": [63, 65]},
   "props": [
     {"id": "cushion", "title": "방석", "cost": 2, "visual": {"asset": "res://assets/candidates/idle_rest_cushion_20261105/rest_cushion_110x70.png", "size": [110, 70], "pivot": [55, 35]}},
     {"id": "snack_basket", "title": "간식 바구니", "cost": 3, "visual": {"asset": "res://assets/candidates/idle_snack_basket_20261105/snack_basket_56x42.png", "size": [56, 42], "pivot": [28, 40]}},
