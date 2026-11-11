@@ -17,7 +17,7 @@
 
 새 씬의 지면·주민별 집·일터 잡초·휴식 돗자리·식탁 그림 경로는 [`village.json`](../godot/data/idle_game/village.json)의 `visual_assets`가 원본이며, `idle_village.gd`는 이를 시작 시 한 번 로드합니다. 각 주민의 `home_visual`이 에셋 키와 크기·발 위치 기준점·선택적 원본 영역을 지정합니다. 승인된 그림으로 교체할 때 경로 변경과 릴리스 감사의 입력은 같은 JSON입니다.
 
-2026-11-05 순환 지면에서도 `paths`·`activities.*.approaches`가 발 동선의 원본입니다. 주민의 미사용 `rest_slot` 복사본은 제거했습니다. 그늘막 보정 레이어와 방석·바구니 그림은 각각 `restoration.stage_layers`와 `props[].visual` 경로에서 읽으며, 코드에 같은 경로를 복제하지 않습니다. 짝 초대·동행·완료는 `idle_village.gd`의 일시적 실행 상태이며 저장하지 않습니다. `game_snapshot().pair_metrics`는 검사용 숫자이고 실제 앨범·재료와 섞지 않습니다.
+2026-11-05 순환 지면에서도 `paths`·`activities.*.approaches`가 발 동선의 원본입니다. 주민의 미사용 `rest_slot` 복사본은 제거했습니다. 그늘막 보정 레이어와 방석·바구니 그림은 각각 `restoration.stage_layers`와 `props[].visual` 경로에서 읽으며, 코드에 같은 경로를 복제하지 않습니다. 짝 초대·동행·완료는 `idle_village.gd`의 일시적 실행 상태이며 저장하지 않습니다. 짝 접근점과 공동 식탁의 수풀 집결 좌우는 주민의 고정 번호가 아니라 현재 두 참여자의 순서로 배정합니다([3인 짝 자리 검사](../godot/tests/test_idle_three_resident_pair_slots.gd)). `game_snapshot().pair_metrics`는 검사용 숫자이고 실제 앨범·재료와 섞지 않습니다.
 
 반복되는 짝 장면의 재방문 간격은 `village.json`의 `settings.pair_revisit_seconds`가 원본입니다. `idle_village.gd`는 장면 완료 때 해당 간격을 시작하고 남은 시간을 저장하며, 복귀 시 오프라인 경과를 뺍니다. 첫 친구 인사와 수풀·공동 식탁의 회차 장면에는 적용하지 않습니다. [짝 장면 간격 검사](../godot/tests/test_idle_pair_revisit.gd)는 20분 후반 생활, 재시작, 오프라인 경과를 확인합니다.
 

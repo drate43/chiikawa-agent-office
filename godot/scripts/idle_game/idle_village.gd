@@ -805,7 +805,8 @@ func _choose_goal_id(index: int, action: String, require_free: bool = false) -> 
 		return int(content.residents[index].home_node)
 	var slots: Array = content.activities[action].approaches
 	if content.activities[action].get("paired", false):
-		return int(slots[index % slots.size()])
+		var pair_order: int = pair_session.get("indices", []).find(index)
+		return int(slots[(pair_order if pair_order >= 0 else index) % slots.size()])
 	var state: Dictionary = resident_states[index]
 	var recent: Array = state.recent_goal_ids
 	var start: int = (int(state.visits) + index) % slots.size()
@@ -942,9 +943,10 @@ func _begin_pair_gather() -> void:
 		var approaches: Array = content.activities.garden_flower.approaches
 		var garden_center := _point(content.garden.point)
 		var targets := {}
-		for index in indices:
-			targets[index] = {"node": int(approaches[int(index) % approaches.size()]),
-				"point": garden_center + Vector2(-40 if int(index) == 0 else 40, 30)}
+		for order in range(indices.size()):
+			var index: int = int(indices[order])
+			targets[index] = {"node": int(approaches[order % approaches.size()]),
+				"point": garden_center + Vector2(-40 if order == 0 else 40, 30)}
 		_begin_pair_routes("gather", targets)
 		return
 	var first_id: int = path_graph.get_closest_point(resident_nodes[int(indices[0])].position)
@@ -978,11 +980,10 @@ func _begin_pair_gather() -> void:
 
 func _begin_pair_travel() -> void:
 	var indices: Array = pair_session.indices
-	var approaches: Array = content.activities[String(pair_session.action)].approaches
 	var goal: Vector2 = _point(content.activities[String(pair_session.action)].goal)
 	pair_session.leader_index = int(indices[0]) if resident_nodes[int(indices[0])].position.distance_to(goal) <= resident_nodes[int(indices[1])].position.distance_to(goal) else int(indices[1])
-	_begin_pair_routes("travel", {indices[0]: {"node": int(approaches[int(indices[0]) % approaches.size()])},
-		indices[1]: {"node": int(approaches[int(indices[1]) % approaches.size()])}})
+	_begin_pair_routes("travel", {indices[0]: {"node": _choose_goal_id(int(indices[0]), String(pair_session.action))},
+		indices[1]: {"node": _choose_goal_id(int(indices[1]), String(pair_session.action))}})
 	if not pair_session.is_empty():
 		pair_metrics.started = int(pair_metrics.started) + 1
 
