@@ -128,6 +128,48 @@ test("release packager copies only allowlisted project and Bridge files", async 
     assert.equal(await readFile(join(app, "Contents/Resources/Game.app/Contents/MacOS/Game"), "utf8"), "#!/bin/sh\nexit 0\n");
     await assert.rejects(readFile(join(app, "Contents/Resources/Game.app/Contents/Resources/secret/source.png")), { code: "ENOENT" });
     await assert.rejects(readFile(join(app, "Contents/Resources/bridge/.agent_bridge_token")), { code: "ENOENT" });
+
+    await rm(app, { recursive: true });
+    await writeFile(join(temporary, "godot/project.godot"), '[application]\nrun/main_scene="res://scenes/main.tscn"\n');
+    await writeFile(join(temporary, "godot/scenes/idle_village.tscn"), '[gd_scene format=3]\n[ext_resource type="Script" path="res://scripts/idle.gd" id="1"]\n');
+    await writeFile(join(temporary, "godot/scripts/idle.gd"), 'extends Node\nconst Clips = preload("res://scripts/action_clips.gd")\n');
+    await mkdir(join(temporary, "godot/data/idle_game"), { recursive: true });
+    await writeFile(join(temporary, "godot/data/idle_game/village.json"), JSON.stringify({
+      residents: [{ id: "chiikawa", walk: "res://assets/generated/chiikawa/walk.res" }],
+      action_clip_ids: ["hunting"],
+      visual_assets: { ground: "res://assets/generated/ground.png" }
+    }));
+    const ground = "approved-ground";
+    await writeFile(join(temporary, "godot/assets/generated/ground.png"), ground);
+    await writeFile(join(temporary, "references/ground.png"), ground);
+    const groundReview = {
+      version: 1, kind: "idle_asset",
+      manual_approved: true, stale: false, official_reference_exists: true,
+      distribution_allowed: true, reference_path: "references/ground.png",
+      reference_hash: createHash("sha256").update(ground).digest("hex"),
+      sheet_path: "res://assets/generated/ground.png",
+      sheet_hash: createHash("sha256").update(ground).digest("hex")
+    };
+    await writeFile(join(temporary, "reviews/approved/ground.json"), JSON.stringify({
+      ...groundReview, distribution_allowed: false
+    }));
+    const noGroundRights = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(noGroundRights.status, 1);
+    assert.match(noGroundRights.stderr, /파일 해시와 일치하는 수동 승인 기록이 없습니다/);
+    await writeFile(join(temporary, "reviews/approved/ground.json"), JSON.stringify(groundReview));
+    const idleCheck = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(idleCheck.status, 0, idleCheck.stderr);
+    const fakeIdleGodot = join(temporary, "idle-godot-export");
+    await writeFile(fakeIdleGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];const present=p=>fs.existsSync(path.join(stage,p));if(!present('scenes/idle_village.tscn')||!present('scripts/idle.gd')||!present('assets/generated/ground.png')||!present('assets/generated/chiikawa/walk.png')||!present('assets/generated/chiikawa_action_clips/hunting/sheet.png')||present('scenes/main.tscn')||present('world/layout.tres')||present('assets/candidates')||fs.readFileSync(path.join(stage,'scripts/action_clips.gd'),'utf8').includes('assets/candidates')||!fs.readFileSync(path.join(stage,'project.godot'),'utf8').includes('run/main_scene="res://scenes/idle_village.tscn"'))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
+    await chmod(fakeIdleGodot, 0o755);
+    const idleResult = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp"], {
+      cwd: temporary, env: { ...process.env, CHIIKAWA_GODOT_BIN: fakeIdleGodot }, encoding: "utf8"
+    });
+    assert.equal(idleResult.status, 0, idleResult.stdout + idleResult.stderr);
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }

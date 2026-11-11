@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Idle MVP visual asset approval v1",
+  "type": "object",
+  "required": ["version", "kind", "sheet_path", "sheet_hash", "reference_path", "reference_hash", "official_reference_exists", "manual_approved", "stale", "distribution_allowed"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "idle_asset" },
+    "sheet_path": { "type": "string", "pattern": "^res://assets/generated/.+" },
+    "sheet_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "reference_path": { "type": "string", "minLength": 1 },
+    "reference_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "official_reference_exists": { "const": true },
+    "manual_approved": { "const": true },
+    "stale": { "const": false },
+    "distribution_allowed": { "const": true }
+  },
+  "additionalProperties": false
+}

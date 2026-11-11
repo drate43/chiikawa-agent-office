@@ -12,13 +12,6 @@ const output = join(root, "dist", "Chiikawa Agent Office.app");
 const checkOnly = process.argv.includes("--check");
 const idleMvp = process.argv.includes("--idle-mvp");
 
-// Idle artwork has no release approval contract or candidate-to-generated mapping yet.
-// Do not let the legacy export path package the entire project for this mode.
-if (idleMvp) {
-  console.error("BLOCKED: --idle-mvp 릴리스 입력은 아직 구현되지 않았습니다. 승인 에셋 계약과 의존성 스테이징이 필요합니다.");
-  process.exit(1);
-}
-
 async function exists(path) {
   try { await access(path); return true; } catch { return false; }
 }
@@ -41,6 +34,68 @@ const runtimeDirs = ["scripts", "scenes", "world", "data"];
 const errors = [];
 const generated = await filesUnder(join(godotProject, "assets/generated"));
 const approved = await filesUnder(join(root, "reviews/approved"));
+const idleRuntimeFiles = new Set(["scenes/idle_village.tscn", "data/idle_game/village.json"]);
+const idleAssetFiles = new Set();
+if (idleMvp) {
+  const pending = ["scenes/idle_village.tscn"];
+  while (pending.length) {
+    const path = pending.pop();
+    let source;
+    try { source = await readFile(join(godotProject, path), "utf8"); }
+    catch { errors.push(`${path}: 새 마을 런타임 파일이 없습니다.`); continue; }
+    for (const match of source.matchAll(/res:\/\/((?:scripts|scenes)\/[^\s"']+\.(?:gd|tscn))/g)) {
+      if (!idleRuntimeFiles.has(match[1])) { idleRuntimeFiles.add(match[1]); pending.push(match[1]); }
+    }
+  }
+  let village;
+  try { village = JSON.parse(await readFile(join(godotProject, "data/idle_game/village.json"), "utf8")); }
+  catch { errors.push("data/idle_game/village.json: 새 마을 데이터를 읽지 못했습니다."); }
+  if (village) {
+    for (const match of JSON.stringify(village).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) idleAssetFiles.add(match[1]);
+    for (const resident of village.residents ?? []) {
+      if (resident.walk !== `res://assets/generated/${resident.id}/walk.res`) {
+        errors.push(`${resident.id}: 승인된 캐릭터 walk.res 경로가 필요합니다.`);
+      }
+      if (resident.walk === `res://assets/generated/${resident.id}/walk.res`) {
+        idleAssetFiles.add(`assets/generated/${resident.id}/walk.png`);
+      }
+      const indexRel = `assets/generated/${resident.id}_action_clips/index.json`;
+      idleAssetFiles.add(indexRel);
+      try {
+        const index = JSON.parse(await readFile(join(godotProject, indexRel), "utf8"));
+        const selected = new Set([...(village.action_clip_ids ?? []), ...(resident.action_clip_ids ?? [])]);
+        const found = new Set();
+        for (const clip of index.clips ?? []) {
+          const id = clip.split("/")[0];
+          if (!selected.has(id)) continue;
+          found.add(id);
+          const manifestRel = join(dirname(indexRel), clip);
+          idleAssetFiles.add(manifestRel);
+          const manifest = JSON.parse(await readFile(join(godotProject, manifestRel), "utf8"));
+          idleAssetFiles.add(manifest.sheet_path.startsWith("res://")
+            ? manifest.sheet_path.slice(6) : join(dirname(manifestRel), manifest.sheet_path));
+        }
+        for (const id of selected) if (!found.has(id)) errors.push(`${indexRel}: 필수 행동 클립 ${id}이 없습니다.`);
+      } catch { errors.push(`${indexRel}: 승인 행동 클립 의존성을 읽지 못했습니다.`); }
+    }
+  }
+  for (const path of idleRuntimeFiles) {
+    if (path.endsWith(".json")) continue;
+    try {
+      const source = await readFile(join(godotProject, path), "utf8");
+      const checkedSource = path === "scripts/action_clips.gd"
+        ? source.replace('static var roots: Array = ["res://assets/generated/", "res://assets/candidates/"]', "")
+        : source;
+      for (const match of checkedSource.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
+        if (!match[1].endsWith("/")) idleAssetFiles.add(match[1]);
+      }
+    } catch { /* Missing runtime files are reported above. */ }
+  }
+  for (const path of idleAssetFiles) {
+    if (!path.startsWith("assets/generated/")) errors.push(`${path}: 새 마을 릴리스에는 승인 generated 에셋만 허용됩니다.`);
+    else if (!await exists(join(godotProject, path))) errors.push(`${path}: 새 마을 릴리스 에셋이 없습니다.`);
+  }
+}
 errors.push(...await validateActionClips(root, generated, approved));
 const validReviews = [];
 for (const path of approved.filter(path => path.endsWith(".json"))) {
@@ -61,6 +116,7 @@ for (const path of generated) {
     continue;
   }
   const base = name.replace(/\.(?:uid|import)$/, "");
+  if (idleMvp && idleAssetFiles.has(relative(godotProject, path))) continue;
   if (!approvedDirs.has(dirname(path)) || !allowedGenerated.has(base)) {
     errors.push(`${relative(root, path)}: 승인된 출력 형식에 없는 파일입니다.`);
   }
@@ -95,7 +151,10 @@ for (const path of characterFiles) {
 }
 
 for (const dir of runtimeDirs) {
-  for (const path of await filesUnder(join(godotProject, dir))) {
+  for (const path of idleMvp
+    ? [...idleRuntimeFiles].filter(path => path.startsWith(`${dir}/`)).map(path => join(godotProject, path))
+    : await filesUnder(join(godotProject, dir))) {
+    if (!await exists(path)) continue;
     if (path.includes("/scripts/sprite_studio/")) continue;
     if (!/\.(gd|tscn|tres|json|cfg)$/.test(path)) continue;
     const source = await readFile(path, "utf8");
@@ -105,6 +164,33 @@ for (const dir of runtimeDirs) {
       : source;
     const match = checkedSource.match(/res:\/\/(?:assets\/(?:candidates|samples)|addons|tests)\//);
     if (match) errors.push(`${relative(root, path)}: 미승인 또는 개발 전용 경로 ${match[0]} 참조`);
+  }
+}
+
+if (idleMvp) {
+  for (const rel of idleAssetFiles) {
+    if (!rel.startsWith("assets/generated/") || rel.includes("_action_clips/")) continue;
+    const path = join(godotProject, rel);
+    if (!await exists(path)) continue;
+    // Walk resources are covered by character manifest and approved walk.png above.
+    if (approvedDirs.has(dirname(path)) && (rel.endsWith("/walk.res") || rel.endsWith("/walk.png"))) continue;
+    const hash = createHash("sha256").update(await readFile(path)).digest("hex");
+    const review = validReviews.find(record => record.version === 1 && record.kind === "idle_asset" &&
+      record.sheet_path === `res://${rel}` &&
+      record.sheet_hash === hash && record.distribution_allowed === true &&
+      typeof record.reference_path === "string" && /^[a-f0-9]{64}$/.test(record.reference_hash ?? ""));
+    if (!review) {
+      errors.push(`${rel}: 파일 해시와 일치하는 수동 승인 기록이 없습니다.`);
+      continue;
+    }
+    const reference = review.reference_path.startsWith("res://")
+      ? join(godotProject, review.reference_path.slice(6)) : resolve(root, review.reference_path);
+    try {
+      const referenceHash = createHash("sha256").update(await readFile(reference)).digest("hex");
+      if (referenceHash !== review.reference_hash) throw Error("reference hash mismatch");
+    } catch {
+      errors.push(`${rel}: 승인 참고 파일 또는 해시가 올바르지 않습니다.`);
+    }
   }
 }
 
@@ -128,12 +214,22 @@ if (errors.length) {
     // The Inspector is editor-only and cannot be a runtime export dependency.
     await writeFile(join(stage, "project.godot"), projectText
       .replace(/\n\[editor_plugins\][\s\S]*?(?=\n\[|$)/, "")
+      .replace('run/main_scene="res://scenes/main.tscn"',
+        `run/main_scene="res://scenes/${idleMvp ? "idle_village" : "main"}.tscn"`)
       .replace("[rendering]\n", "[rendering]\ntextures/vram_compression/import_etc2_astc=true\n"));
-    for (const dir of runtimeDirs) {
+    for (const dir of idleMvp ? [] : runtimeDirs) {
       await cp(join(godotProject, dir), join(stage, dir), {
         recursive: true,
         filter: path => !path.includes("/scripts/sprite_studio/")
       });
+    }
+    if (idleMvp) {
+      for (const rel of [...idleRuntimeFiles, ...idleAssetFiles]) {
+        const source = join(godotProject, rel);
+        const destination = join(stage, rel);
+        await mkdir(dirname(destination), { recursive: true });
+        await cp(source, destination);
+      }
     }
     const stagedClips = join(stage, "scripts/action_clips.gd");
     if (await exists(stagedClips)) {
@@ -142,7 +238,7 @@ if (errors.length) {
         'static var roots: Array = ["res://assets/generated/"]'));
     }
     await mkdir(join(stage, "assets"), { recursive: true });
-    await cp(join(godotProject, "assets/generated"), join(stage, "assets/generated"), { recursive: true });
+    if (!idleMvp) await cp(join(godotProject, "assets/generated"), join(stage, "assets/generated"), { recursive: true });
     await writeFile(join(stage, "export_presets.cfg"), `[preset.0]\nname="macOS"\nplatform="macOS"\nrunnable=true\nadvanced_options=false\ncustom_features=""\nexport_filter="all_resources"\ninclude_filter="*.json"\nexclude_filter=""\nexport_path=""\nencryption_include_filters=""\nencryption_exclude_filters=""\nencrypt_pck=false\nencrypt_directory=false\n\n[preset.0.options]\nbinary_format/architecture="universal"\napplication/bundle_identifier="local.chiikawa-agent-office"\ncodesign/codesign=0\nnotarization/notarization=0\n`);
 
     const exported = spawnSync(godot, ["--headless", "--path", stage, "--export-release", "macOS", game], { encoding: "utf8" });
