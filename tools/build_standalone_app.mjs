@@ -123,7 +123,9 @@ for (const path of generated) {
     continue;
   }
   const base = name.replace(/\.(?:uid|import)$/, "");
-  if (idleMvp && idleAssetFiles.has(relative(godotProject, path))) continue;
+  const rel = relative(godotProject, path);
+  if (idleMvp && (idleAssetFiles.has(rel) ||
+      (/\.(?:uid|import)$/.test(rel) && idleAssetFiles.has(rel.replace(/\.(?:uid|import)$/, ""))))) continue;
   if (!approvedDirs.has(dirname(path)) || !allowedGenerated.has(base)) {
     errors.push(`${relative(root, path)}: 승인된 출력 형식에 없는 파일입니다.`);
   }

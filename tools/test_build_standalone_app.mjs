@@ -141,6 +141,7 @@ test("release packager copies only allowlisted project and Bridge files", async 
     }));
     const ground = "approved-ground";
     await writeFile(join(temporary, "godot/assets/generated/ground.png"), ground);
+    await writeFile(join(temporary, "godot/assets/generated/ground.png.import"), "[remap]\n");
     await writeFile(join(temporary, "references/ground.png"), ground);
     const groundReview = {
       version: 1, kind: "idle_asset",
