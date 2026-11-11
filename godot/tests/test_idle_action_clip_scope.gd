@@ -28,11 +28,9 @@ func _run() -> void:
 		"look": "garden_look_local", "tidy": "gathering", "garden_flower": "surprised",
 		"garden_receive": "receive_reward", "eat": "eating"
 	}
-	for actor in village.resident_nodes:
-		var available_ids: Array = village.content.action_clip_ids.duplicate()
-		if actor.character_id == "usagi":
-			available_ids.erase("shade_seat_local")
-			available_ids.erase("garden_look_local")
+	for index in range(village.resident_nodes.size()):
+		var actor: Node2D = village.resident_nodes[index]
+		var available_ids: Array = village.content.action_clip_ids + village.content.residents[index].get("action_clip_ids", [])
 		_check(actor.clips.animation_ids.size() == available_ids.size(),
 			"%s loads its available village clips" % actor.character_id)
 		for clip_id in actor.clips.animation_ids:

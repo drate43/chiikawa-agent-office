@@ -4,7 +4,7 @@
 
 앨범 버튼의 `새 장면 N`은 `discovered_scenes.size()`와 저장한 `album_seen_count`의 차이입니다. 앨범을 열 때 현재 발견 수를 읽음으로 저장하고, 필드가 없는 이전 저장은 현재 발견 수로 초기화합니다. 재방문 횟수·오프라인 재료·실제 AI 상태는 미열람 수를 늘리지 않습니다([앨범 미열람 검사](../godot/tests/test_idle_album_unread.gd)).
 
-새 마을의 행동 클립 선택 목록은 [`village.json`](../godot/data/idle_game/village.json)의 `action_clip_ids`가 원본입니다. `idle_resident.gd`가 이 목록을 기존 `ActionClips` 로더의 선택 인자로 전달해 필요한 시트만 병합합니다. 기존 월드는 선택 인자 없이 전체 인덱스를 읽습니다. [선택 로딩 검사](../godot/tests/test_idle_action_clip_scope.gd)가 실제 행동과 방향 폴백을 확인하고, [에셋 감사](evidence/idle_game_20261105/asset_release_audit.md)는 같은 목록의 시트만 셉니다.
+새 마을의 공통 행동 클립 목록은 [`village.json`](../godot/data/idle_game/village.json)의 최상위 `action_clip_ids`, 주민별 추가 목록은 `residents[].action_clip_ids`가 원본입니다. `idle_village.gd`가 두 목록을 합쳐 기존 `ActionClips` 로더에 전달하고 필요한 시트만 병합합니다. 기존 월드는 선택 인자 없이 전체 인덱스를 읽습니다. [선택 로딩 검사](../godot/tests/test_idle_action_clip_scope.gd)가 실제 행동과 방향 폴백을 확인하고, [에셋 감사](evidence/idle_game_20261105/asset_release_audit.md)는 주민별 선택 목록의 시트만 셉니다.
 
 주민 기본 걷기 리소스와 하치와레 좌우 코덱스펫 줄 경로는 같은 `village.json.residents[].walk`·`side_walk`가 원본입니다. `idle_resident.gd`는 기존 앞뒤 SpriteFrames를 유지하고 `side_walk`가 있으면 E·NE·SE와 W·NW·SW의 8프레임 줄만 교체합니다. V1 원본 그림은 수정하지 않습니다([걷기 재사용 검사](../godot/tests/test_idle_hachiware_existing_walk.gd)).
 
@@ -34,7 +34,7 @@
 
 [후반 루프 복귀 검사](../godot/tests/test_idle_long_loop_return.gd)는 빈 마을에서 꽃·열매 두 재배 회차와 공동 식사, 중간 저장·재실행, 합성 AI 이벤트 뒤 생활 복귀, 잔액 0에서 작업 보상으로 세 번째 재심기까지 이어지는 기능 경계를 확인합니다.
 
-성장 중 싹·잎 단계 방문은 `idle_village.gd`가 기존 `garden_tend` 경로와 look 클립으로 연결합니다. 방문자는 저장된 `garden_state.cycle`의 홀짝에 따라 다음 재배 회차에서 서로 교대합니다. 단계별 문구는 `village.json`의 `garden.growth_cues`가 원본이며, 방문 완료 단계는 `garden_state.noticed_stage`에 저장합니다. 단계가 지난 방문은 쌓지 않고 실제 AI 업무가 우선합니다. [성장 방문 검사](../godot/tests/test_idle_garden_growth_visit.gd)는 두 회차의 주민·문구, 단계별 중복 방지, 재시작, AI 우선, 오프라인 단계 건너뛰기를 확인합니다.
+성장 중 싹·잎 단계 방문은 `idle_village.gd`가 기존 `garden_tend` 경로와 look 클립으로 연결합니다. 방문자는 저장된 `garden_state.cycle`과 단계에 따라 현재 주민 사이에서 순환합니다. 단계별 문구는 `village.json`의 `garden.growth_cues`가 원본이며, 방문 완료 단계는 `garden_state.noticed_stage`에 저장합니다. 단계가 지난 방문은 쌓지 않고 실제 AI 업무가 우선합니다. [성장 방문 검사](../godot/tests/test_idle_garden_growth_visit.gd)는 두 회차의 주민·문구, 단계별 중복 방지, 재시작, AI 우선, 오프라인 단계 건너뛰기를 확인합니다.
 
 실제 AI 턴의 상태 문구는 [`idle_live_session_rules.gd`](../godot/scripts/rules/idle_live_session_rules.gd), 한 번에 한 주민의 짧은 방문·대기열·같은 세션의 대기 이벤트 합치기·중복 sequence·단절 유예는 [`idle_live_sessions.gd`](../godot/scripts/idle_game/idle_live_sessions.gd)가 소유합니다. 새 Provider 기록은 `records_changed`로 알립니다. `idle_village.gd`는 기존 `live_agent_bridge.gd`의 신호를 어댑터에 전달하고 승인·입력 대기를 방문과 별개로 상단에 즉시 표시하며, 주민이 안전한 경계에서 [`live_manager`·`live_workstation`](../godot/data/idle_game/village.json)의 접근점까지 걸어가도록 합니다. 노동 갑옷 접수 경유는 확인된 첫 작업 활동에만 적용합니다. 사실 문구는 주민 머리 위에 표시하며 Provider 이벤트에서 가상 재료·앨범·복원을 늘리지 않습니다. [실제 턴 통합 검사](../godot/tests/test_idle_live_world.gd)는 접수 경유·업무 자리·승인 문구·턴 종료·가상 보상 불변을 확인합니다. 전체 상태 계약은 [AI 세션 연결 설계](IDLE_LIVE_SESSION_INTEGRATION.md)에 있습니다.
 

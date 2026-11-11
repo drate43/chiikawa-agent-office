@@ -121,8 +121,9 @@ func _ready() -> void:
 		var actor := IdleResident.new()
 		actor.position = _point(definition.home)
 		add_child(actor)
+		var clip_ids: Array = content.action_clip_ids + definition.get("action_clip_ids", [])
 		actor.configure(String(definition.id), String(definition.name), String(definition.walk),
-			content.action_clip_ids, definition.get("side_walk", {}))
+			clip_ids, definition.get("side_walk", {}))
 		resident_nodes.append(actor)
 		resident_states.append({"id": definition.id, "action": "home", "phase": "act", "remaining": 1.0,
 			"position": actor.position, "goal": actor.position, "goal_id": int(definition.home_node), "visits": 0, "recent": [], "recent_goal_ids": [],

@@ -31,6 +31,7 @@ for (const source of sources) {
 // IdleResident loads only the clip IDs selected by the scene content.
 const village = JSON.parse(await readFile(join(root, "godot/data/idle_game/village.json"), "utf8"));
 for (const resident of village.residents) {
+  const clipIds = [...village.action_clip_ids, ...(resident.action_clip_ids ?? [])];
   const generatedIndex = `res://assets/generated/${resident.id}_action_clips/index.json`;
   const index = await exists(join(godot, generatedIndex.slice(6))) ? generatedIndex : `res://assets/candidates/${resident.id}_action_clips/index.json`;
   const indexFile = join(godot, index.slice(6));
@@ -38,7 +39,7 @@ for (const resident of village.residents) {
   const clips = JSON.parse(await readFile(indexFile, "utf8")).clips;
   const selected = new Set();
   for (const clip of clips) {
-    if (!village.action_clip_ids.includes(clip.split("/")[0])) continue;
+    if (!clipIds.includes(clip.split("/")[0])) continue;
     selected.add(clip.split("/")[0]);
     const manifestFile = join(dirname(indexFile), clip);
     const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
@@ -47,7 +48,7 @@ for (const resident of village.residents) {
     add(sheetPath, `godot/${relative(godot, manifestFile)}`);
     declaredHashes.set(sheetPath, manifest.sheet_sha256);
   }
-  const missingClips = village.action_clip_ids.filter(id => !selected.has(id));
+  const missingClips = clipIds.filter(id => !selected.has(id));
   if (missingClips.length) throw Error(`${resident.id}: missing selected action clips: ${missingClips.join(", ")}`);
 }
 
@@ -57,7 +58,8 @@ for (const [asset, usedBy] of [...references].sort(([a], [b]) => a.localeCompare
   const present = await exists(file);
   const sha256 = present ? createHash("sha256").update(await readFile(file)).digest("hex") : "MISSING";
   const folder = dirname(file);
-  const evidence = ["REPORT.md", "SOURCE.md", "README.md"].map(name => join(folder, name));
+  const evidence = [folder, dirname(folder)].flatMap(dir =>
+    ["REPORT.md", "SOURCE.md", "README.md"].map(name => join(dir, name)));
   const sourceFile = (await Promise.all(evidence.map(exists))).findIndex(Boolean);
   const clipManifest = [...usedBy].find(path => path.endsWith("/action.json"));
   const record = sourceFile >= 0 ? relative(root, evidence[sourceFile]) : clipManifest ?? "없음";

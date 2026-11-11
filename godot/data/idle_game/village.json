@@ -1,11 +1,11 @@
 {
   "version": 1,
   "residents": [
-    {"id": "chiikawa", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res", "home": [150, 575], "home_node": 1, "home_visual": {"asset": "chiikawa_home", "size": [174, 138], "pivot": [87, 136]}, "speed": 82, "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
-    {"id": "hachiware", "name": "하치와레", "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res", "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/hachiware/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/hachiware/running_left.png"}, "home": [420, 473], "home_node": 4, "home_visual": {"asset": "hachiware_home", "size": [180, 138], "pivot": [90, 134]}, "speed": 94, "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}},
+    {"id": "chiikawa", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res", "action_clip_ids": ["shade_seat_local", "garden_look_local"], "home": [150, 575], "home_node": 1, "home_visual": {"asset": "chiikawa_home", "size": [174, 138], "pivot": [87, 136]}, "speed": 82, "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
+    {"id": "hachiware", "name": "하치와레", "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res", "action_clip_ids": ["shade_seat_local", "garden_look_local"], "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/hachiware/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/hachiware/running_left.png"}, "home": [420, 473], "home_node": 4, "home_visual": {"asset": "hachiware_home", "size": [180, 138], "pivot": [90, 134]}, "speed": 94, "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}},
     {"id": "usagi", "name": "우사기", "walk": "res://assets/candidates/usagi_walk_runtime/walk.res", "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/usagi/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/usagi/running_left.png"}, "home": [1000, 297], "home_node": 13, "home_visual": {"asset": "usagi_home", "size": [180, 140], "pivot": [90, 136], "region": [235, 345, 780, 605]}, "speed": 103, "preference": "work", "dwell_seconds": {"rest": 2.5, "eat": 2.5}}
   ],
-  "action_clip_ids": ["context_sleeping", "grass_pull", "codex_idle", "shade_seat_local", "resting", "garden_look_local", "gathering", "surprised", "receive_reward", "eating"],
+  "action_clip_ids": ["context_sleeping", "grass_pull", "codex_idle", "resting", "gathering", "surprised", "receive_reward", "eating"],
   "visual_assets": {
     "ground": "res://assets/candidates/idle_village_loop_ground_right_wide_20261105/right_wide_ground_1440x810.png",
     "chiikawa_home": "res://assets/candidates/idle_chiikawa_home_20261104/chiikawa_home_174x138.png",
