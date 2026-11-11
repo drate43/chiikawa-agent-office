@@ -39,6 +39,11 @@ func _run() -> void:
 	village._save_game()
 	village.queue_free()
 	await process_frame
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	saved.saved_at = int(Time.get_unix_time_from_system()) + 3600
+	file = FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(saved))
+	file.close()
 
 	var returned := SCENE.instantiate()
 	returned.save_path = save_path
@@ -69,6 +74,7 @@ func _run() -> void:
 	await process_frame
 	var second_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	second_save.garden.elapsed_game_seconds = 239.0
+	second_save.saved_at = int(Time.get_unix_time_from_system()) + 3600
 	file = FileAccess.open(save_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(second_save))
 	file.close()
@@ -93,7 +99,7 @@ func _run() -> void:
 		if int(second.garden_state.noticed_stage) == 2:
 			second_leaves_actor = _acting_resident(second)
 			break
-	_check(second_leaves_actor == 0, "the second cycle gives the leaf visit to the first resident")
+	_check(second_leaves_actor == 2, "the second cycle gives the leaf visit to the third resident")
 	second.tick_game(40.0)
 	var second_visits := 0
 	for entry: Dictionary in second.activity_log:

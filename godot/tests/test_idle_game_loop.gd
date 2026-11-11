@@ -22,10 +22,16 @@ func _run() -> void:
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
-	_check(village.resident_nodes.size() == 2, "the first village has two contrasting residents")
-	if village.resident_nodes.size() == 2:
+	_check(village.resident_nodes.size() == 3, "the village has three independently active residents")
+	if village.resident_nodes.size() == 3:
 		_check(village.resident_nodes[0].position.distance_to(village.resident_nodes[1].position) >= 110.0,
 			"residents start apart instead of overlapping at home")
+		_check(village.resident_nodes[2].character_id == "usagi" and village.resident_nodes[2].sprite.sprite_frames != null,
+			"the third resident uses V1 walk art")
+		var usagi_frames: SpriteFrames = village.resident_nodes[2].sprite.sprite_frames
+		_check(usagi_frames.get_frame_count("walk_E") == 8 and usagi_frames.get_frame_count("walk_W") == 8
+			and usagi_frames.get_frame_count("walk_N") > 1 and usagi_frames.get_frame_count("walk_S") > 1,
+			"the third resident has animated side and vertical walks")
 		var actor = village.resident_nodes[0]
 		actor.play_action("rest", Vector2.DOWN)
 		var plain_rest: String = actor.sprite.animation

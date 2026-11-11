@@ -37,6 +37,16 @@ func _run() -> void:
 		{"id": "c", "phase": "travel", "action": "friend"},
 	]
 	_check(Rules.partner_index(residents, 0, "friend", true) == 1, "a resident finds a waiting friend")
+	var three_residents: Array[Dictionary] = [
+		{"phase": "act", "action": "work"},
+		{"phase": "travel", "action": "eat"},
+		{"phase": "dwell", "action": "rest"},
+	]
+	_check(Rules.available_partner_index(three_residents, 0, content.activities) == 2,
+		"a third resident can join when the nearer candidate is busy")
+	three_residents[1] = {"phase": "act", "action": "friend"}
+	_check(Rules.available_partner_index(three_residents, 0, content.activities) == 2,
+		"a resident already in a pair is skipped")
 	_check(Rules.can_start_pair(residents[0], residents[1], 96.0), "nearby matched residents can greet")
 	_check(not Rules.can_start_pair(residents[0], residents[1], 140.0), "distant residents cannot create a shared scene")
 	_check(not Rules.can_start_pair(residents[0], residents[2], 96.0), "a traveling resident cannot complete a shared scene")

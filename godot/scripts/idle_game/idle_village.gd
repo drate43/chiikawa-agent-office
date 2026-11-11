@@ -770,12 +770,10 @@ func _choose_next_action(index: int) -> String:
 func _request_pair(index: int, action: String) -> void:
 	if not pair_session.is_empty() or not pair_action.is_empty() or pair_cooldowns.has(action):
 		return
-	var partner_index: int = IdleResidentRules.partner_index(resident_states, index)
+	var partner_index: int = IdleResidentRules.available_partner_index(resident_states, index, content.activities)
 	if partner_index < 0:
 		return
 	var partner: Dictionary = resident_states[partner_index]
-	if partner.phase not in ["act", "dwell"] or content.activities[String(partner.action)].get("paired", false):
-		return
 	pair_session = {"action": action, "indices": [index, partner_index], "ready": {index: true, partner_index: partner.phase == "dwell"},
 		"phase": "invited", "invited_at": game_seconds, "last_progress_at": game_seconds,
 		"arrived_at": {}, "departed_at": {}, "speeds": {}}
@@ -1376,14 +1374,22 @@ func _draw() -> void:
 	draw_texture_rect(visual_textures["ground"], Rect2(0, 0, 1440, 810), false)
 	for stage_index in range(mini(restoration_stage, shade_layers.size())):
 		draw_texture(shade_layers[stage_index], _point(content.activities.shared_shade.goal) - Vector2(125, 75))
-	# House fronts remain behind their separated approach points, not under the actors.
+	# Home visuals are content-driven so new residents do not need scene code changes.
 	for resident: Dictionary in content.residents:
 		var home := _point(resident.home)
-		if resident.id == "chiikawa":
-			draw_texture(visual_textures["chiikawa_home"], home - Vector2(87, 136))
+		var visual: Dictionary = resident.get("home_visual", {})
+		if visual.is_empty():
 			continue
-		if resident.id == "hachiware":
-			draw_texture(visual_textures["hachiware_home"], home - Vector2(90, 134))
+		var asset_id := String(visual.get("asset", ""))
+		if not visual_textures.has(asset_id):
+			continue
+		var destination := Rect2(home - _point(visual.pivot), _point(visual.size))
+		if visual.has("region"):
+			var source: Array = visual.region
+			draw_texture_rect_region(visual_textures[asset_id], destination,
+				Rect2(float(source[0]), float(source[1]), float(source[2]), float(source[3])))
+		else:
+			draw_texture_rect(visual_textures[asset_id], destination, false)
 	for visual_slot in content.activities.work.visual_slots:
 		draw_texture_rect(visual_textures["work_weed"], Rect2(_point(visual_slot) - Vector2(45, 42), Vector2(90, 83)), false)
 	for slot_id in content.activities.rest.approaches:

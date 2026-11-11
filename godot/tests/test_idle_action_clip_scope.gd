@@ -29,11 +29,22 @@ func _run() -> void:
 		"garden_receive": "receive_reward", "eat": "eating"
 	}
 	for actor in village.resident_nodes:
-		_check(actor.clips.animation_ids.size() == village.content.action_clip_ids.size(),
-			"%s loads exactly the village clip list" % actor.character_id)
+		var available_ids: Array = village.content.action_clip_ids.duplicate()
+		if actor.character_id == "usagi":
+			available_ids.erase("shade_seat_local")
+			available_ids.erase("garden_look_local")
+		_check(actor.clips.animation_ids.size() == available_ids.size(),
+			"%s loads its available village clips" % actor.character_id)
+		for clip_id in actor.clips.animation_ids:
+			_check(available_ids.has(clip_id), "%s has no out-of-scope %s clip" % [actor.character_id, clip_id])
 		for action in expected:
 			actor.play_action(action, Vector2.RIGHT)
-			_check(actor.sprite.animation == "clip_%s_S" % expected[action],
+			var expected_clip: String = expected[action]
+			if actor.character_id == "usagi" and action == "shade":
+				expected_clip = "resting"
+			elif actor.character_id == "usagi" and action in ["garden_tend", "look"]:
+				expected_clip = "gathering"
+			_check(actor.sprite.animation == "clip_%s_S" % expected_clip,
 				"%s %s retains its clip and east-to-front fallback" % [actor.character_id, action])
 		actor.play_action("walk", Vector2.RIGHT)
 		_check(actor.sprite.animation == "walk_E", "%s keeps directional walking" % actor.character_id)

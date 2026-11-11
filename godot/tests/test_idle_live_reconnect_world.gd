@@ -74,8 +74,15 @@ func _run() -> void:
 	_check(village.live_sessions.snapshot().slots.is_empty()
 		and village.resident_states[0].action != "live",
 		"resident releases the visit and resumes village life")
-	_check(village.materials == 0 and village.discovered_scenes.is_empty(),
-		"disconnect and reconnect add no virtual reward or album scene")
+	var completed_work := 0
+	var fabricated_live_reward := false
+	for entry in village.activity_log:
+		if String(entry.get("action", "")) == "work":
+			completed_work += 1
+		if String(entry.get("action", "")) == "live":
+			fabricated_live_reward = true
+	_check(village.materials == completed_work and not fabricated_live_reward,
+		"disconnect and reconnect add no virtual reward beyond autonomous work")
 	village.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(save_path)

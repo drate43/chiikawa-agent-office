@@ -14,6 +14,19 @@ static func partner_index(states: Array[Dictionary], index: int, action: String 
 	return -1
 
 
+static func available_partner_index(states: Array[Dictionary], index: int, activities: Dictionary) -> int:
+	for candidate in range(states.size()):
+		if candidate == index:
+			continue
+		var state: Dictionary = states[candidate]
+		if state.get("phase", "") not in ["act", "dwell"]:
+			continue
+		if bool(activities.get(String(state.get("action", "")), {}).get("paired", false)):
+			continue
+		return candidate
+	return -1
+
+
 static func can_start_pair(first: Dictionary, second: Dictionary, distance: float) -> bool:
 	return first.get("phase", "") == "wait_partner" and second.get("phase", "") == "wait_partner" \
 		and first.get("action", "") == second.get("action", "") and distance <= 115.0

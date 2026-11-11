@@ -14,7 +14,7 @@
 
 새 마을 저장은 [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)의 `_save_game()`이 `.tmp` 완성본을 검사한 뒤 기본 파일을 `.bak`으로 교체하고 게시합니다. `_load_game()`은 기본 JSON이 없거나 손상됐을 때 `.bak`을 읽으며, 이전 형식의 누락 필드는 기존 기본값으로 복원합니다. `schema_version`의 원본은 같은 파일의 `SAVE_SCHEMA_VERSION`입니다. 이전 저장의 버전 필드가 없으면 기존 기본값으로 읽고, 더 새로운 버전은 진행과 저장을 잠가 파일을 보존합니다. [복구 검사](../godot/tests/test_idle_save_recovery.gd)는 정상 파일 우선·손상/누락 파일 복구·재저장·이전/미래 저장 호환을 확인합니다.
 
-새 씬의 지면·두 집·일터 잡초·휴식 돗자리·식탁 그림 경로는 [`village.json`](../godot/data/idle_game/village.json)의 `visual_assets`가 원본이며, `idle_village.gd`는 이를 시작 시 한 번 로드합니다. 승인된 그림으로 교체할 때 경로 변경과 릴리스 감사의 입력은 같은 JSON입니다.
+새 씬의 지면·주민별 집·일터 잡초·휴식 돗자리·식탁 그림 경로는 [`village.json`](../godot/data/idle_game/village.json)의 `visual_assets`가 원본이며, `idle_village.gd`는 이를 시작 시 한 번 로드합니다. 각 주민의 `home_visual`이 에셋 키와 크기·발 위치 기준점·선택적 원본 영역을 지정합니다. 승인된 그림으로 교체할 때 경로 변경과 릴리스 감사의 입력은 같은 JSON입니다.
 
 2026-11-05 순환 지면에서도 `paths`·`activities.*.approaches`가 발 동선의 원본입니다. 주민의 미사용 `rest_slot` 복사본은 제거했습니다. 그늘막 보정 레이어와 방석·바구니 그림은 각각 `restoration.stage_layers`와 `props[].visual` 경로에서 읽으며, 코드에 같은 경로를 복제하지 않습니다. 짝 초대·동행·완료는 `idle_village.gd`의 일시적 실행 상태이며 저장하지 않습니다. `game_snapshot().pair_metrics`는 검사용 숫자이고 실제 앨범·재료와 섞지 않습니다.
 
