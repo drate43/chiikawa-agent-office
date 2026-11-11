@@ -53,12 +53,13 @@ spawnSync("strip", ["-x", bundledGodotBin]);
 spawnSync("codesign", ["--force", "--sign", "-", bundledGodotApp]);
 
 // 2. Collect exact runtime-used assets and classify raw FileAccess vs ResourceLoader (.import + .ctex).
-const rawOnlyFiles = new Set([
+const rawOnlyFiles = new Set(idleMvp ? [] : [
   "assets/candidates/chiikawa_idle_front_v1/chiikawa_idle_S_00.png",
   "assets/candidates/codex_minipet_pack/manifest.json",
   "assets/candidates/usagi_codex_side_scale_v1/manifest.json",
 ]);
 
+if (!idleMvp) {
 for (const m of (await readFile(resolve(godotDir, "data/world_events.json"), "utf8")).matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
   rawOnlyFiles.add(m[1]);
 }
@@ -124,8 +125,30 @@ for (const dir of await readdir(resolve(godotDir, "assets/candidates"))) {
     }
   }
 }
+}
 
 const importedFiles = new Set();
+if (idleMvp) {
+  const village = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/village.json"), "utf8"));
+  const villageText = JSON.stringify(village);
+  for (const match of villageText.matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
+  for (const resident of village.residents) {
+    const generatedIndex = `assets/generated/${resident.id}_action_clips/index.json`;
+    const candidateIndex = `assets/candidates/${resident.id}_action_clips/index.json`;
+    const indexRel = await isFile(resolve(godotDir, generatedIndex)) ? generatedIndex : candidateIndex;
+    const index = JSON.parse(await readFile(resolve(godotDir, indexRel), "utf8"));
+    rawOnlyFiles.add(indexRel);
+    const selected = new Set([...village.action_clip_ids, ...(resident.action_clip_ids ?? [])]);
+    for (const clip of index.clips ?? []) {
+      if (!selected.has(clip.split("/")[0])) continue;
+      const manifestRel = join(dirname(indexRel), clip);
+      const manifest = JSON.parse(await readFile(resolve(godotDir, manifestRel), "utf8"));
+      rawOnlyFiles.add(manifestRel);
+      importedFiles.add(manifest.sheet_path.startsWith("res://")
+        ? manifest.sheet_path.slice(6) : join(dirname(manifestRel), manifest.sheet_path));
+    }
+  }
+}
 async function scanForImported(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
@@ -141,6 +164,7 @@ async function scanForImported(dir) {
     }
   }
 }
+if (!idleMvp) {
 await scanForImported(resolve(godotDir, "scripts"));
 await scanForImported(resolve(godotDir, "scenes"));
 await scanForImported(resolve(godotDir, "world"));
@@ -165,11 +189,15 @@ for (const rel of Array.from(importedFiles)) {
     }
   }
 }
+}
 
 // 3. Populate slimmed Contents/Resources/godot directory.
 const bundledGodot = resolve(resources, "godot");
 await mkdir(bundledGodot, { recursive: true });
-const projectCfg = (await readFile(resolve(godotDir, "project.godot"), "utf8")).replace(/\[editor_plugins\][\s\S]*?(?=\n\[|$)/, "");
+const projectCfg = (await readFile(resolve(godotDir, "project.godot"), "utf8"))
+  .replace(/\[editor_plugins\][\s\S]*?(?=\n\[|$)/, "")
+  .replace('run/main_scene="res://scenes/main.tscn"',
+    `run/main_scene="res://scenes/${idleMvp ? "idle_village" : "main"}.tscn"`);
 await writeFile(resolve(bundledGodot, "project.godot"), projectCfg);
 
 const ctexFiles = new Set();
@@ -184,18 +212,41 @@ if (await isFile(resolve(godotDir, "icon.svg"))) {
   }
 }
 
-for (const dir of ["scripts", "scenes", "world", "data"]) {
-  const src = resolve(godotDir, dir);
-  if (!await exists(src)) continue;
-  await cp(src, resolve(bundledGodot, dir), {
-    recursive: true,
-    filter: path => !path.endsWith("/scripts/sprite_studio") && !path.includes("/scripts/sprite_studio/")
-  });
+if (idleMvp) {
+  const runtimeFiles = new Set(["scenes/idle_village.tscn", "data/idle_game/village.json"]);
+  const pending = ["scenes/idle_village.tscn"];
+  while (pending.length) {
+    const relativePath = pending.pop();
+    const source = await readFile(resolve(godotDir, relativePath), "utf8");
+    for (const match of source.matchAll(/res:\/\/((?:scripts|scenes)\/[^\s"']+\.(?:gd|tscn))/g)) {
+      if (runtimeFiles.has(match[1])) continue;
+      runtimeFiles.add(match[1]);
+      pending.push(match[1]);
+    }
+  }
+  for (const rel of runtimeFiles) {
+    const destination = resolve(bundledGodot, rel);
+    await mkdir(dirname(destination), { recursive: true });
+    await cp(resolve(godotDir, rel), destination);
+    if (await isFile(resolve(godotDir, `${rel}.uid`))) await cp(resolve(godotDir, `${rel}.uid`), `${destination}.uid`);
+  }
+} else {
+  for (const dir of ["scripts", "scenes", "world", "data"]) {
+    const src = resolve(godotDir, dir);
+    if (!await exists(src)) continue;
+    await cp(src, resolve(bundledGodot, dir), {
+      recursive: true,
+      filter: path => !path.endsWith("/scripts/sprite_studio") && !path.includes("/scripts/sprite_studio/")
+    });
+  }
 }
 
 for (const rel of rawOnlyFiles) {
   const src = resolve(godotDir, rel);
-  if (!await isFile(src)) continue;
+  if (!await isFile(src)) {
+    if (idleMvp) throw Error(`Missing idle runtime file: ${rel}`);
+    continue;
+  }
   const dst = resolve(bundledGodot, rel);
   await mkdir(dirname(dst), { recursive: true });
   await cp(src, dst);
@@ -203,7 +254,10 @@ for (const rel of rawOnlyFiles) {
 
 for (const rel of importedFiles) {
   const src = resolve(godotDir, rel);
-  if (!await isFile(src)) continue;
+  if (!await isFile(src)) {
+    if (idleMvp) throw Error(`Missing idle runtime asset: ${rel}`);
+    continue;
+  }
   const dst = resolve(bundledGodot, rel);
   await mkdir(dirname(dst), { recursive: true });
   const impSrc = `${src}.import`;
@@ -229,6 +283,7 @@ for (const meta of ["uid_cache.bin", "global_script_class_cache.cfg"]) {
 for (const ctex of ctexFiles) {
   const src = resolve(godotDir, ".godot/imported", ctex);
   if (await isFile(src)) await cp(src, resolve(bundledImported, ctex));
+  else if (idleMvp) throw Error(`Missing imported idle texture: ${ctex}`);
 }
 
 // 4. Bundle Bridge and log forwarders.

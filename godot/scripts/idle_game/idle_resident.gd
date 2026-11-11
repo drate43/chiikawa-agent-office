@@ -7,6 +7,7 @@ const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 var character_id := ""
 var display_name := ""
 var sprite := AnimatedSprite2D.new()
+var carried_material := Sprite2D.new()
 var name_label := Label.new()
 var cue_label := Label.new()
 var clips: RefCounted
@@ -17,10 +18,16 @@ var standing_scale := 1.0
 var body_bounds := Rect2()
 var pair_label_side := 0
 var safe_label_offset := 0
+var carrying_material := false
 
 
 func _ready() -> void:
 	add_child(sprite)
+	carried_material.position = Vector2(27, -38)
+	carried_material.scale = Vector2.ONE * 0.16
+	carried_material.z_index = 2
+	carried_material.visible = false
+	add_child(carried_material)
 	name_label.position = Vector2(-58, -120)
 	name_label.size = Vector2(116, 25)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -42,10 +49,11 @@ func _ready() -> void:
 	add_child(cue_label)
 
 
-func configure(id: String, label: String, frames_path: String, clip_ids: Array, side_walk: Dictionary = {}) -> void:
+func configure(id: String, label: String, frames_path: String, clip_ids: Array, side_walk: Dictionary = {}, material_texture: Texture2D = null) -> void:
 	character_id = id
 	display_name = label
 	name_label.text = label
+	carried_material.texture = material_texture
 	var source: SpriteFrames = load(frames_path)
 	if source == null:
 		return
@@ -91,6 +99,8 @@ func _apply_side_walk(frames: SpriteFrames, side_walk: Dictionary) -> void:
 
 func play_action(action: String, direction: Vector2) -> void:
 	current_action = action
+	carried_material.visible = carrying_material and action == "walk" and carried_material.texture != null
+	carried_material.position.x = -27 if direction.x < -0.25 else 27
 	action_clock = 0.0
 	pair_label_side = 0
 	safe_label_offset = 0
@@ -142,6 +152,11 @@ func play_action(action: String, direction: Vector2) -> void:
 		Vector2(used.size) * scale_factor)
 	if sprite.sprite_frames.has_animation(animation) and (sprite.animation != animation or not sprite.is_playing()):
 		sprite.play(animation)
+
+
+func set_material_carry(active: bool) -> void:
+	carrying_material = active
+	carried_material.visible = active and current_action == "walk" and carried_material.texture != null
 
 
 func place_pair_labels(side: int) -> void:

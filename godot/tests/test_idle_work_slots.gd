@@ -41,10 +41,27 @@ func _run() -> void:
 		for other_index in range(index):
 			_check(prop_position.distance_to(_point(visuals[other_index])) >= 110.0,
 				"two work props are visibly separate")
+	var original_states: Array[Dictionary] = village.resident_states.duplicate(true)
+	for index in range(approaches.size()):
+		village.resident_states[index].action = "work"
+		village.resident_states[index].phase = "act"
+		village.resident_states[index].goal_id = int(approaches[index])
+	_check(village._choose_goal_id(2, "work", true) == -1 and village._choose_next_action(2) != "work",
+		"the third resident chooses another activity while both work points are occupied")
+	village.resident_states = original_states
 	var simultaneous := 0
 	var unsafe_crossings := 0
+	var reservation_conflicts := 0
 	for step in range(1200):
 		village.tick_game(0.25)
+		for index in range(village.resident_states.size()):
+			for other_index in range(index):
+				var current: Dictionary = village.resident_states[index]
+				var other: Dictionary = village.resident_states[other_index]
+				if current.action in ["work", "rest", "eat"] and current.action == other.action \
+						and current.phase in ["travel", "act", "dwell"] and other.phase in ["travel", "act", "dwell"] \
+						and int(current.goal_id) == int(other.goal_id):
+					reservation_conflicts += 1
 		var first: Dictionary = village.resident_states[0]
 		var second: Dictionary = village.resident_states[1]
 		if (first.action == "work" and first.phase == "act" and second.phase == "travel") \
@@ -58,6 +75,30 @@ func _run() -> void:
 				"simultaneous workers keep separate body positions")
 	_check(simultaneous > 0, "the two-worker case is exercised in five minutes")
 	_check(unsafe_crossings == 0, "a departing resident does not cross through an active worker")
+	_check(reservation_conflicts == 0, "three residents do not reserve the same solo activity point")
+	for index in range(village.resident_states.size()):
+		village.resident_states[index].phase = "recover"
+		village.resident_states[index].remaining = 100.0
+	var worker_index: int = village.resident_states.size() - 1
+	var worker: Node2D = village.resident_nodes[worker_index]
+	village.resident_states[worker_index].action = "work"
+	village.resident_states[worker_index].goal_id = int(approaches[0])
+	village._finish_action(worker_index)
+	worker.play_action("walk", Vector2.LEFT)
+	_check(worker.carrying_material and worker.carried_material.visible
+		and worker.carried_material.position.x < 0.0,
+		"a completed worker carries the existing weed art on the next walk")
+	_check(village.work_trace_until.has(int(approaches[0])),
+		"finished work leaves a temporary trace at its approach")
+	village._start_live_route(worker_index, int(content.live_workstation.approaches[0]), false)
+	_check(not worker.carrying_material and not worker.carried_material.visible,
+		"a real session visit clears the virtual material prop")
+	village.resident_states[worker_index].phase = "recover"
+	village.resident_states[worker_index].remaining = 100.0
+	village.work_trace_until[int(approaches[0])] = village.game_seconds + 0.25
+	village.tick_game(0.5)
+	_check(not village.work_trace_until.has(int(approaches[0])),
+		"the visual work trace expires without changing game rewards")
 	village.queue_free()
 	DirAccess.remove_absolute(save_path)
 	print("IDLE WORK SLOTS: %s, simultaneous_steps=%d, unsafe_crossings=%d" % [

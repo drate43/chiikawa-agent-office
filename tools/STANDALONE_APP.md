@@ -2,6 +2,8 @@
 
 `node tools/build_standalone_app.mjs --check`로 배포 입력을 검사하고, 통과하면 `node tools/build_standalone_app.mjs`로 `dist/Chiikawa Agent Office.app`을 만듭니다. 기존 개발용 `build_local_app.mjs`와 `launch_local.mjs`는 별개입니다.
 
+로컬 기능 확인용 `node tools/build_local_app.mjs --idle-mvp`는 새 `idle_village.tscn`에서 실제 참조하는 스크립트·데이터·후보 그림·행동 클립만 MVP.app에 넣습니다. V1의 `main.tscn`과 `village_world.gd`는 이 로컬 MVP 번들에 들어가지 않습니다. 2026-11-11 분리 브랜치에서 Godot 리소스 폴더가 93MB에서 13MB로 줄었고, 번들 Godot으로 5분 가속 생활→방석 배치→저장·재실행 스모크가 통과했습니다. 후보 에셋을 쓰는 로컬 앱이며 아래 정식 릴리스 승인 게이트를 통과한 배포 앱은 아닙니다.
+
 빌더는 Godot 4.7.x와 **같은 버전의 macOS export template**, Node.js 24 이상, `bridge/node_modules/ws`를 요구합니다. Godot의 [macOS 내보내기](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)와 [CLI 내보내기](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html#exporting-from-the-command-line)를 사용합니다. 결과는 로컬 검증용 **미서명 앱**이며 공증·배포는 별도입니다. 기존 출력 앱을 덮어쓰지 않습니다.
 
 빌드는 `godot/assets/generated/`의 걷기 캐릭터 출력이 `character.schema.json`·`animation.schema.json`의 필수 값과 맞는지, `reviews/approved/`의 수동 승인 시트 해시·배포 권한과 맞는지 확인합니다. 행동 클립(`*_action_clips`)은 index에 열거된 manifest·PNG만 허용하며, 각 시트의 해시·크기·배포 권한과 [`action_approval.schema.json`](../contracts/schemas/action_approval.schema.json)의 개별 승인 기록·참고 파일 해시를 검사합니다. 실행 코드가 `assets/candidates/`, `assets/samples/`, `addons/`, `tests/`를 참조해도 중단합니다. 단, 로컬 PoC의 `action_clips.gd` 후보 검색 루트는 임시 내보내기 입력에서 제거합니다. Godot 내보내기에는 실행에 필요한 `scripts/`, `scenes/`, `world/`, `data/`, 승인된 `assets/generated/`만 임시 복사합니다. 현재 런타임의 `res://assets/` 참조는 `candidates/`와 `generated/`뿐입니다. `art/`, `references/`, `reviews/`, `tools/`, Bridge 토큰은 앱에 넣지 않습니다. Bridge의 실행 코드·`ws`·Node 런타임은 앱에 넣습니다.

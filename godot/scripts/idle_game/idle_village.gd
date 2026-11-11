@@ -64,6 +64,7 @@ var content: Dictionary = {}
 var prop_definitions: Dictionary = {}
 var prop_textures: Dictionary = {}
 var visual_textures: Dictionary = {}
+var work_trace_until := {}
 var path_graph: AStar2D
 var shade_layers: Array[Texture2D] = []
 var live_work_texture: Texture2D
@@ -123,7 +124,7 @@ func _ready() -> void:
 		add_child(actor)
 		var clip_ids: Array = content.action_clip_ids + definition.get("action_clip_ids", [])
 		actor.configure(String(definition.id), String(definition.name), String(definition.walk),
-			clip_ids, definition.get("side_walk", {}))
+			clip_ids, definition.get("side_walk", {}), visual_textures["work_weed"])
 		resident_nodes.append(actor)
 		resident_states.append({"id": definition.id, "action": "home", "phase": "act", "remaining": 1.0,
 			"position": actor.position, "goal": actor.position, "goal_id": int(definition.home_node), "visits": 0, "recent": [], "recent_goal_ids": [],
@@ -162,6 +163,10 @@ func tick_game(delta: float) -> void:
 		var step := minf(remaining, 0.25)
 		remaining -= step
 		game_seconds += step
+		for goal_id in work_trace_until.keys():
+			if float(work_trace_until[goal_id]) <= game_seconds:
+				work_trace_until.erase(goal_id)
+				queue_redraw()
 		for action in pair_cooldowns.keys():
 			var remaining_cooldown: float = float(pair_cooldowns[action]) - step
 			if remaining_cooldown <= 0.0:
@@ -402,6 +407,7 @@ func _try_begin_live_transition(index: int) -> bool:
 func _start_live_route(index: int, target_id: int, visit_manager: bool) -> void:
 	var state: Dictionary = resident_states[index]
 	var actor: Node2D = resident_nodes[index]
+	actor.set_material_carry(false)
 	var start_id := path_graph.get_closest_point(actor.position)
 	var route := path_graph.get_point_path(start_id, target_id)
 	if not route.is_empty() and route[0].distance_to(actor.position) <= 1.0:
@@ -561,6 +567,7 @@ func _tick_resident(index: int, delta: float) -> void:
 				state.phase = "act"
 				state.remaining = _duration(action)
 				var facing := _action_facing(actor.position, action)
+				actor.set_material_carry(false)
 				actor.play_action(_actor_action(action), facing)
 				var noticed_stage: int = int(state.growth_notice_stage)
 				if action == "garden_tend" and noticed_stage == IdleGardenRules.next_stage(garden_state, content.garden):
@@ -739,6 +746,9 @@ func _choose_next_action(index: int) -> String:
 		candidates.append("garden_%s" % garden_state.variant)
 	if bool(garden_state.meal_prepared) and not bool(garden_state.meal_served):
 		candidates.append("shared_meal")
+	for candidate in candidates.duplicate():
+		if not content.activities[candidate].get("paired", false) and _choose_goal_id(index, candidate, true) < 0:
+			candidates.erase(candidate)
 	var route_reversals := {}
 	var route_lengths := {}
 	var previous_route: PackedVector2Array = state.route
@@ -790,7 +800,7 @@ func _mark_pair_ready(index: int) -> void:
 	pair_session.last_progress_at = game_seconds
 
 
-func _choose_goal_id(index: int, action: String) -> int:
+func _choose_goal_id(index: int, action: String, require_free: bool = false) -> int:
 	if action == "home":
 		return int(content.residents[index].home_node)
 	var slots: Array = content.activities[action].approaches
@@ -822,6 +832,8 @@ func _choose_goal_id(index: int, action: String) -> int:
 						break
 			if not occupied:
 				return slot_id
+	if require_free:
+		return -1
 	return int(slots[start])
 
 
@@ -1096,6 +1108,7 @@ func _start_pair(first_index: int, second_index: int) -> void:
 	for side_index in range(pair_indices.size()):
 		var actor: Node2D = resident_nodes[pair_indices[side_index]]
 		var other: Node2D = resident_nodes[pair_indices[1 - side_index]]
+		actor.set_material_carry(false)
 		var actor_action := "shade" if pair_action == "shared_shade" else "eat" if pair_action == "shared_meal" else "share" if pair_action == "snack_basket" else "tidy" if pair_action == "tidy_basket" and side_index == 0 else "garden_flower" if pair_action == "garden_flower" and side_index == 0 else "work" if pair_action == "garden_berry" and side_index == 0 else "garden_receive" if pair_action == "garden_berry" else "friend"
 		var facing := _point(content.garden.point) - actor.position if pair_action == "garden_flower" else other.position - actor.position
 		actor.play_action(actor_action, facing)
@@ -1126,6 +1139,9 @@ func _finish_action(index: int) -> void:
 	materials += int(definition.get("material_reward", 0))
 	if int(definition.get("material_reward", 0)) > 0:
 		state.last_work_time = game_seconds
+		resident_nodes[index].set_material_carry(true)
+		work_trace_until[int(state.goal_id)] = game_seconds + 12.0
+		queue_redraw()
 	if action == pair_action:
 		pair_finished += 1
 		if pair_finished >= 2:
@@ -1391,8 +1407,14 @@ func _draw() -> void:
 				Rect2(float(source[0]), float(source[1]), float(source[2]), float(source[3])))
 		else:
 			draw_texture_rect(visual_textures[asset_id], destination, false)
-	for visual_slot in content.activities.work.visual_slots:
+	for slot_index in range(content.activities.work.visual_slots.size()):
+		var visual_slot: Array = content.activities.work.visual_slots[slot_index]
 		draw_texture_rect(visual_textures["work_weed"], Rect2(_point(visual_slot) - Vector2(45, 42), Vector2(90, 83)), false)
+		var goal_id: int = int(content.activities.work.approaches[slot_index])
+		if work_trace_until.has(goal_id):
+			var trace_point := _point(visual_slot) + Vector2(44, 30)
+			draw_line(trace_point + Vector2(-7, 0), trace_point + Vector2(3, 5), Color("#708e50"), 3.0)
+			draw_line(trace_point + Vector2(0, -3), trace_point + Vector2(8, 4), Color("#708e50"), 3.0)
 	for slot_id in content.activities.rest.approaches:
 		var spot: Vector2 = path_graph.get_point_position(int(slot_id))
 		draw_texture_rect(visual_textures["rest_mat"], Rect2(spot + Vector2(-70, -55), Vector2(150, 90)), false)

@@ -35,6 +35,7 @@ func _run() -> void:
 	_check(named_scene, "first discovery names the matching album scene")
 	_check(village.summary_label.visible and not village.summary_label.text.is_empty(),
 		"new-scene notice is visible when discovered")
+	village.observing_enabled = false
 	village.tick_game(6.25)
 	_check(not village.summary_label.visible or village.summary_label.text.is_empty(),
 		"new-scene notice disappears after six seconds")

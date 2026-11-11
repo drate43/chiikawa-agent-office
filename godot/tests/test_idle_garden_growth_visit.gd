@@ -21,7 +21,7 @@ func _run() -> void:
 		"discovered_scenes": {"shared_shade": 1}, "restoration_stage": 3,
 		"garden": {"variant": "flower", "elapsed_game_seconds": 239.0,
 			"observed_scene": false, "cycle": 1, "noticed_stage": 0},
-		"saved_at": int(Time.get_unix_time_from_system())}))
+		"saved_at": int(Time.get_unix_time_from_system()) + 3600}))
 	file.close()
 	var village := SCENE.instantiate()
 	village.save_path = save_path
@@ -115,7 +115,7 @@ func _run() -> void:
 		"discovered_scenes": {"shared_shade": 1}, "restoration_stage": 3,
 		"garden": {"variant": "flower", "elapsed_game_seconds": 239.0,
 			"observed_scene": false, "cycle": 1, "noticed_stage": 0},
-		"saved_at": int(Time.get_unix_time_from_system())}))
+		"saved_at": int(Time.get_unix_time_from_system()) + 3600}))
 	file.close()
 	var busy := SCENE.instantiate()
 	busy.save_path = save_path
