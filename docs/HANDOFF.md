@@ -1,6 +1,6 @@
 # 이어받기 안내
 
-2026-11-11 분리 기능 브랜치 `feat/idle-mvp-functions-v1-placeholders`에서 새 씬에 우사기를 추가하고 V1 임시 그림을 연결했습니다. 공통·주민별 행동 클립을 구분했으며, [화면별 임시 에셋 목록](IDLE_MVP_TEMP_ASSETS.md)과 [56개 런타임 파일 감사](evidence/idle_game_20261105/asset_release_audit.md)를 갱신했습니다. 새 씬 headless 25개는 통과했고, 격리 Bridge 재실행은 로컬 포트 `EPERM`으로 막혔습니다. 기존 `main` 작업 트리와 V1 월드 코드는 변경하지 않았으며 이 브랜치는 미통합 상태입니다.
+2026-11-11 분리 기능 브랜치 `feat/idle-mvp-functions-v1-placeholders`에서 새 씬에 우사기를 추가하고 V1 임시 그림을 연결했습니다. 공통·주민별 행동 클립을 구분했으며, [화면별 임시 에셋 목록](IDLE_MVP_TEMP_ASSETS.md)과 [56개 런타임 파일 감사](evidence/idle_game_20261105/asset_release_audit.md)를 갱신했습니다. 새 씬 headless 25개와 격리 Bridge→Godot 합성 4세션 통합 검사가 통과했습니다. 기존 `main` 작업 트리와 V1 월드 코드는 변경하지 않았으며 이 브랜치는 미통합 상태입니다.
 
 같은 브랜치에서 3인이 두 작업점을 중복 예약하지 않도록 했고, 일 완료 후 V1 잡초 그림 소지와 일시적 작업 흔적을 추가했습니다. 세부 계약과 검사는 [모듈 기록](MODULES.md)을 확인하세요.
 로컬 MVP 앱 번들은 새 씬 파일만 묶어 V1 `main.tscn`·`village_world.gd`를 제외합니다. 번들 Godot의 5분 가속 생활→방석 배치→저장 복귀 스모크를 확인했으며 정식 릴리스 차단은 유지합니다([패키징 안내](../tools/STANDALONE_APP.md)).
