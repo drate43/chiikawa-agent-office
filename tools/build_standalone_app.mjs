@@ -53,6 +53,13 @@ if (idleMvp) {
   if (village) {
     for (const match of JSON.stringify(village).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) idleAssetFiles.add(match[1]);
     for (const resident of village.residents ?? []) {
+      if (typeof resident.id !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(resident.id)) {
+        errors.push("data/idle_game/village.json: 주민 ID가 올바르지 않습니다.");
+        continue;
+      }
+      if (!await exists(join(godotProject, `assets/generated/${resident.id}/character.json`))) {
+        errors.push(`${resident.id}: 승인된 캐릭터 manifest가 없습니다.`);
+      }
       if (resident.walk !== `res://assets/generated/${resident.id}/walk.res`) {
         errors.push(`${resident.id}: 승인된 캐릭터 walk.res 경로가 필요합니다.`);
       }

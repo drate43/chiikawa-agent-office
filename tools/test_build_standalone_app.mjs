@@ -163,6 +163,17 @@ test("release packager copies only allowlisted project and Bridge files", async 
       cwd: temporary, encoding: "utf8"
     });
     assert.equal(idleCheck.status, 0, idleCheck.stderr);
+    const villagePath = join(temporary, "godot/data/idle_game/village.json");
+    const village = JSON.parse(await readFile(villagePath, "utf8"));
+    village.residents.push({ id: "hachiware", walk: "res://assets/generated/hachiware/walk.res" });
+    await writeFile(villagePath, JSON.stringify(village));
+    const missingResidentApproval = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(missingResidentApproval.status, 1);
+    assert.match(missingResidentApproval.stderr, /hachiware: 승인된 캐릭터 manifest가 없습니다/);
+    village.residents.pop();
+    await writeFile(villagePath, JSON.stringify(village));
     const fakeIdleGodot = join(temporary, "idle-godot-export");
     await writeFile(fakeIdleGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];const present=p=>fs.existsSync(path.join(stage,p));if(!present('scenes/idle_village.tscn')||!present('scripts/idle.gd')||!present('assets/generated/ground.png')||!present('assets/generated/chiikawa/walk.png')||!present('assets/generated/chiikawa_action_clips/hunting/sheet.png')||present('scenes/main.tscn')||present('world/layout.tres')||present('assets/candidates')||fs.readFileSync(path.join(stage,'scripts/action_clips.gd'),'utf8').includes('assets/candidates')||!fs.readFileSync(path.join(stage,'project.godot'),'utf8').includes('run/main_scene="res://scenes/idle_village.tscn"'))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
     await chmod(fakeIdleGodot, 0o755);
