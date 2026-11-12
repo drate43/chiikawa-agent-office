@@ -1305,7 +1305,7 @@ func _refresh_ui() -> void:
 		if button.visible:
 			available_prop_index += 1
 		button.text = "%s  %d" % [definition.title, definition.cost]
-		button.disabled = materials < int(definition.cost)
+		button.disabled = save_read_only or materials < int(definition.cost)
 	var costs: Array = content.restoration.stage_costs
 	var unlocked: bool = IdleRestorationRules.unlocked(placed_props, discovered_scenes, content.restoration)
 	restoration_button.visible = restoration_stage < costs.size()
@@ -1332,7 +1332,7 @@ func _refresh_ui() -> void:
 		if unlocked:
 			restoration_label.position = Vector2(900, 20)
 			restoration_label.size = Vector2(510, 78)
-		restoration_button.disabled = not unlocked or materials < cost
+		restoration_button.disabled = save_read_only or not unlocked or materials < cost
 	var garden_unlocked := _garden_unlocked()
 	var garden_top := 125 if available_prop_index == 0 else 185
 	garden_label.position.y = garden_top
@@ -1358,11 +1358,11 @@ func _refresh_ui() -> void:
 		button.position.y = garden_top + 65
 		button.visible = garden_unlocked
 		button.text = "%s 심기 · 재료 %d" % ["꽃" if variant == "flower" else "열매", int(content.garden.cost)]
-		button.disabled = not IdleGardenRules.can_plant(variant, materials, garden_state, garden_unlocked, content.garden)
+		button.disabled = save_read_only or not IdleGardenRules.can_plant(variant, materials, garden_state, garden_unlocked, content.garden)
 	shared_meal_button.position = Vector2(30, garden_top + 120)
 	shared_meal_button.visible = garden_unlocked and bool(garden_state.observed_scene) and not bool(garden_state.meal_served)
 	shared_meal_button.text = "공동 식탁 차리기 · 재료 %d" % int(content.garden.shared_meal_cost) if not garden_state.meal_prepared else "식탁을 차렸어요 · 함께 먹기 기다려요"
-	shared_meal_button.disabled = not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden)
+	shared_meal_button.disabled = save_read_only or not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden)
 
 
 func _toggle_album() -> void:

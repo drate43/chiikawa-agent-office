@@ -96,6 +96,13 @@ func _run() -> void:
 	var older := _village(path)
 	_check(older.save_read_only and older.summary_label.visible and older.materials == 0,
 		"a newer save blocks fallback to an older backup and explains why")
+	var blocked_controls := true
+	for button: Button in older.prop_buttons.values():
+		blocked_controls = blocked_controls and button.disabled
+	for button: Button in older.garden_buttons.values():
+		blocked_controls = blocked_controls and button.disabled
+	_check(blocked_controls and older.restoration_button.disabled and older.shared_meal_button.disabled,
+		"a newer save disables progression controls")
 	_check(not older.place_prop("cushion") and not older.plant_garden("flower"),
 		"a newer save cannot spend or unlock progress")
 	older.tick_game(30.0)
