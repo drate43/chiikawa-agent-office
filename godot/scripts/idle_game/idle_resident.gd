@@ -3,6 +3,11 @@ extends Node2D
 # Visual actor for the independent idle village. Game decisions and rewards live in idle_village.gd.
 const ActionClips := preload("res://scripts/action_clips.gd")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+const LIVE_ACTIVITY_CLIPS := {
+	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
+	"reviewing": "sticker_work", "testing": "qualification_exam",
+	"debugging": "hunting", "waiting_approval": "waiting", "waiting": "waiting"
+}
 
 var character_id := ""
 var display_name := ""
@@ -97,6 +102,20 @@ func _apply_side_walk(frames: SpriteFrames, side_walk: Dictionary) -> void:
 				frames.add_frame(animation, atlas)
 
 
+func play_live_state(state: Dictionary) -> void:
+	var status := String(state.get("status", ""))
+	var activity := String(state.get("activity", ""))
+	if status == "working":
+		play_action("live_" + activity if LIVE_ACTIVITY_CLIPS.has(activity) else "live_work",
+			Vector2.RIGHT if activity == "debugging" else Vector2.DOWN)
+	elif status in ["approval", "input"]:
+		play_action("live_waiting", Vector2.DOWN)
+	elif status in ["failed", "interrupted"]:
+		play_action("live_" + status, Vector2.DOWN)
+	else:
+		play_action("home", Vector2.DOWN)
+
+
 func play_action(action: String, direction: Vector2) -> void:
 	current_action = action
 	carried_material.visible = carrying_material and action == "walk" and carried_material.texture != null
@@ -120,6 +139,15 @@ func play_action(action: String, direction: Vector2) -> void:
 			animation = clips.animation_for("grass_pull", facing)
 		elif action == "live_work":
 			animation = clips.animation_for("idle", "S", "codex_idle")
+		elif action == "live_failed":
+			animation = clips.animation_for("disappointed", "S", "codex_disappointed")
+		elif action == "live_interrupted":
+			animation = clips.animation_for("surprised", "S", "codex_surprised")
+		elif action.begins_with("live_"):
+			var live_activity := action.trim_prefix("live_")
+			if LIVE_ACTIVITY_CLIPS.has(live_activity):
+				animation = clips.animation_for(String(LIVE_ACTIVITY_CLIPS[live_activity]),
+					"E" if live_activity == "debugging" else "S")
 		elif action == "shade":
 			animation = clips.animation_for("resting", "S", "shade_seat_local")
 		elif action == "garden_tend":
@@ -129,7 +157,7 @@ func play_action(action: String, direction: Vector2) -> void:
 		elif action == "tidy":
 			animation = clips.animation_for("gathering", facing)
 		elif action == "garden_flower":
-			animation = clips.animation_for("surprised", facing)
+			animation = clips.animation_for("surprised", facing, "surprised")
 		elif action == "garden_receive":
 			animation = clips.animation_for("receive_reward", facing)
 		elif action == "eat":

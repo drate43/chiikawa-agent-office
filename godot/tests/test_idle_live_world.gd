@@ -51,16 +51,46 @@ func _run() -> void:
 		"real work uses the dedicated workstation approach")
 	_check("코드 작성" in village.resident_nodes[0].cue_label.text,
 		"actual work is shown above the resident")
+	_check(village.resident_nodes[0].sprite.animation == "clip_grass_pull_S",
+		"coding uses its temporary V1 activity clip")
+	village.tick_game(3.0)
+	_check(village.resident_nodes[0].sprite.animation == "clip_grass_pull_S"
+		and village.resident_states[0].phase == "live_act",
+		"the activity clip remains visible throughout the short visit")
+	var sequence := 2
+	for activity in ["researching", "planning", "reviewing", "testing", "debugging"]:
+		var activity_record := _record(sequence, "tool_started", "running")
+		activity_record.currentActivity = activity
+		village.live_sessions.on_session(activity_record)
+		var expected_clip: String = {"researching": "gathering", "planning": "studying",
+			"reviewing": "sticker_work", "testing": "qualification_exam",
+			"debugging": "hunting"}[activity]
+		var expected_direction := "E" if activity == "debugging" else "S"
+		_check(village.resident_nodes[0].sprite.animation == "clip_%s_%s" % [expected_clip, expected_direction],
+			"%s changes the visible activity clip" % activity)
+		sequence += 1
 	var shell_record := _record(2, "tool_started", "running")
+	shell_record.eventSequence = sequence
 	shell_record.currentActivity = "unknown"
 	shell_record.activitySource = {"confidence": "heuristic"}
 	village.live_sessions.on_session(shell_record)
 	_check(village.resident_nodes[0].cue_label.text == "실제 작업 중 (추정)",
 		"an unclassified shell command is not called code editing")
-	village.live_sessions.on_session(_record(3, "approval", "running"))
+	_check(village.resident_nodes[0].sprite.animation == "clip_codex_idle_S",
+		"unknown activity returns to the neutral clip")
+	sequence += 1
+	village.live_sessions.on_session(_record(sequence, "approval", "running"))
 	_check("승인" in village.resident_nodes[0].cue_label.text,
 		"approval wait replaces the work message")
-	village.live_sessions.on_session(_record(4, "turn_completed", "completed"))
+	_check(village.resident_nodes[0].sprite.animation == "clip_waiting_S",
+		"approval wait has a visible waiting clip")
+	sequence += 1
+	village.live_sessions.on_session(_record(sequence, "input_required", "running"))
+	_check("입력" in village.resident_nodes[0].cue_label.text
+		and village.resident_nodes[0].sprite.animation == "clip_waiting_S",
+		"input wait keeps the factual cue and waiting clip")
+	sequence += 1
+	village.live_sessions.on_session(_record(sequence, "turn_completed", "completed"))
 	_check(village.resident_states[0].phase == "live_react", "turn completion starts a short factual reaction")
 	village.tick_game(2.25)
 	_check(not village.live_sessions.snapshot().slots.has(0), "slot is returned after the reaction")

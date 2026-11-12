@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:net";
 import { mkdtemp, readFile, writeFile, chmod, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,7 +10,6 @@ import test from "node:test";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const launcher = resolve(root, "tools/launch_local.command");
-const tokenFile = resolve(root, "godot/.agent_bridge_token");
 
 async function freePort() {
   const server = createServer();
@@ -17,15 +17,6 @@ async function freePort() {
   const port = server.address().port;
   await new Promise(resolve => server.close(resolve));
   return port;
-}
-
-async function status(port) {
-  try {
-    const token = (await readFile(tokenFile, "utf8")).trim();
-    return await fetch(`http://127.0.0.1:${port}/status`, {
-      headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(500)
-    });
-  } catch { return null; }
 }
 
 function run(command, args, env) {
@@ -49,13 +40,24 @@ async function waitFor(predicate, label) {
 
 test("local launch lifecycle", { timeout: 60000 }, async () => {
   const temporary = await mkdtemp(join(tmpdir(), "chiikawa-launch-test-"));
+  const tokenFile = join(temporary, "bridge.token");
+  const status = async port => {
+    try {
+      const token = (await readFile(tokenFile, "utf8")).trim();
+      return await fetch(`http://127.0.0.1:${port}/status`, {
+        headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(500)
+      });
+    } catch { return null; }
+  };
   const fakeGodot = join(temporary, "godot");
   const marker = join(temporary, "godot-started");
-  const originalToken = await readFile(tokenFile, "utf8");
+  const originalToken = randomBytes(24).toString("hex");
+  await writeFile(tokenFile, originalToken);
   await writeFile(fakeGodot, `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetTimeout(() => process.exit(0), process.env.CHIIKAWA_TEST_HOLD === '1' ? 30000 : 200);\n`);
   await chmod(fakeGodot, 0o755);
   const port = await freePort();
-  const env = { CHIIKAWA_BRIDGE_PORT: String(port), CHIIKAWA_GODOT_BIN: fakeGodot, CHIIKAWA_CODEX_LOGS: "0" };
+  const env = { CHIIKAWA_BRIDGE_PORT: String(port), CHIIKAWA_BRIDGE_TOKEN_PATH: tokenFile,
+    CHIIKAWA_GODOT_BIN: fakeGodot, CHIIKAWA_CODEX_LOGS: "0" };
   try {
     for (let iteration = 0; iteration < 2; iteration++) {
       const launch = run(launcher, [], env);
@@ -91,6 +93,22 @@ test("local launch lifecycle", { timeout: 60000 }, async () => {
     } finally {
       existing.child.kill("SIGTERM");
       await existing.finished;
+    }
+
+    const bridgeWithoutLogs = run(process.execPath, ["bridge/server.ts"], { ...env, CHIIKAWA_CLAUDE_LOGS: "0" });
+    try {
+      await waitFor(async () => (await status(port))?.status === 200, "Bridge without log observers");
+      const claudeOnly = run(launcher, [], { ...env, CHIIKAWA_CLAUDE_LOGS: "1" });
+      const result = await claudeOnly.finished;
+      assert.equal(result.code, 0, claudeOnly.output());
+      assert.match(claudeOnly.output(), /Forwarding Claude log metadata/,
+        "Claude observation must work when Codex observation is disabled");
+      assert.doesNotMatch(claudeOnly.output(), /Forwarding Codex log metadata/);
+      assert.equal((await status(port))?.status, 200, "reused Bridge remains alive after Claude-only launch");
+      console.log("Claude-only observation with Codex disabled passed");
+    } finally {
+      bridgeWithoutLogs.child.kill("SIGTERM");
+      await bridgeWithoutLogs.finished;
     }
 
     const unauthorizedSockets = new Set();
@@ -129,7 +147,7 @@ test("local launch lifecycle", { timeout: 60000 }, async () => {
       assert.throws(() => process.kill(godotPid, 0), { code: "ESRCH" }, "owned Godot must exit on interrupt");
       assert.equal(await readFile(tokenFile, "utf8"), originalToken);
     }
-    console.log("LAUNCH LIFECYCLE PASS: owned exit, relaunch, reused Bridge, unauthorized port, SIGTERM/SIGHUP, token retention");
+    console.log("LAUNCH LIFECYCLE PASS: owned exit, relaunch, reused Bridge, Claude-only observation, unauthorized port, SIGTERM/SIGHUP, token retention");
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }

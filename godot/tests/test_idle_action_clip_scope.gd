@@ -26,7 +26,12 @@ func _run() -> void:
 		"cushion": "context_sleeping", "work": "grass_pull", "live_work": "codex_idle",
 		"shade": "shade_seat_local", "garden_tend": "garden_look_local",
 		"look": "garden_look_local", "tidy": "gathering", "garden_flower": "surprised",
-		"garden_receive": "receive_reward", "eat": "eating"
+		"garden_receive": "receive_reward", "eat": "eating",
+		"live_coding": "grass_pull", "live_researching": "gathering",
+		"live_planning": "studying", "live_reviewing": "sticker_work",
+		"live_testing": "qualification_exam", "live_debugging": "hunting",
+			"live_waiting": "waiting", "live_failed": "codex_disappointed",
+			"live_interrupted": "codex_surprised"
 	}
 	for index in range(village.resident_nodes.size()):
 		var actor: Node2D = village.resident_nodes[index]
@@ -42,15 +47,17 @@ func _run() -> void:
 				expected_clip = "resting"
 			elif actor.character_id == "usagi" and action in ["garden_tend", "look"]:
 				expected_clip = "gathering"
-			_check(actor.sprite.animation == "clip_%s_S" % expected_clip,
+			var expected_direction := "E" if action == "live_debugging" else "S"
+			_check(actor.sprite.animation == "clip_%s_%s" % [expected_clip, expected_direction],
 				"%s %s retains its clip and east-to-front fallback" % [actor.character_id, action])
 		actor.play_action("walk", Vector2.RIGHT)
 		_check(actor.sprite.animation == "walk_E", "%s keeps directional walking" % actor.character_id)
 		actor.play_action("rest", Vector2.DOWN)
 		_check(actor.sprite.animation == "idle_S", "%s keeps base idle fallback" % actor.character_id)
-		for unused in ["hunting", "studying", "qualification_exam", "sticker_work"]:
-			_check(not actor.clips.animation_ids.has(unused),
-				"%s does not load unused %s" % [actor.character_id, unused])
+		for live_clip in ["hunting", "studying", "qualification_exam", "sticker_work", "waiting",
+				"codex_disappointed", "codex_surprised"]:
+			_check(actor.clips.animation_ids.has(live_clip),
+				"%s loads live activity %s" % [actor.character_id, live_clip])
 	village.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(save_path)

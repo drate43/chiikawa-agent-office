@@ -6,6 +6,9 @@
 
 새 마을의 공통 행동 클립 목록은 [`village.json`](../godot/data/idle_game/village.json)의 최상위 `action_clip_ids`, 주민별 추가 목록은 `residents[].action_clip_ids`가 원본입니다. `idle_village.gd`가 두 목록을 합쳐 기존 `ActionClips` 로더에 전달하고 필요한 시트만 병합합니다. 기존 월드는 선택 인자 없이 전체 인덱스를 읽습니다. [선택 로딩 검사](../godot/tests/test_idle_action_clip_scope.gd)가 실제 행동과 방향 폴백을 확인하고, [에셋 감사](evidence/idle_game_20261105/asset_release_audit.md)는 주민별 선택 목록의 시트만 셉니다.
 
+실제 세션의 활동→임시 행동 클립 선택은 [`idle_resident.gd`](../godot/scripts/idle_game/idle_resident.gd)의 `LIVE_ACTIVITY_CLIPS`가 소유합니다. `idle_village.gd`는 Provider 상태만 전달하며 6초 방문 동안 해당 클립을 유지합니다. `idle_live_session_rules.gd`의 문구와 `idle_live_sessions.gd`의 대기열은 그대로 사실 기록을 소유하고, 가상 재료·앨범은 바꾸지 않습니다.
+실패·중단의 2초 반응도 `idle_resident.gd`가 선택하며, 턴 완료는 성공 보상으로 해석하지 않습니다. 재사용한 후보 클립은 `village.json.action_clip_ids`에 선언합니다([종료 반응 검사](../godot/tests/test_idle_live_reactions.gd)).
+
 주민 기본 걷기 리소스와 하치와레 좌우 코덱스펫 줄 경로는 같은 `village.json.residents[].walk`·`side_walk`가 원본입니다. `idle_resident.gd`는 기존 앞뒤 SpriteFrames를 유지하고 `side_walk`가 있으면 E·NE·SE와 W·NW·SW의 8프레임 줄만 교체합니다. V1 원본 그림은 수정하지 않습니다([걷기 재사용 검사](../godot/tests/test_idle_hachiware_existing_walk.gd)).
 
 새 게임의 첫 씬은 [`idle_village.tscn`](../godot/scenes/idle_village.tscn)이며 기존 `main.tscn`의 `village_world.gd`와 별도로 실행됩니다. [`idle_village.gd`](../godot/scripts/idle_game/idle_village.gd)는 조립·게임 상태·tick 순서·고정 배치 UI·저장을 소유하고, [`idle_resident.gd`](../godot/scripts/idle_game/idle_resident.gd)는 걷기/행동 클립과 머리 위 cue를 표시합니다. AI Bridge를 연결하지 않아도 게임이 진행됩니다. 기존 시작 씬은 아직 바꾸지 않았습니다.

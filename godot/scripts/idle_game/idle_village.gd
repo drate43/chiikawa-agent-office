@@ -342,7 +342,7 @@ func _on_live_state(slot: int, key: String, state: Dictionary) -> void:
 		return
 	live_requests[slot].state = state
 	if resident_states[slot].phase == "live_act":
-		resident_nodes[slot].play_action("live_work" if state.gesture == "work" else "home", Vector2.DOWN)
+		resident_nodes[slot].play_live_state(state)
 		resident_nodes[slot].show_cue(String(state.text), 60.0)
 	elif state.status == "confirming":
 		resident_nodes[slot].show_cue(String(state.text), 15.0)
@@ -452,7 +452,7 @@ func _start_live_reaction(index: int) -> void:
 	state.phase = "live_react"
 	state.remaining = 2.0
 	resident_states[index] = state
-	resident_nodes[index].play_action("home", Vector2.DOWN)
+	resident_nodes[index].play_live_state(live_releases[index])
 	resident_nodes[index].show_cue(String(live_releases[index].text), 2.0)
 
 
@@ -460,8 +460,6 @@ func _start_live_act(index: int) -> void:
 	var state: Dictionary = resident_states[index]
 	state.phase = "live_act"
 	state.remaining = LIVE_VISIT_SECONDS
-	state.live_look_done = false
-	state.live_idle_resumed = false
 	resident_states[index] = state
 	live_sessions.actor_ready(index, String(live_requests[index].key))
 
@@ -505,12 +503,6 @@ func _tick_resident(index: int, delta: float) -> void:
 		return
 	if state.phase == "live_act":
 		state.remaining = float(state.remaining) - delta
-		if not bool(state.live_look_done) and float(state.remaining) <= 4.0:
-			actor.play_action("look", Vector2.DOWN)
-			state.live_look_done = true
-		elif bool(state.live_look_done) and not bool(state.live_idle_resumed) and float(state.remaining) <= 2.5:
-			actor.play_action("live_work" if live_requests[index].state.gesture == "work" else "home", Vector2.DOWN)
-			state.live_idle_resumed = true
 		resident_states[index] = state
 		if float(state.remaining) <= 0.0:
 			live_sessions.presentation_finished(index, String(live_requests[index].key))

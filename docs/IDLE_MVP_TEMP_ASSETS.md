@@ -18,6 +18,8 @@
 | 우사기 생활 행동 | V1 `usagi_action_clips/index.json`의 일·식사·휴식·수집·반응 | 전용 그늘막 앉기·수풀 살피기 클립이 없음. 현재 `resting`·`gathering`으로 대체 |
 | 우사기 집 | V1 `village_life_generated_v1/vine_cottage.png`를 `home_visual.region`으로 잘라 표시 | 새 씬 크기에 맞는 우사기 집 승인 그림 |
 | 치이카와·하치와레 걷기 | 기존 V1 런타임 걷기와 코덱스펫 측면 줄 | 기존 관람·출시 승인 게이트 유지 |
+| 실제 AI 활동 클립 | 세 주민의 V1 `grass_pull`·`gathering`·`studying`·`sticker_work`·`qualification_exam`·`hunting`·`waiting`, 미분류는 `codex_idle` | 활동별 전용 그림은 후속 검토 대상. 현재 것은 게임 안의 임시 비유이며 출시 권한·시각 승인 필요. `hunting`은 E/W만 존재 |
+| 실제 세션 실패·중단 반응 | 세 주민의 V1 `codex_disappointed`·`codex_surprised` | 실제 실패·중단에만 사용. 단순 턴 완료는 중립 유지, 출시 권한·시각 승인 필요 |
 
 V1 월드의 코드와 에셋 원본은 수정하지 않았습니다. 새 씬의 `home_visual`, `visual_assets`, 클립 목록만 교체하면 임시 그림을 바꿀 수 있습니다.
 우사기 속도 103은 새 마을의 시작값이며 관람 후 조정 대상입니다.

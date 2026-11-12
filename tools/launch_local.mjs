@@ -68,11 +68,11 @@ try {
   if (await occupied()) {
     if (!await authenticated()) throw Error(`Port ${port} is occupied by a Bridge this project cannot authenticate. Leaving it untouched.`);
     console.log(`Using an existing authenticated Bridge on 127.0.0.1:${port}.`);
-    if (observeCodexLogs) {
+    if (observeCodexLogs || observeClaudeLogs) {
       const token = (await readFile(tokenPath, "utf8")).trim();
       const response = await fetch(`http://127.0.0.1:${port}/status`, { headers: { authorization: `Bearer ${token}` } });
       const status = await response.json();
-      if (!status.codexLogsEnabled) {
+      if (observeCodexLogs && !status.codexLogsEnabled) {
         codexForwarder = spawn(node, ["tools/forward_codex_logs.ts"], { cwd: root, env: process.env, stdio: "inherit" });
         console.log("Forwarding Codex log metadata to the existing Bridge.");
       }
