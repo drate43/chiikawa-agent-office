@@ -46,8 +46,8 @@ func _run() -> void:
 		returned.tick_game(0.25)
 		if returned.pair_session.get("action", "") == "shared_meal" and returned.pair_session.get("phase", "") == "travel":
 			var garden_point: Vector2 = returned._point(returned.content.garden.point)
-			if returned.resident_nodes[0].position.distance_to(garden_point) < 100.0 \
-					and returned.resident_nodes[1].position.distance_to(garden_point) < 100.0:
+			if returned.pair_session.indices.all(func(index: int) -> bool:
+				return returned.resident_nodes[index].position.distance_to(garden_point) < 100.0):
 				gathered_at_garden = true
 		if returned.game_snapshot().garden.meal_served:
 			break

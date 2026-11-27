@@ -8,8 +8,10 @@ signal queue_changed(keys: Array[String])
 signal records_changed
 
 const Rules := preload("res://scripts/rules/idle_live_session_rules.gd")
+const HISTORY_LIMIT := 20
 
 var records := {}
+var _history := {}
 var slots := {}
 var preferences := {}
 var queue: Array[String] = []
@@ -66,7 +68,7 @@ func on_snapshot(active_keys: Array) -> void:
 
 func on_session(record: Dictionary) -> void:
 	var key := String(record.get("key", ""))
-	if key.is_empty() or record.get("provider", "") not in ["claude", "codex"]:
+	if key.is_empty() or record.get("provider", "") not in ["claude", "codex", "orca"]:
 		return
 	var baseline := _snapshot_open and _snapshot_pending.has(key)
 	var previous: Dictionary = records.get(key, {})
@@ -81,14 +83,23 @@ func on_session(record: Dictionary) -> void:
 				_finish_snapshot()
 		return
 	records[key] = record.duplicate(true)
-	records_changed.emit()
 	if baseline:
+		records_changed.emit()
 		_snapshot_pending.erase(key)
 		if _snapshot_pending.is_empty():
 			_finish_snapshot()
 		return
 	if not connected or awaiting_snapshot:
+		records_changed.emit()
 		return
+	var events: Array = _history.get(key, [])
+	events.append({"currentActivity": record.get("currentActivity", "unknown"),
+		"lastEvent": record.get("lastEvent", ""), "lastEventAt": record.get("lastEventAt", 0),
+		"parentAgentId": record.get("parentAgentId", null)})
+	if events.size() > HISTORY_LIMIT:
+		events.pop_front()
+	_history[key] = events
+	records_changed.emit()
 	_apply_record(key)
 	if Rules.classify(record).active:
 		var event := record.duplicate(true)
@@ -164,19 +175,23 @@ func snapshot() -> Dictionary:
 		"connected": connected, "awaiting_snapshot": awaiting_snapshot, "grace_remaining": _grace_remaining}
 
 
+func history_for(key: String) -> Array:
+	return _history.get(key, []).duplicate(true)
+
+
 func _finish_snapshot() -> void:
 	_snapshot_open = false
 	awaiting_snapshot = false
 	_new_connection_baseline = false
 	_grace_remaining = -1.0
 	for key in records.keys():
-		if not _snapshot_keys.has(key):
+		if records[key].get("provider") != "orca" and not _snapshot_keys.has(key):
 			records[key]["connected"] = false
 	records_changed.emit()
 	for slot in slots.keys():
 		var key: String = slots[slot].key
 		var state := Rules.classify(records[key])
-		if not _snapshot_keys.has(key) or not state.active:
+		if (records[key].get("provider") != "orca" and not _snapshot_keys.has(key)) or not state.active:
 			# Baseline terminal records are facts, never a replayed completion gesture.
 			state.gesture = "idle"
 			_request_release(slot, state)
@@ -242,3 +257,26 @@ func _drain_queue() -> void:
 	for event in _pending_events:
 		waiting.append(String(event.key))
 	_set_queue(waiting)
+
+
+func on_orca_baseline(record: Dictionary) -> void:
+	var key := String(record.get("key", ""))
+	if key.is_empty() or record.get("provider") != "orca":
+		return
+	records[key] = record.duplicate(true)
+	records_changed.emit()
+	_apply_record(key)
+
+
+func on_orca_absent(keys: Array) -> void:
+	for key in records.keys():
+		if records[key].get("provider") != "orca" or keys.has(key) or not records[key].get("connected", true):
+			continue
+		records[key]["connected"] = false
+		records[key]["connectionStatus"] = "disconnected"
+		_pending_events = _pending_events.filter(func(event): return event.key != key)
+		_apply_record(key)
+		records_changed.emit()
+	_drain_queue()
+
+

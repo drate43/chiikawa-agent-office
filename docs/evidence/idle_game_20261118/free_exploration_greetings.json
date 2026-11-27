@@ -1,0 +1,255 @@
+{
+	"checks": [
+		{
+			"message": "entry 61 reaches a self-selected off-node point and pauses",
+			"ok": true
+		},
+		{
+			"message": "entry 61 reconsiders within a bounded episode",
+			"ok": true
+		},
+		{
+			"message": "entry 61 local exploration has zero walking-lane offset",
+			"ok": true
+		},
+		{
+			"message": "entry 61 ends one episode without another completion or same-visit reentry",
+			"ok": true
+		},
+		{
+			"message": "entry 2015 reaches a self-selected off-node point and pauses",
+			"ok": true
+		},
+		{
+			"message": "entry 2015 reconsiders within a bounded episode",
+			"ok": true
+		},
+		{
+			"message": "entry 2015 local exploration has zero walking-lane offset",
+			"ok": true
+		},
+		{
+			"message": "entry 2015 ends one episode without another completion or same-visit reentry",
+			"ok": true
+		},
+		{
+			"message": "entry 2016 reaches a self-selected off-node point and pauses",
+			"ok": true
+		},
+		{
+			"message": "entry 2016 reconsiders within a bounded episode",
+			"ok": true
+		},
+		{
+			"message": "entry 2016 local exploration has zero walking-lane offset",
+			"ok": true
+		},
+		{
+			"message": "entry 2016 ends one episode without another completion or same-visit reentry",
+			"ok": true
+		},
+		{
+			"message": "AI fixture reaches real off-node movement without target injection",
+			"ok": true
+		},
+		{
+			"message": "actual session signal preserves off-node coordinates",
+			"ok": true
+		},
+		{
+			"message": "occupied exit waits without crossing the blocking actor",
+			"ok": true
+		},
+		{
+			"message": "unblocked actor uses designated exit before actual work",
+			"ok": true
+		},
+		{
+			"message": "exit and live transition never teleport",
+			"ok": true
+		},
+		{
+			"message": "AI preemption adds no life completion or rewards",
+			"ok": true
+		},
+		{
+			"message": "live completion starts from current position",
+			"ok": true
+		},
+		{
+			"message": "live return reconsiders hunger instead of old exploration target",
+			"ok": true
+		},
+		{
+			"message": "moving obstacle fixture enters exploration",
+			"ok": true
+		},
+		{
+			"message": "new obstacle stops movement before overlap",
+			"ok": true
+		},
+		{
+			"message": "obstacle removal resumes bounded decisions without endless oscillation",
+			"ok": true
+		},
+		{
+			"message": "urgent need fixture reaches an actual off-node position",
+			"ok": true
+		},
+		{
+			"message": "urgent hunger exits at next decision without selecting another exploration target",
+			"ok": true
+		},
+		{
+			"message": "urgent hunger leaves through designated exit then chooses food",
+			"ok": true
+		},
+		{
+			"message": "deterministic visit history offers a real entry pause",
+			"ok": true
+		},
+		{
+			"message": "road fixture reaches a normal paused exploration episode",
+			"ok": true
+		},
+		{
+			"message": "overlapping travel must not cross through explorer even if endpoint is farther",
+			"ok": true
+		},
+		{
+			"message": "overlapping travel may separate outward",
+			"ok": true
+		},
+		{
+			"message": "ordinary graph traveler never overlaps while exploration owns the area",
+			"ok": true
+		},
+		{
+			"message": "ordinary traveler waits for explorer then resumes existing road",
+			"ok": true
+		},
+		{
+			"message": "entry handoff retains logical clearance throughout footprint protection",
+			"ok": true
+		},
+		{
+			"message": "the first explorer leaves the shared entry via its normal movement",
+			"ok": true
+		},
+		{
+			"message": "the regular destination selector admits a second resident after the entry clears",
+			"ok": true
+		},
+		{
+			"message": "the second resident reaches the first and chooses a reciprocal greeting",
+			"ok": true
+		},
+		{
+			"message": "actual session signal releases both sides of the greeting immediately",
+			"ok": true
+		},
+		{
+			"message": "the assigned resident exits toward work",
+			"ok": true
+		},
+		{
+			"message": "greeting interruption creates no reward or completed event",
+			"ok": true
+		}
+	],
+	"observations": [
+		{
+			"case": "episode",
+			"choices": 3,
+			"entry": 61,
+			"exited": true,
+			"final_action": "rest",
+			"final_phase": "travel",
+			"moved": true,
+			"paused": true
+		},
+		{
+			"case": "episode",
+			"choices": 3,
+			"entry": 2015,
+			"exited": true,
+			"final_action": "rest",
+			"final_phase": "travel",
+			"moved": true,
+			"paused": true
+		},
+		{
+			"case": "episode",
+			"choices": 3,
+			"entry": 2016,
+			"exited": true,
+			"final_action": "rest",
+			"final_phase": "travel",
+			"moved": true,
+			"paused": true
+		},
+		{
+			"case": "live_interrupt",
+			"exit_min_distance": 24.5999279022217,
+			"exit_seen": true,
+			"max_jump": 8.20002937316895,
+			"old_target": "(685.7952, 492.4768)",
+			"return_action": "eat",
+			"stationary_ticks": 50
+		},
+		{
+			"case": "urgent_need",
+			"choices": 1,
+			"exit_seen": true,
+			"from": "(746.9738, 479.679)",
+			"return_action": "eat"
+		},
+		{
+			"active_min_distance": 21.199951171875,
+			"case": "existing_road",
+			"closest": {
+				"exploration_entry": -1,
+				"explorer_foot": "(2283.63, 1244.295)",
+				"explorer_lane": "(0.0, 0.0)",
+				"explorer_phase": "travel",
+				"explorer_position": "(2283.63, 1244.295)",
+				"explorer_route": "[(2300.0, 1150.0), (2500.0, 700.0), (2850.0, 700.0), (2850.0, 770.0)]",
+				"foot_distance": 27.689546585083,
+				"footprint_entry": 2016,
+				"passer_foot": "(2309.0, 1233.2)",
+				"passer_has_exploration_entry": false,
+				"passer_lane": "(9.0, 0.0)",
+				"passer_phase": "travel",
+				"passer_position": "(2300.0, 1233.2)",
+				"passer_route": "[(2300.0, 1245.0), (2800.0, 1370.0)]",
+				"tick": 44
+			},
+			"explorer_phase": "travel",
+			"min_distance": 19.7751789093018,
+			"passer_phase": "travel",
+			"protected_closest": {
+				"entry": -1,
+				"explorer_foot": "(2283.63, 1244.295)",
+				"explorer_position": "(2283.63, 1244.295)",
+				"foot_distance": 27.689546585083,
+				"footprint_entry": 2016,
+				"passer_foot": "(2309.0, 1233.2)",
+				"passer_position": "(2300.0, 1233.2)",
+				"phase": "travel",
+				"tick": 44
+			},
+			"protected_min_distance": 19.7751789093018,
+			"resumed": true,
+			"route": [
+				2012,
+				2016,
+				2044
+			],
+			"unprotected_visual_min": 81.6434936523438,
+			"visits": 4,
+			"visual_min_distance": 21.199951171875,
+			"waited": true
+		}
+	],
+	"scope": "isolated native scene, actual live-session signal fixtures, no target coordinate injection"
+}

@@ -1,0 +1,286 @@
+{
+	"checks": [
+		{
+			"message": "regular goal selector admits greeting peer",
+			"ok": true
+		},
+		{
+			"message": "both actors establish greeting after normal entry travel on the same clock",
+			"ok": true
+		},
+		{
+			"message": "actual session is assigned to the greeting peer",
+			"ok": true
+		},
+		{
+			"message": "peer-side AI clears both greeting references immediately",
+			"ok": true
+		},
+		{
+			"message": "peer-side AI signal preserves both current coordinates",
+			"ok": true
+		},
+		{
+			"message": "AI peer uses exploration exit before normal work route",
+			"ok": true
+		},
+		{
+			"message": "greeting never leaves a pair or venue reservation",
+			"ok": true
+		},
+		{
+			"message": "peer AI cancellation grants no life progress",
+			"ok": true
+		},
+		{
+			"message": "regular goal selector admits greeting peer",
+			"ok": true
+		},
+		{
+			"message": "both actors establish greeting after normal entry travel on the same clock",
+			"ok": true
+		},
+		{
+			"message": "greeting peer can leave through normal roster action",
+			"ok": true
+		},
+		{
+			"message": "departure frees surviving greeting participant",
+			"ok": true
+		},
+		{
+			"message": "departure keeps survivor coordinates and actor/state indices aligned",
+			"ok": true
+		},
+		{
+			"message": "departed peer leaves no greeting or venue reservation",
+			"ok": true
+		},
+		{
+			"message": "survivor resumes current exploration after peer departure",
+			"ok": true
+		},
+		{
+			"message": "peer departure grants no life progress",
+			"ok": true
+		},
+		{
+			"message": "map shrink fixture reaches a real off-node destination route",
+			"ok": true
+		},
+		{
+			"message": "map shrink is safely refused while explorer is outside base bounds",
+			"ok": true
+		},
+		{
+			"message": "rejected shrink preserves current route, target, phase and exit graph",
+			"ok": true
+		},
+		{
+			"message": "rejected shrink does not freeze ongoing exploration",
+			"ok": true
+		},
+		{
+			"message": "map shrink refusal grants no life progress",
+			"ok": true
+		},
+		{
+			"message": "rain begins during actual off-node motion",
+			"ok": true
+		},
+		{
+			"message": "rain interrupts in the next actual movement tick",
+			"ok": true
+		},
+		{
+			"message": "rain keeps current coordinates without snapping",
+			"ok": true
+		},
+		{
+			"message": "rain leaves by designated exit and reselects safe home",
+			"ok": true
+		},
+		{
+			"message": "rain neither steals occupied reservations nor creates one early",
+			"ok": true
+		},
+		{
+			"message": "rain transition grants no completed-life rewards",
+			"ok": true
+		},
+		{
+			"message": "fatigue begins during actual off-node motion",
+			"ok": true
+		},
+		{
+			"message": "fatigue interrupts in the next actual movement tick",
+			"ok": true
+		},
+		{
+			"message": "fatigue keeps current coordinates without snapping",
+			"ok": true
+		},
+		{
+			"message": "fatigue leaves by designated exit and reselects safe rest",
+			"ok": true
+		},
+		{
+			"message": "fatigue neither steals occupied reservations nor creates one early",
+			"ok": true
+		},
+		{
+			"message": "fatigue transition grants no completed-life rewards",
+			"ok": true
+		},
+		{
+			"message": "fatigue_full begins during actual off-node motion",
+			"ok": true
+		},
+		{
+			"message": "fatigue_full interrupts in the next actual movement tick",
+			"ok": true
+		},
+		{
+			"message": "fatigue_full keeps current coordinates without snapping",
+			"ok": true
+		},
+		{
+			"message": "fatigue_full leaves by designated exit and reselects safe home",
+			"ok": true
+		},
+		{
+			"message": "fatigue_full neither steals occupied reservations nor creates one early",
+			"ok": true
+		},
+		{
+			"message": "fatigue_full transition grants no completed-life rewards",
+			"ok": true
+		},
+		{
+			"message": "meal_full begins during actual off-node motion",
+			"ok": true
+		},
+		{
+			"message": "meal_full interrupts in the next actual movement tick",
+			"ok": true
+		},
+		{
+			"message": "meal_full keeps current coordinates without snapping",
+			"ok": true
+		},
+		{
+			"message": "meal_full leaves by designated exit and reselects safe home",
+			"ok": true
+		},
+		{
+			"message": "meal_full neither steals occupied reservations nor creates one early",
+			"ok": true
+		},
+		{
+			"message": "meal_full transition grants no completed-life rewards",
+			"ok": true
+		},
+		{
+			"message": "rain prevents a new exploration visit across fixed selection histories",
+			"ok": true
+		},
+		{
+			"message": "meal prevents a new exploration visit across fixed selection histories",
+			"ok": true
+		},
+		{
+			"message": "rest prevents a new exploration visit across fixed selection histories",
+			"ok": true
+		},
+		{
+			"message": "rain approach fixture is between actual graph connections",
+			"ok": true
+		},
+		{
+			"message": "rain during approach reaches next graph connection then heads home without exploring or teleporting",
+			"ok": true
+		},
+		{
+			"message": "rain diversion of an unfinished visit grants no life reward",
+			"ok": true
+		}
+	],
+	"observations": [
+		{
+			"assigned_slot": 1,
+			"case": "peer_ai",
+			"phase": "live_manager_travel"
+		},
+		{
+			"case": "peer_departure",
+			"remaining_cast": 7,
+			"resumed": true
+		},
+		{
+			"case": "map_shrink",
+			"mode": "full",
+			"phase": "explore_move"
+		},
+		{
+			"case": "rain",
+			"destination": "home",
+			"exit_seen": true,
+			"occupied_slots": []
+		},
+		{
+			"case": "fatigue",
+			"destination": "rest",
+			"exit_seen": true,
+			"occupied_slots": []
+		},
+		{
+			"case": "fatigue_full",
+			"destination": "home",
+			"exit_seen": true,
+			"occupied_slots": [
+				53.0,
+				69.0,
+				50.0,
+				47
+			]
+		},
+		{
+			"case": "meal_full",
+			"destination": "home",
+			"exit_seen": true,
+			"occupied_slots": [
+				35.0
+			]
+		},
+		{
+			"case": "start_guard",
+			"condition": "rain",
+			"selected_actions": {
+				"home": 1,
+				"rest": 9,
+				"work": 2
+			}
+		},
+		{
+			"case": "start_guard",
+			"condition": "meal",
+			"selected_actions": {
+				"eat": 12
+			}
+		},
+		{
+			"case": "start_guard",
+			"condition": "rest",
+			"selected_actions": {
+				"rest": 12
+			}
+		},
+		{
+			"case": "rain_approach",
+			"connection_seen": true,
+			"destination": "home",
+			"exploration_started": false
+		}
+	],
+	"scope": "isolated transition fixtures; actual root ticks and session signal; no natural-frequency or visual acceptance"
+}

@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "visual_assets": {
+    "roster_temporary_home": "res://assets/candidates/village_life_generated_v1/vine_cottage.png"
+  },
+  "residents": [
+    {
+      "id": "shisa",
+      "preferred_outings": ["exam_study", "ramen_help", "river_lookout"],
+      "name": "시사",
+      "home": [
+        250,
+        533
+      ],
+      "home_node": 2,
+      "home_visual": {
+        "asset": "roster_temporary_home",
+        "size": [
+          90,
+          70
+        ],
+        "pivot": [
+          45,
+          68
+        ]
+      },
+      "walk": "res://assets/candidates/shisa_v1_walk_runtime/walk.res",
+      "action_clip_ids": [
+        "shisa_v1_study",
+        "shisa_v1_field_work",
+        "shisa_v1_signature_reaction",
+        "shisa_v1_noodles",
+        "context_studying"
+      ],
+      "speed": 110,
+      "preference": "work",
+      "dwell_seconds": {
+        "rest": 3.0,
+        "eat": 3.0
+      }
+    },
+    {
+      "id": "kani",
+      "preferred_outings": ["bookshop_visit", "pochette_visit", "explore_walk"],
+      "name": "후루혼야",
+      "home": [
+        700,
+        334
+      ],
+      "home_node": 9,
+      "home_visual": {
+        "asset": "roster_temporary_home",
+        "size": [
+          90,
+          70
+        ],
+        "pivot": [
+          45,
+          68
+        ]
+      },
+      "walk": "res://assets/candidates/kani_v1_walk_runtime/walk.res",
+      "action_clip_ids": [
+        "kani_v1_book",
+        "kani_v1_sort_books",
+        "kani_v1_signature_reaction",
+        "kani_v1_rice_ball"
+      ],
+      "speed": 105,
+      "preference": "rest",
+      "dwell_seconds": {
+        "rest": 3.0,
+        "eat": 3.0
+      }
+    },
+    {
+      "id": "rakko", "field_job": "labor_scout",
+      "preferred_outings": ["forest_observe", "event_walk", "east_walk"],
+      "name": "라코",
+      "home": [
+        900,
+        300
+      ],
+      "home_node": 12,
+      "home_visual": {
+        "asset": "roster_temporary_home",
+        "size": [
+          90,
+          70
+        ],
+        "pivot": [
+          45,
+          68
+        ]
+      },
+      "walk": "res://assets/candidates/rakko_v1_walk_runtime/walk.res",
+      "action_clip_ids": [
+        "rakko_v1_mentor",
+        "rakko_v1_dessert",
+        "rakko_v1_signature_reaction",
+        "rakko_v1_ramen"
+      ],
+      "speed": 140,
+      "preference": "work",
+      "dwell_seconds": {
+        "rest": 3.0,
+        "eat": 3.0
+      }
+    },
+    {
+      "id": "kurimanju",
+      "preferred_outings": ["southeast_rest", "rest", "river_lookout"],
+      "name": "쿠리만쥬",
+      "home": [
+        1266,
+        520
+      ],
+      "home_node": 26,
+      "home_visual": {
+        "asset": "roster_temporary_home",
+        "size": [
+          90,
+          70
+        ],
+        "pivot": [
+          45,
+          68
+        ]
+      },
+      "walk": "res://assets/candidates/kurimanju_v1_walk_runtime/walk.res",
+      "action_clip_ids": [
+        "kurimanju_v1_sip",
+        "kurimanju_v1_snack",
+        "kurimanju_v1_signature_reaction"
+      ],
+      "speed": 95,
+      "preference": "eat",
+      "dwell_seconds": {
+        "rest": 3.0,
+        "eat": 3.0
+      }
+    },
+    {
+      "id": "momonga", "field_job": "labor_collect",
+      "preferred_outings": ["east_walk", "field_roam", "pochette_visit"],
+      "name": "모몽가",
+      "home": [
+        790,
+        663
+      ],
+      "home_node": 37,
+      "home_visual": {
+        "asset": "roster_temporary_home",
+        "size": [
+          90,
+          70
+        ],
+        "pivot": [
+          45,
+          68
+        ]
+      },
+      "walk": "res://assets/candidates/momonga_v1_walk_runtime/walk.res",
+      "action_clip_ids": [
+        "momonga_v1_cute_pose",
+        "momonga_v1_tail",
+        "momonga_v1_signature_reaction",
+        "context_studying"
+      ],
+      "speed": 135,
+      "preference": "rest",
+      "dwell_seconds": {
+        "rest": 3.0,
+        "eat": 3.0
+      }
+    }
+  ]
+}

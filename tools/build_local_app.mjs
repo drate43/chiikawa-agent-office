@@ -130,9 +130,51 @@ for (const dir of await readdir(resolve(godotDir, "assets/candidates"))) {
 const importedFiles = new Set();
 if (idleMvp) {
   const village = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/village.json"), "utf8"));
+  const rosterAdditions = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/roster_additions.json"), "utf8"));
   const villageText = JSON.stringify(village);
   for (const match of villageText.matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
-  for (const resident of village.residents) {
+  for (const match of JSON.stringify(rosterAdditions).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
+  // The native scheduler reads the V1 catalog. Package its available visual
+  // sheets; missing candidates remain explicit unsupported runtime steps.
+  rawOnlyFiles.add("data/world_events.json");
+  rawOnlyFiles.add("data/idle_game/expanded_world_events.json");
+  rawOnlyFiles.add("data/idle_game/armor_hub_content.json");
+  rawOnlyFiles.add("data/idle_game/canon_places.json");
+  const canonPlaces = await readFile(resolve(godotDir, "data/idle_game/canon_places.json"), "utf8");
+  for (const match of canonPlaces.matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
+  rawOnlyFiles.add("data/venues.json");
+  rawOnlyFiles.add("data/house_interiors.json");
+  rawOnlyFiles.add("data/idle_game/roster_additions.json");
+  rawOnlyFiles.add("data/ambient_villagers.json");
+  for (const side of ["left", "right"]) {
+    rawOnlyFiles.add(`assets/candidates/momonga_ground_walk_context_v1/${side}.png`);
+  }
+  for (const side of ["front", "back"]) {
+    for (const frame of [0, 1]) {
+      rawOnlyFiles.add(`assets/candidates/momonga_front_back_walk_context_v1/${side}_${frame}.png`);
+    }
+  }
+
+  const ambientArt = JSON.parse(await readFile(resolve(godotDir, "data/ambient_villagers.json"), "utf8")).art;
+  if (ambientArt.sprites_resource) importedFiles.add(ambientArt.sprites_resource.slice(6));
+  for (const frames of Object.values(ambientArt.animations ?? {})) {
+    for (const path of frames) rawOnlyFiles.add(path.slice(6));
+  }
+  const ambientCatalog = JSON.parse(await readFile(resolve(godotDir, "data/world_events.json"), "utf8"));
+  const expandedCatalog = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/expanded_world_events.json"), "utf8"));
+  for (const event of [...ambientCatalog.events, ...expandedCatalog.events]) {
+    for (const match of JSON.stringify({ visuals: event.visuals, performance: event.performance,
+      creature: event.creature }).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) {
+      if (await isFile(resolve(godotDir, match[1]))) importedFiles.add(match[1]);
+    }
+  }
+  for (const rel of ["scripts/idle_game/idle_village.gd", "scripts/idle_game/idle_temporary_role_view.gd",
+      "scripts/idle_game/idle_venue_staff.gd", "scripts/idle_game/idle_armor_hub.gd", "scripts/idle_game/idle_event_staff.gd",
+      "scripts/idle_game/idle_map_modes.gd", "scripts/idle_game/idle_canon_places.gd", "scripts/idle_game/idle_open_ground.gd", "scripts/idle_game/idle_event_map_extension.gd", "scripts/idle_game/idle_black_clock_star.gd"]) {
+    const script = await readFile(resolve(godotDir, rel), "utf8");
+    for (const match of script.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) importedFiles.add(match[1]);
+  }
+  for (const resident of [...village.residents, ...rosterAdditions.residents]) {
     const generatedIndex = `assets/generated/${resident.id}_action_clips/index.json`;
     const candidateIndex = `assets/candidates/${resident.id}_action_clips/index.json`;
     const indexRel = await isFile(resolve(godotDir, generatedIndex)) ? generatedIndex : candidateIndex;

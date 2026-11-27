@@ -20,10 +20,13 @@ function claudeEvent(raw: Record<string, any>): SafeEvent | null {
   if (name === "SessionEnd") return { ...base, kind: "session_end" };
   if (name === "Stop") return { ...base, kind: "turn_completed", success: true };
   if (name === "PermissionRequest") return { ...base, kind: "approval" };
+  if (name === "PreToolUse" && raw.tool_name === "AskUserQuestion") return { ...base, kind: "input_required",
+    tool: "AskUserQuestion", eventId: typeof raw.tool_use_id === "string" ? raw.tool_use_id : undefined };
   if (name === "PostToolUse") return { ...base, kind: "tool_completed", eventId: typeof raw.tool_use_id === "string" ? raw.tool_use_id : undefined };
   if (name === "PreToolUse" || name === "PostToolUseFailure") {
     const tool = String(raw.tool_name ?? "");
     return { ...base, kind: name === "PreToolUse" ? "tool_started" : "tool_failed", tool,
+      ...(name === "PostToolUseFailure" ? { success: false } : {}),
       eventId: typeof raw.tool_use_id === "string" ? raw.tool_use_id : undefined,
       commandKind: tool === "Bash" ? commandKind(String(raw.tool_input?.command ?? "")) : undefined };
   }

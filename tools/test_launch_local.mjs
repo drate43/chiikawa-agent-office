@@ -56,8 +56,14 @@ test("local launch lifecycle", { timeout: 60000 }, async () => {
   await writeFile(fakeGodot, `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetTimeout(() => process.exit(0), process.env.CHIIKAWA_TEST_HOLD === '1' ? 30000 : 200);\n`);
   await chmod(fakeGodot, 0o755);
   const port = await freePort();
+  await writeFile(join(temporary, "orca"), `#!/bin/sh
+echo '{"ok":true,"result":{"runs":[]}}'
+`, { mode: 0o700 });
   const env = { CHIIKAWA_BRIDGE_PORT: String(port), CHIIKAWA_BRIDGE_TOKEN_PATH: tokenFile,
-    CHIIKAWA_GODOT_BIN: fakeGodot, CHIIKAWA_CODEX_LOGS: "0" };
+    CHIIKAWA_ORCA_HISTORY_PATH: join(temporary, "orca_history.json"),
+    CLAUDE_CONFIG_DIR: temporary, CODEX_SESSIONS_DIR: temporary,
+    PATH: temporary + ":" + process.env.PATH,
+    CHIIKAWA_GODOT_BIN: fakeGodot, CHIIKAWA_CODEX_LOGS: "0", CHIIKAWA_CLAUDE_LOGS: "0" };
   try {
     for (let iteration = 0; iteration < 2; iteration++) {
       const launch = run(launcher, [], env);

@@ -31,6 +31,12 @@ func _run() -> void:
 	if failures > 0:
 		await _finish(village, save_path)
 		return
+	_check("dispatch-idle-fixture" in village.orca_history_view.output.text
+		and "succeeded" in village.orca_history_view.output.text
+		and "private fixture prompt" not in village.orca_history_view.output.text,
+		"stored Orca worker history reaches the app through the isolated WebSocket")
+	_check(village.live_sessions.snapshot().records.is_empty() and village.live_sessions.snapshot().slots.is_empty(),
+		"historical Orca workers do not become active visits")
 	var presentations: Array[String] = []
 	village.live_sessions.control_requested.connect(func(_slot: int, key: String, _state: Dictionary):
 		presentations.append(key))
@@ -128,11 +134,28 @@ func _run() -> void:
 		await _send("idle-e2e-" + id, "session_end", "")
 	for attempt in range(40):
 		village.tick_game(0.25)
-		if not village.live_queue_label.visible:
+		if village.live_sessions.snapshot().slots.is_empty() and "실제 세션 0개" in village.live_queue_label.text:
 			break
 		await create_timer(0.05).timeout
-	_check(not village.live_queue_label.visible and village.live_sessions.snapshot().slots.is_empty(),
-		"session end clears live presentation without fabricating game progress")
+	_check(village.live_sessions.snapshot().slots.is_empty() and village.live_queue_label.visible
+		and "실제 세션 0개" in village.live_queue_label.text,
+		"session end clears live roles and shows the authoritative zero state")
+	var fixture_marker := OS.get_environment("CHIIKAWA_BRIDGE_TOKEN_PATH").get_base_dir().path_join("activate-orca")
+	var marker := FileAccess.open(fixture_marker, FileAccess.WRITE)
+	_check(marker != null, "the isolated Orca fixture can be activated")
+	if marker != null:
+		marker.close()
+		for attempt in range(80):
+			if village.live_sessions.snapshot().records.has("orca:dispatch_one"):
+				break
+			await create_timer(0.1).timeout
+		var records: Dictionary = village.live_sessions.snapshot().records
+		var worker: Dictionary = records.get("orca:dispatch_one", {})
+		_check(worker.get("lastEvent") == "input_required" and not records.has("orca:dispatch_hidden"),
+			"a newly polled Orca worker raises its observed question and excludes other projects")
+		_check("dispatch_one" in village.orca_history_view.output.text
+			and "dispatch_hidden" not in village.orca_history_view.output.text,
+			"new Orca observations arrive in the separate history")
 	sent_keys.clear()
 	await _finish(village, save_path)
 

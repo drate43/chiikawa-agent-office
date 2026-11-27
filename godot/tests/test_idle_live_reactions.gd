@@ -48,6 +48,20 @@ func _run() -> void:
 		var after: Dictionary = village.game_snapshot()
 		_check(after.materials == before.materials and after.discovered_scenes == before.discovered_scenes,
 			ending + " does not change virtual rewards")
+		var previous_meal: float = village.game_seconds - 200.0
+		village.resident_states[0].last_meal_at = previous_meal
+		village.resident_states[0].last_rest_at = village.game_seconds
+		village.resident_states[0].recent = []
+		village.materials = 10
+		if ending == "failed":
+			for index in range(1, village.resident_states.size()):
+				village.resident_states[index].goal_id = village.content.residents[index].home_node
+		var free_table: bool = village._choose_goal_id(0, "eat", true) >= 0
+		village._tick_resident(0, 10.0)
+		_check((village.resident_states[0].action == "eat") == free_table and village.resident_states[0].phase == "travel",
+			ending + " reconsiders food after returning from AI work: %s/%s free=%d" % [village.resident_states[0].phase, village.resident_states[0].action, village._choose_goal_id(0, "eat", true)])
+		_check(village.resident_states[0].last_meal_at == previous_meal,
+			"travel to eat does not satisfy hunger before the meal completes")
 		village.queue_free()
 		await process_frame
 		DirAccess.remove_absolute(save_path)

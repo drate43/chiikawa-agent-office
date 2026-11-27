@@ -130,6 +130,8 @@ func _run() -> void:
 		"taskProgress": {"startedAt": 1}})
 	for step in range(4):
 		busy.tick_game(0.25)
+	print("GROWTH DEBUG: ", busy.live_sessions.snapshot().slots, " / ", busy.resident_states[0].action,
+		" ", busy.resident_states[0].phase, " / noticed=", busy.garden_state.noticed_stage)
 	_check(int(busy.garden_state.noticed_stage) == 0 and busy.resident_states[0].action == "live",
 		"a new real turn takes priority over the sprout visit at its safe boundary")
 	busy.queue_free()

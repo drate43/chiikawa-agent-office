@@ -37,8 +37,9 @@ func _run() -> void:
 		if village.resident_states[0].phase == "live_act":
 			break
 	_check(village.resident_states[0].phase == "live_act", "resident reaches the real work point")
-	var work_slot: int = int(village.content.live_workstation.approaches[0])
-	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
+	var work_slot: int = int(village.resident_states[0].goal_id)
+	var coding_stops: Array = village.content.live_activity_stations.get(village._live_station_key(0), village.content.live_workstation).approaches
+	_check(coding_stops.any(func(id): return int(id) == work_slot) and village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
 		"resident uses the configured work approach")
 	village.live_sessions.on_connection(false)
 	_check(village.live_sessions.snapshot().slots.has(0)

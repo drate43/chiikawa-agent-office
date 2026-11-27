@@ -1,15 +1,12 @@
 import { createHash } from "node:crypto";
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { collectIdleRuntimeDependencies } from "./asset_pipeline/idle_runtime_dependencies.mjs";
+
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const godot = join(root, "godot");
-const sources = [
-  "godot/scenes/idle_village.tscn",
-  "godot/scripts/idle_game/idle_village.gd",
-  "godot/data/idle_game/village.json",
-];
 const references = new Map();
 const declaredHashes = new Map();
 
@@ -23,14 +20,32 @@ async function exists(path) {
   try { await access(path); return true; } catch { return false; }
 }
 
-for (const source of sources) {
-  const content = await readFile(join(root, source), "utf8");
-  for (const match of content.matchAll(/res:\/\/assets\/[a-zA-Z0-9_./-]+/g)) add(match[0], source);
+const dependencies = await collectIdleRuntimeDependencies(godot);
+if (dependencies.missing.length) {
+  throw Error(`Missing runtime dependencies: ${dependencies.missing.join(", ")}`);
+}
+for (const [asset, sources] of dependencies.assets) {
+  for (const source of sources) add(`res://${asset}`, `godot/${source}`);
+}
+
+// Copying an unchanged generated preview into candidates preserves this link.
+const previewRecords = new Map();
+const previews = join(root, "art/previews");
+for (const entry of (await readdir(previews, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+  if (!entry.isDirectory()) continue;
+  const report = join(previews, entry.name, "REPORT.md");
+  if (!await exists(report)) continue;
+  const source = await readFile(report, "utf8");
+  for (const [hash] of source.matchAll(/\b[a-f0-9]{64}\b/g)) {
+    if (!previewRecords.has(hash)) previewRecords.set(hash, relative(root, report));
+  }
 }
 
 // IdleResident loads only the clip IDs selected by the scene content.
 const village = JSON.parse(await readFile(join(root, "godot/data/idle_game/village.json"), "utf8"));
-for (const resident of village.residents) {
+const additions = JSON.parse(await readFile(join(root, "godot/data/idle_game/roster_additions.json"), "utf8"));
+const baseResidentIds = new Set(village.residents.map(resident => resident.id));
+for (const resident of [...village.residents, ...additions.residents]) {
   const clipIds = [...village.action_clip_ids, ...(resident.action_clip_ids ?? [])];
   const generatedIndex = `res://assets/generated/${resident.id}_action_clips/index.json`;
   const index = await exists(join(godot, generatedIndex.slice(6))) ? generatedIndex : `res://assets/candidates/${resident.id}_action_clips/index.json`;
@@ -48,21 +63,33 @@ for (const resident of village.residents) {
     add(sheetPath, `godot/${relative(godot, manifestFile)}`);
     declaredHashes.set(sheetPath, manifest.sheet_sha256);
   }
-  const missingClips = clipIds.filter(id => !selected.has(id));
+  // Shared base actions may use another pose on optional V1 cast; their own
+  // declared additions must exist in that character's candidate index.
+  const requiredClips = baseResidentIds.has(resident.id) ? clipIds : resident.action_clip_ids ?? [];
+  const missingClips = requiredClips.filter(id => !selected.has(id));
   if (missingClips.length) throw Error(`${resident.id}: missing selected action clips: ${missingClips.join(", ")}`);
 }
 
 const rows = [];
+const dynamicReferences = [];
 for (const [asset, usedBy] of [...references].sort(([a], [b]) => a.localeCompare(b))) {
   const file = join(godot, asset.slice(6));
-  const present = await exists(file);
+  const metadata = await stat(file).catch(error => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (asset.includes("%") || metadata?.isDirectory()) {
+    dynamicReferences.push(asset);
+    continue;
+  }
+  const present = metadata?.isFile() === true;
   const sha256 = present ? createHash("sha256").update(await readFile(file)).digest("hex") : "MISSING";
   const folder = dirname(file);
   const evidence = [folder, dirname(folder)].flatMap(dir =>
     ["REPORT.md", "SOURCE.md", "README.md"].map(name => join(dir, name)));
   const sourceFile = (await Promise.all(evidence.map(exists))).findIndex(Boolean);
   const clipManifest = [...usedBy].find(path => path.endsWith("/action.json"));
-  const record = sourceFile >= 0 ? relative(root, evidence[sourceFile]) : clipManifest ?? "없음";
+  const record = sourceFile >= 0 ? relative(root, evidence[sourceFile]) : previewRecords.get(sha256) ?? clipManifest ?? "없음";
   const status = !present ? "파일 누락" : declaredHashes.has(asset) && declaredHashes.get(asset) !== sha256 ? "manifest 해시 불일치" : asset.startsWith("res://assets/generated/") ? "승인 기록 별도 확인 필요" : "로컬 후보·배포 불가";
   rows.push({ asset, sha256, record, status, usedBy: [...usedBy].sort() });
 }
@@ -75,11 +102,15 @@ const lines = [
   "",
   "`node tools/audit_idle_release_assets.mjs`로 재생성합니다. 파일 해시는 현재 런타임 입력의 SHA-256입니다. 후보 폴더의 기록은 출처 추적용이며 공식성·배포 승인이 아닙니다.",
   "",
-  `참조 파일 ${rows.length}개, 후보·누락 ${blocked.length}개(실제 파일 누락 ${missing.length}개), 폴더 출처 기록 없음 ${withoutRecord.length}개. **릴리스 미통과**. 기존 배포 게이트는 \`node tools/build_standalone_app.mjs --check\`입니다. 이 목록은 시각 검수나 승인 기록을 대체하지 않습니다.`,
+  `참조 파일 ${rows.length}개, 후보·누락 ${blocked.length}개(실제 파일 누락 ${missing.length}개), 폴더 출처 기록 없음 ${withoutRecord.length}개. **릴리스 미통과**. 기존 배포 게이트는 \`node tools/build_standalone_app.mjs --idle-mvp --check\`입니다. 이 목록은 시각 검수나 승인 기록을 대체하지 않습니다.`,
   "",
   "| 런타임 파일 | SHA-256 | 후보 기록 | 상태 |",
   "| --- | --- | --- | --- |",
   ...rows.map(row => `| \`${row.asset}\` | \`${row.sha256}\` | ${row.record === "없음" ? "없음" : `[기록](../../../${row.record})`} | ${row.status} |`),
+  "",
+  `경로나 프레임 이름을 실행 중 조합하는 참조 ${dynamicReferences.length}개는 파일 집계에서 제외합니다.`,
+  "",
+  ...dynamicReferences.map(asset => `- \`${asset}\``),
   "",
   "새 마을은 `village.json`의 `action_clip_ids`에 있는 행동 클립만 로드합니다. 이 목록의 파일도 아직 후보이며 개별 승인·권한 검수가 필요합니다. 행동 클립의 기술적 릴리스 게이트는 준비됐지만 실제 승인된 클립은 없습니다.",
   "",

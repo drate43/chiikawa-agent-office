@@ -29,6 +29,7 @@ test("release packager copies only allowlisted project and Bridge files", async 
     await cp(join(root, "tools/build_standalone_app.mjs"), join(temporary, "tools/build_standalone_app.mjs"));
     await mkdir(join(temporary, "tools/asset_pipeline"), { recursive: true });
     await cp(join(root, "tools/asset_pipeline/action_release_gate.mjs"), join(temporary, "tools/asset_pipeline/action_release_gate.mjs"));
+    await cp(join(root, "tools/asset_pipeline/idle_runtime_dependencies.mjs"), join(temporary, "tools/asset_pipeline/idle_runtime_dependencies.mjs"));
     await cp(join(root, "tools/standalone_launcher.mjs"), join(temporary, "tools/standalone_launcher.mjs"));
     await writeFile(join(temporary, "godot/project.godot"), '[application]\nconfig/name="Fixture"\n');
     await writeFile(join(temporary, "godot/scripts/main.gd"), "extends Node\n");
@@ -131,9 +132,13 @@ test("release packager copies only allowlisted project and Bridge files", async 
 
     await rm(app, { recursive: true });
     await writeFile(join(temporary, "godot/project.godot"), '[application]\nrun/main_scene="res://scenes/main.tscn"\n');
-    await writeFile(join(temporary, "godot/scenes/idle_village.tscn"), '[gd_scene format=3]\n[ext_resource type="Script" path="res://scripts/idle.gd" id="1"]\n');
-    await writeFile(join(temporary, "godot/scripts/idle.gd"), 'extends Node\nconst Clips = preload("res://scripts/action_clips.gd")\n');
+    await writeFile(join(temporary, "godot/scenes/idle_village.tscn"), '[gd_scene format=3]\n[ext_resource type="Script" path="res://scripts/idle.gd" id="1"]\n[ext_resource type="Resource" path="res://world/idle_layout.tres" id="2"]\n');
+    await writeFile(join(temporary, "godot/world/idle_layout.tres"), '[gd_resource type="Resource" format=3]\n');
+    await writeFile(join(temporary, "godot/scripts/idle.gd"), 'extends Node\nconst Clips = preload("res://scripts/action_clips.gd")\nconst Events = "res://data/idle_game/expanded_world_events.json"\n');
     await mkdir(join(temporary, "godot/data/idle_game"), { recursive: true });
+    await writeFile(join(temporary, "godot/data/idle_game/expanded_world_events.json"),
+      '{"events":[],"nested":"res://data/idle_game/weather.json"}');
+    await writeFile(join(temporary, "godot/data/idle_game/weather.json"), '{}');
     await writeFile(join(temporary, "godot/data/idle_game/village.json"), JSON.stringify({
       residents: [{ id: "chiikawa", walk: "res://assets/generated/chiikawa/walk.res" }],
       action_clip_ids: ["hunting"],
@@ -176,7 +181,7 @@ test("release packager copies only allowlisted project and Bridge files", async 
     village.residents.pop();
     await writeFile(villagePath, JSON.stringify(village));
     const fakeIdleGodot = join(temporary, "idle-godot-export");
-    await writeFile(fakeIdleGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];const present=p=>fs.existsSync(path.join(stage,p));if(!present('scenes/idle_village.tscn')||!present('scripts/idle.gd')||!present('assets/generated/ground.png')||!present('assets/generated/chiikawa/walk.png')||!present('assets/generated/chiikawa_action_clips/hunting/sheet.png')||present('scenes/main.tscn')||present('world/layout.tres')||present('assets/candidates')||fs.readFileSync(path.join(stage,'scripts/action_clips.gd'),'utf8').includes('assets/candidates')||!fs.readFileSync(path.join(stage,'project.godot'),'utf8').includes('run/main_scene="res://scenes/idle_village.tscn"'))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
+    await writeFile(fakeIdleGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];const present=p=>fs.existsSync(path.join(stage,p));if(!present('scenes/idle_village.tscn')||!present('scripts/idle.gd')||!present('data/idle_game/expanded_world_events.json')||!present('data/idle_game/weather.json')||!present('assets/generated/ground.png')||!present('assets/generated/chiikawa/walk.png')||!present('assets/generated/chiikawa_action_clips/hunting/sheet.png')||present('scenes/main.tscn')||!present('world/idle_layout.tres')||present('world/layout.tres')||present('assets/candidates')||fs.readFileSync(path.join(stage,'scripts/action_clips.gd'),'utf8').includes('assets/candidates')||!fs.readFileSync(path.join(stage,'project.godot'),'utf8').includes('run/main_scene="res://scenes/idle_village.tscn"'))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
     await chmod(fakeIdleGodot, 0o755);
     const idleResult = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp"], {
       cwd: temporary, env: { ...process.env, CHIIKAWA_GODOT_BIN: fakeIdleGodot }, encoding: "utf8"
@@ -196,7 +201,10 @@ test("standalone launcher starts and stops its Bridge with an external token", {
   const stopped = join(temporary, "bridge-stopped");
   const tokenPath = join(temporary, "user-data", "bridge.token");
   const probe = createServer();
-  await new Promise(resolve => probe.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => {
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", resolve);
+  });
   const port = probe.address().port;
   await new Promise(resolve => probe.close(resolve));
   try {

@@ -6,6 +6,8 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateActionClips } from "./asset_pipeline/action_release_gate.mjs";
 
+import { collectIdleRuntimeDependencies } from "./asset_pipeline/idle_runtime_dependencies.mjs";
+
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const godotProject = join(root, "godot");
 const output = join(root, "dist", "Chiikawa Agent Office.app");
@@ -34,24 +36,17 @@ const runtimeDirs = ["scripts", "scenes", "world", "data"];
 const errors = [];
 const generated = await filesUnder(join(godotProject, "assets/generated"));
 const approved = await filesUnder(join(root, "reviews/approved"));
-const idleRuntimeFiles = new Set(["scenes/idle_village.tscn", "data/idle_game/village.json"]);
+let idleRuntimeFiles = new Map();
 const idleAssetFiles = new Set();
 if (idleMvp) {
-  const pending = ["scenes/idle_village.tscn"];
-  while (pending.length) {
-    const path = pending.pop();
-    let source;
-    try { source = await readFile(join(godotProject, path), "utf8"); }
-    catch { errors.push(`${path}: 새 마을 런타임 파일이 없습니다.`); continue; }
-    for (const match of source.matchAll(/res:\/\/((?:scripts|scenes)\/[^\s"']+\.(?:gd|tscn))/g)) {
-      if (!idleRuntimeFiles.has(match[1])) { idleRuntimeFiles.add(match[1]); pending.push(match[1]); }
-    }
-  }
+  const dependencies = await collectIdleRuntimeDependencies(godotProject);
+  idleRuntimeFiles = dependencies.files;
+  for (const path of dependencies.missing) errors.push(`${path}: 새 마을 런타임 파일이 없습니다.`);
+  for (const asset of dependencies.assets.keys()) idleAssetFiles.add(asset);
   let village;
-  try { village = JSON.parse(await readFile(join(godotProject, "data/idle_game/village.json"), "utf8")); }
+  try { village = JSON.parse(idleRuntimeFiles.get("data/idle_game/village.json")); }
   catch { errors.push("data/idle_game/village.json: 새 마을 데이터를 읽지 못했습니다."); }
   if (village) {
-    for (const match of JSON.stringify(village).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) idleAssetFiles.add(match[1]);
     for (const resident of village.residents ?? []) {
       if (typeof resident.id !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(resident.id)) {
         errors.push("data/idle_game/village.json: 주민 ID가 올바르지 않습니다.");
@@ -85,18 +80,6 @@ if (idleMvp) {
         for (const id of selected) if (!found.has(id)) errors.push(`${indexRel}: 필수 행동 클립 ${id}이 없습니다.`);
       } catch { errors.push(`${indexRel}: 승인 행동 클립 의존성을 읽지 못했습니다.`); }
     }
-  }
-  for (const path of idleRuntimeFiles) {
-    if (path.endsWith(".json")) continue;
-    try {
-      const source = await readFile(join(godotProject, path), "utf8");
-      const checkedSource = path === "scripts/action_clips.gd"
-        ? source.replace('static var roots: Array = ["res://assets/generated/", "res://assets/candidates/"]', "")
-        : source;
-      for (const match of checkedSource.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) {
-        if (!match[1].endsWith("/")) idleAssetFiles.add(match[1]);
-      }
-    } catch { /* Missing runtime files are reported above. */ }
   }
   for (const path of idleAssetFiles) {
     if (!path.startsWith("assets/generated/")) errors.push(`${path}: 새 마을 릴리스에는 승인 generated 에셋만 허용됩니다.`);
@@ -161,7 +144,7 @@ for (const path of characterFiles) {
 
 for (const dir of runtimeDirs) {
   for (const path of idleMvp
-    ? [...idleRuntimeFiles].filter(path => path.startsWith(`${dir}/`)).map(path => join(godotProject, path))
+    ? [...idleRuntimeFiles.keys()].filter(path => path.startsWith(`${dir}/`)).map(path => join(godotProject, path))
     : await filesUnder(join(godotProject, dir))) {
     if (!await exists(path)) continue;
     if (path.includes("/scripts/sprite_studio/")) continue;
@@ -233,7 +216,7 @@ if (errors.length) {
       });
     }
     if (idleMvp) {
-      for (const rel of [...idleRuntimeFiles, ...idleAssetFiles]) {
+      for (const rel of [...idleRuntimeFiles.keys(), ...idleAssetFiles]) {
         const source = join(godotProject, rel);
         const destination = join(stage, rel);
         await mkdir(dirname(destination), { recursive: true });

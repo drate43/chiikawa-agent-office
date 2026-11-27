@@ -22,8 +22,8 @@ func _run() -> void:
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
-	_check(village.resident_nodes.size() == 3, "the village has three independently active residents")
-	if village.resident_nodes.size() == 3:
+	_check(village.resident_nodes.size() == 8, "the village starts with all eight residents")
+	if village.resident_nodes.size() == 8:
 		_check(village.resident_nodes[0].position.distance_to(village.resident_nodes[1].position) >= 110.0,
 			"residents start apart instead of overlapping at home")
 		_check(village.resident_nodes[2].character_id == "usagi" and village.resident_nodes[2].sprite.sprite_frames != null,

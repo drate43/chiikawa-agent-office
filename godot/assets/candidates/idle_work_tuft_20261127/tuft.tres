@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/candidates/idle_work_tuft_20261127/tuft.png" id="1_tuft"]
+
+[resource]
+atlas = ExtResource("1_tuft")
+region = Rect2(284, 322, 1375, 235)
+filter_clip = true

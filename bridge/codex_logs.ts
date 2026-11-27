@@ -55,7 +55,8 @@ export function codexLogEvent(record: RecordLine, sessionId: string): SafeEvent 
   if (payload.type !== "function_call" && payload.type !== "custom_tool_call") return null;
   const name = String(payload.name ?? "");
   const input = String(payload.arguments ?? payload.input ?? "");
-  if (/request_user_input|ask_user|request_approval/i.test(name)) return { ...base, kind: "approval" };
+  if (/request_user_input|ask_user/i.test(name)) return { ...base, kind: "input_required" };
+  if (/request_approval/i.test(name)) return { ...base, kind: "approval" };
   if (/apply_patch|write_file|edit_file/i.test(name) || /tools\.apply_patch\s*\(/.test(input))
     return { ...base, kind: "tool_started", tool: "fileChange" };
   if (/web|search|browse|view_image/i.test(name) || /tools\.(web__run|view_image)\s*\(/.test(input))

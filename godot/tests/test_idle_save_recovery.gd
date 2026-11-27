@@ -28,6 +28,11 @@ func _run() -> void:
 	for suffix in ["", ".tmp", ".bak"]:
 		DirAccess.remove_absolute(path + suffix)
 	var village := _village(path)
+	village.world_event_weather_state = {"known": true, "raining": true, "rain_serial": 3}
+	village.game_seconds = 440.0
+	village.resident_states[0].last_meal_at = 300.0
+	village.resident_states[0].last_rest_at = 420.0
+	village.resident_states[0].last_companion = "hachiware"
 	village.materials = 7
 	village.placed_props = {"cushion": true}
 	village.discovered_scenes = {"daily_work": 1}
@@ -41,13 +46,22 @@ func _run() -> void:
 	village._save_game()
 	_check(FileAccess.file_exists(path) and FileAccess.file_exists(path + ".bak"),
 		"a completed replacement retains the previous save")
-	_check(int(JSON.parse_string(FileAccess.get_file_as_string(path)).get("schema_version", -1)) == 1,
+	_check(int(JSON.parse_string(FileAccess.get_file_as_string(path)).get("schema_version", -1)) == 2,
 		"new saves declare their schema version")
 	village.queue_free()
 	await process_frame
 
 	var normal := _village(path)
 	_check(normal.materials == 9, "the intact primary save takes priority over the backup")
+	_check(normal._environment_state().period == "evening", "day phase resumes without resetting the game tick")
+	var routine: Dictionary = normal.resident_states[0]
+	_check(float(routine.last_meal_at) <= -140.0 and float(routine.last_rest_at) <= -20.0
+		and routine.get("last_companion") == "hachiware",
+		"routine age and companion restore without recreating AI leases")
+	_check(normal.live_sessions.snapshot().records.is_empty(), "live worker records are excluded from saves")
+
+	_check(normal.world_event_weather_state.rain_serial == 3 and normal.world_event_weather_state.raining,
+		"rain episode identity survives restart without a new transition")
 	normal.queue_free()
 	await process_frame
 
@@ -89,7 +103,7 @@ func _run() -> void:
 	backup.store_string(FileAccess.get_file_as_string(path))
 	backup.close()
 	var future := FileAccess.open(path, FileAccess.WRITE)
-	future.store_string(JSON.stringify({"schema_version": 2, "materials": 99,
+	future.store_string(JSON.stringify({"schema_version": 3, "materials": 99,
 		"saved_at": int(Time.get_unix_time_from_system())}))
 	future.close()
 	var future_text := FileAccess.get_file_as_string(path)

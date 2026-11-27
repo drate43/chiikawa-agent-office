@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/candidates/idle_work_sack_20261127/sack.png" id="1_sack"]
+
+[resource]
+atlas = ExtResource("1_sack")
+region = Rect2(260, 185, 758, 840)
+filter_clip = true

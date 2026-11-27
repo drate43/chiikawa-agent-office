@@ -14,17 +14,27 @@ static func partner_index(states: Array[Dictionary], index: int, action: String 
 	return -1
 
 
-static func available_partner_index(states: Array[Dictionary], index: int, activities: Dictionary) -> int:
+static func available_partner_index(states: Array[Dictionary], index: int, activities: Dictionary,
+		unavailable: Array = []) -> int:
+	var best := -1
+	var best_cost := INF
+	var source := states[index]
+	var origin: Vector2 = source.get("position", Vector2.ZERO)
 	for candidate in range(states.size()):
-		if candidate == index:
+		if candidate == index or candidate in unavailable:
 			continue
 		var state: Dictionary = states[candidate]
-		if state.get("phase", "") not in ["act", "dwell"]:
+		if state.get("phase", "") not in ["act", "dwell"] or state.has("armor_request_id"):
 			continue
 		if bool(activities.get(String(state.get("action", "")), {}).get("paired", false)):
 			continue
-		return candidate
-	return -1
+		var cost := origin.distance_to(state.get("position", origin))
+		if source.get("last_companion") == state.get("id") and source.has("last_companion"):
+			cost += 160.0
+		if cost < best_cost:
+			best_cost = cost
+			best = candidate
+	return best
 
 
 static func can_start_pair(first: Dictionary, second: Dictionary, distance: float) -> bool:
@@ -51,7 +61,8 @@ static func priority_action(state: Dictionary, props: Array, placed_props: Dicti
 
 static func choose_action(state: Dictionary, resident: Dictionary, candidates: Array[String], materials: int,
 		game_seconds: float, work_cooldown: float, route_reversals: Dictionary = {}, route_lengths: Dictionary = {},
-		stocked_work_penalty: float = 0.0) -> String:
+		stocked_work_penalty: float = 0.0, environment_weights: Dictionary = {}, environment: Dictionary = {},
+		destination_pressure: Dictionary = {}) -> String:
 	var best := "work"
 	var best_score := -INF
 	var all_reverse := not candidates.is_empty()
@@ -62,6 +73,14 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 		var score := 3.2 if candidate == "work" and materials < 2 else 1.2 if candidate == "work" else 1.0
 		if candidate == resident.get("preference", ""):
 			score += 0.8
+		if candidate == "field_roam":
+			score += field_roam_interest(state, resident)
+			if materials >= 2 and environment.get("period") in ["morning", "day", "evening"]:
+				score += 0.65
+		var favorite := int(resident.get("preferred_outings", []).find(candidate))
+		if favorite >= 0 and environment.get("period") in ["morning", "day"]:
+			score += maxf(0.0, 1.05 - favorite * 0.25)
+		score -= float(destination_pressure.get(candidate, 0.0))
 		if state.get("recent", []).has(candidate):
 			score -= 3.0
 		if candidate == "home":
@@ -70,15 +89,70 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 			score -= 3.0
 		if candidate == "work":
 			score -= stocked_work_penalty
+		score += need_bonus(candidate, state, game_seconds)
+		score += (clampf(float(environment_weights.get(candidate, 1.0)), 0.0, 3.0) - 1.0) * 1.2
 		var reverse_cost := minf(float(route_reversals.get(candidate, 0)) * 0.45, 1.8)
 		if candidate == "work" and materials < 2:
 			reverse_cost = minf(reverse_cost, 0.2)
 		score -= reverse_cost
 		if all_reverse:
 			score -= minf(float(route_lengths.get(candidate, 0.0)) / 1000.0, 0.4)
+		if not environment.is_empty() and route_lengths.has(candidate):
+			score += destination_interest(candidate, state, resident, float(route_lengths[candidate]), environment)
 		var draw := float((hash([state.get("id", ""), state.get("visits", 0), candidate]) & 0x7fffffff) % 1000) / 1000.0
 		score += draw * 1.5
 		if score > best_score:
 			best_score = score
 			best = candidate
 	return best
+
+
+# A short local outing and a first daylight excursion have different reasons
+# to win. Actual long routes cost some interest without forbidding travel.
+static func destination_interest(action: String, state: Dictionary, resident: Dictionary, distance: float, environment: Dictionary) -> float:
+	var long_walk := clampf((distance - 300.0) / 1400.0, 0.0, 1.0)
+	if action in ["home", "rest", "cushion"]:
+		var daylight_home: bool = action == "home" and environment.get("period") in ["morning", "day"]
+		return -0.65 * long_walk - (0.45 if daylight_home and not environment.get("raining", false) else 0.0)
+	if action not in ["east_walk", "event_walk", "river_lookout", "southeast_rest", "meadow_rest", "explore_walk", "forest_observe"]:
+		return 0.0
+	var score := 0.75 * clampf(1.0 - distance / 950.0, 0.0, 1.0) - 0.45 * long_walk
+	if (resident.get("preference") == "rest" and action in ["river_lookout", "southeast_rest", "meadow_rest"]) \
+			or (resident.get("preference") == "work" and action in ["explore_walk", "event_walk", "forest_observe"]) \
+			or (resident.get("preference") == "eat" and action == "east_walk"):
+		score += 0.3
+	var recent: Array = state.get("recent", [])
+	var everyday: bool = recent.any(func(entry): return entry in ["eat", "work", "home", "bookshop_visit", "exam_study"])
+	if environment.get("period") in ["morning", "day"] and everyday and not recent.has(action):
+		score += 0.85 if action in ["river_lookout", "southeast_rest", "meadow_rest"] and not environment.get("raining", false) else 0.55
+		if action == "forest_observe" and not environment.get("raining", false):
+			# Passing the grove offers a short detour without pulling residents across town.
+			score += 1.6 * clampf(1.0 - distance / 320.0, 0.0, 1.0)
+	return score
+
+
+# Existing resident preferences affect curiosity without creating new canon
+# traits. A varied completed routine builds interest; recent roaming does not.
+static func field_roam_interest(state: Dictionary, resident: Dictionary) -> float:
+	var interest := float({"rest": 0.55, "eat": 0.35, "work": 0.15}.get(resident.get("preference", ""), 0.3))
+	var recent: Array = state.get("recent", [])
+	if recent.has("field_roam"):
+		return interest
+	var everyday := {}
+	for action in recent:
+		if action in ["work", "rest", "eat", "home"]:
+			everyday[action] = true
+	return interest + minf(float(everyday.size()) * 0.2, 0.6)
+
+
+# Needs use simulation time, including time spent representing a live session.
+static func need_bonus(action: String, state: Dictionary, now: float) -> float:
+	var rhythm := float(state.get("need_rhythm", 1.0))
+	var hunger := clampf((now - float(state.get("last_meal_at", now))) / (160.0 * rhythm), 0.0, 1.0)
+	var fatigue := clampf((now - float(state.get("last_rest_at", now))) / (210.0 * rhythm), 0.0, 1.0)
+	match action:
+		"eat", "shared_meal":
+			return hunger * hunger * 3.2
+		"rest", "home", "cushion", "river_lookout", "southeast_rest", "meadow_rest", "shared_shade":
+			return fatigue * fatigue * 2.5
+	return 0.0

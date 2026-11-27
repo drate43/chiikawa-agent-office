@@ -32,6 +32,12 @@ func _run() -> void:
 		_check(float(entry.duration) >= 2.0 and float(entry.duration) <= 4.0,
 			"the local pause lasts two to four seconds")
 	_check(dwell_count >= 2, "natural ten-minute play contains completed local pauses")
+	# A naturally triggered ambient scene may own the resident after ten minutes.
+	# Release that visual lease before setting up this independent dwell case.
+	village.life_events.cancel(village.game_seconds, "test_setup")
+	village.life_event_view.clear()
+	village.pair_session.clear()
+	village.pair_action = ""
 	var before_materials: int = village.materials
 	var actor = village.resident_nodes[0]
 	var state: Dictionary = village.resident_states[0]
@@ -66,8 +72,10 @@ func _run() -> void:
 	village.resident_states[1] = other
 	village.pair_session.clear()
 	village.pair_action = ""
+	for index in range(2, village.resident_states.size()):
+		village.resident_states[index].phase = "travel"
 	village._request_pair(1, "friend")
-	_check(not village.pair_session.is_empty() and bool(village.pair_session.ready[0]),
+	_check(not village.pair_session.is_empty() and bool(village.pair_session.ready.get(0, false)),
 		"a resting resident accepts a friend invitation without waiting out the pause")
 	village.queue_free()
 	await process_frame

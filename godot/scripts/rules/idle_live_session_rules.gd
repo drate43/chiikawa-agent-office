@@ -1,5 +1,8 @@
 extends RefCounted
 
+const ACTIVITY_TITLES := {"coding": "코드 작성 중", "researching": "자료 확인 중", "planning": "계획 중",
+	"reviewing": "검토 중", "testing": "테스트 중", "debugging": "문제 수정 중", "waiting_approval": "승인 확인 중"}
+
 # Observed Provider facts only. No game rewards, album IDs or actor nodes.
 static func classify(record: Dictionary) -> Dictionary:
 	var event := String(record.get("lastEvent", ""))
@@ -43,9 +46,7 @@ static func classify(record: Dictionary) -> Dictionary:
 		text = "실제 세션 대기"
 	elif lifecycle == "running" and event != "session_started":
 		status = "working"
-		var titles := {"coding": "코드 작성 중", "researching": "자료 확인 중", "planning": "계획 중",
-			"reviewing": "검토 중", "testing": "테스트 중", "debugging": "문제 수정 중", "waiting_approval": "승인 확인 중"}
-		text = "실제 " + String(titles.get(activity, "작업 중"))
+		text = "실제 " + String(ACTIVITY_TITLES.get(activity, "작업 중"))
 		if estimated:
 			text += " (추정)"
 		gesture = "work"
@@ -55,6 +56,23 @@ static func classify(record: Dictionary) -> Dictionary:
 	return {"status": status, "activity": activity, "text": text, "gesture": gesture,
 		"terminal": terminal, "active": status in ["working", "approval", "input"],
 		"estimated": estimated, "test_result": test_result, "record": record.duplicate(true)}
+
+
+static func resident_badge(record: Dictionary, confirming: bool) -> String:
+	if record.is_empty():
+		return ""
+	var provider: String = {"codex": "Codex", "claude": "Claude", "orca": "Orca"}.get(record.get("provider", ""), "")
+	if provider.is_empty():
+		return ""
+	if confirming:
+		return "%s 확인 중" % provider
+	var state := classify(record)
+	if state.status == "working":
+		var activity: String = ACTIVITY_TITLES.get(state.activity, "작업 중")
+		return "%s %s%s" % [provider, activity, " (추정)" if state.estimated and ACTIVITY_TITLES.has(state.activity) else ""]
+	var caption: String = {"approval": "승인 대기", "input": "입력 대기",
+		"idle": "대기", "completed": "완료", "failed": "실패", "interrupted": "중단"}.get(state.status, "")
+	return "%s %s" % [provider, caption] if not caption.is_empty() else ""
 
 
 static func queue_before(first: Dictionary, second: Dictionary) -> bool:

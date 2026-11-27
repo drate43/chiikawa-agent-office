@@ -28,6 +28,11 @@ func _run() -> void:
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
+	for index in range(2, village.resident_states.size()):
+		var idle_state: Dictionary = village.resident_states[index]
+		idle_state.phase = "recover"
+		idle_state.remaining = 1000.0
+		village.resident_states[index] = idle_state
 	for step in range(800):
 		village.tick_game(0.25)
 		if village.pair_session.get("action", "") == "shared_meal" and village.pair_session.get("phase", "") == "act":

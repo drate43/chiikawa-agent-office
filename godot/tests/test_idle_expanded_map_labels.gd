@@ -1,0 +1,89 @@
+extends SceneTree
+
+const Labels := preload("res://scripts/idle_game/idle_expanded_map_labels.gd")
+const Extension := preload("res://scripts/idle_game/idle_event_map_extension.gd")
+const Graph := preload("res://scripts/idle_game/idle_route_graph.gd")
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("EXPANDED MAP LABELS FAIL: " + message)
+
+
+func _run() -> void:
+	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/idle_game/village.json"))
+	var built: Dictionary = Extension.build(content)
+	var graph: AStar2D = Graph.build(built.content.paths)
+	var zones_before: Dictionary = built.zones.duplicate(true)
+	var points_before := graph.get_point_ids()
+	var connections_before := {}
+	for id in points_before:
+		connections_before[id] = graph.get_point_connections(id)
+	var labels := Labels.new()
+	root.add_child(labels)
+	labels.configure("full", built.zones, graph)
+	await process_frame
+	_check(labels.visible and labels.get_child_count() == 7, "full mode labels four districts and three smaller stops")
+	for id in ["forest", "battle", "meadow", "riverside", "outer_living", "east_walk", "southeast_rest"]:
+		_check(labels.has_node(id), "missing label " + id)
+	_check(labels.connectors.size() == 7, "every displayed label points to its actual living center")
+	_check(not labels.has_node("south_loop") and not labels.has_node("south_crossing"), "the natural loop has no redundant district titles")
+	for zone in built.zones:
+		_check(labels.connectors.has(zone), zone + " has a connector")
+		if not labels.connectors.has(zone):
+			continue
+		var target: Vector2 = labels.connectors[zone].target
+		var feature := {}
+		for item: Dictionary in Labels.Terrain.map_features("full").areas:
+			if item.id == Labels.ZONE_FEATURES[zone]:
+				feature = item
+		_check(target == feature.center, zone + " connector reaches its shared destination center")
+		var label: Label = labels.get_node(zone)
+		var expected: String = feature.title if zone in Labels.STOP_ZONES else "%s\n%s" % [feature.title, feature.purpose]
+		_check(label.text == expected, zone + " shares the minimap name with the right label hierarchy")
+		var label_rect := Rect2(label.position, label.get_combined_minimum_size()).grow(0.1)
+		_check(label_rect.has_point(labels.connectors[zone].start), zone + " connector starts at its label")
+	for label: Label in labels.get_children():
+		_check(label.mouse_filter == Control.MOUSE_FILTER_IGNORE, "labels ignore mouse")
+		var font_size := label.get_theme_font_size("font_size")
+		_check(font_size == 20 if label.name in Labels.STOP_ZONES else font_size >= 26,
+			"small stops use a smaller label than the main districts")
+		var rect := Rect2(label.position, label.get_combined_minimum_size())
+		_check(built.bounds.encloses(rect), label.name + " stays in the compact map")
+		_check(not rect.intersects(Labels.Terrain.grove_rect), label.name + " clears the grove artwork")
+		for item: Dictionary in Labels.Terrain.map_features("full").landmarks:
+			_check(not rect.intersects(item.draw_rect), label.name + " clears all raised scenery")
+		for segment in range(Labels.Terrain.water.size() - 1):
+			_check(not Labels.Layout.segment_intersects_rect(Labels.Terrain.water[segment],
+				Labels.Terrain.water[segment + 1], rect.grow(36.0)), label.name + " stays off the creek")
+		for other: Label in labels.get_children():
+			if label != other:
+				_check(not rect.intersects(Rect2(other.position, other.get_combined_minimum_size())), "labels do not overlap")
+		for id in points_before:
+			var from := graph.get_point_position(id)
+			for next in connections_before[id]:
+				var to := graph.get_point_position(next)
+				var samples := int(ceil(from.distance_to(to) / 5.0))
+				for i in range(samples + 1):
+					if rect.grow(25.0).has_point(from.lerp(to, float(i) / maxi(samples, 1))):
+						_check(false, label.name + " overlaps a path")
+						break
+	labels.configure("full", built.zones, graph)
+	_check(labels.get_child_count() == 7, "reconfigure does not duplicate labels")
+	labels.configure("east", built.zones, graph)
+	_check(not labels.visible and labels.get_child_count() == 0 and labels.connectors.is_empty(), "east hides and clears labels and connectors")
+	labels.configure("base", built.zones, graph)
+	_check(not labels.visible and labels.get_child_count() == 0, "base hides and clears labels")
+	_check(built.zones == zones_before and graph.get_point_ids() == points_before, "zone and graph inputs preserved")
+	for id in points_before:
+		_check(graph.get_point_connections(id) == connections_before[id], "graph connections preserved")
+	labels.queue_free()
+	if failures == 0:
+		print("IDLE EXPANDED MAP LABELS PASS")
+	quit(1 if failures else 0)

@@ -15,6 +15,21 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _run() -> void:
+	var hungry := {"last_meal_at": 0.0, "last_rest_at": 300.0, "need_rhythm": 1.0}
+	var tired := {"last_meal_at": 300.0, "last_rest_at": 0.0, "need_rhythm": 1.0}
+	_check(Rules.choose_action(hungry, {}, ["eat", "rest"], 5, 300.0, 60.0) == "eat",
+		"a hungry resident looks for food")
+	_check(Rules.choose_action(tired, {}, ["eat", "rest"], 5, 300.0, 60.0) == "rest",
+		"a tired resident looks for rest")
+	_check(Rules.need_bonus("work", tired, 300.0) == 0.0,
+		"needs do not boost work or affect virtual rewards")
+	var nearby: Array[Dictionary] = [{"position": Vector2.ZERO, "last_companion": "near"},
+		{"id": "near", "position": Vector2(10, 0), "phase": "act"},
+		{"id": "other", "position": Vector2(100, 0), "phase": "dwell"}]
+	_check(Rules.available_partner_index(nearby, 0, {}) == 2,
+		"recent company gives another nearby resident a turn")
+	_check(Rules.available_partner_index(nearby, 0, {}, [2]) == 1,
+		"a resident with assigned work is excluded from a new invitation")
 	var content: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/idle_game/village.json"))
 	_check(content is Dictionary, "idle village content is a dictionary")
 	if content is Dictionary:

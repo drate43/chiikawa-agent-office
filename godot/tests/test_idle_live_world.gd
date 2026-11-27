@@ -29,6 +29,11 @@ func _run() -> void:
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
+	for index in range(1, village.resident_states.size()):
+		var other_state: Dictionary = village.resident_states[index]
+		other_state.phase = "recover"
+		other_state.remaining = 1000.0
+		village.resident_states[index] = other_state
 	var before: Dictionary = village.game_snapshot()
 	var album_before: String = village.album_button.text
 	village.live_sessions.on_connection(true)
@@ -40,15 +45,21 @@ func _run() -> void:
 		village.tick_game(0.25)
 		if village.resident_states[0].phase == "live_manager":
 			saw_manager = true
+			var staff: Node2D = village.venue_staff_sprites.labor
+			_check(staff.position.distance_to(village.resident_nodes[0].position) < 90.0
+				and String(staff.get_meta("asset", "")).ends_with("point.png"),
+				"the actual intake occurs beside the same labor clerk that gives work")
 		if village.resident_states[0].phase == "live_act":
 			break
 	_check(saw_manager, "a confirmed new work activity visits the labor armor first")
 	_check(village.manager_seen.get("codex:world-fixture", "") == "coding",
 		"the manager handoff is recorded once per observed activity")
 	_check(village.resident_states[0].phase == "live_act", "resident walks to the real work point")
-	var target_id: int = int(village.content.live_workstation.approaches[0])
-	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(target_id)) <= 1.0,
-		"real work uses the dedicated workstation approach")
+	var target_id: int = int(village.resident_states[0].goal_id)
+	_check((int(village.content.live_activity_stations.coding.approaches[0]) == target_id
+		or int(village.content.live_activity_stations.coding.approaches[1]) == target_id)
+		and village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(target_id)) <= 1.0,
+		"coding visits the mapped grass-work approach")
 	_check("코드 작성" in village.resident_nodes[0].cue_label.text,
 		"actual work is shown above the resident")
 	_check(village.resident_nodes[0].sprite.animation == "clip_grass_pull_S",
@@ -58,16 +69,21 @@ func _run() -> void:
 		and village.resident_states[0].phase == "live_act",
 		"the activity clip remains visible throughout the short visit")
 	var sequence := 2
+	for result in ["passed", "failed"]:
+		var test_record := _record(sequence, "tool_completed" if result == "passed" else "tool_failed", "running")
+		test_record.currentActivity = "testing"
+		test_record.testResult = result
+		village.live_sessions.on_session(test_record)
+		_check(village.resident_nodes[0].sprite.animation == ("clip_chiikawa_unique_03_S" if result == "passed" else "clip_codex_surprised_S"),
+			"confirmed test %s has a temporary response clip" % result)
+		sequence += 1
 	for activity in ["researching", "planning", "reviewing", "testing", "debugging"]:
 		var activity_record := _record(sequence, "tool_started", "running")
 		activity_record.currentActivity = activity
 		village.live_sessions.on_session(activity_record)
-		var expected_clip: String = {"researching": "gathering", "planning": "studying",
-			"reviewing": "sticker_work", "testing": "qualification_exam",
-			"debugging": "hunting"}[activity]
-		var expected_direction := "E" if activity == "debugging" else "S"
-		_check(village.resident_nodes[0].sprite.animation == "clip_%s_%s" % [expected_clip, expected_direction],
-			"%s changes the visible activity clip" % activity)
+		_check(village.resident_nodes[0].sprite.animation == "clip_codex_idle_S"
+			and village.resident_nodes[0].cue_label.text == String(village.live_requests[0].state.text),
+			"%s updates the cue but uses a neutral clip at the coding station" % activity)
 		sequence += 1
 	var shell_record := _record(2, "tool_started", "running")
 	shell_record.eventSequence = sequence
@@ -90,10 +106,15 @@ func _run() -> void:
 		and village.resident_nodes[0].sprite.animation == "clip_waiting_S",
 		"input wait keeps the factual cue and waiting clip")
 	sequence += 1
+	var previous_weather := OS.get_environment("CHIIKAWA_WEATHER")
+	OS.set_environment("CHIIKAWA_WEATHER", "rain")
+	village.resident_states[0].last_meal_at = village.game_seconds
 	village.live_sessions.on_session(_record(sequence, "turn_completed", "completed"))
 	_check(village.resident_states[0].phase == "live_react", "turn completion starts a short factual reaction")
 	village.tick_game(2.25)
 	_check(not village.live_sessions.snapshot().slots.has(0), "slot is returned after the reaction")
+	_check(village.resident_states[0].action == "home", "rain during work sends released resident home while shelter is locked")
+	OS.set_environment("CHIIKAWA_WEATHER", previous_weather)
 	var after: Dictionary = village.game_snapshot()
 	_check(after.materials == before.materials and after.discovered_scenes == before.discovered_scenes
 		and after.restoration_stage == before.restoration_stage and after.garden == before.garden,

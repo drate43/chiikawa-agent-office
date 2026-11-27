@@ -4,7 +4,7 @@
 
 새 그림이나 동작을 만들기 전에 이전 버전과 기존 후보의 화풍·실루엣·상태 구분을 실제 게임 크기로 비교해 재사용합니다. 새 제작은 해당 장면에서 부족한 한 요소로 좁히고, 원본·파생·해시·검수 결과를 후보 폴더에 남깁니다. 그늘막 착석·수풀 살펴보기에는 기존 로컬 resting/look 후보를 연결했고, AI 세션 자리에는 기존 스티커 작업대를 재사용했습니다. 공동 식탁은 기존 낮은 상·간식 바구니·eating 클립으로 구성합니다. 모두 로컬 PoC 후보이며 원작 검수·배포 승인을 뜻하지 않습니다.
 
-새 마을의 실제 런타임 참조는 [릴리스 사전 감사 목록](evidence/idle_game_20261105/asset_release_audit.md)에서 해시와 후보 기록을 확인합니다. 목록은 `tools/audit_idle_release_assets.mjs`로 갱신하며, 패키징 게이트는 `tools/build_standalone_app.mjs --idle-mvp --check`입니다. 걷기·행동 클립 외의 그림 승인 필드는 [`idle_asset_approval.schema.json`](../contracts/schemas/idle_asset_approval.schema.json)을 따릅니다. 목록의 후보 기록은 배포 승인 증거가 아닙니다.
+새 마을의 실제 런타임 참조는 [릴리스 사전 감사 목록](evidence/idle_game_20261105/asset_release_audit.md)에서 해시와 후보 기록을 확인합니다. 목록은 `tools/audit_idle_release_assets.mjs`로 갱신하며, 패키징 게이트는 `tools/build_standalone_app.mjs --idle-mvp --check`입니다. 걷기·행동 클립 외의 그림 승인 필드는 [`idle_asset_approval.schema.json`](../contracts/schemas/idle_asset_approval.schema.json)을 따릅니다. 목록의 후보 기록은 배포 승인 증거가 아닙니다. 감사와 패키저는 `idle_runtime_dependencies.mjs`에서 씬·스크립트·월드 리소스·JSON의 직접 참조를 재귀적으로 읽습니다. 감사 목록에는 실행 중 조합하는 경로를 별도로 표시하고, 동일 SHA-256이 기록된 생성 시안에는 원본 보고서를 연결합니다.
 
 행동 클립의 릴리스 경로는 [D6B 계약](D6B_ACTION_CLIPS.md#클립-추가-방법)과 [`action_approval.schema.json`](../contracts/schemas/action_approval.schema.json)을 따릅니다. 배포 빌드는 승인된 클립의 시트·참고 파일 해시와 권한을 확인하고 후보 검색 루트를 패키지에서 제거합니다. 현재 실제 승인된 클립은 없습니다.
 
@@ -102,3 +102,7 @@ godot --path ./godot --scene res://assets/candidates/chiikawa/preview.tscn
 위 이름표 위치는 초기 앵커입니다. 밀집 화면에서의 표시 축약·이동은 [`overview_panel.gd`](../godot/scripts/overview_panel.gd)의 `layout_actor_labels`가 담당하며, [화면 구분 계약](CHARACTER_ASSIGNMENT.md#화면-구분)을 따릅니다. 액터·게스트 연출이 제어하는 `visible`은 바꾸지 않습니다.
 
 Task 07 GUI 점검에서 Godot의 오래된 가져오기 캐시가 치이카와 정면 원본과 다른 프레임을 표시하는 현상을 확인했습니다. `godot --headless --editor --path godot --import`로 캐시를 갱신했고, 현재 정면 불투명 영역 높이는 치이카와 83px·하치와레 85px입니다. `test_character_actions_v12.gd`는 원본 PNG를 디스크에서 직접 읽어 런타임 가져오기 결과의 불투명 경계와 비교합니다. 우사기의 귀 포함 높이 112px와 별도 표시 배율은 의도된 차이입니다. 원본 PNG는 수정하지 않았습니다.
+
+헌책방과 검정 공부 장소 패널은 `canon_places.json`의 `yard_preview_asset`을 공유합니다. [Gemini 시안 기록](../art/previews/bookyard_gemini_v2/REPORT.md)의 2차 원본을 로컬 후보로 연결합니다. 월드 책방 마당은 같은 장소 데이터의 `yard_ground_asset`에 [Gemini 지면 후보](../art/previews/bookyard_ground_gemini_v1/REPORT.md)를 연결합니다. 테두리를 투명하게 혼합해 기존 초원에 이어 붙이며, 시설 그림과 실제 출입로·정차점은 각 지도 데이터에 남습니다.
+
+`village.json.ground_overrides`는 상점 뒤뜰, 강변, 숲, 토벌 연습터, 동쪽 초원·전망 자리, 남쪽 들판·쉼터 지면 후보를 지도 구역 ID와 연결합니다. 같은 파일은 한 번만 읽습니다. 실제 패치의 종횡비로 중앙을 사용하고 가장자리는 투명하게 혼합합니다. 동쪽 초원은 원본의 종이색 끝을 피하도록 중앙 영역을 먼저 90%로 제한합니다. 수면, 길, 토벌장 수풀 테두리와 입체 소품은 기존 레이어에 남습니다.

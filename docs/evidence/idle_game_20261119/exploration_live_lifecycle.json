@@ -1,0 +1,278 @@
+{
+	"checks": [
+		{
+			"message": "fixture reaches actual off-node pause",
+			"ok": true
+		},
+		{
+			"message": "AI waits at current off-node coordinates behind occupied exit",
+			"ok": true
+		},
+		{
+			"message": "completed reacts in place without inventing work or walking through blocked exit",
+			"ok": true
+		},
+		{
+			"message": "completed releases lease and pending requests within 3.5 seconds despite blocked exit",
+			"ok": true
+		},
+		{
+			"message": "completed preserves safety area and resumes exploration rather than arbitrary graph travel",
+			"ok": true
+		},
+		{
+			"message": "completed leaves no greeting peer, pair or venue reservation",
+			"ok": true
+		},
+		{
+			"message": "completed creates no virtual completion or reward",
+			"ok": true
+		},
+		{
+			"message": "completed resumes by designated exit and current hunger / seat availability after blocker leaves",
+			"ok": true
+		},
+		{
+			"message": "completed safe return does not complete unfinished life work",
+			"ok": true
+		},
+		{
+			"message": "fixture reaches actual off-node pause",
+			"ok": true
+		},
+		{
+			"message": "AI waits at current off-node coordinates behind occupied exit",
+			"ok": true
+		},
+		{
+			"message": "failed reacts in place without inventing work or walking through blocked exit",
+			"ok": true
+		},
+		{
+			"message": "failed releases lease and pending requests within 3.5 seconds despite blocked exit",
+			"ok": true
+		},
+		{
+			"message": "failed preserves safety area and resumes exploration rather than arbitrary graph travel",
+			"ok": true
+		},
+		{
+			"message": "failed leaves no greeting peer, pair or venue reservation",
+			"ok": true
+		},
+		{
+			"message": "failed creates no virtual completion or reward",
+			"ok": true
+		},
+		{
+			"message": "failed resumes by designated exit and current hunger / seat availability after blocker leaves",
+			"ok": true
+		},
+		{
+			"message": "failed safe return does not complete unfinished life work",
+			"ok": true
+		},
+		{
+			"message": "regular goal selector admits greeting peer",
+			"ok": true
+		},
+		{
+			"message": "both actors establish greeting after normal entry travel on the same clock",
+			"ok": true
+		},
+		{
+			"message": "AI waits at current off-node coordinates behind occupied exit",
+			"ok": true
+		},
+		{
+			"message": "interrupted reacts in place without inventing work or walking through blocked exit",
+			"ok": true
+		},
+		{
+			"message": "interrupted releases lease and pending requests within 3.5 seconds despite blocked exit",
+			"ok": true
+		},
+		{
+			"message": "interrupted preserves safety area and resumes exploration rather than arbitrary graph travel",
+			"ok": true
+		},
+		{
+			"message": "interrupted leaves no greeting peer, pair or venue reservation",
+			"ok": true
+		},
+		{
+			"message": "interrupted creates no virtual completion or reward",
+			"ok": true
+		},
+		{
+			"message": "interrupted resumes by designated exit and current hunger / seat availability after blocker leaves",
+			"ok": true
+		},
+		{
+			"message": "interrupted safe return does not complete unfinished life work",
+			"ok": true
+		},
+		{
+			"message": "fixture reaches actual off-node pause",
+			"ok": true
+		},
+		{
+			"message": "AI waits at current off-node coordinates behind occupied exit",
+			"ok": true
+		},
+		{
+			"message": "disconnect grace freezes exit even after physical blocker is removed",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired reacts in place without inventing work or walking through blocked exit",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired releases lease and pending requests within 3.5 seconds despite blocked exit",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired preserves safety area and resumes exploration rather than arbitrary graph travel",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired leaves no greeting peer, pair or venue reservation",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired creates no virtual completion or reward",
+			"ok": true
+		},
+		{
+			"message": "disconnect and grace expiry preserve rewards",
+			"ok": true
+		},
+		{
+			"message": "post-expiry same-turn snapshots do not replay a presentation lease",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired resumes by designated exit and current hunger / seat availability after blocker leaves",
+			"ok": true
+		},
+		{
+			"message": "disconnect_expired safe return does not complete unfinished life work",
+			"ok": true
+		},
+		{
+			"message": "fixture reaches actual off-node pause",
+			"ok": true
+		},
+		{
+			"message": "AI waits at current off-node coordinates behind occupied exit",
+			"ok": true
+		},
+		{
+			"message": "socket reconnection alone cannot resume unconfirmed work",
+			"ok": true
+		},
+		{
+			"message": "authoritative running snapshot resumes through designated exit, one real visit, and return",
+			"ok": true
+		},
+		{
+			"message": "same-turn duplicate snapshots create no second control request or lingering lease",
+			"ok": true
+		},
+		{
+			"message": "reconnected visit preserves materials, album and life journal",
+			"ok": true
+		},
+		{
+			"message": "duplicate snapshot after return changes neither visit count nor coordinates",
+			"ok": true
+		}
+	],
+	"observations": [
+		{
+			"case": "completed",
+			"entry_preserved": true,
+			"phase": "explore_pause",
+			"position": "(685.7952, 492.4768)",
+			"slots": {},
+			"work_seen": false
+		},
+		{
+			"action": "eat",
+			"case": "completed_safe_return",
+			"entry_seen": true,
+			"expected_destination": "eat",
+			"jump": false,
+			"peer_phase": "recover",
+			"peer_position": "(420.0, 473.0)",
+			"phase": "travel",
+			"position": "(755.0, 478.0)"
+		},
+		{
+			"case": "failed",
+			"entry_preserved": true,
+			"phase": "explore_pause",
+			"position": "(685.7952, 492.4768)",
+			"slots": {},
+			"work_seen": false
+		},
+		{
+			"action": "eat",
+			"case": "failed_safe_return",
+			"entry_seen": true,
+			"expected_destination": "eat",
+			"jump": false,
+			"peer_phase": "recover",
+			"peer_position": "(420.0, 473.0)",
+			"phase": "travel",
+			"position": "(755.0, 478.0)"
+		},
+		{
+			"case": "interrupted",
+			"entry_preserved": true,
+			"phase": "explore_pause",
+			"position": "(685.7952, 492.4768)",
+			"slots": {},
+			"work_seen": false
+		},
+		{
+			"action": "home",
+			"case": "interrupted_safe_return",
+			"entry_seen": true,
+			"expected_destination": "home",
+			"jump": false,
+			"peer_phase": "travel",
+			"peer_position": "(720.2692, 446.3336)",
+			"phase": "travel",
+			"position": "(755.0, 478.0)"
+		},
+		{
+			"case": "disconnect_expired",
+			"entry_preserved": true,
+			"phase": "explore_pause",
+			"position": "(685.7952, 492.4768)",
+			"slots": {},
+			"work_seen": false
+		},
+		{
+			"action": "eat",
+			"case": "disconnect_expired_safe_return",
+			"entry_seen": true,
+			"expected_destination": "eat",
+			"jump": false,
+			"peer_phase": "recover",
+			"peer_position": "(420.0, 473.0)",
+			"phase": "travel",
+			"position": "(755.0, 478.0)"
+		},
+		{
+			"additional_controls": 0,
+			"case": "reconnect_before_expiry",
+			"entry_seen": true,
+			"releases": 1,
+			"work_seen": true
+		}
+	],
+	"scope": "isolated actual scene ticks and live_sessions Bridge API fixtures; cancellation is protocol turn_interrupted; no live Provider login"
+}

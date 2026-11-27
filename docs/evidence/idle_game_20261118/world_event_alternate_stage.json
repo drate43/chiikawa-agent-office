@@ -1,0 +1,75 @@
+{
+	"catalog_count": 50,
+	"completed": 2,
+	"declared_variant_count": 20,
+	"failed": 0,
+	"mode": "variants",
+	"results": [
+		{
+			"adapter_rejections": [],
+			"commands_acknowledged": 19,
+			"commands_issued": 19,
+			"creature_seen": true,
+			"elapsed_seconds": 30.5,
+			"engine": "scene_adapter",
+			"fixture": {
+				"lead": "usagi",
+				"node": 53,
+				"status": "ready",
+				"witness_node": 69
+			},
+			"id": "V30",
+			"journal": true,
+			"life_visual_ids": [],
+			"provider": "none",
+			"reason": "",
+			"requested_variant": "creature_near",
+			"stage_binding": {
+				"id": "zone:battle",
+				"node": 2005,
+				"point": [
+					2400.0,
+					250.0
+				]
+			},
+			"stage_fixture": "primary_stage_absent",
+			"status": "completed",
+			"variant": "creature_near",
+			"virtual_rewards_unchanged": true
+		},
+		{
+			"adapter_rejections": [],
+			"commands_acknowledged": 19,
+			"commands_issued": 19,
+			"creature_seen": true,
+			"elapsed_seconds": 30.75,
+			"engine": "scene_adapter",
+			"fixture": {
+				"lead": "usagi",
+				"node": 53,
+				"status": "ready",
+				"witness_node": 69
+			},
+			"id": "V30",
+			"journal": true,
+			"life_visual_ids": [],
+			"provider": "none",
+			"reason": "",
+			"requested_variant": "usagi_rush",
+			"stage_binding": {
+				"id": "zone:battle",
+				"node": 2005,
+				"point": [
+					2400.0,
+					250.0
+				]
+			},
+			"stage_fixture": "primary_stage_absent",
+			"status": "completed",
+			"variant": "usagi_rush",
+			"virtual_rewards_unchanged": true
+		}
+	],
+	"scope": "headless native fixture execution; no live Provider or art acceptance",
+	"selected_count": 2
+}

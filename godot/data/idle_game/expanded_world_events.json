@@ -1,0 +1,3135 @@
+{
+  "sky_events": {
+    "riverside_shooting_star": {
+      "title": "강변 밤하늘의 별똥별",
+      "zone": "riverside",
+      "period": "night",
+      "weather": "clear",
+      "start_phase": 0.79,
+      "duration_seconds": 5.5,
+      "source_ref": "https://tv.apple.com/jp/episode/%E6%B5%81%E3%82%8C%E6%98%9F%E5%8F%B6%E3%81%86%E3%81%8B%E3%81%AA/umc.cmc.3sowjsd5fmw66ohp5iimx9suk",
+      "canon_note": "애니메이션 48화의 일반 별똥별을 참고했습니다. 강변 위치, 시간, 궤적과 도형은 게임용 창작입니다."
+    }
+  },
+  "events": [
+    {
+      "id": "X01",
+      "title": "아침에 몸을 깨우는 치이카와",
+      "actor": "chiikawa",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X01",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "waking_up",
+              "variant": "waking_up"
+            },
+            "seconds": 2
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…!",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 1.5
+          }
+        ]
+      },
+      "phase": "morning"
+    },
+    {
+      "id": "X02",
+      "title": "빗소리에 귀 기울이는 하치와레",
+      "actor": "hachiware",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "hachiware": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X02",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "톡… 톡…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "소리가 다르네.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_hachiware_listen_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 1.5
+          }
+        ]
+      },
+      "weather": "rain"
+    },
+    {
+      "id": "X03",
+      "title": "빗속에서 제자리 도약하는 우사기",
+      "actor": "usagi",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "usagi": {
+          "behavior": "usagi_unique_01",
+          "variant": "usagi_unique_01"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X03",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "usagi_unique_01",
+              "variant": "usagi_unique_01"
+            },
+            "seconds": 0.8
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 3
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "!",
+            "seconds": 1.2,
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          }
+        ]
+      },
+      "weather": "rain"
+    },
+    {
+      "id": "X04",
+      "title": "저녁 꼬리 손질을 멈추는 모몽가",
+      "actor": "momonga",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "momonga": {
+          "behavior": "celebrating",
+          "variant": "momonga_v1_cute_pose"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X04",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "resting",
+              "variant": "momonga_v1_tail"
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…됐어.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "celebrating",
+              "variant": "momonga_v1_cute_pose"
+            },
+            "seconds": 1.5
+          }
+        ]
+      },
+      "phase": "evening"
+    },
+    {
+      "id": "X05",
+      "title": "간식 한입 뒤 잠깐 쉬는 쿠리만쥬",
+      "actor": "kurimanju",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "kurimanju": {
+          "behavior": "eating",
+          "variant": "kurimanju_v1_sip"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X05",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_snack"
+            },
+            "seconds": 1.8
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "eating",
+              "variant": "kurimanju_v1_sip"
+            },
+            "seconds": 2
+          }
+        ]
+      },
+      "phase": "evening"
+    },
+    {
+      "id": "X06",
+      "title": "아침 한 모금 전 호흡을 고르는 랏코",
+      "actor": "rakko",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "rakko": {
+          "sheet": {
+            "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+            "columns": 4,
+            "cell_size": 160,
+            "fps": 2.5,
+            "scale": 1.0,
+            "foot_pivot": [
+              80,
+              130
+            ]
+          }
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X06",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "천천히.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "sheet": {
+                "path": "res://assets/candidates/ambient_rakko_coffee_20261029/sheet.png",
+                "columns": 4,
+                "cell_size": 160,
+                "fps": 2.5,
+                "scale": 1.0,
+                "foot_pivot": [
+                  80,
+                  130
+                ]
+              }
+            },
+            "seconds": 2.5
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "좋군.",
+            "seconds": 1.2
+          }
+        ]
+      },
+      "phase": "morning"
+    },
+    {
+      "id": "X07",
+      "title": "밤 공부 중 졸음을 털어내는 시사",
+      "actor": "shisa",
+      "witnesses": [],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "shisa": {
+          "behavior": "studying",
+          "variant": "context_studying"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X07",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 2
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "한 줄만 더…",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "studying",
+              "variant": "context_studying"
+            },
+            "seconds": 2
+          }
+        ]
+      },
+      "phase": "night"
+    },
+    {
+      "id": "X08",
+      "title": "낮 간식 전에 눈인사하는 카니",
+      "actor": "kani",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "kani": {
+          "behavior": "resting",
+          "variant": "kani_v1_rice_ball"
+        },
+        "hachiware": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X08",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead",
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "쉬었다 하자.",
+            "seconds": 1.2,
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "clip",
+            "visual": {
+              "behavior": "resting",
+              "variant": "kani_v1_rice_ball"
+            },
+            "seconds": 2
+          },
+          {
+            "who": "witness",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 2,
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1
+          }
+        ]
+      },
+      "phase": "day"
+    },
+    {
+      "id": "X09",
+      "title": "밤의 작은 소리에 함께 멈칫",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {
+        "chiikawa": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        },
+        "hachiware": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X09",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "both",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "…?",
+            "seconds": 1.2,
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead",
+            "with_previous": true
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "조용해졌네.",
+            "seconds": 1.2
+          },
+          {
+            "who": "both",
+            "do": "wait",
+            "seconds": 1
+          }
+        ]
+      },
+      "phase": "night"
+    },
+    {
+      "id": "X10",
+      "title": "비가 잦아들기를 기다리는 둘",
+      "actor": "momonga",
+      "witnesses": [
+        "kani"
+      ],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 180,
+      "min_distance": 72,
+      "visuals": {},
+      "require_stationary": true,
+      "require_unassigned": true,
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X10",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead",
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "아직 와?",
+            "seconds": 1.2
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "조금 더 기다리자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "both",
+            "do": "wait",
+            "seconds": 1.8
+          },
+          {
+            "who": "lead",
+            "do": "shake",
+            "seconds": 0.4
+          },
+          {
+            "who": "witness",
+            "do": "say",
+            "text": "…",
+            "seconds": 1.2,
+            "with_previous": true
+          },
+          {
+            "who": "both",
+            "do": "wait",
+            "seconds": 1
+          }
+        ]
+      },
+      "weather": "rain"
+    },
+    {
+      "id": "X11",
+      "title": "다시 마주친 친구의 짧은 안부",
+      "actor": "hachiware",
+      "witnesses": [
+        "chiikawa",
+        "usagi",
+        "momonga",
+        "kurimanju",
+        "rakko",
+        "shisa",
+        "kani"
+      ],
+      "zones": [
+        "hamlet",
+        "rest",
+        "central",
+        "riverside",
+        "outer_living",
+        "east_trail"
+      ],
+      "duration_seconds": 9,
+      "cooldown_seconds": 1200,
+      "max_distance": 150,
+      "min_distance": 48,
+      "visuals": {
+        "hachiware": {
+          "behavior": "waiting",
+          "variant": "waiting"
+        }
+      },
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_recent_companion": true,
+      "lead_life_actions": [
+        "rest",
+        "river_lookout",
+        "southeast_rest"
+      ],
+      "once_per_day": true,
+      "weight": 0.5,
+      "asset_status": "existing_candidate",
+      "source": "",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X11",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "게임에서 완료한 공동 생활 행동의 최근 동행 기록을 바탕으로 구성한 짧은 재회입니다. 원작 장면·공식 대사로 확인된 사실이 아니며 실제 AI 작업·재료·앨범 보상과 연결하지 않습니다.",
+      "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
+      "phase": "day",
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "witness"
+          },
+          {
+            "who": "witness",
+            "do": "face",
+            "target": "lead",
+            "with_previous": true
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "또 만났네.",
+            "seconds": 1.5
+          },
+          {
+            "who": "witness",
+            "do": "hop",
+            "count": 1
+          },
+          {
+            "who": "both",
+            "do": "clip",
+            "visual": {
+              "behavior": "waiting",
+              "variant": "waiting"
+            },
+            "seconds": 1.8
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "잠깐 쉬어 가자.",
+            "seconds": 1.5
+          },
+          {
+            "who": "both",
+            "do": "wait",
+            "seconds": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "X12",
+      "title": "라코와 토벌장 발걸음 연습",
+      "actor": "rakko",
+      "witnesses": ["chiikawa", "hachiware", "usagi"],
+      "zones": ["hamlet", "central", "rest", "east_trail", "outer_living"],
+      "duration_seconds": 15,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "battle",
+      "stage": {"zone": "battle", "required_anchor": [2500, 250], "points": [[2500, 250], [2400, 250]]},
+      "source": "https://www.chiikawaofficial.com/characters",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X12",
+      "canon_scope": "inspired",
+      "staging": "game_reconstruction",
+      "note": "공식 캐릭터 소개의 라코가 친구들의 토벌 기술 향상을 돕는다는 설정을 참고했습니다. 발걸음 연습, 장소 배치, 대사, 왕복 순서는 게임에서 구성했습니다.",
+      "asset_status": "existing_candidate",
+      "asset_review": "기존 걷기와 대기 동작을 사용합니다.",
+      "weight": 0.5,
+      "performance": {
+        "steps": [
+          {"who": "lead", "do": "face", "target": "witness"},
+          {"who": "witness", "do": "face", "target": "lead", "with_previous": true},
+          {"who": "lead", "do": "say", "text": "오늘은 발걸음부터 맞춰 볼까?", "seconds": 1.5},
+          {"who": "lead", "do": "walk_to", "target": "stage", "timeout": 1.0},
+          {"who": "witness", "do": "walk_to", "target": "stage", "offset": [-100, 0], "timeout": 1.0, "with_previous": true},
+          {"who": "lead", "do": "say", "text": "내가 먼저 가 볼게.", "seconds": 1.3},
+          {"who": "lead", "do": "walk_to", "target": "stage", "offset": [0, 28], "speed_scale": 0.45, "timeout": 1.0},
+          {"who": "witness", "do": "face", "target": "lead"},
+          {"who": "witness", "do": "walk_to", "target": "stage", "offset": [-100, 28], "speed_scale": 0.45, "timeout": 1.0},
+          {"who": "lead", "do": "say", "text": "이제 돌아가자.", "seconds": 1.3},
+          {"who": "lead", "do": "walk_to", "target": "lead", "return_origin": true, "timeout": 1.0},
+          {"who": "witness", "do": "walk_to", "target": "witness", "return_origin": true, "timeout": 1.0, "with_previous": true}
+        ]
+      }
+    },
+    {
+      "id": "X13",
+      "title": "토벌장의 이끼바위",
+      "actor": "rakko",
+      "witnesses": [
+        "chiikawa",
+        "hachiware",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "battle",
+      "stage": {
+        "zone": "battle",
+        "required_anchor": [
+          2500,
+          250
+        ],
+        "points": [
+          [
+            2500,
+            250
+          ],
+          [
+            2400,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X13",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "프로젝트용 창작 이끼바위 스프라이트",
+      "weight": 0.45,
+      "note": "주민이 소리를 낮추고 길을 양보하면 이끼바위가 숲 쪽으로 물러나는 창작 사건입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/moss_pebble_encounter/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            160,
+            150
+          ],
+          "fps": 1,
+          "scale": 0.56,
+          "foot_pivot": [
+            80,
+            145
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "바위가 움직였어. 같이 살펴보자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              0,
+              62
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "놀라지 않게 길을 비켜 주자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -52,
+              130
+            ],
+            "timeout": 1.2
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X14",
+      "title": "아노코가 나타난 토벌 공터",
+      "actor": "rakko",
+      "witnesses": [
+        "chiikawa",
+        "hachiware",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "battle",
+      "stage": {
+        "zone": "battle",
+        "required_anchor": [
+          2500,
+          250
+        ],
+        "points": [
+          [
+            2500,
+            250
+          ],
+          [
+            2400,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://mezamashi.media/articles/-/263183",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.55,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_anoko_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [1310, 1200],
+          "fps": 1,
+          "scale": 0.1272,
+          "foot_pivot": [677, 1162]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "저기 아노코가 있어. 여기서 살피자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              28,
+              126
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "지금은 거리를 두고 돌아가자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              55,
+              134
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X15",
+      "title": "데카츠요가 지나가는 저녁 숲",
+      "actor": "momonga",
+      "witnesses": [
+        "chiikawa",
+        "hachiware",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "evening",
+      "weather": "clear",
+      "zone_quiet": "forest",
+      "stage": {
+        "zone": "forest",
+        "required_anchor": [
+          2100,
+          250
+        ],
+        "points": [
+          [
+            2100,
+            250
+          ],
+          [
+            2000,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://mezamashi.media/articles/-/275257",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_dekatsuyo_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [1448, 1086],
+          "fps": 1,
+          "scale": 0.1253,
+          "foot_pivot": [721, 993]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "나무 사이에서 데카츠요가 나왔어.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "놀라지 않게 이쪽 길을 비켜 줄까?",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X16",
+      "title": "숲 공터에서 마주친 가면 키메라",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware",
+        "usagi",
+        "rakko"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "forest",
+      "stage": {
+        "zone": "forest",
+        "required_anchor": [
+          2100,
+          250
+        ],
+        "points": [
+          [
+            2100,
+            250
+          ],
+          [
+            2000,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://tv.apple.com/jp/episode/umc.cmc.1lkw9vkxsmn6q2t115txespxf",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_mask_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [1295, 1214],
+          "fps": 1,
+          "scale": 0.1136,
+          "foot_pivot": [672, 1049]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "가면을 쓴 키메라가 보여. 멈추자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "지나갈 때까지 여기서 기다리자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X17",
+      "title": "버섯을 보러 나온 오데",
+      "actor": "hachiware",
+      "witnesses": [
+        "chiikawa",
+        "usagi",
+        "momonga"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "meadow",
+      "stage": {
+        "zone": "meadow",
+        "required_anchor": [
+          2150,
+          620
+        ],
+        "points": [
+          [
+            2150,
+            620
+          ],
+          [
+            1950,
+            620
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://mezamashi.media/articles/-/4041",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_ode_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1290,
+            1219
+          ],
+          "fps": 1,
+          "scale": 0.1485,
+          "foot_pivot": [
+            624,
+            1160
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "오데다. 버섯을 찾고 있나 봐.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -200,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "인사하고 먼저 돌아가자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X18",
+      "title": "이른 숲길에 나타난 고블린",
+      "actor": "usagi",
+      "witnesses": [
+        "chiikawa",
+        "hachiware",
+        "momonga"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "morning",
+      "weather": "clear",
+      "zone_quiet": "forest",
+      "stage": {
+        "zone": "forest",
+        "required_anchor": [
+          2100,
+          250
+        ],
+        "points": [
+          [
+            2100,
+            250
+          ],
+          [
+            2000,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://mezamashi.media/articles/-/3474",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_goblin_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [1292, 1218],
+          "fps": 1,
+          "scale": 0.1042,
+          "foot_pivot": [630, 990]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "고블린이 보여. 잠깐 멈추자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "따라가지 말고 다른 길로 가자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X19",
+      "title": "동쪽 초원에 들른 노란 별 셋",
+      "actor": "hachiware",
+      "witnesses": [
+        "chiikawa",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "evening",
+      "weather": "clear",
+      "zone_quiet": "meadow",
+      "stage": {
+        "zone": "meadow",
+        "required_anchor": [
+          2150,
+          620
+        ],
+        "points": [
+          [
+            2150,
+            620
+          ],
+          [
+            1950,
+            620
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://abema.tv/video/episode/19-181_s1_p75",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_star_trio_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            2172,
+            724
+          ],
+          "fps": 1,
+          "scale": 0.0597,
+          "foot_pivot": [
+            1080,
+            670
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "저기 노란 별 셋이 왔어.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -200,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "같이 인사해 볼까?",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X20",
+      "title": "숲 바위 틈의 카부토무시",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "morning",
+      "weather": "clear",
+      "zone_quiet": "forest",
+      "stage": {
+        "zone": "forest",
+        "required_anchor": [
+          2100,
+          250
+        ],
+        "points": [
+          [
+            2100,
+            250
+          ],
+          [
+            2000,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://www.anime-chiikawa.jp/images/episodes/086.jpg",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_kabuto_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1672,
+            941
+          ],
+          "fps": 1,
+          "scale": 0.0525,
+          "foot_pivot": [
+            834,
+            909
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "바위 틈에서 작은 소리가 났어.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "조금 떨어져서 지켜보자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X21",
+      "title": "깊은 숲의 산할머니",
+      "actor": "usagi",
+      "witnesses": [
+        "chiikawa",
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "evening",
+      "weather": "clear",
+      "zone_quiet": "forest",
+      "stage": {
+        "zone": "forest",
+        "required_anchor": [
+          2100,
+          250
+        ],
+        "points": [
+          [
+            2100,
+            250
+          ],
+          [
+            2000,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://www.anime-chiikawa.jp/images/episodes/307.jpg",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_yamanba_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1199,
+            1312
+          ],
+          "fps": 1,
+          "scale": 0.0886,
+          "foot_pivot": [
+            597,
+            1271
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "숲 안쪽에 누군가 있어.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "길을 기억해 두고 마을로 돌아가자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X22",
+      "title": "토벌 공터의 벌레",
+      "actor": "rakko",
+      "witnesses": [
+        "chiikawa",
+        "hachiware"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "battle",
+      "stage": {
+        "zone": "battle",
+        "required_anchor": [
+          2500,
+          250
+        ],
+        "points": [
+          [
+            2500,
+            250
+          ],
+          [
+            2400,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://www.youtube.com/watch?v=h0vBWdZf2l0",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_bug_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1536,
+            1024
+          ],
+          "fps": 1,
+          "scale": 0.1234,
+          "foot_pivot": [
+            756,
+            901
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "토벌 대상이 보여. 여기서 움직임을 보자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              28,
+              126
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "가까이 붙지 말고 돌아가자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              55,
+              134
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X23",
+      "title": "초원의 켄다마 구경",
+      "actor": "hachiware",
+      "witnesses": [
+        "chiikawa",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "day",
+      "weather": "clear",
+      "zone_quiet": "meadow",
+      "stage": {
+        "zone": "meadow",
+        "required_anchor": [
+          2150,
+          620
+        ],
+        "points": [
+          [
+            2150,
+            620
+          ],
+          [
+            1950,
+            620
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://www.hulu.jp/watch/100173376",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_kendama_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1278,
+            1230
+          ],
+          "fps": 1,
+          "scale": 0.1011,
+          "foot_pivot": [
+            654,
+            1046
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "켄다마 아저씨가 왔어. 같이 구경하자.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -200,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "공이 또 올라갔어!",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "shake",
+            "seconds": 0.6
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X24",
+      "title": "밤 숲길의 코끼리",
+      "actor": "chiikawa",
+      "witnesses": [
+        "hachiware",
+        "usagi"
+      ],
+      "zones": [
+        "hamlet",
+        "central",
+        "rest",
+        "east_trail",
+        "outer_living",
+        "riverside",
+        "meadow"
+      ],
+      "duration_seconds": 18,
+      "cooldown_seconds": 1800,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_stationary": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": true,
+      "phase": "night",
+      "weather": "clear",
+      "zone_quiet": "forest",
+      "stage": {
+        "zone": "forest",
+        "required_anchor": [
+          2100,
+          250
+        ],
+        "points": [
+          [
+            2100,
+            250
+          ],
+          [
+            2000,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://www.anime-chiikawa.jp/images/episodes/350.jpg",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_elephant_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1064,
+            1478
+          ],
+          "fps": 1,
+          "scale": 0.0855,
+          "foot_pivot": [
+            530,
+            1399
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "밤 숲길에 코끼리가 보여.",
+            "seconds": 1.2
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "stage",
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -100,
+              0
+            ],
+            "timeout": 1.0,
+            "with_previous": true
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              128,
+              92
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "both",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "먼저 집으로 돌아가자.",
+            "seconds": 1.4
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              166,
+              130
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "이제 돌아가도 되겠어.",
+            "seconds": 1.0
+          },
+          {
+            "who": "lead",
+            "do": "walk_to",
+            "target": "lead",
+            "return_origin": true,
+            "timeout": 1.0
+          },
+          {
+            "who": "witness",
+            "do": "walk_to",
+            "target": "witness",
+            "return_origin": true,
+            "timeout": 1.0,
+            "with_previous": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "X25",
+      "title": "토벌 의뢰 · 이끼바위의 위협",
+      "actor": [
+        "chiikawa",
+        "hachiware",
+        "usagi",
+        "kurimanju",
+        "momonga",
+        "rakko",
+        "shisa",
+        "kani"
+      ],
+      "witnesses": [],
+      "zones": [
+        "battle"
+      ],
+      "duration_seconds": 17,
+      "cooldown_seconds": 45,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": false,
+      "zone_quiet": "battle",
+      "stage": {
+        "zone": "battle",
+        "required_anchor": [
+          2500,
+          250
+        ],
+        "points": [
+          [
+            2500,
+            250
+          ],
+          [
+            2400,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "res://data/idle_game/expanded_world_events.json#X13",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "프로젝트용 창작 이끼바위 스프라이트",
+      "weight": 0.45,
+      "note": "주민이 소리를 낮추고 길을 양보하면 이끼바위가 숲 쪽으로 물러나는 창작 사건입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/moss_pebble_encounter/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            160,
+            150
+          ],
+          "fps": 1,
+          "scale": 0.56,
+          "foot_pivot": [
+            80,
+            145
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "가까이 오기 전에 소리를 내 볼게.",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              0,
+              62
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "seconds": 0.45
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              -52,
+              130
+            ],
+            "timeout": 1.2
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "수풀 쪽으로 물러났어요. 발자국을 보고하러 가요.",
+            "seconds": 1.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "X26",
+      "title": "토벌 의뢰 · 벌레를 몰아내기",
+      "actor": [
+        "chiikawa",
+        "hachiware",
+        "usagi",
+        "rakko",
+        "shisa",
+        "kani"
+      ],
+      "witnesses": [],
+      "zones": [
+        "battle"
+      ],
+      "duration_seconds": 17,
+      "cooldown_seconds": 45,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": false,
+      "zone_quiet": "battle",
+      "stage": {
+        "zone": "battle",
+        "required_anchor": [
+          2500,
+          250
+        ],
+        "points": [
+          [
+            2500,
+            250
+          ],
+          [
+            2400,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://www.youtube.com/watch?v=h0vBWdZf2l0",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.65,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_bug_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1536,
+            1024
+          ],
+          "fps": 1,
+          "scale": 0.1234,
+          "foot_pivot": [
+            756,
+            901
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "발밑을 조심해. 옆으로 몰아내자.",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              28,
+              126
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "seconds": 0.45
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              55,
+              134
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "벌레가 물러났어요. 창구에 알리러 가요.",
+            "seconds": 1.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "X27",
+      "title": "토벌 의뢰 · 아노코와 조우",
+      "actor": [
+        "rakko",
+        "usagi",
+        "hachiware",
+        "momonga"
+      ],
+      "witnesses": [],
+      "zones": [
+        "battle"
+      ],
+      "duration_seconds": 17,
+      "cooldown_seconds": 45,
+      "max_distance": 230,
+      "min_distance": 48,
+      "visuals": {},
+      "visual_optional": true,
+      "require_unassigned": true,
+      "require_arrival_ack": true,
+      "once_per_day": false,
+      "zone_quiet": "battle",
+      "stage": {
+        "zone": "battle",
+        "required_anchor": [
+          2500,
+          250
+        ],
+        "points": [
+          [
+            2500,
+            250
+          ],
+          [
+            2400,
+            250
+          ]
+        ]
+      },
+      "canon_scope": "inspired",
+      "source_ref": "https://mezamashi.media/articles/-/263183",
+      "staging": "game_reconstruction",
+      "asset_status": "existing_candidate",
+      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "weight": 0.55,
+      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "creature": {
+        "sheet": {
+          "path": "res://assets/candidates/tv_encounter_anoko_v2/sprite.png",
+          "columns": 1,
+          "cell_size": [
+            1310,
+            1200
+          ],
+          "fps": 1,
+          "scale": 0.1272,
+          "foot_pivot": [
+            677,
+            1162
+          ]
+        }
+      },
+      "performance": {
+        "steps": [
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "저렇게 큰 상대는 무리하면 안 돼.",
+            "seconds": 1.0
+          },
+          {
+            "who": "creature",
+            "do": "appear",
+            "target": "stage",
+            "offset": [
+              28,
+              126
+            ],
+            "seconds": 0.6
+          },
+          {
+            "who": "lead",
+            "do": "face",
+            "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "hop",
+            "seconds": 0.45
+          },
+          {
+            "who": "creature",
+            "do": "walk_to",
+            "target": "stage",
+            "offset": [
+              55,
+              134
+            ],
+            "timeout": 1.8
+          },
+          {
+            "who": "creature",
+            "do": "vanish",
+            "seconds": 0.5
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "아노코를 발견했어요. 물러나 위치를 알려요.",
+            "seconds": 1.1
+          }
+        ]
+      }
+    }
+  ]
+}

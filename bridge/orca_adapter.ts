@@ -1,9 +1,11 @@
 import { execFile } from "node:child_process";
+import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { commandKind, type Activity } from "./activity.ts";
 
 const execFileAsync = promisify(execFile);
-const PROJECT_PATH = "/Users/ymkim/Desktop/playground/chiikawa_agent_office";
+const PROJECT_PATH = resolve(process.env.CHIIKAWA_ORCA_PROJECT_PATH?.trim()
+  || "/Users/ymkim/Desktop/playground/chiikawa_agent_office");
 const CLI_TIMEOUT_MS = 2000;
 const MAX_RUN_PAGES = 2;
 const MAX_SCANNED_RUNS = 20;

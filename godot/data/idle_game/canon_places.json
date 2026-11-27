@@ -1,0 +1,89 @@
+{
+  "yard_ground_asset": "res://assets/candidates/bookyard_ground_gemini_v1/ground.jpg",
+  "yard_preview_asset": "res://assets/candidates/bookyard_gemini_v2/yard.jpg",
+  "places": {
+    "chiikawa_home": {
+      "title": "치이카와의 집",
+      "description": "하치와레가 놀러 온 치이카와의 집입니다. 마을에서의 위치와 외형은 게임에서 구성했습니다.",
+      "source_scope": "TV 애니메이션 24화 줄거리",
+      "existing_activity": "home",
+      "resident_id": "chiikawa",
+      "canon_note": "TV 애니메이션 24화에서 하치와레가 치이카와의 집을 방문합니다.",
+      "source_refs": ["https://tv.apple.com/jp/episode/%E3%81%8A%E3%81%86%E3%81%A1%E3%81%8A%E6%B3%8A%E3%81%BE%E3%82%8A/umc.cmc.4whxouu973s53owcum4chhlbm?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f"],
+      "staging": "game_reconstruction"
+    },
+    "hachiware_cave": {
+      "title": "하치와레의 집",
+      "description": "갑옷 씨 일행이 비를 피한 하치와레의 집입니다.",
+      "game_note": "게임에서는 기존 후보 그림을 사용해 동굴 형태의 쉼터로 구성했습니다.",
+      "source_scope": "방송사 159화 줄거리",
+      "existing_activity": "home",
+      "resident_id": "hachiware",
+      "canon_note": "TV 애니메이션 159화에서 갑옷 씨 일행이 하치와레의 집에서 비를 피합니다.",
+      "source_refs": ["https://mezamashi.media/articles/-/6724"],
+      "staging": "game_reconstruction"
+    },
+    "resident_home": {
+      "title": "마을 주민의 쉼터",
+      "description": "우사기와 추가 주민이 잠시 머무는 게임용 쉼터입니다.",
+      "source_scope": "공식 캐릭터 소개와 게임 재구성",
+      "existing_activity": "home",
+      "canon_note": "공식 캐릭터 소개는 우사기의 거처가 알려져 있지 않다고 설명합니다.",
+      "game_note": "우사기와 추가 주민의 쉼터 위치와 외형은 게임용 배치입니다.",
+      "source_refs": ["https://www.chiikawaofficial.com/characters"],
+      "staging": "game_reconstruction"
+    },
+    "work_field": {
+      "title": "풀 뽑는 밭",
+      "description": "노동 갑옷 씨에게 받은 일감을 수행하는 밭입니다. 일터의 위치와 모습은 게임에서 구성했습니다.",
+      "source_scope": "공식 캐릭터 소개와 애니메이션 소개",
+      "existing_activity": "work",
+      "canon_note": "공식 애니메이션 소개에 풀 뽑기가 생활의 일로 나옵니다. 노동 갑옷 씨는 일감을 배정합니다.",
+      "source_refs": ["https://www.anime-chiikawa.jp/chara.html", "https://www.chiikawaofficial.com/characters"],
+      "staging": "game_reconstruction"
+    },
+    "bookshop": {
+      "title": "헌책방",
+      "description": "후루혼야가 중고 책을 사고파는 일을 마을의 작은 노점으로 옮겼습니다. 주민은 책을 둘러볼 수 있어요.",
+      "source_scope": "공식 캐릭터 소개와 TV 애니메이션 57화 줄거리",
+      "allowed_residents": [],
+      "preferred_residents": ["kani", "hachiware"],
+      "activity": "bookshop_visit",
+      "canon_note": "후루혼야는 중고 책을 사고팝니다. TV 애니메이션 57화에서 하치와레가 헌책방에서 책을 삽니다.",
+      "source_refs": [
+        "https://www.chiikawaofficial.com/characters",
+        "https://tv.apple.com/jp/episode/%E8%8D%89%E3%82%80%E3%81%97%E3%82%8A%E6%A4%9C%E5%AE%9A%E5%8F%A4%E6%9C%AC/umc.cmc.29knjxn9lolk3hb5gprzmmph9?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f"
+      ],
+      "game_note": "중앙 장터 노점의 외형·위치와 책 구경은 게임에서 구성했습니다.",
+      "staging": "game_reconstruction",
+      "footprint": [865, 132, 94, 70],
+      "connection": 71,
+      "spur": [{"id": 2301, "point": [825, 217]}, {"id": 2302, "point": [893, 215]}],
+      "duration": 10,
+      "actor_action": "bookbrowse",
+      "cue": "헌책방에서 책을 둘러봐요"
+    },
+    "study_nook": {
+      "title": "검정 공부 자리",
+      "description": "치이카와가 집에서 풀 뽑기 검정을 공부하는 장면에 맞춰 집 앞에 책상을 두었습니다. 주민은 여기서 잠시 책을 읽어요.",
+      "source_scope": "TV 애니메이션 57·58·246화 줄거리",
+      "allowed_residents": [],
+      "preferred_residents": ["chiikawa", "hachiware", "shisa"],
+      "activity": "exam_study",
+      "canon_note": "TV 애니메이션 57·58화에서 풀 뽑기 검정과 치이카와의 공부를 다룹니다. 246화에서는 시사가 밖에서 공부합니다.",
+      "source_refs": [
+        "https://tv.apple.com/jp/episode/%E8%8D%89%E3%82%80%E3%81%97%E3%82%8A%E6%A4%9C%E5%AE%9A%E5%8F%A4%E6%9C%AC/umc.cmc.29knjxn9lolk3hb5gprzmmph9?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
+        "https://tv.apple.com/jp/episode/%E5%8B%89%E5%BC%B7%E4%B8%AD%E3%81%8A%E6%98%BC%E3%81%94%E3%81%AF%E3%82%93/umc.cmc.2aokfjbqj7uk918ed5wf2pgfh?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f",
+        "https://tv.apple.com/jp/episode/%E3%82%84%E3%82%8A%E3%81%9F%E3%81%84%E3%81%93%E3%81%A8%E3%83%AA%E3%82%B9%E3%83%88%E2%91%A1/umc.cmc.2xkjla3g4szs15bxly60zsma8?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f"
+      ],
+      "game_note": "집에서 공부하는 장면을 야외에서 관찰할 수 있도록 집 앞 작은 공터에 옮겼습니다.",
+      "staging": "game_reconstruction",
+      "footprint": [65, 590, 76, 51],
+      "connection": 93,
+      "spur": [{"id": 2304, "point": [180, 653]}, {"id": 2303, "point": [103, 653]}],
+      "duration": 12,
+      "actor_action": "study",
+      "cue": "책을 펼치고 검정 공부를 해요"
+    }
+  }
+}

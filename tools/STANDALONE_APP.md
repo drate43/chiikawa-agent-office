@@ -4,7 +4,8 @@
 
 로컬 기능 확인용 `node tools/build_local_app.mjs --idle-mvp`는 새 `idle_village.tscn`에서 실제 참조하는 스크립트·데이터·후보 그림·행동 클립만 MVP.app에 넣습니다. V1의 `main.tscn`과 `village_world.gd`는 이 로컬 MVP 번들에 들어가지 않습니다. 2026-11-11 분리 브랜치에서 Godot 리소스 폴더가 93MB에서 13MB로 줄었고, 번들 Godot으로 5분 가속 생활→방석 배치→저장·재실행 스모크가 통과했습니다. 후보 에셋을 쓰는 로컬 앱이며 아래 정식 릴리스 승인 게이트를 통과한 배포 앱은 아닙니다.
 
-정식 `--idle-mvp --check`는 `idle_village.tscn`의 스크립트 의존성과 `village.json`의 실제 그림·주민별 선택 행동 클립을 따라갑니다. 후보 경로를 거절하고 `generated/` 걷기 출력은 캐릭터 승인 계약, 행동 클립은 개별 행동 승인 계약, 나머지 그림은 [`idle_asset_approval.schema.json`](../contracts/schemas/idle_asset_approval.schema.json)의 파일·참고 이미지 해시와 배포 권한으로 검사합니다. 통과한 경우 `--idle-mvp`는 그 의존성만 내보내므로 V1 월드가 들어가지 않습니다. 현재 후보 경로와 승인 기록 부재 때문에 검사 실패가 정상이며, 합성 승인 fixture에서만 전용 내보내기를 확인했습니다.
+정식 `--idle-mvp --check`는 `idle_village.tscn`에서 참조하는 스크립트·데이터 JSON과 그 이미지, 주민별 선택 행동 클립을 따라갑니다. 후보 경로를 거절하고 `generated/` 걷기 출력은 캐릭터 승인 계약, 행동 클립은 개별 행동 승인 계약, 나머지 그림은 [`idle_asset_approval.schema.json`](../contracts/schemas/idle_asset_approval.schema.json)의 파일·참고 이미지 해시와 배포 권한으로 검사합니다. 통과한 경우 `--idle-mvp`는 그 의존성만 내보내므로 V1 월드가 들어가지 않습니다. 현재 후보 경로와 승인 기록 부재 때문에 검사 실패가 정상이며, 합성 승인 fixture에서만 전용 내보내기를 확인했습니다.
+
 
 빌더는 Godot 4.7.x와 **같은 버전의 macOS export template**, Node.js 24 이상, `bridge/node_modules/ws`를 요구합니다. Godot의 [macOS 내보내기](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)와 [CLI 내보내기](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html#exporting-from-the-command-line)를 사용합니다. 결과는 로컬 검증용 **미서명 앱**이며 공증·배포는 별도입니다. 기존 출력 앱을 덮어쓰지 않습니다.
 

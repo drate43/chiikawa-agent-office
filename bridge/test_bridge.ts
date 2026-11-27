@@ -229,6 +229,40 @@ assert.equal(JSON.stringify(event).includes("secret"), false);
 assert.equal(resolveActivity(codexLogEvent({ type: "response_item", payload: { type: "custom_tool_call", name: "exec", input: "tools.apply_patch(private source)" } }, id)!), "coding");
 assert.equal(codexLogEvent({ type: "response_item", payload: { type: "message", content: "private prompt" } }, id), null);
 
+// Question tools wait for an answer, not authorization. Raw input stays local.
+for (const name of ["request_user_input", "functions.request_user_input", "ask_user"]) {
+  const question = codexLogEvent({ type: "response_item", payload: {
+    type: "function_call", name, arguments: "private question sentinel" } }, id)!;
+  assert.equal(question.kind, "input_required");
+  assert.equal(question.confidence, "heuristic");
+  assert.equal(JSON.stringify(question).includes("private question sentinel"), false);
+}
+assert.equal(codexLogEvent({ type: "response_item", payload: {
+  type: "function_call", name: "request_approval", arguments: "private command" } }, id)!.kind, "approval");
+const claudeQuestion = claudeAdapter({ session_id: "question-hook", hook_event_name: "PreToolUse",
+  tool_name: "AskUserQuestion", tool_use_id: "question-1", tool_input: { questions: ["private question sentinel"] } })!;
+assert.equal(claudeQuestion.kind, "input_required");
+assert.equal(claudeQuestion.eventId, "question-1");
+assert.equal(claudeQuestion.confidence, "explicit");
+assert.equal(JSON.stringify(claudeQuestion).includes("private question sentinel"), false);
+assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PermissionRequest",
+  tool_name: "Bash" })!.kind, "approval");
+assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PostToolUse",
+  tool_name: "AskUserQuestion", tool_use_id: "question-1" })!.kind, "tool_completed");
+assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PostToolUseFailure",
+  tool_name: "AskUserQuestion", tool_use_id: "question-1" })!.kind, "tool_failed");
+
+const failedHookTest = claudeAdapter({ session_id: "failed-test-hook", hook_event_name: "PostToolUseFailure",
+  tool_name: "Bash", tool_use_id: "test-1", tool_input: { command: "npm test" }, error: "private error sentinel" })!;
+assert.equal(failedHookTest.success, false);
+assert.equal(failedHookTest.commandKind, "test");
+assert.equal(JSON.stringify(failedHookTest).includes("private error sentinel"), false);
+const hookRegistry = new SessionRegistry(() => {});
+hookRegistry.apply(failedHookTest);
+assert.equal(hookRegistry.snapshot()[0].testResult, "failed");
+assert.equal(hookRegistry.snapshot()[0].lifecycle, "running", "a failed tool is not a failed whole turn");
+hookRegistry.close();
+
 const temp = mkdtempSync(join(tmpdir(), "chiikawa-codex-log-"));
 try {
   const now = Date.now();

@@ -1,0 +1,41 @@
+{
+  "source_ref": "https://www.chiikawaofficial.com/characters",
+  "canon_notes": {
+    "labor": "창구 옆에 걸린 표를 골라 일하러 갑니다. 뽑은 풀은 창구에 가져다줍니다.",
+    "pochette": "포셰트 갑옷 씨는 직접 만든 잠옷을 팝니다.",
+    "ramen": "라멘 갑옷 씨는 라멘 가게 ‘로(郎)’를 운영합니다.",
+    "shisa": "시사는 라멘 가게에서 라멘 갑옷 씨의 조수로 일합니다."
+  },
+  "staff": {
+    "labor": {"title": "노동 갑옷 씨"},
+    "pochette": {"title": "포셰트 갑옷 씨"},
+    "ramen": {"title": "라멘 갑옷 씨"}
+  },
+  "requests": {
+    "labor": {
+      "staff_id": "labor",
+      "messages": {"accepted": "풀뽑기 일감 표를 골라요", "completed": "풀 자루를 받아 확인했어요", "cancelled": "풀 뽑기 일을 멈췄어요"}
+    },
+    "labor_collect": {"staff_id": "labor", "messages": {"accepted": "채집 표를 골라요", "completed": "채집한 재료를 확인했어요", "cancelled": "채집 일을 멈췄어요"}},
+    "labor_stickers": {"staff_id": "labor", "messages": {"accepted": "스티커 표를 골라요", "completed": "붙인 스티커를 확인했어요", "cancelled": "스티커 일을 멈췄어요"}},
+    "labor_scout": {"staff_id": "labor", "messages": {"accepted": "토벌 표를 골라요", "completed": "토벌 현장 보고를 확인했어요", "cancelled": "정찰 일을 멈췄어요"}},
+    "pochette": {
+      "staff_id": "pochette",
+      "messages": {"accepted": "손수 만든 잠옷을 보러 가요", "completed": "손수 만든 잠옷을 둘러봤어요", "cancelled": "가게 방문을 멈췄어요"}
+    },
+    "ramen": {
+      "staff_id": "ramen",
+      "messages": {"accepted": "라멘을 먹으러 가기로 했어요", "completed": "라멘을 다 먹었어요", "cancelled": "라멘 가게 방문을 멈췄어요"}
+    },
+    "ramen_help": {
+      "staff_id": "ramen",
+      "messages": {"accepted": "시사가 가게를 돕기로 했어요", "completed": "시사가 가게 정리를 마쳤어요", "cancelled": "시사가 가게 돕기를 멈췄어요"}
+    }
+  },
+  "activities": {
+    "labor_collect": {"goal": [2150, 305], "approaches": [2060], "duration": 10, "actor_action": "labor_collect", "cue": "숲에서 채집해요", "material_reward": 1, "full_map_only": true},
+    "labor_stickers": {"goal": [410, 685], "approaches": [64, 66], "duration": 9, "actor_action": "labor_stickers", "cue": "작업대에서 스티커를 붙여요", "material_reward": 1},
+    "labor_scout": {"goal": [2400, 278], "approaches": [2031, 2030], "duration": 38, "actor_action": "labor_scout", "cue": "토벌장 주변을 살펴요", "material_reward": 2, "full_map_only": true},
+    "ramen_help": {"goal": [1120, 578], "approaches": [97], "duration": 8, "actor_action": "tidy", "cue": "가게를 정리하고 있어요", "material_reward": 0}
+  }
+}

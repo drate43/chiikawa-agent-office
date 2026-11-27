@@ -1,0 +1,45 @@
+{
+  "mode": "bundled macOS Godot binary and bundled local Bridge, headless",
+  "driver": "normal _process delta, no fixed FPS or tick injection",
+  "provider_events": "isolated synthetic Codex and Claude protocol fixtures",
+  "harness_elapsed_seconds": 1601.188,
+  "game_elapsed_seconds": 300.161,
+  "samples": 399,
+  "bridge_process_restart": "verified",
+  "snapshots": {
+    "first": {
+      "map": "full",
+      "roster": 8,
+      "materials": 0,
+      "journal": 0,
+      "events": [],
+      "active_slots": 0
+    },
+    "saved": {
+      "map": "full",
+      "roster": 8,
+      "materials": 12,
+      "journal": 69,
+      "events": [
+        "ambient_V17",
+        "ambient_V03",
+        "ambient_V15",
+        "ambient_V13"
+      ],
+      "active_slots": 0
+    },
+    "restarted": {
+      "map": "full",
+      "roster": 8,
+      "materials": 12,
+      "journal": 69,
+      "events": [
+        "ambient_V17",
+        "ambient_V03",
+        "ambient_V15",
+        "ambient_V13"
+      ],
+      "active_slots": 0
+    }
+  }
+}

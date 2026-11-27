@@ -46,3 +46,210 @@
 ⑥ **배치와 실행 검증:** 검수를 통과한 요소만 기존 Godot 지도 좌표·Navigation·카메라·미니맵과 맞춰 배치합니다. 캐릭터의 실제 이동·행동 지점·UI 가림·Headless 및 가능한 GUI 화면을 확인합니다. 후보와 릴리스 에셋의 경계는 [`ASSET_ARCHITECTURE.md`](ASSET_ARCHITECTURE.md)를 따릅니다.
 
 현재 단계는 **③ 실제 배율에서 색·선 콘셉트를 비교하는 중**입니다. [GPT 비교 시안](../godot/assets/candidates/village_muted_concept_v1/REPORT.md)은 색·밀도 검토용이며 길 좌표가 달라 런타임에 적용하지 않았습니다. 지면과 [길 표면](../godot/assets/candidates/village_road_stamp_v1/REPORT.md)은 이전 후보를 사용하며, 나무·관목·바위·벤치·숲 바닥·둥근 쉼터는 [색·선 통일 시안](VILLAGE_CANON_STYLE_PASS.md)을 화면에 적용했습니다. 새 [길 표면 후보](../godot/assets/candidates/village_road_stamp_canon_style_v2/REPORT.md)와 표지판 후보는 사용자의 기존 도형 교체 요청에 따라 게임용 재구성으로 런타임에 적용했으며, 원작 구조의 고증 승인은 보류합니다. [배경 배치 방식](VILLAGE_TILE_LAYERS.md)은 기존 지도에 시각적 조각을 배치하는 구현 방식이며, 원작 고증 승인 또는 릴리스 에셋 승격을 의미하지 않습니다. [`village_rough_v1`](../godot/assets/candidates/village_rough_v1/REPORT.md)은 비교용으로 보존합니다.
+
+
+## 갑옷 씨가 맡는 일
+
+[공식 캐릭터 소개](https://www.chiikawaofficial.com/characters)에서 노동의 갑옷 씨는 주민에게 일감을 배정하고, 포셰트의 갑옷 씨는 직접 만든 잠옷을 판매합니다. 라멘의 갑옷 씨는 가게 「郎」의 점주이고 시사는 그곳에서 일하는 조수입니다. [공식 애니메이션 제18화 등장 안내](https://www.anime-chiikawa.jp/info.html?k=%2Fentry%2F20220728)에서도 노동의 갑옷 씨가 일의 접수를 맡는다고 명시했습니다.
+
+이 구분에 따라 마을에서 노동 의뢰를 받는 일, 노점에 손님으로 들르는 일, 라멘집에서 식사하는 일을 각각 다르게 표현합니다. 창구와 일터 사이의 거리, 발생 빈도와 게임 속 대사는 마을 시뮬레이션을 위한 각색입니다.
+
+실제 AI 업무 인사는 마을 일감을 접수하는 같은 노동 갑옷 씨에게 연결합니다. 가상의 일감 접수·보수와 실제 세션 상태는 별도로 유지합니다. 포셰트는 잠옷 진열로, 헌책방은 중고책 진열로 역할을 드러냅니다. 라멘 갑옷 씨는 공식 소개의 노란 투구를 바탕으로 한 후보 세 자세를 사용하며, 시사는 손님과 다른 가게 접근점으로 들어갑니다. 공식 소개에서 거처가 알려져 있지 않은 우사기는 장소 판넬에서 게임용 쉼터로 표시합니다. 색감, 상점 시설의 배치, 직원의 응대 동작은 로컬 게임용 재구성입니다.
+
+
+## 마을 지도와 크기 시안
+
+[마을 지도 시안](../art/canon-village-location-study.png)은 동굴 입구, 노동 창구, 옷을 펼친 노점, 라멘집 좌석, 헌책 진열대를 한 화면에서 비교하기 위해 그렸습니다. 그림의 건축 양식과 거리, 방위는 게임용입니다. 장소별 원작 근거와 실제 게임에서 재구성한 부분은 [장소 데이터](../godot/data/idle_game/canon_places.json)에 있습니다. 후루혼야의 직업은 [공식 캐릭터 소개](https://www.chiikawaofficial.com/characters), 치이카와의 집에 놓인 풀 뽑기 검정 5급 대비책은 [고단샤 원작 2권 소개](https://cstation.kodansha.co.jp/mangaip/database/0000354016)에서 확인했습니다.
+
+## V2 길과 구역의 구성
+
+[공식 방송사 159화 소개](https://mezamashi.media/articles/-/6724)의 하치와레 집은 갑옷 씨 일행이 비를 피한 장소입니다. 집과 입구는 미니맵에서 독립적으로 찾을 수 있도록 구성했습니다. 동굴집을 중심 통과로에서 떨어진 북서쪽 공터로 옮기고 전용 접근로를 연결했습니다. 치이카와의 검정 공부 자리는 책방 마당에서 집 앞 공터로 옮겼습니다. [고단샤 2권 소개](https://cstation.kodansha.co.jp/mangaip/database/0000354016)는 집 안에 검정 대비 책이 놓인 장면의 근거이고 야외 책상의 근거는 아닙니다. 집·상점·숲 사이의 정확한 방위와 거리는 확인되지 않았습니다. 시설 입구 앞과 자주 지나는 짧은 흙길은 게임용이며, 긴 외곽 순환선과 AI 작업 지선은 표시에서 빼고 도보 탐색과 업무에는 [V2 지도 데이터](../godot/data/idle_game/village.json)의 통행 경계를 사용합니다.
+
+## 2026-11-27 마을 전경 재조사
+
+- **치이카와의 집 주변.** [작가의 집 공개 컷](https://x.com/ngnchiikawa/status/1283434790272688129)은 직접 접근이 403이어서 [같은 게시물을 인용한 재게시 이미지](https://chiikawa-biyori.com/chiikawa-house)를 열어 확인했습니다. 첫 칸에 비슷한 흰 반구형 집 여러 채가 작은 풀 무늬 사이에 놓입니다. 한 채의 세부 컷에 얼굴 표지와 둥근 출입구가 보입니다. 이 칸은 집 주변의 모습으로 사용할 수 있으며 주거지 전체의 도로망과 지도는 확인되지 않습니다. [공식 배급 24화 목록](https://abema.tv/video/title/19-181).
+- **하치와레의 집 주변.** [작가의 2020-06-15 게시물](https://x.com/ngnchiikawa/status/1272537957543538688) 대응 [재게시 이미지](https://anna-movies.com/chiikawa/assets/images/manga-post-1272537957543538688-image-1.webp)와 [동굴 외관·바깥 시야 인용 컷](https://indoor-holiday.com/hachiware-house/)을 직접 봤습니다. 동굴 입구는 양옆으로 이어지는 바위 면에 뚫려 있고, 위는 풀이 덮여 있으며, 바깥을 향한 밤 장면에는 나무 실루엣이 보입니다. 지형의 높이 차이는 정확히 측정할 수 없습니다. [공식 182화](https://mezamashi.media/articles/-/4762)는 하치와레 집에서 밖을 바라보는 상황을 확인하는 근거입니다.
+- **V2의 남은 차이.** 현재 오른쪽 숲과 개울은 원작에서 연결 관계가 확인된 배치가 아닙니다. 강한 사진 참조를 찾은 범위는 주거 구역의 흰 반구형 집 무리와 동굴의 바위 면·바깥 나무입니다. 현재 V2에 보이는 홀로 놓인 동굴 아치와 단독 돔 주택은 그 구도까지 반영하지 못했습니다. 이번 조사에서는 런타임을 수정하지 않았습니다.
+
+### 애니메이션 공개 스틸 대조
+
+공개 배포 스틸과 회차별 소개를 나란히 열어 아래 시각 단서를 확인했습니다. 스틸은 고증 자료로만 보았습니다.
+
+| 장소 | 스틸에서 직접 확인 | 현재 V2에 반영할 단서 |
+| --- | --- | --- |
+| 치이카와 집 앞, 24화 | [ABEMA 스틸 인용](https://anna-movies.com/chiikawa/assets/images/anime-episode-024-abema-1.webp)에 아이보리색 둥근 벽, 옅은 청록색 아치형 문, 문 옆 얼굴 표지, 옆집으로 보이는 둥근 벽 일부가 함께 나옵니다. 앞마당 바닥은 풀 몇 포기가 난 밝은 흙입니다. | 원작 컷의 둥근 주택 무리와 한 구역으로 구성하고 문·표지·바닥색을 좁은 범위에서 대조합니다. |
+| 하치와레 동굴, 159·238화 | [159화](https://mezamashi.media/articles/-/6724)·[238화](https://mezamashi.media/articles/-/30357)의 대표 스틸에는 옅은 회색 바위 면, 짙고 가는 균열선이 보입니다. | 원작 외관 컷의 잔디 윗면과 양옆 바위가 이어지는 구도를 기준으로 하고, 동굴 색은 현재 갈색보다 회색에 가깝게 검토합니다. |
+| 노동 접수, 18화 | [ABEMA 스틸 인용](https://anna-movies.com/chiikawa/assets/images/anime-episode-018-abema-1.webp)에서 갑옷 씨는 처마 아래 창구 뒤에 있습니다. 옆으로 바깥 관목이 보입니다. | 창구 안의 상반신과 앞쪽 방문 위치를 화면에서 구분할 수 있습니다. 일터까지의 방위·거리는 이 스틸에 나오지 않습니다. |
+| 라멘집 「郎」 앞, 41화 | [ABEMA 스틸 인용](https://anna-movies.com/chiikawa/assets/images/anime-episode-041-abema-1.webp)에서 연한 청색 유리와 밝은 외벽, 풀이 드문 밝은 흙바닥이 보입니다. | 라멘집 바로 앞의 바닥색과 문 색을 대조합니다. 옆 상점이나 마을 전체 배치까지 확장하지 않습니다. |
+| 비 오는 날의 포셰트 장면, 142화 | [방송사 대표 스틸](https://mezamashi.media/articles/-/9447)은 빗속의 두 주민과 성긴 바닥 선을 보여 줍니다. | 야외 상황과 화면 밀도의 참고입니다. 노점의 고정 외형과 위치는 이 이미지에서 확인되지 않습니다. |
+
+치이카와 집과 라멘집 바깥 스틸의 공통점은 **넓은 밝은 흙 면과 드물게 놓인 풀 몇 포기**입니다. 서로 다른 장소가 하나의 도로로 연결돼 있다는 근거는 아닙니다. 방위가 필요한 구성은 여전히 게임용입니다.
+
+
+## V2 반영
+
+주민이 노동 갑옷 씨 창구에서 생활 의뢰를 받은 뒤 다른 주민과 겹치지 않게 배정된 풀밭으로 걸어갑니다. 재료 지급은 작업 완료 시점에 이루어집니다. 실제 AI 임무가 시작되면 생활 의뢰를 내려놓고 기존 AI 작업 흐름으로 전환합니다. [18화 창구 스틸](https://anna-movies.com/chiikawa/assets/images/anime-episode-018-abema-1.webp)
+
+서쪽 주거지의 아이보리 돔과 하치와레의 회색 바위 둔덕은 위에서 확인한 시각 단서로 새로 그린 로컬 후보입니다. 주택의 수와 위치, 창구와 일터의 거리는 게임용 배치입니다. 극장판은 일상 광장에서 초대장을 받은 뒤 배를 타고 섬에 상륙하는 순서를 명시합니다. 섬의 선착장과 해안은 일상 광장에 섞지 않았습니다. TV 381·382화 공개 스틸에는 평행세계 인물이 근접 촬영되어 마을의 구조를 읽을 수 없습니다. [극장판 공식 줄거리](https://chiikawa.toho-movie.jp/atm/index.html) · [381화](https://mezamashi.media/articles/gallery/350285) · [382화](https://mezamashi.media/articles/gallery/351941?image=0)
+
+- `chiikawa_dome_20261127/dome.png` SHA-256 `e8c0b42e37d89e997f8a42b3b3bfd8ec2e4f6731b81551bd5724c9c5b4d11598`
+- `hachiware_bank_20261127/bank.png` SHA-256 `244a279d6233eaae134dd15a55206faa82f23d07eebbb7c489499674f8aaeede`
+
+
+## 생활권 확장과 배경 재대조
+
+| 장소와 이동 | 확인 근거 | V2 적용 |
+| --- | --- | --- |
+| 동굴집에서 바깥으로 | [원작 외관·시야 인용 컷](https://indoor-holiday.com/hachiware-house/)의 바위 면, 넓고 높은 열린 입구, 잔디 윗면. [159화](https://mezamashi.media/articles/-/6724)는 비를 피해 들르는 용도를 뒷받침합니다. | 낮은 둔덕을 큰 입구와 살림이 보이는 절벽 그림으로 교체했습니다. 문턱과 귀가 경로는 같은 발 위치에 맞춥니다. 조명과 선반 배치는 후보 그림의 해석입니다. |
+| 돔 주택과 라멘집 앞 | [24화 스틸 인용](https://anna-movies.com/chiikawa/assets/images/anime-episode-024-abema-1.webp)과 [41화 스틸 인용](https://anna-movies.com/chiikawa/assets/images/anime-episode-041-abema-1.webp)의 밝은 흙과 성긴 풀 | 작은 흙색 덩어리를 완만하게 이어지는 넓은 앞마당으로 바꿨습니다. |
+| 광장과 여행 | [극장판 작품 정보](https://chiikawa.toho-movie.jp/atm/index.html)와 [특보 소개](https://mezamashi.media/articles/-/270949)의 광장 휴식, 이후 배로 섬을 향하는 흐름 | 일상 만남 광장만 넓혔습니다. 항구의 위치는 이 마을에 고정하지 않습니다. |
+| 숲·야외 | [170화 피크닉](https://mezamashi.media/articles/-/5867)의 나무 그늘에서 등장하는 존재 | 숲 가장자리에 나무를 보강하고 초원은 잔디 색, 강변은 밝은 바닥과 돌로 구분했습니다. 개울 위치와 각 구역 사이 거리는 게임용 각색입니다. |
+| 토벌 뒤 방문 | [344화](https://mezamashi.media/articles/-/311746)는 하치와레와 라코가 토벌을 마치고 돌아오는 길에 서서 먹는 소바집을 발견한다고 설명합니다. [249화](https://mezamashi.media/articles/-/125505)는 라코가 하치와레를 찻집에 데려갑니다. | 두 장면은 마을의 가게 방문 근거입니다. 기존 라멘집 「郎」과 다른 장소이므로 새 소바집이나 찻집의 위치·동선을 확정하지 않습니다. |
+| 주거지와 시장 | 공개 장면에 두 장소 사이의 도로와 방위가 나오지 않습니다. | 서쪽 주거지와 시장에 중앙 본선 외의 골목을 연결했습니다. 길가 쉼터의 점유가 본선을 막지 않도록 별도 가지로 두었습니다. |
+
+새 동굴 후보 `hachiware_cliff_home_20261127/cliff.png` SHA-256 `fb26b817df3aacab8f722702e4e2c5ef293e150872e16048416b370dca8d9020`. 원본 캡처는 게임에 포함하지 않았습니다.
+
+
+## 남서 일터와 중앙 상권 재배치
+
+V1 풀밭의 10개 자리에 비해 V2에 있던 2개 작업점을 8개로 넓혔습니다. 풀밭은 약 600×310px이며 중앙 마을 범위 안에 있습니다. [239화](https://mezamashi.media/articles/-/30207)의 풀뽑기와 [64화 공식 스틸 인용](https://www.pashplus.jp/anime/283762/)의 풀 제출은 접수·작업·복귀 연출의 근거입니다. 노동 접수처의 갑옷 씨 앞까지 자루를 가져가면 활동이 완료되고 마을 재료를 한 번 지급합니다. 이 창구는 게임에서 접수와 제출을 함께 맡습니다.
+
+[162화](https://mezamashi.media/articles/-/6644)의 시장 방문을 참고해 포셰트와 헌책방을 중앙 생활권에 배치했습니다. 라멘 식사 자리는 통과로에서 갈라집니다. [343화](https://mezamashi.media/articles/-/311745)·[344화](https://mezamashi.media/articles/-/311746)의 토벌 출정과 귀환을 생활권과 구분할 수 있도록 기존 동쪽 토벌 가지를 분리해서 검증했습니다. 풀밭의 면적과 좌석 수, 시설별 방위와 연결은 게임용 설계입니다.
+
+
+### 풀의 크기와 휴식 자리
+
+[2020년 6월 6일 작가 게시물](https://x.com/ngnchiikawa/status/1268956330552786944)의 [공개 만화 이미지](https://pbs.twimg.com/media/EZw9DbfU4AAvpAc?format=jpg&name=large)에서 노동 중인 치이카와의 발치에 가늘고 낮은 풀잎이 밝은 바닥 사이에 모여 있습니다. V2의 키 큰 작업용 풀 그림을 폭 17–28px, 높이 약 7–12px인 작은 풀 포기로 교체했습니다. 일반 휴식 지점과 남동쪽 풀밭에서 항상 표시되던 장식용 돗자리는 제거했습니다.
+
+교체한 투명 후보 `idle_work_tuft_20261127/tuft.png` SHA-256 `3d6c023e9090726745ec2387777601bf1a5a0f222a4c1589924256f29080f781`.
+
+### TV 애니메이션 기준
+
+풀밭의 색, 비율, 풀 제출 모습은 TV 애니메이션을 우선 기준으로 봅니다. [18화 작업 스틸](https://image.tmdb.org/t/p/original/tIGcw7RhLrehHU6iBmPnjS1aVic.jpg)에서 크림색 맨땅 사이로 밝은 연두색 풀이 나뉘고, 짙은 선의 휘어진 잎은 앉은 치이카와의 키보다 훨씬 낮습니다. [64화 제출 스틸](https://anigala-rew.jp/wp-content/uploads/Fvkyca6aQAAImrO.jpeg)에서는 주민이 뽑은 풀을 자루에 담아 창구로 가져옵니다. 게임 화면의 일터 바닥과 제출 소지물이 이 두 장면의 단서를 따릅니다.
+
+### 최신 TV 자료와 공간별 적용 기준
+
+2026-11-27 기준 [후지TV의 제108화 영상](https://www.youtube.com/watch?v=UrNfOd_3fkU)은 리바이벌 공개분입니다. 대표 화면은 치이카와·하치와레 주변의 밝은 크림색 지면과 드문 잔흙 선을 보여줍니다. [방송사의 신규 회차 목록](https://mezamashi.media/subcategory/new_episode)에서 제382화가 최신 신규 회차입니다. [제382화 스틸](https://mezamashi.media/articles/gallery/351941)은 인물 근접 장면이어서 마을 전체 배치 비교에 쓰기 어렵습니다.
+
+- 광장과 주거권의 배경에서 복잡한 페인트 질감을 줄일 때는 [제108화](https://www.youtube.com/watch?v=UrNfOd_3fkU)와 [제371화 공개 스틸](https://mezamashi.media/articles/gallery/336538)을 봅니다. 가게의 유리와 주택 문은 위의 제24·41화 실제 외관을 우선합니다.
+- [제369화 숲길 스틸](https://mezamashi.media/articles/gallery/334627)은 야간의 창백한 흙길 양옆으로 관목과 굵은 나무가 이어지는 장면입니다. V2는 숲길 표현을 넓히고 가장자리 관목을 더했습니다. 같은 회차의 광장 영화는 줄거리로 확인되지만 이 스틸로 광장의 시설 배치를 확정할 수 없습니다.
+- [제349화 공부 장면](https://mezamashi.media/articles/gallery/311752)의 낮은 원형 분홍 탁자, 초록 연필과 풀·꽃 문제책은 실내 자료입니다. 야외에 같은 탁자를 추가할 근거로 쓰지 않습니다. [제343화 토벌 스틸](https://mezamashi.media/articles/gallery/311745)의 배경은 집중선이므로 토벌장의 지형 근거에서 제외합니다.
+
+
+TV 화면에서 확인하기 어려운 소품은 공식 상품·전시로 보완할 수 있습니다. [세가 페이브의 동굴 제품](https://www.segatoys.co.jp/brand/chiikawahouse/hachiwareouchi/)에서 골판지 탁자와 기타를, [치이카와 파크](https://chiikawapark-tokyo.jp/about/)에서 실내 전시 정보를 확인할 수 있습니다. 이 자료의 배치는 전시와 상품을 위한 구성입니다. TV 우선과 자료 공백에서의 창작 기준은 [프로젝트 스킬](../skills/chiikawa-anime-world/SKILL.md)에 정리했습니다.
+
+| V2 후보 그림 | SHA-256 |
+| --- | --- |
+| `tv_village_ground_20261127/terrain.png` | `a160454647c4c05c6c4966161b9efd128608f4783cf929c0abb88aa220857b43` |
+| `tv_chiikawa_house_20261127/house.png` | `b941088a82d4e9a3e066f45f251228e6a1832575660ff03a8fa7a57af567f8d9` |
+| `idle_work_sack_20261127/sack.png` | `23ab981cc8f77ea9f283ae71f89c576036470e7ce2e533d655302413aa1d4946` |
+
+TV 18화처럼 작업 포기와 배경 풀을 들판 전체에 섞어 배치했습니다. 작업자가 예약하는 발 위치는 화면에 표시하지 않으며, 뽑은 포기만 잠시 사라집니다. 다른 풀 포기는 그대로 보입니다.
+
+### 생물 조우와 밤의 별
+
+- 토벌 공터의 아노코는 [TV 130화 스틸](https://www.anime-chiikawa.jp/images/episodes/130.jpg), [178화 스틸](https://www.anime-chiikawa.jp/images/episodes/178.jpg)과 [322화](https://mezamashi.media/articles/-/263183)의 모습을 참고했습니다. 숲에서 암습하거나 실제 전투하는 대신, 주민이 떨어져 관찰하고 돌아오는 V2 사건입니다.
+- 저녁 숲의 데카츠요와 낮 숲 공터의 가면 키메라는 각각 [330화](https://mezamashi.media/articles/-/275257)와 [16화](https://tv.apple.com/jp/episode/umc.cmc.1lkw9vkxsmn6q2t115txespxf)를 참고했습니다. 출현 시간과 위치, 주민의 대사는 게임용입니다.
+- [48화](https://www.hulu.jp/watch/100172363)의 일반 별똥별은 전체 지도에서 맑은 밤에 강변 상공을 지나갑니다. [222화](https://mezamashi.media/articles/-/1363)의 알람시계와 검은 별은 별도 장면으로, 밤에 치이카와 집 안을 열면 잠깐 나타납니다. 촬영 원본은 참고용으로만 사용했습니다.
+
+
+- 오데는 낮 동쪽 초원에서 버섯을 찾는 손님, 고블린은 이른 숲길에서 잠깐 마주치는 등장인물입니다. [189화](https://mezamashi.media/articles/-/4041) · [190화 공식 스틸](https://x.com/anime_chiikawa/status/1819297086694621522) · [196화](https://mezamashi.media/articles/-/3474)
+- 노란 별 셋은 저녁 동쪽 초원에 함께 들릅니다. [75화 배급 페이지](https://abema.tv/video/episode/19-181_s1_p75)에서 회차를 확인하고, 애니메이션 인용 프레임에서 둥근 노란 몸과 눈·입을 대조했습니다. [인용 프레임](https://stat.ameba.jp/user_images/20230620/16/kobato00/a4/de/j/o1080060715301939849.jpg)
+- 소용돌이 눈과 청록색 꼬리, 줄무늬 뿔, 붉은 가면의 입과 파란 꼬리 등 고유 특징은 TV 스틸을 이미지 참조로 직접 사용해 재제작했습니다. 검은 별의 얼굴과 비대칭 외곽은 [222화 공식 스틸](https://x.com/anime_chiikawa/status/1859884536135651426)을 사용했습니다. 위치·빈도와 화면에 가린 소소한 외곽은 V2 연출입니다.
+
+| V2 스프라이트 | SHA-256 |
+| --- | --- |
+| `tv_encounter_anoko_v2/sprite.png` | `847df3e4487f0cc24b72827733b57049371efeed694b897b1fba2b2d1867e78d` |
+| `tv_encounter_black_star_v2/sprite.png` | `8cc7b491f702699807a3810b359f231cf41bce51d6b37666f83a380bf69b032f` |
+| `tv_encounter_dekatsuyo_v2/sprite.png` | `ac8c2d21e8fa8ae396f17a0824118f60e59bde7252915d3ed6f4665046f525f1` |
+| `tv_encounter_goblin_v2/sprite.png` | `545c601971528b779bc4e63775e5ab5cc00a09734f063b96e9b155c3dc7a3c6c` |
+| `tv_encounter_mask_v2/sprite.png` | `7227e36135d5b0073b2997792e56a9792f638f648301996983224b4cdcb919b9` |
+| `tv_encounter_ode_v2/sprite.png` | `9d4783d57cf30e3f0fea5f89ae4438d02c61dc2cf831de2330383838bac96498` |
+| `tv_encounter_star_trio_v2/sprite.png` | `39c0136bb3b1eb16bb8cab20d59c814a90b620f3ab180ffaad9283e3e1a3141c` |
+
+### 숲과 초원의 추가 조우
+
+| 인물 | V2 사건 | 애니메이션 참조 |
+| --- | --- | --- |
+| 카부토 | 아침 숲 바위 근처의 작은 모습 | [86화](https://www.anime-chiikawa.jp/images/episodes/086.jpg) |
+| 산할머니 | 저녁 외곽 숲의 짧은 마주침 | [307화](https://www.anime-chiikawa.jp/images/episodes/307.jpg) |
+| 토벌 벌레 | 낮 동쪽 토벌장 진입로의 관찰 | [51화](https://www.youtube.com/watch?v=h0vBWdZf2l0) · [본체 인용 프레임](https://anna-movies.com/chiikawa/assets/images/anime-episode-051-abema-1.webp) |
+| 켄다마 아저씨 | 낮 초원 공연을 주민들이 관람 | [84화](https://www.hulu.jp/watch/100173376) · [본체 인용 프레임](https://anna-movies.com/chiikawa/assets/images/anime-episode-084-abema-3.webp) |
+| 코끼리 | 야간 숲 조우와 늦은 밤 치이카와 집의 꿈 장면 | [350화](https://www.anime-chiikawa.jp/images/episodes/350.jpg) · [TVer 스틸](https://statics.tver.jp/images/content/thumbnail/episode/large/epqlbn1fbd.jpg?v=5) |
+
+등장 좌표, 시간 조건과 주민 대사는 V2의 연출입니다. 다섯 캐릭터 이미지는 애니메이션을 참조한 런타임 후보이며 스틸 원본은 배포 에셋에 포함하지 않습니다.
+
+| V2 스프라이트 | SHA-256 |
+| --- | --- |
+| `tv_encounter_kabuto_v2/sprite.png` | `02ed511ba1dca4dd4f8a939f5fe87b54553789972b5889976f5934a62f9ee21b` |
+| `tv_encounter_yamanba_v2/sprite.png` | `8f359580ec50898de5f49873554673025f537d08e2da0aeeae4a8ca289a184ad` |
+| `tv_encounter_bug_v2/sprite.png` | `cd2781079262d151b36a806b79ed7c6e59c9b5ee20f5df1313789f5e5279ff0a` |
+| `tv_encounter_kendama_v2/sprite.png` | `b92004631da463cdd74bbba1c3881746b919d8c5d2adfa04ac758cc55a5dafd4` |
+| `tv_encounter_elephant_v2/sprite.png` | `c7645d22a0e65889b1838572962cb213b90d48be54fc7493775f118ac1f760f6` |
+
+### 포셰트 노점과 동굴 마당
+
+[159화](https://mezamashi.media/articles/-/6724)는 하치와레 집을, [127화 공식 스틸](https://www.anime-chiikawa.jp/images/episodes/127.jpg)은 나무 기둥과 밝은 천이 있는 야외 잠옷 노점을 보여 줍니다. 두 장소를 서로 이웃으로 볼 단서는 확인되지 않았습니다. V2는 동굴 귀가길을 북서쪽에 두고 노점을 장터 동쪽에 배치합니다. 장터 통과로에서 일반 손님과 사건 손님이 각자 다른 가지 길로 들어옵니다.
+
+헌책방과 포셰트 노점은 장터 마당의 짧은 보행면을 공유합니다. 서쪽 돔 주거는 현관에서 이웃 마당으로 흙길이 이어지고, 노동 창구 앞에서 풀밭으로 가는 짧은 입구도 보입니다. 이 연결과 거리는 V2의 배치입니다.
+
+### 마을 배경 에셋 배치
+
+주거지·장터·광장·노동 들판의 지면을 기존 Gemini 후보 지면으로 연결했습니다. 동굴 뒤는 숲 지면으로 전환하며, 수목·관목·돌은 동굴 바깥과 주거지 경계, 장터 뒤편에 모아 배치했습니다. 줄기와 돌의 바닥은 [지형 코드](../godot/scripts/idle_game/idle_open_ground.gd)에서 보행·소품 배치에 사용하고, 마당과 장터 사이는 열어 뒀습니다.
+
+### Gemini 웹 시안 반영
+
+Gemini 웹의 이미지 모드에서 실게임 캡처를 참고해 중앙 마을 공통 지면을 만들었습니다. 127화 공식 스틸을 단독으로 첨부한 두 번째 요청에서는 목조 지지대와 밝은 천 지붕을 반영한 잠옷 노점을 만들었습니다. 스틸에 보이지 않는 카운터와 접힌 잠옷의 구성은 V2 각색입니다. Gemini 화면에는 Nano Banana 계열과 대화 모드 Neon이 표시됐으며 정확한 이미지 백엔드 버전은 확인할 수 없었습니다.
+
+| 적용 파일 | SHA-256 |
+| --- | --- |
+| `village_ground_gemini_web_20261127/ground.png` | `572147af09c86d616a8aa13d96a3a38034414a36cb3a9b96c2cb79a16134cea6` |
+| `pochette_stall_gemini_web_20261127/stall.png` | `14488813f7a3197966c333e5db9372ce2e6cc49930817d2a2858dfa3a136a5cb` |
+
+### 라멘집 앞 마당과 남쪽 연결로
+
+라멘 앞 통과로를 광장 남쪽부터 이어 붙이고, 손님은 테이블 왼쪽으로 접근합니다. 조수는 오른쪽에서 들어갑니다. 장터·동굴·노동 창구의 배경 흙길도 각 방문점으로 닿으며, 라멘 앞 흙길에서 노동 창구로 갈라진 길은 풀밭 입구와 이어집니다. 배경과 미니맵은 같은 접근선을 사용합니다.
+
+### 시설별 갑옷 씨 확인
+
+[공식 캐릭터 소개](https://www.chiikawaofficial.com/characters)의 전신 그림을 현재 월드의 대기 그림과 나란히 대조했습니다.
+
+| 시설 | 공식 자료에서 확인한 역할·모습 | 게임 배치와 남은 차이 |
+| --- | --- | --- |
+| 풀뽑기 일감 창구 | 노동 갑옷 씨는 일감을 배정합니다. 회갈색 갑옷을 입습니다. [64화 제출 장면](https://www.pashplus.jp/anime/283762/)에는 풀 담당 갑옷 씨가 자루에서 나온 풀을 확인합니다. | V2는 일감 배정과 풀 제출을 한 창구에서 처리합니다. 원작의 두 담당자 관계를 확정한 배치는 아닙니다. |
+| 잠옷 노점 | 포셰트 갑옷 씨는 손수 만든 잠옷을 팔며, 은회색 갑옷과 분홍 포셰트를 착용합니다. [127화 스틸](https://www.anime-chiikawa.jp/images/episodes/127.jpg)에서 천 지붕과 나무 기둥을 확인했습니다. | 포셰트 갑옷 씨는 평소 지붕 아래 바닥 천에 앉아 판매합니다. 시설 상세 화면도 월드에 쓰는 같은 노점 그림을 표시합니다. |
+| 라멘 가게 ‘郎’ | 라멘 갑옷 씨는 점주이며 시사는 조수입니다. 공식 전신 그림은 선명한 노란색 갑옷이며 투구 위쪽에 선이 있습니다. | Gemini 웹에 공식 전신 설정화를 첨부해 밝은 노란색 갑옷과 투구 위쪽 선을 대기·인사·그릇을 드는 자세에 적용했습니다. 평소에는 실내 조리대 뒤에서 응대하며, 가게 앞 이벤트가 있을 때만 입구로 나오는 모습으로 바꿨습니다. |
+| 동굴집·헌책방·토벌장 | 동굴의 갑옷 씨 일행은 [159화](https://mezamashi.media/articles/-/6724)에서 비를 피하는 방문객입니다. 헌책은 후루혼야가, 토벌 교육은 라코가 맡습니다. | 이 시설에 상시 갑옷 씨를 배치하지 않습니다. |
+
+라멘 갑옷 자세별 적용 파일 해시입니다. 공식 전신 그림은 생성 참고로만 사용했습니다.
+
+| 후보 | SHA-256 |
+| --- | --- |
+| `ramen_armor_gemini_web_20261127/idle.png` | `964106b03ae996249e11eecd917ce13af9cd966ecc318424f9ee755fa68441de` |
+| `ramen_armor_gemini_web_20261127/welcome.png` | `93a0da6800908393775d3ad7a822e08b34b31da4a901e6e8c7498aab843eb82a` |
+| `ramen_armor_gemini_web_20261127/work.png` | `ad47199b72a04b5fcabe04f37b00fafa0ab4db0d02eaade806abfcc1c7424f11` |
+
+사용자가 제공한 한국어판 라멘집 장면을 기준으로 넓은 노란 간판에는 ‘로우’를 적고, 밝은 외벽과 닫힌 하늘색 미닫이문, 왼쪽 유리의 안내문 두 장을 배치했습니다. 시설 상세에는 원문 표기인 ‘郎’를 함께 표시합니다.
+
+[125화 방영 장면 인용](https://anna-movies.com/chiikawa/assets/images/anime-episode-125-abema-2.webp)에서 라멘 갑옷 씨와 시사가 카운터 뒤에 서는 구도를 대조했습니다. 노동 갑옷 씨도 창구 창 안에서 보이도록 배치했습니다. 포셰트 노점은 사용자가 제공한 잠옷 판매 장면을 기준으로 밝은 천막과 나무 기둥, 바닥 천과 잠옷으로 구성했습니다. 점주는 평소 천막 안에서 앉아 응대하고, 야외 이벤트 중에는 밖으로 나옵니다.
+
+### 갑옷 씨의 응대와 출입 동선
+
+127화의 잠옷 판매, 125화의 라멘 제공, 64화의 풀 확인을 각각 참고했습니다. 방문객이 도착하면 포셰트 갑옷 씨는 앉은 채 진열 쪽으로 몸을 옮기고, 라멘 갑옷 씨는 실내 조리대에서 응대합니다. 노동 창구는 일감 안내와 풀 확인, 보상 자세를 구분합니다. 자세 간 시간과 짧은 이동 거리는 V2 연출입니다. [주거·장터 검사](../godot/tests/test_idle_residential_market_loop.gd)는 기본·동쪽·전체 지도에서 주민 집 출입점과 고정 배경 오브젝트가 겹치지 않는지 확인합니다.
+
+### 일감 표와 풀 제출 창구
+
+[나가노의 2020년 6월 6일 원작 컷](https://x.com/ngnchiikawa/status/1268956330552786944)에서 치이카와가 노동 창구 옆에 걸린 나무 표 사이에서 풀뽑기 표를 고릅니다. 게임에서도 일감 표를 고르는 접근점 두 곳을 창구 옆에 두었습니다. 일을 마치면 자루를 갑옷 씨가 있는 창구에 제출합니다. 실제 AI 업무의 접수 위치는 기존 창구 접근점을 사용합니다.
+
+일감 표에서 숲 채집, 스티커 붙이기, 토벌 의뢰도 고를 수 있습니다. [126화](https://tv.apple.com/jp/episode/%E3%81%8A%E3%81%8B%E3%81%97%E8%B2%B7%E3%81%88%E3%81%9F%E3%82%88/umc.cmc.14n0oyk0jibi84p6nhmr223c7?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f)에 나오는 스티커 작업을 기존 작업대에 적용했습니다. 채집과 토벌은 전체 지도에서 열립니다. 토벌 표를 받은 주민이 현장에 도착하면 작은 생물이 물러나거나 토벌 벌레를 쫓아내거나 아노코를 발견하고 후퇴합니다. 창구에 귀환해 보고하면 보상을 받습니다. 조우와 결과 분기는 V2 규칙입니다.
+
+자율 선택에서 치이카와는 스티커, 하치와레와 모몽가는 채집, 우사기와 라코는 토벌 표를 후보로 둡니다. 시사는 라멘 가게, 카니는 헌책방, 쿠리만쥬는 기존 식사와 휴식 행동을 이어갑니다. 자동 선택 우선순위는 게임 설계입니다.
+
+새 외관과 앉은 판매자는 Gemini에서 생성한 로컬 후보입니다. 참고 자료는 사용자 제공 장면 두 컷과 18화의 노동 창구 장면입니다.
+
+| 후보 | SHA-256 |
+| --- | --- |
+| `ramen_facade_tv_gemini_20261127/facade.png` | `2e408cb4ee683a808f315398e3a401dbee2283d3538886b6e6610b8f30555739` |
+| `labor_facade_tv_gemini_20261127/facade.png` | `460d7a40323f3892d00d4a0a0e522d9bf259029b8b242a8a9fe0c16daceb872c` |
+| `pochette_facade_tv_gemini_20261127/facade.png` | `8adb8d851ee8351c18e603e85eae4f3f7257417c8e42e39cdc30804bcdf50141` |
+| `pochette_facade_tv_gemini_20261127/seated.png` | `35728f73330ab46b9d20f659ecd3544331ba72698320183db9b6818faf32997d` |

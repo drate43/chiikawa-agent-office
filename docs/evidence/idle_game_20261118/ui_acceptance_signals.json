@@ -1,0 +1,106 @@
+[
+  {
+    "check": "open actual session list button",
+    "passed": true
+  },
+  {
+    "check": "ItemList selection signal",
+    "passed": true
+  },
+  {
+    "check": "search/provider/approval signal intersection",
+    "passed": true
+  },
+  {
+    "check": "empty search preserves selected session",
+    "passed": true
+  },
+  {
+    "check": "filter reset button",
+    "passed": true
+  },
+  {
+    "check": "closed view filter signal",
+    "passed": true
+  },
+  {
+    "check": "parent uses same-provider actual agent identity",
+    "passed": true
+  },
+  {
+    "check": "child relationship button",
+    "passed": true
+  },
+  {
+    "check": "missing parent and ended session cannot navigate/follow phantom actor",
+    "passed": true
+  },
+  {
+    "check": "copy signal and whitelisted payload (headless clipboard not observable)",
+    "passed": true
+  },
+  {
+    "check": "history more button expands memory history",
+    "passed": true
+  },
+  {
+    "check": "history more button restores five",
+    "passed": true
+  },
+  {
+    "check": "right bracket actual viewport input",
+    "passed": true
+  },
+  {
+    "check": "left bracket actual viewport input",
+    "passed": true
+  },
+  {
+    "check": "F1 reachable while search field focused",
+    "passed": true
+  },
+  {
+    "check": "F2 root keyboard wiring",
+    "passed": true
+  },
+  {
+    "check": "H root observation keyboard wiring",
+    "passed": true
+  },
+  {
+    "check": "help remains reachable in H observation mode",
+    "passed": true
+  },
+  {
+    "check": "session hide keeps approval banner",
+    "passed": true
+  },
+  {
+    "check": "settings open button initializes displayed values",
+    "passed": true
+  },
+  {
+    "check": "settings slider/toggle signals",
+    "passed": true
+  },
+  {
+    "check": "connection display setting cannot hide approval",
+    "passed": true
+  },
+  {
+    "check": "settings reset signal and isolated cfg persistence",
+    "passed": true
+  },
+  {
+    "check": "all UI actions preserve materials/album/world progress",
+    "passed": true
+  },
+  {
+    "check": "all UI actions preserve records/queue/leases",
+    "passed": true
+  },
+  {
+    "check": "no progress save written",
+    "passed": true
+  }
+]

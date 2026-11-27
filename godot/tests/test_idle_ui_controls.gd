@@ -18,11 +18,37 @@ func _run() -> void:
 	var save_path := "/private/tmp/idle-ui-controls-%d.json" % OS.get_process_id()
 	for suffix in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(save_path + suffix)
+	var original_weather := OS.get_environment("CHIIKAWA_WEATHER")
+	OS.set_environment("CHIIKAWA_WEATHER", "")
 	var village := SCENE.instantiate()
 	village.save_path = save_path
 	village.live_bridge_enabled = false
+	village.settings_path = save_path + ".cfg"
 	root.add_child(village)
 	village.set_process(false)
+	_check(village.environment_label.is_visible_in_tree() and not village.environment_label.text.is_empty(),
+		"current weather and day phase are shown")
+	_check(village.map_mode == "full" and village.camera_controller.bounds == village.map_bounds
+		and village.camera_controller.camera.global_position.x < village.map_bounds.get_center().x,
+		"a fresh village opens the full graph with its camera on the town centre")
+	var rest_stop: Vector2 = village.path_graph.get_point_position(int(village.content.activities.southeast_rest.approaches[0]))
+	var river_stop: Vector2 = village.path_graph.get_point_position(int(village.content.activities.river_lookout.approaches[0]))
+	_check(village._world_zone(rest_stop, "southeast_rest") == "outer_living"
+		and village._world_zone(river_stop, "river_lookout") == "riverside",
+		"new outdoor destinations retain neighboring event eligibility")
+	village._toggle_settings()
+	village.settings_weather.select(2)
+	village.settings_weather.item_selected.emit(2)
+	_check(village._environment_state().raining and village.rain_layer.raining,
+		"weather setting changes the environment and the rain layer")
+	village.settings_weather.select(1)
+	village.settings_weather.item_selected.emit(1)
+	_check(not village._environment_state().raining and not village.rain_layer.raining,
+		"clear weather ends the same rain spell")
+	village.settings_zoom.value = 1.5
+	_check(village.settings_panel.is_visible_in_tree() and is_equal_approx(float(village.settings.camera_zoom), 1.5),
+		"settings control applies the camera zoom")
+	village._toggle_settings()
 	village.materials = 40
 	village._refresh_ui()
 	for prop_id in ["cushion", "snack_basket", "tidy_basket"]:
@@ -51,6 +77,13 @@ func _run() -> void:
 	village._refresh_ui()
 	village.garden_buttons["berry"].pressed.emit()
 	_check(village.garden_state.variant == "berry", "the berry button plants berries")
+	var before_reset: Dictionary = village.game_snapshot()
+	village._reset_view_settings()
+	_check(is_equal_approx(float(village.settings.camera_zoom), 1.0)
+		and village.materials == before_reset.materials and village.placed_props == before_reset.placed_props,
+		"view settings reset leaves progress unchanged")
+	OS.set_environment("CHIIKAWA_WEATHER", original_weather)
+	DirAccess.remove_absolute(village.settings_path)
 	village.queue_free()
 	await process_frame
 	for suffix in ["", ".bak", ".tmp"]:

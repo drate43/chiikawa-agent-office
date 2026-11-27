@@ -51,7 +51,6 @@
             "do": "say",
             "with_previous": true,
             "text": "봐봐!",
-            "canon": "verified",
             "seconds": 1.2
           },
           {

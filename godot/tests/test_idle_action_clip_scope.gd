@@ -31,18 +31,28 @@ func _run() -> void:
 		"live_planning": "studying", "live_reviewing": "sticker_work",
 		"live_testing": "qualification_exam", "live_debugging": "hunting",
 			"live_waiting": "waiting", "live_failed": "codex_disappointed",
-			"live_interrupted": "codex_surprised"
+			"live_interrupted": "codex_surprised", "live_test_passed": "unique_03",
+			"live_test_failed": "codex_surprised"
 	}
 	for index in range(village.resident_nodes.size()):
 		var actor: Node2D = village.resident_nodes[index]
 		var available_ids: Array = village.content.action_clip_ids + village.content.residents[index].get("action_clip_ids", [])
-		_check(actor.clips.animation_ids.size() == available_ids.size(),
-			"%s loads its available village clips" % actor.character_id)
+		if index < 3:
+			_check(actor.clips.animation_ids.size() == available_ids.size(),
+				"%s loads its available village clips" % actor.character_id)
 		for clip_id in actor.clips.animation_ids:
 			_check(available_ids.has(clip_id), "%s has no out-of-scope %s clip" % [actor.character_id, clip_id])
+		if index >= 3:
+			actor.play_action("walk", Vector2.RIGHT)
+			_check(actor.sprite.animation == "walk_E", "%s keeps its V1 directional walk" % actor.character_id)
+			actor.play_action("rest", Vector2.DOWN)
+			_check(actor.sprite.animation == "idle_S", "%s keeps its V1 idle fallback" % actor.character_id)
+			continue
 		for action in expected:
 			actor.play_action(action, Vector2.RIGHT)
 			var expected_clip: String = expected[action]
+			if action == "live_test_passed":
+				expected_clip = actor.character_id + "_unique_03"
 			if actor.character_id == "usagi" and action == "shade":
 				expected_clip = "resting"
 			elif actor.character_id == "usagi" and action in ["garden_tend", "look"]:
@@ -50,16 +60,17 @@ func _run() -> void:
 			var expected_direction := "E" if action == "live_debugging" else "S"
 			_check(actor.sprite.animation == "clip_%s_%s" % [expected_clip, expected_direction],
 				"%s %s retains its clip and east-to-front fallback" % [actor.character_id, action])
-		actor.play_action("walk", Vector2.RIGHT)
-		_check(actor.sprite.animation == "walk_E", "%s keeps directional walking" % actor.character_id)
-		actor.play_action("rest", Vector2.DOWN)
-		_check(actor.sprite.animation == "idle_S", "%s keeps base idle fallback" % actor.character_id)
-		for live_clip in ["hunting", "studying", "qualification_exam", "sticker_work", "waiting",
-				"codex_disappointed", "codex_surprised"]:
-			_check(actor.clips.animation_ids.has(live_clip),
-				"%s loads live activity %s" % [actor.character_id, live_clip])
+		actor.play_action("work_hard", Vector2.DOWN)
+		_check(actor.sprite.animation == "clip_grass_pull_hard_S", "%s has the hard pull clip" % actor.character_id)
+		actor.play_action("work_unique", Vector2.DOWN)
+		_check(actor.sprite.animation == "clip_%s_unique_01_S" % actor.character_id,
+			"%s has its character-specific work clip" % actor.character_id)
+		actor.play_action("live_unique_02", Vector2.DOWN)
+		_check(actor.sprite.animation == "clip_%s_unique_02_S" % actor.character_id,
+			"%s has its character-specific encounter clip" % actor.character_id)
 	village.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(save_path)
+	for suffix in ["", ".tmp", ".bak"]:
+		DirAccess.remove_absolute(save_path + suffix)
 	print("IDLE ACTION CLIP SCOPE: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)
