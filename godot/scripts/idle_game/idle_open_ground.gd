@@ -3,6 +3,7 @@ extends RefCounted
 const WORLD := preload("res://scripts/idle_game/idle_event_map_extension.gd")
 const V2 := preload("res://scripts/idle_game/idle_v2_layout.gd")
 const MEADOW := preload("res://assets/candidates/tv_village_ground_20261127/terrain.png")
+const FULL_MEADOW := preload("res://assets/candidates/v2_village_floor_20261129/meadow.png")
 const VILLAGE_GROUND := preload("res://assets/candidates/village_ground_gemini_web_20261127/ground.png")
 const GROVE := preload("res://assets/candidates/district_woodland_v1/grove.png")
 const NEIGHBOR_DOME := preload("res://assets/candidates/chiikawa_dome_20261127/dome.png")
@@ -190,13 +191,15 @@ static func load_overrides(paths: Dictionary) -> Dictionary:
 
 
 static func draw_ground(canvas: CanvasItem, mode: String, bounds: Rect2, _ground: Texture2D,
-		_zones: Dictionary, _zone_textures: Dictionary, yard_ground: Texture2D = null, overrides: Dictionary = {}) -> void:
+		_zones: Dictionary, _zone_textures: Dictionary, yard_ground: Texture2D = null, overrides: Dictionary = {},
+		worn_tracks: Array[Dictionary] = []) -> void:
 	if not bounds.has_area():
 		return
-	var texels := Vector2(MEADOW.get_size()) / V2.SOURCE_BOUNDS.size
+	var meadow := FULL_MEADOW if mode == "full" else MEADOW
+	var texels := Vector2(meadow.get_size()) / V2.SOURCE_BOUNDS.size
 	if mode == "full":
 		for tile: Dictionary in _full_atlas_tiles:
-			canvas.draw_texture_rect_region(MEADOW, tile.destination,
+			canvas.draw_texture_rect_region(meadow, tile.destination,
 				Rect2(tile.source.position * texels, tile.source.size * texels))
 	else:
 		canvas.draw_texture_rect_region(MEADOW, bounds, Rect2(bounds.position * texels, bounds.size * texels))
@@ -214,12 +217,14 @@ static func draw_ground(canvas: CanvasItem, mode: String, bounds: Rect2, _ground
 			canvas.draw_texture_rect(GROUND_PATCHES[area.id], area.patch_rect, false, Color(1, 1, 1, opacity))
 	var village_patch := Rect2(-164, -104, 1740, 1100)
 	var village_placement := Transform2D(Vector2(village_patch.size.x, 0), Vector2(0, village_patch.size.y), village_patch.position)
-	canvas.draw_mesh(_patch_mesh(village_patch.size, VILLAGE_GROUND.get_size(), 1.0, 0.92), VILLAGE_GROUND, village_placement)
+	var wash_opacity := 0.42 if mode == "full" else 0.92
+	canvas.draw_mesh(_patch_mesh(village_patch.size, VILLAGE_GROUND.get_size(), 1.0, wash_opacity), VILLAGE_GROUND, village_placement)
 	for stay: Dictionary in features.stays:
 		for layer: PackedVector2Array in stay.wash:
 			canvas.draw_colored_polygon(layer, stay.tint)
 		canvas.draw_texture_rect(MEADOW_PATCH, stay.patch_rect, false, Color(1, 1, 1, 0.40))
 	canvas.draw_mesh(features.trail_mesh, null)
+	_draw_worn_tracks(canvas, worn_tracks, mode == "full")
 	if not features.water.is_empty():
 		canvas.draw_polyline(water, Color("#d9d29d"), 63, true)
 		canvas.draw_polyline(water, Color("#aacdb2"), 49, true)
@@ -232,6 +237,26 @@ static func draw_ground(canvas: CanvasItem, mode: String, bounds: Rect2, _ground
 		canvas.draw_texture_rect(ART[item.asset], item.draw_rect, false)
 	for destination: Rect2 in NEIGHBOR_HOMES:
 		canvas.draw_texture_rect_region(NEIGHBOR_DOME, destination, NEIGHBOR_DOME_REGION)
+
+
+static func _draw_worn_tracks(canvas: CanvasItem, tracks: Array[Dictionary], full_map: bool) -> void:
+	var layers := [Vector2(12, 0.16), Vector2(5, 0.27), Vector2(0, 0.46)] if full_map else [
+		Vector2(12, 0.11), Vector2(5, 0.19), Vector2(0, 0.24)]
+	for track: Dictionary in tracks:
+		var tint: Color = track.tint
+		var points := V2.round_track(track.points)
+		if full_map:
+			tint = tint.lerp(Color("#b98561"), 0.42)
+			points.insert(1, points[0].lerp(points[1], 0.30))
+			points.insert(points.size() - 1, points[-1].lerp(points[-2], 0.30))
+		for layer: Vector2 in layers:
+			var colors := PackedColorArray()
+			colors.resize(points.size())
+			colors.fill(Color(tint, layer.y))
+			if full_map:
+				colors[0].a = 0.0
+				colors[-1].a = 0.0
+			canvas.draw_polyline_colors(points, colors, track.width + layer.x, true)
 
 
 static func village_scenery_blockers() -> Array:

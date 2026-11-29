@@ -4,6 +4,12 @@ extends RefCounted
 # synchronizes reached positions back into life state. No economy or save writes.
 const Geometry := preload("res://scripts/frame_geometry.gd")
 const Stages := preload("res://scripts/idle_game/idle_event_stages.gd")
+const AgentArt := preload("res://scripts/agent_art.gd")
+const ActorPoses := preload("res://scripts/rules/actor_pose_rules.gd")
+const TICKET_CAST := ["chiikawa", "hachiware", "usagi", "rakko"]
+const RAKKO_TICKET_SHEET := {"path": "res://assets/candidates/rakko_hunt_context_v1/hunt_S_0.png",
+	"columns": 1, "cell_size": 128, "fps": 1, "scale": 0.993164, "foot_pivot": [64, 114]}
+const TICKET_FORK_COLORS := {"chiikawa": Color("#e8a6bc"), "hachiware": Color("#86b6db")}
 const BASE_STEPS := ["face", "say", "clip", "wait", "hop", "shake"]
 const WALK_TIMEOUT_MARGIN_SECONDS := 0.5
 
@@ -166,6 +172,8 @@ func tick(delta: float) -> Dictionary:
 				"face", "wait":
 					if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
 						failed = true
+					elif job.ticket_poses.has(id):
+						_tick_ticket_pose(sprite, job.ticket_poses[id], float(job.elapsed))
 		if not failed and job.kind != "walk_to":
 			complete = float(job.elapsed) >= float(job.seconds)
 		if failed:
@@ -187,6 +195,8 @@ func clear() -> void:
 	for held in _held.values():
 		if is_instance_valid(held.overlay):
 			held.overlay.free()
+		if is_instance_valid(held.ticket_prop):
+			held.ticket_prop.free()
 		if is_instance_valid(held.label):
 			held.label.free()
 		if is_instance_valid(held.sprite):
@@ -233,6 +243,7 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 		_props[ids[0]] = root
 	var paths := {}
 	var bases := {}
+	var ticket_poses := {}
 	for id in ids:
 		var actor := _node(id)
 		if not is_instance_valid(actor) or not actor.is_inside_tree():
@@ -358,6 +369,12 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 						return "walk_animation_unavailable:" + String(id)
 				paths[id] = points
 			"hop", "shake", "wait":
+				if kind == "wait" and command.get("ticket_pose") == "toy_reaction" \
+						and event.get("id") in ["X25", "X26"] and command.get("who") == "lead" and id in TICKET_CAST:
+					var pose := _begin_ticket_pose(id, actor)
+					if not pose.is_empty():
+						ticket_poses[id] = pose
+						sprite = _sprite(id)
 				if kind != "wait":
 					sprite = _effect_sprite(String(id))
 				if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
@@ -389,7 +406,7 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 				seconds = maxf(seconds, distance / speed + WALK_TIMEOUT_MARGIN_SECONDS)
 	_jobs[command.token] = {"kind": kind, "ids": ids.duplicate(), "elapsed": 0.0,
 		"seconds": seconds, "bases": bases, "paths": paths, "text": command.get("text", ""),
-		"speed": speed}
+		"speed": speed, "ticket_poses": ticket_poses}
 	return ""
 
 
@@ -412,7 +429,14 @@ func _planned_path(id: String, from: Vector2, remaining: PackedVector2Array) -> 
 func _finish(job: Dictionary, token: String) -> void:
 	for id in job.ids:
 		var sprite := _sprite(id)
-		if job.kind == "hop" and is_instance_valid(sprite):
+		if job.ticket_poses.has(id):
+			_held[id].overlay.free()
+			_held[id].overlay = null
+			if is_instance_valid(_held[id].ticket_prop):
+				_held[id].ticket_prop.free()
+				_held[id].ticket_prop = null
+			_held[id].sprite.show()
+		elif job.kind == "hop" and is_instance_valid(sprite):
 			sprite.position = job.bases[id]
 		elif job.kind == "shake" and is_instance_valid(sprite):
 			sprite.rotation = float(job.bases[id])
@@ -448,7 +472,7 @@ func _hold(id: String, actor: Node2D) -> void:
 	if _held.has(id):
 		return
 	var sprite := _sprite(id)
-	_held[id] = {"actor": actor, "sprite": sprite, "overlay": null, "label": null,
+	_held[id] = {"actor": actor, "sprite": sprite, "overlay": null, "label": null, "ticket_prop": null,
 		"visible": sprite.visible if sprite != null else false,
 		"transform": sprite.transform if sprite != null else Transform2D.IDENTITY,
 		"flip_h": sprite.flip_h if sprite != null else false,
@@ -516,7 +540,106 @@ func _offset(command: Dictionary) -> Vector2:
 	return Vector2(float(value[0]), float(value[1])) if value is Array and value.size() == 2 else Vector2.ZERO
 
 
-func _clip(actor: Node2D, visual: Dictionary) -> AnimatedSprite2D:
+func _begin_ticket_pose(id: String, actor: Node2D) -> Dictionary:
+	var creature := _node("creature")
+	if not is_instance_valid(creature):
+		return {}
+	var side := ActorPoses.side_toward(creature.position.x - actor.position.x)
+	var overlay := _sheet(RAKKO_TICKET_SHEET) if id == "rakko" else _clip(actor, {"variant": "hunting"}, "E")
+	if overlay == null:
+		return {}
+	overlay.name = "IdleTicketPose"
+	overlay.pause()
+	overlay.flip_h = side < 0.0
+	if is_instance_valid(_held[id].overlay):
+		_held[id].overlay.free()
+	actor.add_child(overlay)
+	_held[id].overlay = overlay
+	_held[id].sprite.hide()
+	var pose := {"origin": overlay.position, "side": side, "fork": {}, "prop": null}
+	if TICKET_FORK_COLORS.has(id):
+		var prop := Node2D.new()
+		prop.name = "IdleTicketProp"
+		prop.z_index = 1
+		prop.draw.connect(func() -> void: AgentArt.draw_weapon(prop, pose.fork))
+		actor.add_child(prop)
+		_held[id].ticket_prop = prop
+		pose.prop = prop
+		pose.color = TICKET_FORK_COLORS[id]
+	elif id == "usagi":
+		var prop := Node2D.new()
+		prop.name = "IdleTicketProp"
+		prop.z_index = 2
+		prop.draw.connect(func() -> void: _draw_ticket_sparks(prop, pose))
+		actor.add_child(prop)
+		_held[id].ticket_prop = prop
+		pose.spark = prop
+	_tick_ticket_pose(overlay, pose, 0.0)
+	return pose
+
+
+func _tick_ticket_pose(overlay: AnimatedSprite2D, pose: Dictionary, elapsed: float) -> void:
+	# One stylized beat at the anchor. The target only supplies the left/right facing.
+	var phase := 0 if elapsed < 0.55 else 1 if elapsed < 1.05 else 2
+	var side: float = pose.side
+	var angle: float = [-0.12, 0.15, 0.0][phase] * side
+	if pose.has("spark"):
+		angle = [-0.09, -0.20, 0.0][phase] * side
+	overlay.set_meta("ticket_phase", phase)
+	overlay.frame = mini(1 if phase == 1 else 0, overlay.sprite_frames.get_frame_count(overlay.animation) - 1)
+	overlay.rotation = angle
+	overlay.position = Vector2(pose.origin).rotated(angle)
+	if is_instance_valid(pose.prop):
+		var prop: Node2D = pose.prop
+		var direction: Vector2 = [Vector2(24, -31), Vector2(40, 3), Vector2(16, 20)][phase]
+		# The two front hunting cels put the wrist beside the lower cheek.
+		# Anchor the shaft there instead of extending its rear through the face.
+		var hand: Vector2 = [Vector2(29, -29), Vector2(31, -22), Vector2(29, -29)][phase]
+		var fork := ActorPoses.weapon_pose(ActorPoses.WEAPON_HAND + direction, 0.0, true, pose.color)
+		fork.start = Vector2.ZERO
+		fork.end -= ActorPoses.WEAPON_HAND
+		for index in fork.fork.size():
+			fork.fork[index] -= ActorPoses.WEAPON_HAND
+		pose.fork = fork
+		prop.position = Vector2(hand.x * side, hand.y)
+		prop.scale.x = side
+		prop.queue_redraw()
+	if pose.has("spark"):
+		# Ends on the existing two weapon-in-art frames, in the 128px source canvas.
+		var ends := [Vector2(64, 96), Vector2(116, 83)] if phase == 1 else [Vector2(18, 81), Vector2(101, 104)]
+		pose.ends = []
+		for end: Vector2 in ends:
+			var tip := (end - Geometry.FOOT_PIVOT) * overlay.scale
+			tip.x *= side
+			pose.ends.append(Vector2(0, Geometry.AGENT_GROUND_SINK).rotated(angle) + tip.rotated(angle))
+		pose.phase = phase
+		pose.elapsed = elapsed
+		var spark_stage := "prepare" if elapsed < 0.20 else ["charge", "release", "recover"][phase] as String
+		pose.spark.set_meta("ticket_stage", spark_stage)
+		pose.spark.queue_redraw()
+
+
+func _draw_ticket_sparks(canvas: Node2D, pose: Dictionary) -> void:
+	if float(pose.get("elapsed", 0.0)) < 0.20 or pose.get("phase", 2) == 2:
+		return
+	for index: int in [0, 1]:
+		var tip: Vector2 = pose.ends[index]
+		if pose.phase == 0:
+			var charge := clampf((float(pose.elapsed) - 0.20) / 0.35, 0.0, 1.0)
+			canvas.draw_circle(tip, 3.0 + charge * 4.0, Color("#ffdf8b"), true, -1.0, true)
+			canvas.draw_circle(tip, 2.0 + charge * 2.0, Color("#fff8cb"), true, -1.0, true)
+			continue
+		var progress := clampf((float(pose.elapsed) - 0.55) / 0.50, 0.0, 1.0)
+		var outward: Vector2 = (tip - Vector2(pose.ends[1 - index])).normalized()
+		var cross := outward.orthogonal()
+		for ray: int in [-1, 0, 1]:
+			var mote := tip + (outward * 26.0 + cross * 11.0 * ray) * progress
+			var alpha := 1.0 - progress * 0.9
+			canvas.draw_circle(mote, (4.5 if ray == 0 else 3.0) * (1.0 - progress * 0.55),
+				Color(1.0, 0.79, 0.35, alpha), true, -1.0, true)
+
+
+func _clip(actor: Node2D, visual: Dictionary, direction: String = "S") -> AnimatedSprite2D:
 	if visual.has("sheet"):
 		return _sheet(visual.sheet)
 	var clips: Variant = actor.get("clips")
@@ -533,9 +656,9 @@ func _clip(actor: Node2D, visual: Dictionary) -> AnimatedSprite2D:
 			for entries in by_variant.values():
 				for entry in entries:
 					if entry.get("id", "") == variant and entry.get("required_props", []).is_empty():
-						animation = String(entry.get("directions", {}).get("S", ""))
+						animation = String(entry.get("directions", {}).get(direction, ""))
 	else:
-		animation = String(clips.animation_for(String(visual.get("behavior", "")), "S"))
+		animation = String(clips.animation_for(String(visual.get("behavior", "")), direction))
 	if not original.sprite_frames.has_animation(animation) or original.sprite_frames.get_frame_count(animation) == 0:
 		return null
 	var overlay := AnimatedSprite2D.new()

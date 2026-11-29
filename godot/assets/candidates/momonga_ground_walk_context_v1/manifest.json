@@ -87,5 +87,36 @@
       "sha256": "0da01370576c2ba2e82a9bbdf8c2e3dda2868c1f05d81e5144300d416e202cb4"
     }
   },
-  "reference_sha256": "81c2ba221883616e4766bd483a574111d4f71dcd30b80933d1e019c0dbbbec93"
+  "reference_sha256": "81c2ba221883616e4766bd483a574111d4f71dcd30b80933d1e019c0dbbbec93",
+  "idle_village_walk_review": {
+    "method": "Mean X of alpha >= 0.5 in the bottom four rows of each fitted runtime cel. This measures visible sole registration, not tracked foot motion.",
+    "side_runtime_contact_x_mean_px": {
+      "E": 99.659,
+      "W": 60.388
+    },
+    "pre_centering_world_contact_x_by_cel_px": {
+      "E": [0.819, 0.102, -2.107, 1.185],
+      "W": [-0.794, -0.177, 2.132, -1.160],
+      "NE": [7.090, -7.391],
+      "NW": [-7.090, 7.391],
+      "SE": [8.267, -8.267],
+      "SW": [8.267, -8.267]
+    },
+    "rear_diagonal_mean_world_contact_x_after_centering_px": {
+      "NE": 0.0,
+      "NW": 0.0
+    },
+    "world_baseline_y_px": 2,
+    "cycle_seconds": 0.666667,
+    "missing_direction_cels": {
+      "E": "right.png cels 0-3 show both eyes and ears. Replace with true side contacts and passing poses, separating the planted foot from the tail.",
+      "W": "left.png cels 0-3 have the same three-quarter silhouette. A true side set can be reflected from E if the tail and support phase read correctly.",
+      "NE": "back_0 and back_1 are reused. Needs right rear three-quarter contact and passing poses with the near foot readable below the tail.",
+      "NW": "Mirrored back_0 and back_1. Verify the mirrored rear pose and foot phase against the E/W and N transitions.",
+      "SE": "front_0 and front_1 are reused. Needs right front three-quarter contact and passing poses with different near/far contours.",
+      "SW": "Mirrored front_1 and front_0. Needs a left front three-quarter silhouette and a readable support exchange through the loop."
+    },
+    "vertical_candidate": "res://assets/candidates/momonga_front_back_walk_context_v1/manifest.json",
+    "note": "Review metadata for existing local candidates. Runtime fitting and phase selection are implemented in CastArt and IdleResident."
+  }
 }

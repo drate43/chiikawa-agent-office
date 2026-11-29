@@ -149,7 +149,7 @@ func merge_into(target: SpriteFrames) -> void:
 		target.set_animation_speed(animation, frames.get_animation_speed(animation))
 		target.set_animation_loop(animation, frames.get_animation_loop(animation))
 		for frame in range(frames.get_frame_count(animation)):
-			target.add_frame(animation, frames.get_frame_texture(animation, frame))
+			target.add_frame(animation, frames.get_frame_texture(animation, frame), frames.get_frame_duration(animation, frame))
 
 
 func _load_clip(folder: String, entry: String) -> void:
@@ -173,6 +173,8 @@ func _load_clip(folder: String, entry: String) -> void:
 	var mirrored: Dictionary = manifest.get("mirrored_from", {})
 	var drawn: Array = manifest.directions.filter(func(direction): return not mirrored.has(direction))
 	var count := int(manifest.frames_per_direction)
+	var frame_times: Array = manifest.get("frame_durations_ms", [])
+	var fps := float(manifest.fps)
 	var size := FrameGeometry.FRAME_SIZE
 	var directions := {}
 	for direction in manifest.directions:
@@ -180,13 +182,14 @@ func _load_clip(folder: String, entry: String) -> void:
 		var row := drawn.find(source)
 		var animation := "clip_%s_%s" % [animation_id, direction]
 		frames.add_animation(animation)
-		frames.set_animation_speed(animation, float(manifest.fps))
+		frames.set_animation_speed(animation, fps)
 		frames.set_animation_loop(animation, manifest.loop_policy == "loop")
 		for column in range(count):
 			var image := sheet.get_region(Rect2i(column * size, row * size, size, size))
 			if mirrored.has(direction):
 				image.flip_x()
-			frames.add_frame(animation, ImageTexture.create_from_image(image))
+			var duration := 1.0 if frame_times.is_empty() else float(frame_times[column]) * fps / 1000.0
+			frames.add_frame(animation, ImageTexture.create_from_image(image), duration)
 		directions[direction] = animation
 		minimum_durations[animation] = float(manifest.get("minimum_duration", 0.0))
 		interrupt_priorities[animation] = int(manifest.get("interrupt_priority", 0))
@@ -219,6 +222,13 @@ func _validate(manifest) -> String:
 		return "missing action_id or animation_id"
 	if not manifest.get("required_props", []) is Array:
 		return "required_props must be an array"
+	if manifest.has("frame_durations_ms"):
+		var times: Variant = manifest.frame_durations_ms
+		if not times is Array or times.size() != int(manifest.frames_per_direction):
+			return "frame_durations_ms must list one duration per frame"
+		for duration: Variant in times:
+			if not (duration is float or duration is int) or not is_finite(float(duration)) or float(duration) <= 0.0:
+				return "frame_durations_ms values must be positive finite numbers"
 	if manifest.has("display_scale"):
 		var scale_value = manifest.display_scale
 		if not (scale_value is float or scale_value is int) or not is_finite(float(scale_value)) or float(scale_value) <= 0.0:

@@ -36,24 +36,89 @@ func _initialize() -> void:
 	for movement in [
 		{"direction": Vector2.UP, "animation": "walk_N"},
 		{"direction": Vector2.DOWN, "animation": "walk_S"},
+		{"direction": Vector2.RIGHT, "animation": "walk_E"},
+		{"direction": Vector2.LEFT, "animation": "walk_W"},
+		{"direction": Vector2(1, -1), "animation": "walk_NE"},
+		{"direction": Vector2(-1, -1), "animation": "walk_NW"},
+		{"direction": Vector2(1, 1), "animation": "walk_SE"},
+		{"direction": Vector2(-1, 1), "animation": "walk_SW"},
 	]:
 		chiikawa_actor.play_action("walk", movement.direction)
 		if String(chiikawa_actor.sprite.animation) != String(movement.animation):
-			push_error("Expected %s for vertical walk" % movement.animation)
+			push_error("Expected %s for walk heading %s" % [movement.animation, movement.direction])
 			quit(1)
 			return
 	var actor := IdleResident.new()
 	root.add_child(actor)
 	actor.configure("hachiware", "하치와레", String(hachiware.walk), content.action_clip_ids,
 		hachiware.side_walk)
-	for direction in ["E", "NE", "SE", "W", "NW", "SW"]:
-		if actor.sprite.sprite_frames.get_frame_count("walk_" + direction) != 8:
-			push_error("Expected eight original Codex pet side frames for " + direction)
+	for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
+		if actor.sprite.sprite_frames.get_frame_count("walk_" + direction) != 4:
+			push_error("Expected existing Hachiware authored frames for " + direction)
 			quit(1)
 			return
-	for direction in ["S", "N"]:
-		if actor.sprite.sprite_frames.get_frame_count("walk_" + direction) != 4:
-			push_error("Expected existing Hachiware front/back frames for " + direction)
+	var usagi: Dictionary = content.residents[2]
+	var long_eared_actor := IdleResident.new()
+	root.add_child(long_eared_actor)
+	long_eared_actor.configure(usagi.id, usagi.name, usagi.walk, content.action_clip_ids, usagi.side_walk)
+	var usagi_source: SpriteFrames = load(usagi.walk)
+	for source in [[actor, frames], [long_eared_actor, usagi_source]]:
+		var resident: Node2D = source[0]
+		var original: SpriteFrames = source[1]
+		for heading: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+			resident.play_action("walk", heading)
+			var animation: StringName = resident.sprite.animation
+			var rendered: SpriteFrames = resident.sprite.sprite_frames
+			for frame_id in 4:
+				var texture := rendered.get_frame_texture(animation, frame_id)
+				var actual := texture.get_image()
+				var expected := original.get_frame_texture(animation, frame_id).get_image()
+				var contact: float = resident.sprite.position.y + (actual.get_used_rect().end.y - 64) * resident.sprite.scale.y
+				if actual.get_size() != Vector2i(128, 128) or actual.get_data() != expected.get_data() \
+						or not is_equal_approx(contact, 2.0):
+					push_error("Expected original grounded side profile %s %s" % [resident.character_id, animation])
+					quit(1)
+					return
+	for direction in ["NE", "NW", "SE", "SW"]:
+		var animation := "walk_" + String(direction)
+		var expected := 4 if direction in ["NE", "NW"] else 8
+		if long_eared_actor.sprite.sprite_frames.get_frame_count(animation) != expected:
+			push_error("Expected the front and rear Usagi diagonal sources to stay distinct")
+			quit(1)
+			return
+	long_eared_actor.play_action("walk", Vector2.RIGHT)
+	long_eared_actor.sprite.set_frame_and_progress(1, 0.5)
+	long_eared_actor.walking_speed = 45.0
+	long_eared_actor.sprite.speed_scale = 0.5
+	long_eared_actor.play_action("walk", Vector2(1, 1))
+	if long_eared_actor.sprite.animation != "walk_SE" or long_eared_actor.sprite.frame != 1 \
+			or not is_equal_approx(long_eared_actor.sprite.frame_progress, 0.5) \
+			or long_eared_actor.sprite.speed_scale != 0.5 or long_eared_actor.walking_speed != 45.0:
+		push_error("Turning from the side to a front diagonal must preserve stride phase and speed")
+		quit(1)
+		return
+	long_eared_actor.sprite.set_frame_and_progress(6, 0.25)
+	long_eared_actor.play_action("walk", Vector2.RIGHT)
+	if long_eared_actor.sprite.frame != 2 or not is_equal_approx(long_eared_actor.sprite.frame_progress, 0.25):
+		push_error("The second front diagonal gait must preserve its step when entering the side")
+		quit(1)
+		return
+	long_eared_actor.play_action("rest", Vector2.RIGHT)
+	if long_eared_actor.label_rects()[0].end.y > long_eared_actor.sprite_bounds().position.y - 4.0:
+		push_error("The resident name must clear Usagi's upright ears")
+		quit(1)
+		return
+	var additions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/idle_game/roster_additions.json"))
+	for definition: Dictionary in additions.residents:
+		var worker := IdleResident.new()
+		root.add_child(worker)
+		var selected: Array = content.action_clip_ids + definition.get("action_clip_ids", [])
+		worker.configure(definition.id, definition.name, definition.walk, selected)
+		worker.play_action("work", Vector2.DOWN)
+		var animation := "clip_rakko_dir05_grass_pull_S" if definition.id == "rakko" else "clip_%s_v1_field_work_S" % definition.id
+		if worker.sprite.animation != animation or worker.sprite.sprite_frames.get_frame_count(animation) < 2:
+			push_error("Expected the resident's field work clip: " + animation)
 			quit(1)
 			return
 	print("IDLE V1 WALK REUSE: PASS")

@@ -165,7 +165,10 @@ func _check_completion() -> void:
 
 
 func _check_cooldown(village: Node2D) -> void:
-	_place_training_pair(village)
+	var participants := _place_training_pair(village)
+	for index: int in participants.values():
+		# Completion can schedule a meal or work before the fixture puts both residents back.
+		village.cancel_armor_request(index, "fixture_reset")
 	village.game_seconds = 240.0
 	_check(not _attempt(village) and _diary(village).size() == 1, "X12 is consumed for the same game day")
 	village.game_seconds = 150.0 + DAY

@@ -36,6 +36,17 @@ func _run() -> void:
 	_check(not Layout.plan_move(content, graph, slots, {}, placed, [], "snack_basket", "single", []).ok, "paired activity needs two approach nodes")
 	_check(not Layout.plan_move(content, graph, slots, {}, placed, [], "snack_basket", "safe", [Rect2(130, 130, 50, 50)]).ok, "protected work area rejected")
 	_check(Layout.plan_move(content, graph, slots, {}, placed, ["snack_basket"], "snack_basket", "safe", []).reason == "busy", "active prop is not moved")
+	graph.add_point(3, Vector2(200, 0))
+	graph.connect_points(2, 3)
+	slots["cushion_bay"] = {"goal": [100, 0], "anchor": [100, -70], "approaches": [2]}
+	_check(not Layout.plan_move(content, graph, slots, {}, placed, [], "cushion", "cushion_bay", []).ok,
+		"a clear cushion footprint cannot turn a through junction into seating")
+	slots.cushion_bay.approaches = [3]
+	_check(not Layout.plan_move(content, graph, slots, {}, placed, [], "cushion", "cushion_bay", []).ok,
+		"seating must use the declared stop")
+	slots.cushion_bay.goal = [200, 0]
+	_check(Layout.plan_move(content, graph, slots, {}, placed, [], "cushion", "cushion_bay", []).ok,
+		"a clear cushion with a matching dead-end stop is usable")
 	_check(content == original, "content and original choices are unchanged")
 	if failures == 0:
 		print("IDLE PROP LAYOUT PASS")

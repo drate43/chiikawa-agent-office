@@ -2,6 +2,7 @@ extends RefCounted
 
 # This adapter reads the original and expanded event catalogs. It produces commands only;
 # capabilities describe what the receiving NEW world can actually execute.
+const ResidentRules := preload("res://scripts/rules/idle_resident_rules.gd")
 const EventPerformance := preload("res://scripts/event_performance.gd")
 const Legacy := preload("res://scripts/rules/world_event_rules.gd")
 const ACTORS := ["chiikawa", "hachiware", "usagi", "momonga", "kurimanju", "rakko", "shisa", "kani"]
@@ -160,6 +161,8 @@ static func _bindings(event: Dictionary, residents: Array, context: Dictionary, 
 				continue
 			var bindings := {"lead": lead}
 			if not event.get("witnesses", []).is_empty() or event.get("witness_any", false):
+				var activity := String(event.get("relationship_activity", ""))
+				var best_cost := INF
 				for other in witnesses:
 					if fixed.has("witness") and other.id != fixed.witness:
 						continue
@@ -171,9 +174,24 @@ static func _bindings(event: Dictionary, residents: Array, context: Dictionary, 
 							or other.get("last_companion", "") != lead.id):
 						continue
 					var distance: float = lead.position.distance_to(other.position)
-					if distance >= float(event.min_distance) and distance <= float(event.max_distance):
+					if not (distance >= float(event.min_distance) and distance <= float(event.max_distance)):
+						continue
+					if activity.is_empty():
 						bindings.witness = other
 						break
+					var related := ResidentRules.share_activity(lead_id, other.id, activity)
+					if event.get("require_relationship", false) and not related:
+						continue
+					# The prior cast order resolves ties. Recent event appearances and
+					# the last companion take precedence over a familiar pairing.
+					var cost := 4 * int(context.get("recent_event_cast_counts", {}).get(other.id, 0))
+					if lead.get("last_companion") == other.id or other.get("last_companion") == lead.id:
+						cost += 2
+					if related:
+						cost -= 1
+					if cost < best_cost:
+						best_cost = cost
+						bindings.witness = other
 				if not bindings.has("witness") and event.get("mob_observer", "") != "fallback":
 					continue
 			for role in ["mob", "mob2", "staff", "creature", "worker"]:
@@ -235,6 +253,8 @@ static func _resident_open(resident: Dictionary, event: Dictionary, lead: bool) 
 	if not resident.get("available", false) or resident.get("ai_busy", false) or not resident.get("visible", true) \
 			or not resident.get("position") is Vector2 or not resident.position.is_finite() \
 			or not event.get("zones", []).has(resident.get("zone", "")):
+		return false
+	if event.has("relationship_activity") and (resident.get("sleeping", false) or resident.get("assigned", false)):
 		return false
 	if lead and event.has("lead_life_actions") and (not event.lead_life_actions is Array \
 			or not event.lead_life_actions.has(resident.get("life_action", ""))):

@@ -1,0 +1,59 @@
+{
+  "events": [
+    {
+      "id": "R01",
+      "title": "쉬는 시간의 한 문제",
+      "actor": ["chiikawa", "shisa"],
+      "witnesses": ["hachiware", "kurimanju"],
+      "relationship_activity": "study",
+      "require_relationship": true,
+      "zones": ["rest", "hamlet", "central"],
+      "lead_life_actions": ["rest", "home"],
+      "phase": "day", "weather": "clear",
+      "require_stationary": true, "require_unassigned": true,
+      "min_distance": 38, "max_distance": 150,
+      "duration_seconds": 9, "cooldown_seconds": 1200, "once_per_day": true, "weight": 0.5,
+      "visuals": {}, "visual_optional": true,
+      "canon_scope": "inspired", "staging": "game_reconstruction",
+      "source_ref": "res://data/idle_game/resident_relationships.json",
+      "note": "107화의 공부 모임과 336화의 공부 지도가 두 짝의 근거다. 마을에서 쉬다가 한 문제를 다시 보는 장면과 대사는 V2 창작이다.",
+      "performance": {
+        "steps": [
+          {"who": "witness", "do": "face", "target": "lead"},
+          {"who": "lead", "do": "clip", "visual": {"behavior": "studying", "variant": ""}, "seconds": 2},
+          {"who": "witness", "do": "say", "text_by_actor": {"hachiware": "이 문제, 같이 볼까?", "kurimanju": "여기부터 다시 보자."}, "seconds": 2},
+          {"who": "lead", "do": "face", "target": "witness"},
+          {"who": "lead", "do": "hop", "count": 1}
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "title": "아침 산책길의 두 친구",
+      "actor": ["chiikawa", "kani"],
+      "witnesses": ["hachiware", "usagi", "momonga"],
+      "relationship_activity": "walk",
+      "require_relationship": true,
+      "zones": ["east_trail", "riverside", "rest", "meadow"],
+      "lead_life_actions": ["east_walk", "event_walk", "river_lookout", "meadow_rest", "rest"],
+      "phase": "morning", "weather": "clear",
+      "require_stationary": true, "require_unassigned": true, "require_arrival_ack": true,
+      "min_distance": 40, "max_distance": 135,
+      "duration_seconds": 12, "cooldown_seconds": 1050, "once_per_day": true, "weight": 0.5,
+      "visuals": {}, "visual_optional": true,
+      "canon_scope": "inspired", "staging": "game_reconstruction",
+      "source_ref": "https://www.chiikawaofficial.com/characters",
+      "note": "공식 캐릭터 소개의 친구 사이를 바탕으로 한 아침 산책이다. 시간, 장소와 걸음 순서는 V2에서 정했다.",
+      "performance": {
+        "steps": [
+          {"who": "lead", "do": "face", "target": "witness"},
+          {"who": "witness", "do": "face", "target": "lead", "with_previous": true},
+          {"who": "lead", "do": "hop", "count": 1},
+          {"who": "lead", "do": "walk_to", "target": "lead", "offset": [36, 0], "speed_scale": 0.7, "timeout": 4},
+          {"who": "witness", "do": "walk_to", "target": "witness", "offset": [36, 0], "speed_scale": 0.7, "timeout": 4, "with_previous": true},
+          {"who": "both", "do": "wait", "seconds": 1.2}
+        ]
+      }
+    }
+  ]
+}

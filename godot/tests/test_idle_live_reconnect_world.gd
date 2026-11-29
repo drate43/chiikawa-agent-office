@@ -42,6 +42,8 @@ func _run() -> void:
 	_check(coding_stops.any(func(id): return int(id) == work_slot) and village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
 		"resident uses the configured work approach")
 	village.live_sessions.on_connection(false)
+	var badge: Label = village.resident_nodes[0].session_badge_label
+	_check(badge.visible and "확인 중" in badge.text, "a disconnected lease has a confirming badge during grace")
 	_check(village.live_sessions.snapshot().slots.has(0)
 		and village.resident_nodes[0].cue_label.text == "연결 확인 중",
 		"disconnect keeps the short visit assigned during its grace")
@@ -62,12 +64,14 @@ func _run() -> void:
 	_check(village.live_sessions.snapshot().slots.is_empty()
 		and village.live_sessions.snapshot().queue.is_empty(),
 		"presentation ends once while the real record remains running")
+	_check(not badge.visible, "ending the presentation clears the AI badge while the Provider is running")
 	_check(village.live_sessions.snapshot().records["claude:reconnect-fixture"].lifecycle == "running",
 		"reconnect and presentation do not fabricate completion")
 	village.live_sessions.on_session(_record(3))
 	_check(village.live_sessions.snapshot().slots.has(0), "a later provider transition starts a new visit")
 	village.live_sessions.on_connection(false)
 	village.tick_game(15.25)
+	_check(not badge.visible, "disconnect grace expiry clears the AI badge")
 	_check(village.live_sessions.snapshot().slots.is_empty()
 		or village.resident_states[0].phase == "live_react",
 		"the short visit does not trap a resident throughout a long disconnect")

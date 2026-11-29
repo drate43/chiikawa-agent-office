@@ -56,7 +56,7 @@ const observeClaudeLogs = process.env.CHIIKAWA_CLAUDE_LOGS === "1";
 if (observeCodexLogs || observeClaudeLogs) presence.start();
 if (observeCodexLogs) codexLogs.start();
 if (observeClaudeLogs) claudeLogs.start();
-const kinds = new Set(["session_started", "session_end", "session_idle", "turn_started", "turn_completed", "turn_failed", "turn_interrupted", "tool_started", "tool_completed", "tool_failed", "approval", "input_required", "plan", "review"]);
+const kinds = new Set(["session_started", "session_end", "session_idle", "turn_started", "turn_completed", "turn_failed", "turn_interrupted", "tool_started", "tool_completed", "tool_failed", "approval", "input_required", "wait_resolved", "plan", "review"]);
 const safeId = (value: unknown) => typeof value === "string" && /^[\w.:-]{1,160}$/.test(value);
 const server = createServer((req, res) => {
   if (req.method === "GET" && req.url === "/status" && authorized(req.headers.authorization)) {

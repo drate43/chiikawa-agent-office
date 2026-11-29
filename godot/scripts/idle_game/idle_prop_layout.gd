@@ -3,6 +3,23 @@ extends RefCounted
 const PROP_IDS := ["cushion", "snack_basket", "tidy_basket"]
 
 
+# The district road uses node 83 and the labor counter reserves 5221.
+# Both cushions need their own dead-end approach off those routes.
+const CUSHION_SIDE := {"goal": [615, 184], "anchor": [615, 145], "approaches": [5303], "allowed": ["cushion"]}
+
+
+static func install_cushion_bays(content: Dictionary) -> void:
+	var cushion: Dictionary = content.activities.cushion
+	cushion.goal = [425, 591]
+	cushion.prop_anchor = [425, 550]
+	cushion.approaches = [5302]
+	content.paths.nodes.append_array([
+		{"id": 5301, "point": [364, 595]}, {"id": 5302, "point": cushion.goal},
+		{"id": 5303, "point": CUSHION_SIDE.goal},
+	])
+	content.paths.edges.append_array([[3, 5301], [5301, 5302], [43, 5303]])
+
+
 static func default_slots(content: Dictionary) -> Dictionary:
 	var result := {}
 	for id in PROP_IDS:
@@ -80,6 +97,9 @@ static func _valid_slot(content: Dictionary, graph: AStar2D, slot: Dictionary, p
 	for raw_id in approaches:
 		var id := int(raw_id)
 		if not graph.has_point(id) or seen.has(id):
+			return false
+		if prop_id == "cushion" and (graph.get_point_connections(id).size() != 1
+				or not graph.get_point_position(id).is_equal_approx(_point(slot.goal))):
 			return false
 		seen[id] = true
 	var rect := prop_rect(content, prop_id, slot)

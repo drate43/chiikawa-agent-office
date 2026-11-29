@@ -108,6 +108,7 @@ func _fixture(village, event: Dictionary) -> Dictionary:
 		village.materials = 2
 		village.place_prop("cushion")
 		nodes = [54]
+	nodes = nodes.filter(func(node_id: int) -> bool: return village.path_graph.has_point(node_id))
 	for node_id in nodes:
 		for action in ["home", "rest", "east_walk", "event_walk"]:
 			var lead_index := _place(village, lead, node_id, action)

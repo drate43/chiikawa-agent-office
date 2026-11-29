@@ -19,6 +19,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(save_path)
 	var village := SCENE.instantiate()
 	village.save_path = save_path
+	village.settings_path = save_path + ".cfg"
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
@@ -32,12 +33,16 @@ func _run() -> void:
 		_check(float(entry.duration) >= 2.0 and float(entry.duration) <= 4.0,
 			"the local pause lasts two to four seconds")
 	_check(dwell_count >= 2, "natural ten-minute play contains completed local pauses")
-	# A naturally triggered ambient scene may own the resident after ten minutes.
-	# Release that visual lease before setting up this independent dwell case.
-	village.life_events.cancel(village.game_seconds, "test_setup")
-	village.life_event_view.clear()
-	village.pair_session.clear()
-	village.pair_action = ""
+	# Give the independent transition case a fresh scene without active assignments.
+	village.free()
+	DirAccess.remove_absolute(save_path)
+	OS.set_environment("CHIIKAWA_WEATHER", "clear")
+	village = SCENE.instantiate()
+	village.save_path = save_path + ".transitions"
+	village.settings_path = save_path + ".cfg"
+	village.live_bridge_enabled = false
+	root.add_child(village)
+	village.set_process(false)
 	var before_materials: int = village.materials
 	var actor = village.resident_nodes[0]
 	var state: Dictionary = village.resident_states[0]
@@ -66,7 +71,7 @@ func _run() -> void:
 	state.remaining = 3.0
 	village.resident_states[0] = state
 	var other: Dictionary = village.resident_states[1]
-	other.action = "eat"
+	other.action = "rest"
 	other.phase = "act"
 	other.remaining = 5.0
 	village.resident_states[1] = other
@@ -74,11 +79,15 @@ func _run() -> void:
 	village.pair_action = ""
 	for index in range(2, village.resident_states.size()):
 		village.resident_states[index].phase = "travel"
+	state.last_meal_at = -300.0
+	village._request_pair(1, "friend")
+	_check(village.pair_session.is_empty(), "urgent hunger prevents a dwell invitation")
+	state.last_meal_at = village.game_seconds
 	village._request_pair(1, "friend")
 	_check(not village.pair_session.is_empty() and bool(village.pair_session.ready.get(0, false)),
 		"a resting resident accepts a friend invitation without waiting out the pause")
 	village.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(save_path + ".transitions")
 	print("IDLE POST ACTION DWELL: %s, pauses=%d" % ["PASS" if failures == 0 else "%d FAIL" % failures, dwell_count])
 	quit(0 if failures == 0 else 1)

@@ -1,11 +1,20 @@
 extends "res://tests/test_idle_armor_requests_world.gd"
 
 
+const Staff := preload("res://scripts/idle_game/idle_venue_staff.gd")
+
+
 func _run() -> void:
-	for scenario in [["labor_collect", ""], ["labor_stickers", ""], ["labor_scout", "X25"], ["labor_scout", "X26"], ["labor_scout", "X27"]]:
+	_check_staff_roles()
+	_check_cancel_before_report()
+	var scenarios := [["labor_collect", "", false], ["labor_stickers", "", false]]
+	for encounter_id in ["X25", "X26", "X27", "X28", "X29", "X30"]:
+		scenarios.append(["labor_scout", encounter_id, false])
+		scenarios.append(["labor_scout", encounter_id, true])
+	for scenario in scenarios:
 		var ticket: String = scenario[0]
 		var encounter: String = scenario[1]
-		var resident_index := 1 if encounter == "X27" else 0
+		var resident_index := 1 if encounter in ["X27", "X30"] else 0
 		var village := _spawn()
 		var state: Dictionary = village.resident_states[resident_index]
 		var outside: bool = ticket != "labor_stickers"
@@ -28,7 +37,7 @@ func _run() -> void:
 		_check(action.approaches.any(func(id): return int(id) == int(state.goal_id)) and village.materials == stock, "work uses the assigned site before any payment")
 		_check(village.resident_nodes[resident_index].current_action == ticket, "the assigned activity runs its own motion")
 		if ticket == "labor_scout":
-			_complete_encounter(village, resident_index, encounter)
+			_complete_encounter(village, resident_index, encounter, scenario[2])
 		else:
 			_tick(village, resident_index, float(state.remaining))
 		_check(state.action == "labor_return" and village.materials == stock, "completed work goes back to the clerk")
@@ -47,7 +56,7 @@ func _run() -> void:
 
 
 
-func _complete_encounter(village: Node, resident_index: int, encounter: String) -> void:
+func _complete_encounter(village: Node, resident_index: int, encounter: String, alternate: bool) -> void:
 	village.life_events.configure({"events": []})
 	village.world_event_catalog.events = village.world_event_catalog.events.filter(
 		func(event: Dictionary) -> bool: return event.id == encounter)
@@ -59,17 +68,71 @@ func _complete_encounter(village: Node, resident_index: int, encounter: String) 
 	village.ambient_next_start = 0.0
 	village.world_event_next_attempt = 0.0
 	var stock: int = village.materials
+	var definition: Dictionary = village.world_event_catalog.events[0]
+	var alternate_id: String = definition.performance.variants[0].id
+	var expected_variant := alternate_id if alternate else "base"
+	var previous_variant := "base" if alternate else alternate_id
+	# Reload the prior ending without a cooldown so this dispatch must pick the other ending.
+	village.world_events.load_snapshot({"last_variant": {encounter: previous_variant}}, village.game_seconds)
 	var saw_creature := false
 	var followed := false
+	var observed_variant := ""
 	for step in 320:
 		village.game_seconds += 0.25
 		village._tick_world_events(0.25)
 		if not followed and village.world_events.snapshot().get("id") == encounter:
+			observed_variant = String(village.world_events.snapshot().get("variant_id", ""))
 			followed = village.request_training_observation("V30") == "following"
 		saw_creature = saw_creature or bool(village.world_event_creatures.status("creature").get("visible", false))
 		if village.resident_states[resident_index].action == "labor_return":
 			break
 	_check(saw_creature and village.materials == stock, "the ticket causes a real creature encounter and waits to pay: " + encounter)
+	_check(observed_variant == expected_variant, "the real world ran %s ending %s (expected %s)" % [encounter, observed_variant, expected_variant])
 	_check(followed, "training observation follows the active ticket encounter: " + encounter)
 	if encounter == "X27":
 		_check(not village.garden_state.observed_scene, "an unobserved mature garden neither blocks the dispatched ticket nor gets observed by it")
+
+func _check_staff_roles() -> void:
+	var visits := {
+		"customer": {"venue_id": "ramen", "phase": "staying"},
+		"shopper": {"venue_id": "pochette", "phase": "approaching"},
+	}
+	var receipt := {"phase": "labor_receipt"}
+	var travel := {"phase": "travel", "action": "labor_return"}
+	var report := {"phase": "labor_handoff", "remaining": 1.5}
+	var issued := Staff.states(visits, false, [receipt])
+	_check(issued.labor.pose == "point" and issued.ramen.pose == "work" and issued.pochette.pose == "welcome",
+		"labor issues tickets while ramen serves and Pochette welcomes independently")
+	_check(Staff.states(visits, false, [travel]).labor.pose == "idle", "work and return travel leave the counter idle")
+	_check(Staff.states(visits, false, [report]).labor.pose == "work", "the clerk reads the report first")
+	report.remaining = 0.5
+	_check(Staff.states(visits, false, [report]).labor.pose == "reward", "the clerk acknowledges the report afterward")
+	_check(Staff.states(visits, true, [report]).labor.pose == "point", "actual intake retains the clerk's pose priority")
+	_check(Staff.states(visits, false, [], {"labor": {"status": "accepted"}}).labor.pose == "idle",
+		"queuing a virtual ticket does not animate the counter before physical arrival")
+	var actor := preload("res://scripts/idle_game/idle_event_staff.gd").new()
+	root.add_child(actor)
+	_check(actor.configure("labor_armor", Vector2.ZERO) and actor.set_pose(issued.labor.asset),
+		"labor actor accepts its own counter pose")
+	_check(not actor.set_pose(issued.pochette.asset) and not actor.set_pose(issued.ramen.asset),
+		"labor actor rejects the shop actors' poses")
+	actor.free()
+
+
+func _check_cancel_before_report() -> void:
+	var village := _spawn()
+	var stock: int = village.materials
+	var state: Dictionary = village.resident_states[0]
+	_check(village.request_armor_visit(0, "labor_stickers"), "accepts sticker work before the return cancellation")
+	var request_id: String = village.armor_requests.current(state.id).request_id
+	village._schedule_next_action(0)
+	_check(_arrive(village, 0, "labor_stickers"), "travels to sticker work before the return cancellation")
+	_tick(village, 0, float(state.remaining))
+	_check(state.phase == "travel" and state.action == "labor_return", "the resident walks back before reporting")
+	_check(village.cancel_armor_request(0), "can cancel while returning to the counter")
+	var history: Array = village.armor_requests.recent_entries()
+	_check(history.size() == 1 and history[0].request_id == request_id and history[0].status == "cancelled",
+		"the return cancellation retires the original ticket")
+	_check(village.materials == stock and _request_entries(village, request_id).is_empty(),
+		"cancellation during return produces no materials or completion diary")
+	_dispose(village)

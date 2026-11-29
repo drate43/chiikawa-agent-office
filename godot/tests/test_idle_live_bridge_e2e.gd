@@ -69,6 +69,9 @@ func _run() -> void:
 		await _finish(village, save_path)
 		return
 	var first_slot: int = int(village.live_sessions.snapshot().slots.keys()[0])
+	var badge: Label = village.resident_nodes[first_slot].session_badge_label
+	_check(badge.visible and badge.text.begins_with("AI · Codex"),
+		"the assigned resident shows the AI badge on receipt of the Bridge event")
 	var other_slot := 1 - first_slot
 	var saw_manager := false
 	var saw_work := false
@@ -90,11 +93,13 @@ func _run() -> void:
 				attention_visited_manager = true
 		village.tick_game(0.25)
 		if not resolved_approval and _presenting(village, sent_keys[3]):
+			_check(_has_badge(village, sent_keys[3], "승인 대기"), "Bridge approval appears on the assigned resident")
 			await _send("idle-e2e-four", "session_idle", "")
 			resolved_approval = true
 			_check(not "승인 필요" in village.live_queue_label.text or "승인 필요 0건" in village.live_queue_label.text,
 				"resolved approval clears from the live HUD")
 		if not resolved_input and _presenting(village, sent_keys[2]):
+			_check(_has_badge(village, sent_keys[2], "입력 대기"), "Bridge input wait appears on the assigned resident")
 			await _send("idle-e2e-three", "session_idle", "")
 			resolved_input = true
 			_check(not "입력 필요" in village.live_queue_label.text or "입력 필요 0건" in village.live_queue_label.text,
@@ -111,6 +116,8 @@ func _run() -> void:
 		and village.live_sessions.snapshot().slots.is_empty()
 		and village.live_sessions.snapshot().queue.is_empty(),
 		"residents return to life while actual Provider records remain running")
+	_check(village.resident_nodes.all(func(actor: Node2D) -> bool: return not actor.session_badge_label.visible),
+		"AI badges clear when Bridge presentation leases are returned")
 	var provider_reward := false
 	for entry in village.activity_log:
 		if String(entry.get("action", "")) == "live":
@@ -175,6 +182,14 @@ func _send(id: String, kind: String, tool: String) -> void:
 		var response: Array = await request.request_completed
 		_check(int(response[1]) == 204, "the Bridge accepts the synthetic event")
 	request.queue_free()
+
+
+func _has_badge(village: Node, key: String, caption: String) -> bool:
+	for slot in village.live_requests:
+		if village.live_requests[slot].key == key:
+			var badge: Label = village.resident_nodes[slot].session_badge_label
+			return badge.visible and caption in badge.text
+	return false
 
 
 func _presenting(village: Node, key: String) -> bool:

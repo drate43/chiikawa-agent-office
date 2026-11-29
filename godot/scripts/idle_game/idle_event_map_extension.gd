@@ -2,6 +2,7 @@ extends RefCounted
 
 const MapModes := preload("res://scripts/idle_game/idle_map_modes.gd")
 const V2Layout := preload("res://scripts/idle_game/idle_v2_layout.gd")
+const WalkableLand := preload("res://scripts/idle_game/idle_walkable_land.gd")
 const BOUNDS := V2Layout.BOUNDS
 const NODE_ROWS := [
 	{"id": 2001, "point": [1850, 420]},
@@ -46,9 +47,13 @@ const NODE_ROWS := [
 	{"id": 2048, "point": [3120, 1080]},
 	{"id": 2049, "point": [2850, 770]},
 	{"id": 2050, "point": [2880, 1240]},
+	{"id": 2051, "point": [280, 1030]},
+	{"id": 2052, "point": [310, 1190]},
 	{"id": 2060, "point": [2150, 305]},
 ]
-const SOUTH_EDGES := [[38, 2024], [2024, 2017], [2017, 2018], [2018, 2019], [2019, 2020], [2020, 2021],
+# The outer walking loop enters from the west, outside the workfield and its report queue.
+const SOUTH_EDGES := [[38, 2024], [2017, 2018], [2018, 2019], [87, 2051], [2051, 2052], [2052, 2019],
+	[2019, 2020], [2020, 2021],
 	[2021, 2022], [2022, 2023], [2023, 2011]]
 const CONNECTOR_EDGES := [[1006, 2007], [2012, 2010], [2004, 2013], [2013, 2008], [2008, 2014], [2010, 2015], [2012, 2016], [2007, 2026], [2008, 2027], [2009, 2028], [2010, 2029]]
 const EDGES := [[1004, 2001], [2001, 2002], [2002, 2003], [2003, 2004], [2002, 2025], [2025, 2005], [2005, 2006],
@@ -91,10 +96,11 @@ static func build(content: Dictionary) -> Dictionary:
 		ids.clear()
 		for node: Dictionary in copy.paths.nodes:
 			ids[int(node.id)] = true
-	for node: Dictionary in NODE_ROWS:
+	var added_nodes := NODE_ROWS + V2Layout.FULL_VILLAGE_NODES
+	for node: Dictionary in added_nodes:
 		if ids.has(int(node.id)):
 			return {"ok": false, "reason": "node_conflict"}
-	copy.paths.nodes.append_array(NODE_ROWS.duplicate(true))
+	copy.paths.nodes.append_array(added_nodes.duplicate(true))
 	for node: Dictionary in copy.paths.nodes:
 		# Expanded central workfield coordinates already belong to the base map.
 		if int(node.id) >= 5200 and int(node.id) <= 5229:
@@ -104,6 +110,7 @@ static func build(content: Dictionary) -> Dictionary:
 	copy.paths.edges.append_array(EDGES.duplicate(true))
 	copy.paths.edges.append_array(CONNECTOR_EDGES.duplicate(true))
 	copy.paths.edges.append_array(SOUTH_EDGES.duplicate(true))
+	copy.paths.edges.append_array(V2Layout.FULL_VILLAGE_EDGES.duplicate(true))
 	return {"ok": true, "content": copy, "bounds": BOUNDS, "zones": ZONES.duplicate(true),
 		"east_background": {"path": MapModes.EAST_BACKGROUND, "rect": V2Layout.rectangle(Rect2(1450, 350, 330, 171)), "approved": false}}
 
@@ -152,6 +159,8 @@ static func can_shrink(actor_positions: Array, route_points: Array, target_bound
 	for point in actor_positions + route_points:
 		if not point is Vector2 or not target_bounds.has_point(point) \
 				or point.x > V2Layout.CENTRAL_EDGE.x or point.y >= MapModes.BASE_BOUNDS.end.y:
+			return false
+		if point.y >= V2Layout.CENTRAL_EDGE.y and not WalkableLand.SOUTH_WORK_LAND.has_point(point):
 			return false
 	for point in route_points:
 		for node: Dictionary in NODE_ROWS:

@@ -18,16 +18,16 @@
   },
   "version": 1,
   "residents": [
-    {"id": "chiikawa", "field_job": "labor_stickers", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res", "action_clip_ids": ["shade_seat_local", "garden_look_local", "chiikawa_unique_01", "chiikawa_unique_02", "chiikawa_unique_03"], "home": [150, 575], "home_node": 1, "home_visual": {"asset": "chiikawa_home", "size": [174, 124], "pivot": [80, 122], "region": [103, 116, 1232, 863]}, "speed": 82, "preferred_outings": ["meadow_rest", "rest", "garden_tend"], "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
-    {"id": "hachiware", "field_job": "labor_collect", "name": "하치와레", "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res", "action_clip_ids": ["shade_seat_local", "garden_look_local", "hachiware_unique_01", "hachiware_unique_02", "hachiware_unique_03"], "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/hachiware/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/hachiware/running_left.png"}, "home": [429, 204], "home_node": 98, "home_visual": {"asset": "hachiware_home", "size": [244, 120], "pivot": [122, 117], "region": [22, 74, 1635, 797]}, "speed": 94, "preferred_outings": ["river_lookout", "explore_walk", "bookshop_visit"], "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}},
-    {"id": "usagi", "field_job": "labor_scout", "action_clip_ids": ["usagi_unique_01", "usagi_unique_02", "usagi_unique_03"], "name": "우사기", "walk": "res://assets/candidates/usagi_walk_runtime/walk.res", "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/usagi/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/usagi/running_left.png"}, "home": [195, 410], "home_node": 13, "home_visual": {"asset": "usagi_home", "size": [180, 140], "pivot": [90, 136], "region": [235, 345, 780, 605]}, "speed": 103, "preferred_outings": ["field_roam", "east_walk", "event_walk"], "preference": "work", "dwell_seconds": {"rest": 2.5, "eat": 2.5}}
+    {"id": "chiikawa", "field_job": "labor_stickers", "name": "치이카와", "walk": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res", "action_clip_ids": ["shade_seat_local", "garden_look_local", "chiikawa_unique_01", "chiikawa_unique_02", "chiikawa_unique_03"], "home": [150, 575], "home_node": 1, "home_visual": {"asset": "chiikawa_home", "size": [152, 148], "pivot": [76, 145]}, "speed": 82, "preferred_outings": ["meadow_rest", "rest", "garden_tend"], "preference": "rest", "dwell_seconds": {"rest": 3.5, "eat": 2.5}},
+    {"id": "hachiware", "field_job": "labor_collect", "name": "하치와레", "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res", "action_clip_ids": ["shade_seat_local", "garden_look_local", "hachiware_unique_01", "hachiware_unique_02", "hachiware_unique_03"], "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/hachiware/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/hachiware/running_left.png"}, "home": [429, 204], "home_node": 98, "home_visual": {"asset": "hachiware_home", "size": [156, 141], "pivot": [78, 138]}, "speed": 94, "preferred_outings": ["river_lookout", "explore_walk", "bookshop_visit"], "preference": "eat", "dwell_seconds": {"rest": 2.5, "eat": 3.5}},
+    {"id": "usagi", "field_job": "labor_scout", "action_clip_ids": ["usagi_unique_01", "usagi_unique_02", "usagi_unique_03"], "name": "우사기", "walk": "res://assets/candidates/usagi_walk_runtime/walk.res", "side_walk": {"right": "res://assets/candidates/codex_minipet_pack/usagi/running_right.png", "left": "res://assets/candidates/codex_minipet_pack/usagi/running_left.png"}, "home": [195, 410], "home_node": 13, "home_visual": {"asset": "usagi_home", "size": [144, 111], "pivot": [67, 108]}, "speed": 103, "preferred_outings": ["field_roam", "east_walk", "event_walk"], "preference": "work", "dwell_seconds": {"rest": 2.5, "eat": 2.5}}
   ],
   "action_clip_ids": ["context_sleeping", "waking_up", "grass_pull", "grass_pull_hard", "codex_idle", "resting", "gathering", "surprised", "receive_reward", "eating", "studying", "qualification_exam", "hunting", "waiting", "sticker_work", "codex_disappointed", "codex_surprised", "celebrating"],
   "visual_assets": {
     "ground": "res://assets/candidates/idle_village_loop_ground_right_wide_20261105/right_wide_ground_1440x810.png",
-    "chiikawa_home": "res://assets/candidates/tv_chiikawa_house_20261127/house.png",
-    "hachiware_home": "res://assets/candidates/hachiware_cliff_home_20261127/cliff.png",
-    "usagi_home": "res://assets/candidates/village_life_generated_v1/vine_cottage.png",
+    "chiikawa_home": "res://assets/candidates/v2_wide_home_20261129/home.png",
+    "hachiware_home": "res://assets/candidates/v2_wide_home_20261129/cave_home.png",
+    "usagi_home": "res://assets/candidates/v2_facility_exteriors/hut_home.png",
     "work_weed": "res://assets/candidates/idle_work_tuft_20261127/tuft.tres",
     "work_sack": "res://assets/candidates/idle_work_sack_20261127/sack.tres",
     "nightmare_elephant": "res://assets/candidates/tv_encounter_elephant_v2/sprite.png",
@@ -269,7 +269,8 @@
       [79, 74],
       [74, 75],
       [74, 76],
-      [91, 5101], [5101, 5102], [5102, 44], [5102, 5103],
+      [91, 5101], [92, 5101], [5101, 5102], [5102, 44], [5102, 5103],
+      [83, 86], [85, 86], [36, 5227],
       [87, 5210], [5210, 5211], [5211, 5212], [5212, 5213], [5213, 5214], [5214, 5215], [5215, 5216], [5216, 5217], [5217, 5226], [5226, 5225], [5225, 5224], [5224, 5223], [5223, 5218], [5218, 5219], [5219, 5210], [5215, 5227], [5227, 56], [5212, 5228], [5221, 5211], [5222, 5212], [5213, 5241], [5213, 5242], [5211, 5201], [5212, 5202], [5213, 5203], [5214, 5204], [5223, 5205], [5224, 5206], [5225, 5207], [5226, 5208]
     ],
     "narrow_passage": {"west_entry": [1128, 660], "east_entry": [1229, 600], "west_mid": [1165, 640], "east_mid": [1202, 620], "west_yield": [1145, 565], "east_yield": [1340, 510], "west_clear": [1070, 678], "east_clear": [1266, 480]}

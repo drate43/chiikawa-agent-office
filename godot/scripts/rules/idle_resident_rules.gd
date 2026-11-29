@@ -1,5 +1,12 @@
 extends RefCounted
 
+const RELATIONSHIPS := preload("res://data/idle_game/resident_relationships.json")
+
+
+static func share_activity(first: String, second: String, activity: String) -> bool:
+	var pair := first + "+" + second if first < second else second + "+" + first
+	return activity in RELATIONSHIPS.data.get(pair, {}).get("v2_activities", [])
+
 
 static func partner_index(states: Array[Dictionary], index: int, action: String = "", waiting_only: bool = false) -> int:
 	for candidate in range(states.size()):
@@ -15,7 +22,7 @@ static func partner_index(states: Array[Dictionary], index: int, action: String 
 
 
 static func available_partner_index(states: Array[Dictionary], index: int, activities: Dictionary,
-		unavailable: Array = []) -> int:
+		unavailable: Array = [], activity: String = "") -> int:
 	var best := -1
 	var best_cost := INF
 	var source := states[index]
@@ -26,10 +33,16 @@ static func available_partner_index(states: Array[Dictionary], index: int, activ
 		var state: Dictionary = states[candidate]
 		if state.get("phase", "") not in ["act", "dwell"] or state.has("armor_request_id"):
 			continue
-		if bool(activities.get(String(state.get("action", "")), {}).get("paired", false)):
+		var action := String(state.get("action", ""))
+		if state.phase == "act" and (state.get("night_mat_sleeping", false) or action == "work" or action.begins_with("labor_") or action == "ramen_help"):
+			continue
+		if bool(activities.get(action, {}).get("paired", false)):
 			continue
 		var cost := origin.distance_to(state.get("position", origin))
-		if source.get("last_companion") == state.get("id") and source.has("last_companion"):
+		if not activity.is_empty() and share_activity(source.get("id", ""), state.get("id", ""), activity):
+			cost -= 48.0
+		if (source.has("last_companion") and source.last_companion == state.get("id")) \
+				or (state.has("last_companion") and state.last_companion == source.get("id")):
 			cost += 160.0
 		if cost < best_cost:
 			best_cost = cost

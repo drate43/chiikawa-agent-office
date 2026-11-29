@@ -34,7 +34,7 @@ func _run() -> void:
 	var table := load(String(village.visual_assets.noodle_table)) as Texture2D
 	hub.configure(village.activities, graph, table)
 	var entrances := {"labor": [5221, 5222], "pochette": [42], "ramen": [5230]}
-	var staff := {"labor": Vector2(558, 748), "pochette": Vector2(977, 254), "ramen": Vector2(1001, 583)}
+	var staff := {"labor": Vector2(558, 748), "pochette": Vector2(977, 254), "ramen": Vector2(1005, 583)}
 	for venue: String in entrances:
 		var venue_data: Dictionary = hub.anchors[venue]
 		var approach_ids: Array = entrances[venue]
@@ -205,7 +205,8 @@ func _check_staff_visuals() -> void:
 			var texture_center := texture.get_height() / 2.0
 			var head_y := sprite.to_global(Vector2(0.0, _top_visible_row(texture) - texture_center)).y
 			var foot_y := sprite.to_global(Vector2(0.0, _bottom_visible_row(texture) + 1.0 - texture_center)).y
-			check(absf(foot_y - head_y - EventStaff.BODY_HEIGHT) < 1.0,
+			var height := EventStaff.RAMEN_OUTDOOR_BODY_HEIGHT if venue == "ramen" else EventStaff.BODY_HEIGHT
+			check(absf(foot_y - head_y - height) < 1.0,
 				"%s %s pose follows the staff body's display scale" % [venue, pose])
 			check(absf(foot_y - event_anchor.y - EventStaff.FOOT_OFFSET_Y) < 1.0,
 				"%s %s feet align above the event anchor" % [venue, pose])

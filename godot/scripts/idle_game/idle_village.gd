@@ -1,6 +1,8 @@
 extends Node2D
+const RamenRoom := preload("res://scripts/idle_game/idle_ramen_room.gd")
 const CharacterEngine := preload("res://scripts/idle_game/idle_character_engine.gd")
 var character_engine := CharacterEngine.new()
+var resident_habits := preload("res://scripts/idle_game/idle_resident_habits.gd").new()
 const ActorDestinations := preload("res://scripts/idle_game/idle_actor_destinations.gd")
 const IdleSettings := preload("res://scripts/idle_game/idle_settings.gd")
 var settings: Dictionary = {}
@@ -20,8 +22,11 @@ const IdleFreeRoam := preload("res://scripts/rules/idle_free_roam.gd")
 const ExplorationRules := preload("res://scripts/rules/idle_exploration_rules.gd")
 const ExplorationChoice := preload("res://scripts/rules/idle_exploration_choice_rules.gd")
 var exploration_navigation := preload("res://scripts/idle_game/idle_exploration_navigation.gd").new()
+const PAIR_FOLLOW_DISTANCE := 68.0
 const EXPLORE_RADIUS := 8.0
+const MOB_PRESENTATION_WAIT_SECONDS := 4.0
 const CENTRAL_PASSING_AREA := Rect2(545, 330, 600, 276)
+const SOUTHWEST_PASSING_AREA := Rect2(245, 920, 215, 215)
 const CENTRAL_PASSING_CLEARANCE := 40.0
 const EXPLORE_ROAD_CLEARANCE := 30.0
 const ExplorationAreas := preload("res://scripts/idle_game/idle_exploration_areas.gd")
@@ -64,7 +69,7 @@ var visitor_visual_phase := ""
 var visitor_heading := Vector2.DOWN
 const IdleVenueVisits := preload("res://scripts/idle_game/idle_venue_visits.gd")
 var venue_visits: RefCounted
-var venue_panel := PanelContainer.new()
+var venue_panel := preload("res://scripts/idle_game/idle_interior_view.gd").new()
 var venue_selector := OptionButton.new()
 var venue_image := TextureRect.new()
 var elephant_dream := preload("res://scripts/idle_game/idle_elephant_dream.gd").new()
@@ -78,7 +83,7 @@ const IdleTemporaryRoleView := preload("res://scripts/idle_game/idle_temporary_r
 var temporary_roles: RefCounted
 var temporary_role_view: Node
 const LABOR_RECEIPT_SECONDS := 1.5
-const TICKET_ENCOUNTERS := ["X25", "X26", "X27"]
+const TICKET_ENCOUNTERS := ["X25", "X26", "X27", "X28", "X29", "X30"]
 const IdleArmorRequests := preload("res://scripts/idle_game/idle_armor_requests.gd")
 const IdleArmorHub := preload("res://scripts/idle_game/idle_armor_hub.gd")
 var labor_queue: Array[String] = []
@@ -94,6 +99,7 @@ const CANON_ACTIVITIES := ["bookshop_visit", "exam_study"]
 var canon_places := IdleCanonPlaces.new()
 var place_visit_requests := {}
 const IdleTrainingGround := preload("res://scripts/idle_game/idle_training_ground.gd")
+const FacilityExteriors := preload("res://scripts/idle_game/idle_facility_exteriors.gd")
 var training_ground := IdleTrainingGround.new()
 var training_observe_until := -1.0
 var watched_training_event := "X12"
@@ -120,13 +126,9 @@ var world_event_adapter: RefCounted
 var world_event_next_attempt := 45.0
 var ambient_next_start := 0.0
 var world_event_catalog := {}
-const IdleBackgroundMob := preload("res://scripts/idle_game/idle_background_mob.gd")
+const NeighborhoodActor := preload("res://scripts/idle_game/idle_v2_neighborhood_actor.gd")
 var background_mobs: Array[Node2D] = []
-const NeighborhoodPasser := preload("res://scripts/idle_game/idle_neighborhood_passer.gd")
 var neighborhood_passers: Array[Node2D] = []
-var background_patrol_after := [5.0, 12.0]
-var background_patrol_index := [0, 0]
-const BACKGROUND_PATROLS := [[54, 57, 55], [62, 2001, 2010]]
 const IdleEventStaff := preload("res://scripts/idle_game/idle_event_staff.gd")
 const IdleWorldEventContext := preload("res://scripts/idle_game/idle_world_event_context.gd")
 const IdleWorldEventRules := preload("res://scripts/rules/idle_world_event_rules.gd")
@@ -200,6 +202,7 @@ const COMPACT_HUD_SIZE := Vector2(720, 850)
 const HUD_EDGE_MARGIN := 12.0
 var hud := Control.new()
 var compact_hud := false
+var lower_hud_controls := []
 var hud_panel_origins := {}
 var material_label := Label.new()
 var album_label := Label.new()
@@ -262,9 +265,11 @@ var prop_definitions: Dictionary = {}
 var prop_textures: Dictionary = {}
 var visual_textures: Dictionary = {}
 var work_trace_until := {}
+var _embedded_grass_plot := -1
 var path_graph: AStar2D
 var shade_layers: Array[Texture2D] = []
 var live_work_texture: Texture2D
+var homes_at_night := false
 var live_sessions: Node
 var live_bridge: Node
 var orca_adapter: RefCounted
@@ -325,6 +330,7 @@ func _load_content() -> void:
 		if not visual.is_empty():
 			canon_obstacles.append(Rect2(_point(resident.home) - _point(visual.pivot), _point(visual.size)))
 	assert(canon_places.install(content, IdleMapModes.BASE_BOUNDS, canon_obstacles), "Canon place connections must preserve existing paths and obstacles")
+	IdlePropLayout.install_cushion_bays(content)
 	roster_source_content = content.duplicate(true)
 	var legacy_venue_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues.json"))
 	for item: Dictionary in legacy_venue_data.get("venues", []):
@@ -415,7 +421,7 @@ func _ready() -> void:
 	layout_base_content = content.duplicate(true)
 	_apply_map_mode(initial_map_mode)
 	prop_slots = IdlePropLayout.default_slots(content)
-	prop_slots["cushion_side"] = {"goal": [510, 780], "anchor": [520, 740], "approaches": [5221], "allowed": ["cushion"]}
+	prop_slots["cushion_side"] = IdlePropLayout.CUSHION_SIDE
 	prop_slots["snack_side"] = {"goal": [820, 755], "anchor": [800, 725], "approaches": [55, 56], "allowed": ["snack_basket"]}
 	prop_slots["tidy_side"] = {"goal": [1155, 550], "anchor": [1155, 550], "approaches": [48, 58], "allowed": ["tidy_basket"]}
 	venue_visits = IdleVenueVisits.new()
@@ -435,6 +441,7 @@ func _ready() -> void:
 		var expansion: Variant = JSON.parse_string(FileAccess.get_file_as_string(expanded_catalog_path))
 		if expansion is Dictionary and expansion.get("events") is Array:
 			world_catalog.events.append_array(expansion.events)
+	world_catalog.events.append_array(preload("res://data/idle_game/relationship_world_events.json").data.events)
 	world_event_catalog = world_catalog.duplicate(true)
 	world_event_catalog.events = world_event_catalog.events.filter(
 		func(event: Dictionary) -> bool: return String(event.id) not in ["V22", "V23"])
@@ -472,22 +479,23 @@ func _ready() -> void:
 	add_child(garden_view)
 	garden_view.configure(content.garden)
 	_refresh_garden_view()
-	for definition: Dictionary in content.residents:
-		_add_resident_actor(definition)
-	for entry in [{"node": 54, "variant": {}}, {"node": 62, "variant": {"visual_variant": "scarf"}}]:
-		var mob := IdleBackgroundMob.new()
+	# Attach background actors first so a passing resident stays legible.
+	for entry: Dictionary in NeighborhoodActor.ROAD_ROLES:
+		var mob := NeighborhoodActor.new()
 		add_child(mob)
-		if mob.configure(path_graph, int(entry.node), entry.variant):
+		if mob.begin(path_graph, entry):
 			background_mobs.append(mob)
 		else:
 			mob.queue_free()
-	for walk: Dictionary in NeighborhoodPasser.WALKS:
-		var passer := NeighborhoodPasser.new()
+	for walk: Dictionary in NeighborhoodActor.WALKS:
+		var passer := NeighborhoodActor.new()
 		add_child(passer)
 		if passer.begin(path_graph, walk):
 			neighborhood_passers.append(passer)
 		else:
 			passer.queue_free()
+	for definition: Dictionary in content.residents:
+		_add_resident_actor(definition)
 	visitor_state = IdleVisitorState.new()
 	visitor_state.configure(path_graph.get_point_path(1, 35), 95.0, 30.0)
 	visitor_node = IdleResident.new()
@@ -499,7 +507,8 @@ func _ready() -> void:
 		var staff_actor := IdleEventStaff.new()
 		var staff_position: Vector2 = armor_hub.anchors[staff_id].staff
 		add_child(staff_actor)
-		if staff_actor.configure(staff_id + "_armor", staff_position):
+		var display_height := IdleEventStaff.RAMEN_OUTDOOR_BODY_HEIGHT if staff_id == "ramen" else IdleEventStaff.BODY_HEIGHT
+		if staff_actor.configure(staff_id + "_armor", staff_position, display_height):
 			staff_actor.z_index = 2
 			venue_staff_sprites[staff_id] = staff_actor
 			staff_actor.modulate.a = 0.0
@@ -507,7 +516,7 @@ func _ready() -> void:
 			staff_actor.queue_free()
 	var stall: Rect2 = armor_hub._booth_rects.pochette
 	pochette_seated_actor.texture = preload("res://assets/candidates/pochette_facade_tv_gemini_20261127/seated.png")
-	pochette_seated_actor.position = Vector2(stall.get_center().x, stall.end.y - 43.0)
+	pochette_seated_actor.position = Vector2(stall.get_center().x, stall.end.y - 34.0)
 	pochette_seated_actor.scale = Vector2.ONE * (60.0 / pochette_seated_actor.texture.get_height())
 	pochette_seated_actor.z_index = 2
 	add_child(pochette_seated_actor)
@@ -569,7 +578,12 @@ func _ready() -> void:
 	for panel in [album_panel, journal_panel, decor_panel, live_detail_panel, venue_panel,
 			roster_panel, settings_panel, orca_history_view, debug_overlay.help_panel, debug_overlay.debug_panel]:
 		hud_panel_origins[panel] = panel.position
-		panel.resized.connect(_place_hud_panel.bind(panel))
+		if panel != venue_panel:
+			panel.resized.connect(_place_hud_panel.bind(panel))
+	lower_hud_controls = [decor_button, restoration_button, restoration_label, garden_label,
+		shared_meal_button, observation_button, live_sessions_button, camera_overlay.minimap]
+	lower_hud_controls.append_array(prop_buttons.values())
+	lower_hud_controls.append_array(garden_buttons.values())
 	get_viewport().size_changed.connect(_layout_hud)
 	_layout_hud()
 	window_lifecycle = IdleWindowLifecycle.new()
@@ -587,6 +601,7 @@ func _process(delta: float) -> void:
 	camera_controller.set_live_indices(live_sessions.snapshot().slots.keys())
 	camera_controller.tick(delta)
 	camera_overlay.refresh()
+	preload("res://scripts/idle_game/idle_hud_resident_clearance.gd").refresh(get_viewport(), resident_nodes, lower_hud_controls)
 	window_lifecycle.tick(delta)
 	if debug_overlay.debug_panel.visible:
 		debug_overlay.refresh()
@@ -752,9 +767,11 @@ func tick_game(delta: float) -> void:
 			garden_state = IdleGardenRules.advance_elapsed(garden_state, step)
 			_refresh_garden_view()
 		_tick_background_bush_visit()
-		_tick_background_patrols()
+		for mob in background_mobs:
+			mob.tick_routine(step, path_graph, patrol_walkers, _allows_temporary_detour)
 		_maybe_yield_narrow_passage()
 		character_engine.tick(self, step)
+		resident_habits.tick(self)
 		_update_venue_staff()
 		save_clock += step
 		if save_clock >= 15.0:
@@ -762,10 +779,15 @@ func tick_game(delta: float) -> void:
 			_save_game()
 	_layout_resident_labels()
 	_update_environment()
+	_refresh_embedded_grass()
 	var room_selection := venue_selector.selected
 	var chiikawa_room: bool = (venue_panel.visible and room_selection > 0
 		and room_selection <= content.residents.size() and content.residents[room_selection - 1].id == "chiikawa")
 	black_clock_star.position = _room_point(Vector2(963, 688), Vector2(1672, 941))
+	if venue_panel.visible:
+		for room_actor in venue_actors:
+			venue_panel.refresh_message(room_actor)
+			RamenRoom.place_diner_message(room_actor)
 	var sky := _environment_state()
 	var is_night: bool = sky.period == "night"
 	black_clock_star.tick(maxf(delta, 0.0), is_night, chiikawa_room)
@@ -776,28 +798,6 @@ func tick_game(delta: float) -> void:
 	elephant_dream.position = _room_point(Vector2(661, 530), Vector2(1672, 941))
 	elephant_dream.tick(maxf(delta, 0.0), is_night, dreaming and black_clock_star.remaining <= 0.0)
 	_refresh_ui()
-
-
-func _tick_background_patrols() -> void:
-	for index in range(background_mobs.size()):
-		var mob := background_mobs[index]
-		if game_seconds < background_patrol_after[index] or mob.claimed or mob.interacting \
-				or not mob.visible or not mob.route.is_empty():
-			continue
-		var stops: Array = BACKGROUND_PATROLS[index]
-		var stop: int = stops[background_patrol_index[index]]
-		background_patrol_index[index] = (int(background_patrol_index[index]) + 1) % stops.size()
-		background_patrol_after[index] = game_seconds + 9.0
-		if not path_graph.has_point(stop):
-			continue
-		var destination := path_graph.get_point_position(stop)
-		if mob.position.distance_to(destination) <= 12.0:
-			continue
-		var busy := resident_nodes.any(func(actor: Node2D) -> bool:
-			return actor.visible and actor.position.distance_to(destination) < 65.0)
-		if not busy:
-			mob.graph = path_graph
-			mob.walk_to(stop)
 
 
 func _tick_background_bush_visit() -> void:
@@ -838,6 +838,9 @@ func _layout_resident_labels() -> void:
 			live.append(actor)
 		else:
 			routine.append(actor)
+	if expanded_map_labels != null:
+		expanded_map_labels.avoid_resident_bodies(obstacles)
+	obstacles.append(armor_hub.facility_label_rect("labor").grow(4.0))
 	for actor: Node2D in urgent + live + routine:
 		var index := resident_nodes.find(actor)
 		var resting_under_shade: bool = index >= 0 and pair_action == "shared_shade" \
@@ -920,25 +923,14 @@ func _update_venue_staff() -> void:
 			queue_redraw()
 	var manager_intake := resident_states.any(func(state: Dictionary) -> bool: return state.phase == "live_manager")
 	var visits: Dictionary = venue_visits.snapshot()
-	var current: Dictionary = IdleVenueStaff.states(visits, manager_intake)
-	for venue: String in ["ramen", "pochette"]:
-		if current[venue].pose == "work" and game_seconds < float(venue_welcome_until.get(venue, -INF)):
-			current[venue].asset = IdleVenueStaff.ASSETS[venue].welcome
-	var checking_grass := resident_states.any(func(state: Dictionary) -> bool:
-		return state.phase == "labor_handoff" and float(state.remaining) > LABOR_RECEIPT_SECONDS - 0.55)
+	var current: Dictionary = IdleVenueStaff.states(visits, manager_intake, resident_states,
+		armor_reactions, game_seconds, venue_welcome_until)
+	var checking_grass: bool = current.labor.pose == "work"
 	var active: Dictionary = world_events.snapshot() if world_events != null else {}
 	var event_staff: String = active.get("bindings", {}).get("staff", {}).get("id", "")
 	for staff_id in venue_staff_sprites:
 		var actor: Node2D = venue_staff_sprites[staff_id]
 		var asset: String = String(current[staff_id].asset)
-		if armor_reactions.has(staff_id) and not (staff_id == "labor" and manager_intake):
-			var status: String = armor_reactions[staff_id].status
-			var pose := "idle" if status == "cancelled" else "welcome"
-			if staff_id == "labor" and status != "cancelled":
-				pose = "reward" if status == "completed" else "work"
-			asset = IdleVenueStaff.ASSETS[staff_id][pose]
-		if staff_id == "labor" and checking_grass:
-			asset = IdleVenueStaff.ASSETS.labor.work
 		actor.modulate.a = 1.0 if event_staff == staff_id + "_armor" else 0.0
 		if staff_id == "pochette":
 			pochette_seated_actor.visible = event_staff != "pochette_armor"
@@ -965,12 +957,12 @@ func _update_venue_staff() -> void:
 
 
 func _update_ramen_counter(asset: String, outdoor: bool) -> void:
-	ramen_counter_clip.visible = venue_panel.visible and venue_selector.selected == 0 and not outdoor
+	ramen_counter_clip.visible = venue_panel.visible and venue_selector.selected == 0
+	ramen_counter_staff.visible = not outdoor
 	if not ramen_counter_clip.visible:
 		return
-	var source := _point(legacy_venues.ramen.interior.image_size)
-	ramen_counter_clip.size = Vector2(venue_image.size.x, _room_point(Vector2(0, 672), source).y)
-	ramen_counter_staff.position = _room_point(Vector2(962, 748), source)
+	ramen_counter_clip.size = Vector2(venue_image.size.x, RamenRoom.COUNTER_EDGE_Y)
+	ramen_counter_staff.position = RamenRoom.OWNER_FEET
 	if ramen_counter_staff.get_meta("asset", "") != asset:
 		if ramen_counter_staff.set_job_pose(asset, 15.0 if asset == IdleVenueStaff.ASSETS.ramen.work else 0.0):
 			ramen_counter_staff.set_meta("asset", asset)
@@ -1159,6 +1151,12 @@ func _world_zone(point: Vector2, action: String) -> String:
 
 
 func _world_event_projection(event_id: String = "", delta: float = 0.0) -> Dictionary:
+	var selected_definition := {}
+	for definition: Dictionary in world_event_catalog.events:
+		if definition.id == event_id:
+			selected_definition = definition
+			break
+	var relationship_event := selected_definition.has("relationship_activity")
 	var facts: Array = []
 	for index in range(resident_states.size()):
 		var state: Dictionary = resident_states[index]
@@ -1172,6 +1170,8 @@ func _world_event_projection(event_id: String = "", delta: float = 0.0) -> Dicti
 		var available: bool = character_engine.permits_event(self, index) and actor.visible \
 			and (_waiting_for_ticket_encounter(state) if ticket_scene else eligible_life \
 				and (state.phase in ["act", "dwell"] or observed_nap or moving_event_actor))
+		if relationship_event and (state.has("armor_request_id") or not armor_requests.current(state.id).is_empty()):
+			available = false
 		var zone := _world_zone(actor.position, String(state.action))
 		var id := String(state.id)
 		var sleeping_now: bool = state.phase == "act" and (state.action == "cushion" \
@@ -1208,13 +1208,8 @@ func _world_event_projection(event_id: String = "", delta: float = 0.0) -> Dicti
 	if world_event_creatures != null:
 		facts.append_array(world_event_creatures.actor_facts())
 	var role_ids := {"mob": "mob", "mob2": "mob2"}
-	var selected_definition := {}
-	for definition: Dictionary in world_event_catalog.events:
-		if definition.id == event_id:
-			selected_definition = definition
-			if definition.has("staff_anchor"):
-				role_ids.staff = String(definition.staff_anchor)
-			break
+	if selected_definition.has("staff_anchor"):
+		role_ids.staff = String(selected_definition.staff_anchor)
 	var scene_facts := {"environment": _environment_state(),
 		"game_day": int((environment_elapsed_offset + game_seconds) / IdleEnvironment.CYCLE_SECONDS) + 1,
 		"local_date": Time.get_date_string_from_system(), "role_ids": role_ids,
@@ -1585,6 +1580,7 @@ func remove_resident(id: String) -> bool:
 			break
 	if index < 0 or not roster.remove(id):
 		return false
+	resident_habits.cancel(id)
 	place_visit_requests.erase(id)
 	cancel_armor_request(index, "resident_removed")
 	venue_visits.cancel(id)
@@ -1739,6 +1735,12 @@ func set_map_mode(next_mode: String) -> bool:
 	if map_mode == "full" and next_mode != "full" and world_events != null \
 			and world_events.snapshot().get("definition", {}).get("stage", {}).has("zone"):
 		last_visit_report = "동쪽 생활 장면이 끝난 뒤 지도를 바꿀 수 있어요."
+		summary_expires_at = game_seconds + 5.0
+		_refresh_ui()
+		return false
+	if map_mode == "full" and next_mode != "full" and resident_states.any(func(state: Dictionary) -> bool:
+		return state.action == "event_walk" or OUTER_ACTIVITIES.has(state.action)):
+		last_visit_report = "외곽에서 하던 활동을 마친 뒤 지도를 바꿀 수 있어요."
 		summary_expires_at = game_seconds + 5.0
 		_refresh_ui()
 		return false
@@ -1980,7 +1982,8 @@ func _setup_live_sessions() -> void:
 
 
 func _on_live_control(slot: int, key: String, state: Dictionary) -> void:
-	var interrupted_armor_action: bool = resident_states[slot].phase in ["labor_wait", "labor_receipt"] or (resident_states[slot].phase == "act" and (resident_states[slot].has("armor_request_id") or resident_states[slot].action in CANON_ACTIVITIES))
+	var interrupted_habit := resident_habits.cancel(String(resident_states[slot].id))
+	var interrupted_armor_action: bool = resident_states[slot].phase in ["labor_wait", "labor_receipt", "labor_return_wait"] or (resident_states[slot].phase == "act" and (resident_states[slot].has("armor_request_id") or resident_states[slot].action in CANON_ACTIVITIES))
 	place_visit_requests.erase(String(resident_states[slot].id))
 	cancel_armor_request(slot, "actual_session")
 	if venue_visits.cancel(String(content.residents[slot].id)):
@@ -1996,7 +1999,11 @@ func _on_live_control(slot: int, key: String, state: Dictionary) -> void:
 	_show_live_cue(slot, key, "실제 세션을 확인하러 가요", 3.0)
 	_refresh_resident_session_badges(live_sessions.snapshot())
 	var interrupted_event := character_engine.interrupt_for_session(self, slot)
-	if not interrupted_event and (interrupted_armor_action or (resident.phase == "act" and (resident.action == "home" or not unfinished.is_empty()))):
+	if interrupted_habit and resident.phase == "pair_act" and pair_session.get("action") == "snack_basket":
+		_cancel_pair()
+		_try_begin_live_transition(slot)
+		return
+	if not interrupted_event and ((interrupted_habit and resident.phase == "act") or interrupted_armor_action or (resident.phase == "act" and (resident.action == "home" or not unfinished.is_empty()))):
 		_try_begin_live_transition(slot)
 
 
@@ -2036,7 +2043,29 @@ func _on_live_queue(keys: Array[String]) -> void:
 
 func _refresh_resident_session_badges(snapshot: Dictionary) -> void:
 	for index in resident_nodes.size():
-		resident_nodes[index].set_session_badge(character_engine.resident_session_badge(self, index, snapshot))
+		var actor: Node2D = resident_nodes[index]
+		var lease: Dictionary = snapshot.slots.get(index, {})
+		var badge := "" if lease.get("phase") == "releasing" else character_engine.resident_session_badge(self, index, snapshot)
+		if not badge.is_empty():
+			badge = "AI · " + badge
+		var label: Label = actor.session_badge_label
+		if label.text == badge:
+			continue
+		actor.set_session_badge(badge)
+		if badge.is_empty():
+			continue
+		var colors := [Color("#143c65"), Color("#81c7ff")]
+		if "승인 대기" in badge:
+			colors = [Color("#643600"), Color("#ffd283")]
+		elif "입력 대기" in badge:
+			colors = [Color("#55255e"), Color("#edb9ff")]
+		elif not snapshot.connected or snapshot.awaiting_snapshot:
+			colors = [Color("#394954"), Color("#c6d9e7")]
+		var style := label.get_theme_stylebox("normal") as StyleBoxFlat
+		style.bg_color = colors[0]
+		style.border_color = colors[1]
+		label.add_theme_color_override("font_color", Color.WHITE)
+		label.z_index = 11
 
 
 func _refresh_live_status() -> void:
@@ -2044,6 +2073,7 @@ func _refresh_live_status() -> void:
 		return
 	var current: Dictionary = live_sessions.snapshot()
 	_refresh_resident_session_badges(current)
+	venue_panel.update_work_badges(resident_nodes)
 	live_sessions_button.visible = not current.records.is_empty() or not orca_history_view.entries.is_empty()
 	var linked_count := 0
 	if current.connected and not current.awaiting_snapshot:
@@ -2158,6 +2188,10 @@ func _begin_labor_return(index: int) -> bool:
 	if not path_graph.has_point(return_node):
 		return false
 	var state: Dictionary = resident_states[index]
+	for other: Dictionary in resident_states:
+		if other.action == "labor_return" and other.phase in ["travel", "labor_handoff"] and other.goal_id == return_node:
+			state.phase = "labor_return_wait"
+			return true
 	var road := path_graph.get_point_path(int(state.goal_id), return_node)
 	if road.size() < 2:
 		return false
@@ -2413,6 +2447,9 @@ func _tick_resident(index: int, delta: float) -> void:
 			actor.play_action("home", Vector2.DOWN)
 		resident_states[index] = state
 		return
+	if state.phase == "labor_return_wait":
+		_begin_labor_return(index)
+		return
 	if state.phase == "labor_wait":
 		if not _try_begin_live_transition(index):
 			_claim_labor_counter(index)
@@ -2461,11 +2498,21 @@ func _tick_resident(index: int, delta: float) -> void:
 				actor.play_action("walk", target - actor.position)
 				narrow_passage_yield.passing_paused = false
 		var speed := float(content.residents[index].speed)
+		if _wait_outside_narrow_road(index, target, delta):
+			return
 		# Residents approaching from opposite directions use opposite sides of the same road.
 		var lane := Vector2.ZERO
-		if map_mode == "full" and (minf(actor.position.x, target.x) >= IdleV2Layout.point(Vector2(1800, 0)).x
-				or minf(actor.position.y, target.y) >= IdleV2Layout.VILLAGE_SIZE.y):
-			lane = actor.position.direction_to(target).orthogonal() * 18.0
+		if map_mode == "full":
+			var right := actor.position.direction_to(target).orthogonal()
+			if _southwest_passing_road(actor.position, target):
+				lane = right * 28.0
+			elif minf(actor.position.x, target.x) >= IdleV2Layout.point(Vector2(1800, 0)).x \
+					or minf(actor.position.y, target.y) >= IdleV2Layout.VILLAGE_SIZE.y:
+				lane = right * 18.0
+		if lane.is_zero_approx() and not _on_land_travel(index) and not CENTRAL_PASSING_AREA.has_point(actor.position):
+			var passing := character_engine.passing_lane(self, index, target)
+			if not passing.is_zero_approx() and _passing_lane_clear(CharacterEngine.foot_position(actor), actor.position + passing):
+				lane = passing.limit_length(actor.position.distance_to(route[-1]))
 		var next := actor.position.move_toward(target, speed * delta)
 		var next_lane: Vector2 = actor.walking_lane_offset.move_toward(lane, 90.0 * delta)
 		var pace := speed * 0.84 if state.action in ["rest", "home", "river_lookout", "southeast_rest", "meadow_rest"] else speed
@@ -2548,7 +2595,8 @@ func _tick_resident(index: int, delta: float) -> void:
 				state.work_variant_finished = false
 				var facing := _action_facing(actor.position, action)
 				actor.set_material_carry(false)
-				actor.play_action("cushion" if state.night_mat_sleeping else _actor_action(action), facing)
+				var home_sleeping: bool = action == "home" and _environment_state().period == "night"
+				actor.play_action("sleep" if home_sleeping or state.night_mat_sleeping else _actor_action(action), facing)
 				var noticed_stage: int = int(state.growth_notice_stage)
 				if action == "garden_tend" and noticed_stage == IdleGardenRules.next_stage(garden_state, content.garden):
 					garden_state.noticed_stage = noticed_stage
@@ -2583,7 +2631,7 @@ func _tick_resident(index: int, delta: float) -> void:
 				return
 			_finish_action(index)
 			_mark_pair_ready(index)
-			if state.action == "cushion":
+			if state.action == "cushion" or state.get("night_mat_sleeping", false):
 				if _try_begin_live_transition(index):
 					return
 				state = resident_states[index]
@@ -2697,9 +2745,21 @@ func _start_post_action_dwell(index: int) -> bool:
 	return true
 
 
+func _wait_for_pair(index: int) -> bool:
+	if pair_session.get("phase") != "invited" or not pair_session.ready.get(index, false):
+		return false
+	resident_states[index].phase = "pair_wait"
+	resident_nodes[index].play_action("look", Vector2.DOWN)
+	return true
+
+
 func _schedule_next_action(index: int, preferred_action: String = "") -> void:
 	venue_visits.cancel(String(resident_states[index].id))
 	if _try_begin_live_transition(index):
+		return
+	if pair_session.get("phase") == "invited" and pair_session.indices.has(index):
+		_mark_pair_ready(index)
+		_wait_for_pair(index)
 		return
 	var actor: Node2D = resident_nodes[index]
 	var state: Dictionary = resident_states[index]
@@ -2712,13 +2772,13 @@ func _schedule_next_action(index: int, preferred_action: String = "") -> void:
 		_choose_exploration(index)
 		return
 	var next_action := _choose_next_action(index) if preferred_action.is_empty() else preferred_action
-	if not pair_session.is_empty() and pair_session.phase == "invited" and pair_session.ready.get(index, false):
-		state.phase = "pair_wait"
-		actor.play_action("look", Vector2.DOWN)
+	if _wait_for_pair(index):
 		return
 	var goal_id := -1 if next_action == "field_roam" else _choose_goal_id(index, next_action, true)
 	if goal_id < 0 and next_action != "field_roam" and not preferred_action.is_empty():
 		next_action = _choose_next_action(index)
+		if _wait_for_pair(index):
+			return
 		goal_id = -1 if next_action == "field_roam" else _choose_goal_id(index, next_action, true)
 	if goal_id < 0 and next_action != "field_roam":
 		next_action = "home"
@@ -2781,6 +2841,79 @@ func _schedule_next_action(index: int, preferred_action: String = "") -> void:
 	actor.play_action("walk", state.route[0] - actor.position)
 	if previous_action == "garden_tend":
 		actor.show_cue("", 0.0)
+
+
+# A resident about to enter the single-file road can wait on a checked
+# shoulder while a resident inside finishes walking out along the graph.
+func _wait_outside_narrow_road(index: int, target: Vector2, delta: float) -> bool:
+	var actor: Node2D = resident_nodes[index]
+	var previous: String = resident_states[index].get("narrow_shoulder_peer", "")
+	resident_states[index].erase("narrow_shoulder_peer")
+	var passage := IdleRouteGraph.WalkableLand.PROTECTED_PASSAGE.grow(EXPLORE_RADIUS)
+	if passage.has_point(actor.position) or not passage.has_point(target) or actor.position.distance_to(target) > 140.0:
+		return false
+	var heading := actor.position.direction_to(target)
+	for other in resident_nodes.size():
+		var peer: Node2D = resident_nodes[other]
+		var state: Dictionary = resident_states[other]
+		if other == index or not peer.visible or state.phase != "travel":
+			continue
+		var holding: bool = previous == state.id and heading.dot(peer.position - actor.position) >= -CharacterEngine.FOLLOWING_CLEARANCE
+		if not holding and not passage.has_point(peer.position):
+			continue
+		if peer.position.distance_to(actor.position) > 180.0 or absf(heading.cross(peer.position - actor.position)) > 55.0 \
+				or heading.dot(CharacterEngine.road_heading(peer, state)) > -0.65:
+			continue
+		var foot := CharacterEngine.foot_position(actor)
+		for side: Vector2 in [heading.orthogonal(), -heading.orthogonal()]:
+			var shoulder := actor.position + side * maxf(actor.body_bounds.size.y, 96.0)
+			if not _passing_lane_clear(foot, shoulder):
+				continue
+			var offset: Vector2 = actor.walking_lane_offset.move_toward(shoulder - actor.position, 90.0 * delta)
+			var next_foot: Vector2 = actor.position + offset
+			if _land_step_blocker(index, foot, next_foot, true) >= 0 or not _resident_mob_step_clear(foot, next_foot) \
+					or not CharacterEngine.step_clear(foot, next_foot, temporary_role_view.walking_actors(), actor, 24.0):
+				continue
+			if not actor.walking_lane_offset.is_equal_approx(offset):
+				if actor.current_action != "walk":
+					actor.play_action("walk", side)
+			elif actor.current_action != "explore_look":
+				actor.play_action("explore_look", peer.position - actor.position)
+			actor.set_walking_lane(offset)
+			resident_states[index].narrow_shoulder_peer = state.id
+			return true
+	return false
+
+
+# The two dry approach roads have shoulders outside the single-file midpoints.
+# Only local avoidance can use these strips, never route shortcuts.
+func _on_passage_shoulder(from: Vector2, to: Vector2) -> bool:
+	for road: Array in [[35, 34, 33, 32], [30, 29, 28, 27, 26, 25, 24, 23], [24, 58]]:
+		for i in range(1, road.size()):
+			var start := path_graph.get_point_position(road[i - 1])
+			var end := path_graph.get_point_position(road[i])
+			if from.distance_to(Geometry2D.get_closest_point_to_segment(from, start, end)) <= 50.0 \
+					and to.distance_to(Geometry2D.get_closest_point_to_segment(to, start, end)) <= 50.0:
+				return true
+	return false
+
+
+# Some authored roads graze a scenery footprint. A resident on its edge can
+# step out of it, while a resident already clear cannot cut back through it.
+func _passing_lane_clear(origin: Vector2, target: Vector2) -> bool:
+	return _egress_segment_clear(origin, target, _exploration_blockers())
+
+
+func _egress_segment_clear(origin: Vector2, target: Vector2, blockers: Array) -> bool:
+	if not IdleRouteGraph.WalkableLand.allows_segment(origin, target, map_mode, EXPLORE_RADIUS):
+		return false
+	for rect: Rect2 in blockers:
+		var bounds := rect.grow(EXPLORE_RADIUS)
+		if CharacterEngine.exits_footprint(origin, target, bounds):
+			continue
+		if IdlePropLayout.segment_intersects_rect(origin, target, bounds):
+			return false
+	return true
 
 
 func _field_segment_clear(origin: Vector2, target: Vector2, blockers: Array) -> bool:
@@ -2946,7 +3079,8 @@ func _tick_field_roam(index: int, delta: float) -> void:
 		actor.play_action("walk", target - actor.position)
 	var speed := float(content.residents[index].speed)
 	var next: Vector2 = actor.walking_step(target, target, speed * 0.84, delta).position
-	if CENTRAL_PASSING_AREA.has_point(actor.position) or (temporary_role_view != null and not temporary_role_view.actors.is_empty()):
+	if CENTRAL_PASSING_AREA.has_point(actor.position) or (temporary_role_view != null and not temporary_role_view.actors.is_empty()) \
+			or not _resident_mob_step_clear(actor.position, next):
 		if _yield_to_land_traffic(index, target, next, Vector2.ZERO, delta):
 			return
 	elif circle_clearance:
@@ -3047,7 +3181,11 @@ func _on_land_travel(index: int) -> bool:
 		and int(state.route_index) in state.get("land_shortcuts", []))
 
 
-func _land_step_blocker(index: int, from: Vector2, to: Vector2, all_residents: bool = false) -> int:
+func _southwest_passing_road(from: Vector2, to: Vector2) -> bool:
+	return SOUTHWEST_PASSING_AREA.has_point(from) and SOUTHWEST_PASSING_AREA.has_point(to)
+
+
+func _land_step_blocker(index: int, from: Vector2, to: Vector2, all_residents: bool = false, anchor_to := Vector2.INF) -> int:
 	var is_shortcut := _on_land_travel(index)
 	var phase: String = resident_states[index].phase
 	var from_plaza := CENTRAL_PASSING_AREA.has_point(from)
@@ -3055,24 +3193,39 @@ func _land_step_blocker(index: int, from: Vector2, to: Vector2, all_residents: b
 	var in_plaza := from_plaza and to_plaza and phase not in ["pair_gather", "pair_travel"]
 	if phase in ["live_travel", "live_manager_travel"]:
 		in_plaza = from_plaza or to_plaza
+	var in_southwest := map_mode == "full" and _southwest_passing_road(from, to)
 	var event_cast: Array = world_events.participant_ids() if world_events != null else []
 	for other in range(resident_nodes.size()):
 		var in_event: bool = String(resident_states[other].id) in event_cast
 		var at_work: bool = phase in ["travel", "live_travel", "live_manager_travel"] \
 			and resident_states[other].phase == "act" and resident_states[other].action == "work"
+		var road_encounter := CharacterEngine.is_road_traveller(phase) \
+			and CharacterEngine.is_road_traveller(resident_states[other].phase)
 		var pair_mate: bool = phase in ["pair_gather", "pair_travel"] and not pair_session.is_empty() \
 			and other in pair_session.indices
 		if other == index or not resident_nodes[other].visible \
-				or (not pair_mate and not at_work and not in_event and not all_residents and not in_plaza \
-					and not is_shortcut and not _on_land_travel(other)):
+				or (not road_encounter and not pair_mate and not at_work and not in_event and not all_residents and not in_plaza \
+					and not in_southwest and not is_shortcut and not _on_land_travel(other)):
 			continue
 		var waiting: float = float(resident_states[index].get("traffic_wait_seconds", 0.0))
 		var keep_plaza_gap := waiting < 2.0 or RAMEN_NORTH_TRAFFIC_AREA.has_point(from)
 		var plaza_clearance := CENTRAL_PASSING_CLEARANCE if keep_plaza_gap else EXPLORE_RADIUS * 2.0
 		var clearance := maxf(plaza_clearance, 24.0) if in_plaza and in_event else plaza_clearance if in_plaza else 24.0 if in_event else EXPLORE_RADIUS * 2.0
+		var peer_foot := CharacterEngine.foot_position(resident_nodes[other])
+		if not in_plaza and phase == "travel" and resident_states[other].phase == "travel" \
+				and from.distance_to(peer_foot) <= CharacterEngine.FOLLOWING_CLEARANCE + from.distance_to(to):
+			var heading := CharacterEngine.road_heading(resident_nodes[index], resident_states[index])
+			# The open work district also shares intermediate junctions between
+			# ticket, plot and through traffic approaching at different angles.
+			if IdleRouteGraph.WalkableLand.SOUTH_WORK_LAND.has_point(from) \
+					or heading.dot(CharacterEngine.road_heading(resident_nodes[other], resident_states[other])) > 0.7:
+				clearance = maxf(clearance, CharacterEngine.FOLLOWING_CLEARANCE)
 		if at_work:
 			clearance = maxf(clearance, 65.0)
-		if not CharacterEngine.clears_foot(from, to, CharacterEngine.foot_position(resident_nodes[other]), clearance):
+			if anchor_to.is_finite() and not CharacterEngine.clears_foot(resident_nodes[index].position,
+					anchor_to, peer_foot, clearance):
+				return other
+		if not CharacterEngine.clears_foot(from, to, peer_foot, clearance):
 			return other
 	return -1
 
@@ -3098,9 +3251,9 @@ func _crowd_escape_route(index: int, origin: Vector2, step: Vector2, goal_id: in
 	var blockers: Array = _walking_context(index, false).blockers
 	var walkers: Array = resident_nodes + neighborhood_passers + temporary_role_view.walking_actors()
 	var actor: Node2D = resident_nodes[index]
-	for angle: float in [0.0, PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+	for angle: float in [0.0, PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0, 0.75 * PI, -0.75 * PI, PI]:
 		var candidate := origin + away.rotated(angle) * 64.0
-		if not _field_segment_clear(origin, candidate, blockers) \
+		if not _egress_segment_clear(origin, candidate, blockers) \
 				or not CharacterEngine.step_clear(origin, candidate, walkers, actor, 30.0):
 			continue
 		var best := PackedVector2Array()
@@ -3126,6 +3279,16 @@ func _crowd_escape_route(index: int, origin: Vector2, step: Vector2, goal_id: in
 	return PackedVector2Array()
 
 
+func _resident_mob_step_clear(from: Vector2, to: Vector2, foot_clearance_only := false) -> bool:
+	for mob in background_mobs:
+		if not mob.resident_step_clear(from, to, foot_clearance_only):
+			return false
+	for passer in neighborhood_passers:
+		if not passer.resident_step_clear(from, to, foot_clearance_only):
+			return false
+	return true
+
+
 func _yield_to_land_traffic(index: int, target: Vector2, next: Vector2, next_lane: Vector2, delta: float) -> bool:
 	var state: Dictionary = resident_states[index]
 	var in_plaza := CENTRAL_PASSING_AREA.has_point(resident_nodes[index].position)
@@ -3134,12 +3297,24 @@ func _yield_to_land_traffic(index: int, target: Vector2, next: Vector2, next_lan
 		state.traffic_wait_target = target
 	var actor: Node2D = resident_nodes[index]
 	var foot: Vector2 = actor.position + actor.walking_lane_offset
+	# A partner can settle on a temporary detour before its walker arrives.
+	# Rejoin the assigned bay directly only across clear ground and clear feet.
+	if state.phase == "pair_travel" and not pair_session.get("arrived_at", {}).is_empty() and _on_land_travel(index) \
+			and int(state.route_index) < state.route.size() - 1:
+		var bay: Vector2 = state.route[-1] + actor.walking_lane_offset
+		var walkers: Array = resident_nodes + neighborhood_passers + temporary_role_view.walking_actors()
+		if foot.distance_to(bay) <= 140.0 and _allows_temporary_detour(foot, bay) \
+				and CharacterEngine.step_clear(foot, bay, walkers, actor, EXPLORE_RADIUS * 2.0) \
+				and _resident_mob_step_clear(foot, bay):
+			state.route_index = state.route.size() - 1
+			return true
 	# Only an actual crowd triggers this escape. Ordinary two-way traffic keeps its route.
 	var junction_target := target == path_graph.get_point_position(CENTRAL_JUNCTION) \
 		or RAMEN_NORTH_TRAFFIC_AREA.has_point(target)
 	if state.phase == "travel" and not junction_target and not state.has("field_trail") and int(state.goal_id) >= 0 \
 			and game_seconds >= float(state.get("next_crowd_escape_at", 0.0)):
-		var road := _crowd_escape_route(index, foot, next + next_lane, int(state.goal_id))
+		var destination := path_graph.get_closest_point(state.route[-1])
+		var road := _crowd_escape_route(index, foot, next + next_lane, destination)
 		if not road.is_empty():
 			state.route = road
 			state.route_index = 0
@@ -3149,13 +3324,38 @@ func _yield_to_land_traffic(index: int, target: Vector2, next: Vector2, next_lan
 			state.erase("traffic_wait_seconds")
 			actor.play_action("walk", road[0] - actor.position)
 			return true
-	var other := _land_step_blocker(index, foot, next + next_lane)
+	var other := _land_step_blocker(index, foot, next + next_lane, false, next)
 	var guests: Array = temporary_role_view.walking_actors() if temporary_role_view != null else []
 	guests.append_array(neighborhood_passers)
 	var guest_clearance := CENTRAL_PASSING_CLEARANCE if CENTRAL_PASSING_AREA.has_point(foot) else 24.0
 	var blocked_by_guest := not CharacterEngine.step_clear(foot, next + next_lane, guests, actor, guest_clearance)
-	if other < 0 and not blocked_by_guest:
+	var blocked_by_mob := not _resident_mob_step_clear(foot, next + next_lane)
+	var mob_wait: Dictionary = state.get("mob_traffic_wait", {})
+	if not mob_wait.is_empty() and mob_wait.target != target:
+		state.erase("mob_traffic_wait")
+		mob_wait = {}
+	if blocked_by_mob and mob_wait.is_empty():
+		mob_wait = {"target": target, "since": game_seconds}
+		state.mob_traffic_wait = mob_wait
+	# A narrow road can run out of room for sprite clearance. Keep the
+	# physical space at the feet so residents can reach the authored waypoint.
+	var foot_clearance_only := not mob_wait.is_empty() \
+		and game_seconds - float(mob_wait.since) >= MOB_PRESENTATION_WAIT_SECONDS
+	if blocked_by_mob and foot_clearance_only:
+		blocked_by_mob = not _resident_mob_step_clear(foot, next + next_lane, true)
+	if other < 0 and not blocked_by_guest and not blocked_by_mob:
 		return false
+	# A passing lane can put the visible foot far from its graph anchor.
+	# Settle onto the road before detouring around a stationary worker so
+	# the work-plot clearance protects both positions.
+	if other >= 0 and resident_states[other].phase == "act" and resident_states[other].action == "work" \
+			and not actor.walking_lane_offset.is_zero_approx():
+		var settled: Vector2 = actor.walking_lane_offset.move_toward(Vector2.ZERO, 90.0 * delta)
+		var settled_foot: Vector2 = actor.position + settled
+		if _land_step_blocker(index, foot, settled_foot, true) < 0 and _resident_mob_step_clear(foot, settled_foot) \
+				and CharacterEngine.step_clear(foot, settled_foot, guests, actor, guest_clearance):
+			actor.set_walking_lane(settled)
+			return true
 	if in_plaza:
 		state.traffic_wait_seconds = float(state.get("traffic_wait_seconds", 0.0)) + delta
 		if state.traffic_wait_seconds >= 1.25 and _bypass_crowded_junction(index, target):
@@ -3173,19 +3373,49 @@ func _yield_to_land_traffic(index: int, target: Vector2, next: Vector2, next_lan
 	# A stationary resident cannot yield, so the moving resident goes around them.
 	var other_moving: bool = other >= 0 and resident_states[other].phase in ["travel", "live_travel", "live_manager_travel", "pair_gather", "pair_travel", "field_walk", "field_return", "explore_move", "explore_exit"]
 	var yield_to_event := other >= 0 and character_engine.owner(self, other) == CharacterEngine.Owner.WORLD_EVENT
-	if yield_to_event or not other_moving or String(resident_states[index].id) > String(resident_states[other].id):
+	if yield_to_event or not other_moving or String(resident_states[index].id) > String(resident_states[other].id) or resident_nodes[other].current_action == "explore_look":
 		var distance := minf(float(content.residents[index].speed) * 0.55 * delta, 8.0)
 		var blockers := _exploration_blockers()
 		for slot: Dictionary in prop_slots.values():
 			for prop_id: String in slot.get("allowed", IdlePropLayout.PROP_IDS):
 				blockers.append(IdlePropLayout.prop_rect(content, prop_id, slot))
-		for side: Vector2 in [direction.orthogonal(), -direction.orthogonal()]:
+		var side_step := direction.orthogonal()
+		if other >= 0 and resident_states[other].phase == "act" and resident_states[other].action == "work" \
+				and side_step.dot(foot - CharacterEngine.foot_position(resident_nodes[other])) < 0.0:
+			side_step = -side_step
+		if blocked_by_mob:
+			for mob in background_mobs + neighborhood_passers:
+				if not mob.resident_step_clear(foot, next + next_lane, foot_clearance_only):
+					if side_step.dot(foot - mob.position) < 0.0:
+						side_step = -side_step
+					break
+		var directions: Array[Vector2] = [side_step, -side_step]
+		if other_moving and state.phase == "travel":
+			var away := CharacterEngine.foot_position(resident_nodes[other]).direction_to(foot)
+			var tangent := away.orthogonal()
+			if tangent.dot(direction) < 0.0:
+				tangent = -tangent
+			directions.append_array([tangent, -tangent, away])
+			# Axis-aligned scenery can leave a horizontal or vertical strip
+			# between two margins where an oblique step crosses one edge.
+			var along_x := Vector2(signf(away.x), 0.0)
+			var along_y := Vector2(0.0, signf(away.y))
+			if not along_x.is_zero_approx():
+				directions.append(along_x)
+			if not along_y.is_zero_approx():
+				directions.append(along_y)
+		for side: Vector2 in directions:
 			var candidate := foot + side * distance
-			if not IdleRouteGraph.WalkableLand.allows_segment(foot, candidate, map_mode, EXPLORE_RADIUS) \
-					or _land_step_blocker(index, foot, candidate, true) >= 0 \
-					or not CharacterEngine.step_clear(foot, candidate, guests, actor, guest_clearance):
+			if (not IdleRouteGraph.WalkableLand.allows_segment(foot, candidate, map_mode, EXPLORE_RADIUS) \
+					and not _on_passage_shoulder(foot, candidate)) \
+					or _land_step_blocker(index, foot, candidate, true, actor.position + side * distance) >= 0 \
+					or not CharacterEngine.step_clear(foot, candidate, guests, actor, guest_clearance) \
+					or not _resident_mob_step_clear(foot, candidate, foot_clearance_only):
 				continue
-			if blockers.any(func(rect: Rect2): return IdlePropLayout.segment_intersects_rect(foot, candidate, rect.grow(EXPLORE_RADIUS))):
+			if blockers.any(func(rect: Rect2):
+				var margin := rect.grow(EXPLORE_RADIUS)
+				return IdlePropLayout.segment_intersects_rect(foot, candidate, margin) \
+					and (state.phase != "travel" or not CharacterEngine.exits_footprint(foot, candidate, margin))):
 				continue
 			actor.play_action("walk", side)
 			actor.set_walking_lane(lane)
@@ -3327,7 +3557,7 @@ func _choose_exploration(index: int) -> void:
 		var occupants := _exploration_occupants(index)
 		for candidate: Vector2 in candidates:
 			var waypoint := exploration_navigation.waypoint(actor, candidate, area, blockers, EXPLORE_RADIUS)
-			if not waypoint.is_finite() or not ExplorationRules.local_path(
+			if not waypoint.is_finite() or not _resident_mob_step_clear(actor.position, waypoint) or not ExplorationRules.local_path(
 					actor.position, waypoint, area, blockers, occupants, EXPLORE_RADIUS).ok:
 				continue
 			if occupants.any(func(occupant: Dictionary) -> bool:
@@ -3355,7 +3585,9 @@ func _nearby_exploration_friends(index: int) -> Array[Dictionary]:
 		var candidate: Dictionary = resident_states[other]
 		if other == index or candidate.phase != "explore_pause" or candidate.get("exploration_entry", -1) != state.exploration_entry:
 			continue
-		if candidate.has("exploration_approach_owner") or live_requests.has(other) or not resident_nodes[other].visible:
+		if candidate.has("exploration_approach_owner") or not character_engine.permits_event(self, other) \
+				or not resident_nodes[other].visible or not armor_requests.current(candidate.id).is_empty() \
+				or not _exploration_exit_reason(candidate, _environment_state().raining).is_empty():
 			continue
 		if origin.distance_to(resident_nodes[other].position) <= ExplorationChoice.NEARBY_RADIUS:
 			nearby.append(_exploration_observation(other, true))
@@ -3722,7 +3954,7 @@ func _tick_exploration(index: int, delta: float) -> void:
 		var result := {"ok": false}
 		if waypoint.is_finite():
 			result = ExplorationRules.local_path(actor.position, waypoint, area, blockers, occupants, EXPLORE_RADIUS)
-		if not result.ok:
+		if not result.ok or not _resident_mob_step_clear(actor.position, waypoint):
 			if not leaving:
 				state.phase = "explore_pause"
 				state.remaining = 1.0
@@ -3764,7 +3996,8 @@ func _choose_next_action(index: int) -> String:
 		return not route.is_empty() and _route_length(origin, route) <= max_distance
 	if bool(garden_state.meal_prepared) and not bool(garden_state.meal_served) \
 			and pair_action.is_empty() and pair_session.is_empty():
-		_request_pair(index, "shared_meal")
+		if _request_pair(index, "shared_meal"):
+			return "shared_meal"
 	var priority: String = IdleResidentRules.priority_action(state, content.props, placed_props, cushion_owner,
 		index, game_seconds, last_friend_time, pair_action, content.settings)
 	if not priority.is_empty():
@@ -3773,19 +4006,22 @@ func _choose_next_action(index: int) -> String:
 				cushion_owner = index
 				return priority
 		elif content.activities[priority].get("paired", false):
-			_request_pair(index, priority)
+			if _request_pair(index, priority):
+				return priority
 		else:
 			return priority
 	if restoration_stage >= content.restoration.stage_costs.size() and not state.used_props.has("shared_shade") \
 			and pair_action.is_empty():
-		_request_pair(index, "shared_shade")
+		if _request_pair(index, "shared_shade"):
+			return "shared_shade"
 	var garden_stage := IdleGardenRules.next_stage(garden_state, content.garden)
 	if garden_stage in [1, 2] and index == (garden_stage + int(garden_state.cycle) - 2) % resident_states.size() \
 			and int(garden_state.noticed_stage) < garden_stage:
 		return "garden_tend"
 	if garden_stage == content.garden.stage_seconds.size() - 1 and not bool(garden_state.observed_scene) \
 			and pair_action.is_empty():
-		_request_pair(index, "garden_%s" % garden_state.variant)
+		if _request_pair(index, "garden_%s" % garden_state.variant):
+			return "garden_%s" % garden_state.variant
 	var armor_request: Dictionary = armor_requests.current(String(state.id))
 	if not armor_request.is_empty() and _choose_goal_id(index, String(armor_request.action), true) >= 0:
 		return String(armor_request.action)
@@ -3893,10 +4129,9 @@ func _choose_next_action(index: int) -> String:
 		materials, game_seconds, float(content.settings.work_cooldown), route_reversals, route_lengths, stocked_work_penalty,
 		environment_weights, environment, destination_pressure)
 	while content.activities.get(best, {}).get("paired", false):
-		_request_pair(index, best)
+		if _request_pair(index, best):
+			return best
 		candidates.erase(best)
-		if not pair_session.is_empty() and pair_session.indices.has(index):
-			candidates.erase("field_roam")
 		best = IdleResidentRules.choose_action(state, content.residents[index], candidates,
 			materials, game_seconds, float(content.settings.work_cooldown), route_reversals, route_lengths, stocked_work_penalty,
 			environment_weights, environment, destination_pressure)
@@ -3931,23 +4166,38 @@ func _outdoor_destination_pressure(index: int, point: Vector2) -> float:
 	return minf(2.1, maxf(0.0, float(neighbors - 1)) * 0.7)
 
 
-func _request_pair(index: int, action: String) -> void:
-	if live_requests.has(index) or not pair_session.is_empty() or not pair_action.is_empty() or pair_cooldowns.has(action):
-		return
+func _request_pair(index: int, action: String) -> bool:
+	if live_requests.has(index) or live_releases.has(index) or not pair_session.is_empty() or not pair_action.is_empty() or pair_cooldowns.has(action):
+		return false
 	if world_events != null and not world_events.snapshot().is_empty():
-		return
+		return false
 	if action == "shared_shade":
 		for resident in resident_states:
 			if resident.action == "rain_shelter" and resident.phase in ["travel", "act", "dwell"]:
-				return
-	var partner_index: int = IdleResidentRules.available_partner_index(resident_states, index, content.activities, live_requests.keys())
+				return false
+	if not armor_requests.current(resident_states[index].id).is_empty() or resident_states[index].has("armor_request_id"):
+		return false
+	if not resident_nodes[index].visible or character_engine.owner(self, index) in [CharacterEngine.Owner.LIFE_EVENT, CharacterEngine.Owner.WORLD_EVENT, CharacterEngine.Owner.LIVE_SESSION]:
+		return false
+	var environment := _environment_state()
+	if action == "friend" and (environment.period == "night" or not _exploration_exit_reason(resident_states[index], environment.raining).is_empty()):
+		return false
+	var unavailable := live_requests.keys() + live_releases.keys()
+	for other in resident_states.size():
+		if not resident_nodes[other].visible or not armor_requests.current(resident_states[other].id).is_empty() \
+				or character_engine.owner(self, other) != CharacterEngine.Owner.ROUTINE \
+				or (action == "friend" and not _exploration_exit_reason(resident_states[other], environment.raining).is_empty()):
+			unavailable.append(other)
+	var activity := "visit" if action == "friend" else ""
+	var partner_index: int = IdleResidentRules.available_partner_index(resident_states, index, content.activities, unavailable, activity)
 	if partner_index < 0:
-		return
+		return false
 	var partner: Dictionary = resident_states[partner_index]
 	pair_session = {"action": action, "indices": [index, partner_index], "ready": {index: true, partner_index: partner.phase == "dwell"},
 		"phase": "invited", "invited_at": game_seconds, "last_progress_at": game_seconds,
 		"arrived_at": {}, "departed_at": {}, "speeds": {}}
 	pair_metrics.invited = int(pair_metrics.invited) + 1
+	return true
 
 
 func _mark_pair_ready(index: int) -> void:
@@ -4063,7 +4313,7 @@ func _tick_pair_session(delta: float) -> void:
 			var actor_moved := _advance_pair_actor(int(index), delta)
 			if pair_session.phase == "travel" and old_state.phase == "pair_travel" and int(index) != int(pair_session.leader_index) \
 					and resident_states[int(pair_session.leader_index)].phase != "pair_arrived" \
-					and resident_nodes[int(index)].position.distance_to(resident_nodes[int(pair_session.leader_index)].position) < 68.0 \
+					and resident_nodes[int(index)].position.distance_to(resident_nodes[int(pair_session.leader_index)].position) < PAIR_FOLLOW_DISTANCE \
 					and resident_nodes[int(index)].position.distance_to(resident_nodes[int(pair_session.leader_index)].position) \
 						< old_position.distance_to(resident_nodes[int(pair_session.leader_index)].position):
 				resident_nodes[int(index)].position = old_position
@@ -4076,6 +4326,12 @@ func _tick_pair_session(delta: float) -> void:
 					departed.erase(index)
 					pair_session.departed_at = departed
 				resident_nodes[int(index)].play_action("walk", old_state.route[int(old_state.route_index)] - old_position)
+				if game_seconds >= float(old_state.get("pair_detour_at", 0.0)):
+					old_state.pair_detour_at = game_seconds + 1.0
+					var cursor := int(old_state.route_index)
+					var detour := _pair_detour(index, old_state.route[cursor], int(pair_session.leader_index))
+					if not detour.is_empty():
+						_install_pair_detour(old_state, detour)
 				actor_moved = false
 			moved = actor_moved or moved
 		if moved:
@@ -4169,6 +4425,14 @@ func _begin_pair_gather() -> void:
 			after_index += 1
 			after_id = int(between[after_index])
 			second_meet = path_graph.get_point_position(after_id)
+		# Widely spaced graph points may overshoot the meeting distance.
+		# Keep the approach point on its own edge toward the center.
+		if first_meet.distance_to(second_meet) > 110.0:
+			var toward := path_graph.get_point_position(int(between[before_index + 1]))
+			if toward.distance_to(second_meet) <= 110.0:
+				var hit := Geometry2D.segment_intersects_circle(first_meet, toward, second_meet, 110.0)
+				if hit >= 0.0:
+					first_meet = first_meet.lerp(toward, hit)
 	_begin_pair_routes("gather", {indices[0]: {"node": before_id, "point": first_meet},
 		indices[1]: {"node": after_id, "point": second_meet}})
 
@@ -4199,7 +4463,10 @@ func _begin_pair_routes(phase: String, targets: Dictionary) -> void:
 			_cancel_pair()
 			return
 		var shortcuts := []
-		route = _walking_route(int(index), route, {}, shortcuts)
+		# Keep the shade pair on the shared approach so a new open corner does not
+		# speed up the leader before the follower has cleared the same junction.
+		if map_mode != "full" or phase != "travel" or pair_session.action != "shared_shade":
+			route = _walking_route(int(index), route, {}, shortcuts)
 		shortcuts_by_resident[index] = shortcuts
 		routes[index] = route
 		travel_seconds = maxf(travel_seconds, _route_length(resident_nodes[int(index)].position, route) / float(content.residents[int(index)].speed))
@@ -4232,6 +4499,43 @@ func _route_length(from: Vector2, route: PackedVector2Array) -> float:
 	return length
 
 
+# Both participants keep their authored bay. Route a blocked step around the
+# actual neighboring feet, with the same land and object checks as a solo walk.
+func _pair_detour(index: int, target: Vector2, leader: int = -1) -> PackedVector2Array:
+	var actor: Node2D = resident_nodes[index]
+	var foot := CharacterEngine.foot_position(actor)
+	var lane := foot - actor.position
+	var walkers: Array = resident_nodes + neighborhood_passers + temporary_role_view.walking_actors()
+	var occupants := []
+	for other: Node2D in walkers:
+		if other != actor and other.visible:
+			var radius := PAIR_FOLLOW_DISTANCE if leader >= 0 and other == resident_nodes[leader] else EXPLORE_RADIUS * 2.0
+			occupants.append({"position": CharacterEngine.foot_position(other), "radius": radius})
+	var direct_clear := func(a: Vector2, b: Vector2) -> bool:
+		if leader >= 0 and not CharacterEngine.clears_foot(a, b, CharacterEngine.foot_position(resident_nodes[leader]), PAIR_FOLLOW_DISTANCE):
+			return false
+		return CharacterEngine.step_clear(a, b, walkers, actor, EXPLORE_RADIUS * 2.0) and _resident_mob_step_clear(a, b)
+	var detour := IdleEventTrafficRoutes.plan(foot, PackedVector2Array([target + lane]), occupants,
+		direct_clear, _allows_temporary_detour)
+	if detour.size() <= 1:
+		return PackedVector2Array()
+	for i in detour.size():
+		detour[i] -= lane
+	return detour
+
+
+func _install_pair_detour(state: Dictionary, detour: PackedVector2Array) -> void:
+	var cursor := int(state.route_index)
+	# The new off-road legs and the untouched tail keep per-leg traffic checks.
+	var shortcuts := range(detour.size())
+	for original: int in state.land_shortcuts:
+		if original > cursor:
+			shortcuts.append(original - cursor + detour.size() - 1)
+	state.land_shortcuts = shortcuts
+	state.route = detour + state.route.slice(cursor + 1)
+	state.route_index = 0
+
+
 func _advance_pair_actor(index: int, delta: float) -> bool:
 	var state: Dictionary = resident_states[index]
 	if state.phase == "pair_arrived":
@@ -4244,6 +4548,14 @@ func _advance_pair_actor(index: int, delta: float) -> bool:
 		var target: Vector2 = route[int(state.route_index)]
 		var before: Vector2 = actor.position
 		var step := actor.position.move_toward(target, remaining_distance)
+		if game_seconds >= float(state.get("pair_detour_at", 0.0)) and _land_step_blocker(
+				index, CharacterEngine.foot_position(actor), step + actor.walking_lane_offset) >= 0:
+			state.pair_detour_at = game_seconds + 1.0
+			var detour := _pair_detour(index, target)
+			if not detour.is_empty():
+				_install_pair_detour(state, detour)
+				state.position = actor.position
+				return moved
 		if _yield_to_land_traffic(index, target, step, actor.walking_lane_offset,
 				minf(delta, remaining_distance / float(content.residents[index].speed))):
 			return moved or before != actor.position
@@ -4505,11 +4817,23 @@ func _update_environment() -> void:
 		rain_layer.force("rain" if current.raining else "clear")
 	environment_label.text = "%s · %s" % ["비" if current.raining else "맑음",
 		{"morning": "아침", "day": "낮", "evening": "저녁", "night": "밤"}.get(current.period, "낮")]
+	var night: bool = current.period == "night"
+	if homes_at_night == night:
+		return
+	homes_at_night = night
+	for index in resident_states.size():
+		var state: Dictionary = resident_states[index]
+		if state.action == "home" and state.phase == "act" and not live_requests.has(index):
+			resident_nodes[index].play_action("sleep" if night else "home", Vector2.DOWN)
+	if venue_panel.visible:
+		_refresh_venue_panel()
 
 
 func _open_venue_panel() -> void:
+	venue_panel.show_full_room()
 	venue_panel.visible = true
 	venue_panel.move_to_front()
+	venue_panel.update_work_badges(resident_nodes)
 	_refresh_venue_panel()
 
 
@@ -4526,6 +4850,8 @@ func request_armor_visit(index: int, staff_id: String, announced: bool = true) -
 	var request: Dictionary = armor_requests.accept(String(resident_states[index].id), staff_id, game_seconds)
 	if request.is_empty():
 		return false
+	if pair_session.get("phase") == "invited" and pair_session.indices.has(index):
+		_cancel_pair()
 	if announced:
 		resident_states[index].announced_armor_request = request.request_id
 	_show_armor_result(index, request)
@@ -4543,7 +4869,7 @@ func cancel_armor_request(index: int, reason: String = "user") -> bool:
 	labor_queue.erase(String(resident_states[index].id))
 	if result.is_empty():
 		return false
-	if executing and reason == "user" and resident_states[index].phase in ["travel", "labor_wait", "labor_receipt", "act"]:
+	if executing and reason == "user" and resident_states[index].phase in ["travel", "labor_wait", "labor_receipt", "labor_return_wait", "act"]:
 		_schedule_next_action(index, "home")
 	_show_armor_result(index, result)
 	_save_game()
@@ -4627,7 +4953,7 @@ func _refresh_venue_panel() -> void:
 	venue_actors.clear()
 	var selected := venue_selector.selected
 	var canon_activity := _selected_canon_activity()
-	var path := "res://assets/candidates/ramen_interior_v1_20261102/ramen-interior.png"
+	var path := RamenRoom.BACKGROUND
 	var venue_id := "ramen"
 	var title := "郎 · 라멘 가게"
 	if selected > 0 and selected <= content.residents.size():
@@ -4641,14 +4967,15 @@ func _refresh_venue_panel() -> void:
 	elif selected == content.residents.size() + 2:
 		venue_id = "labor"
 		title = "일감 표 · 풀 제출"
-		path = "res://assets/candidates/labor_armor_actions_gpt_v1/paper.png"
 	elif selected > content.residents.size():
 		venue_id = "pochette"
 		title = "포셰트 잠옷 노점"
-	if not canon_activity.is_empty():
+	if canon_activity == "bookshop_visit":
+		venue_image.texture = venue_panel.facility_plate(canon_activity)
+	elif not canon_activity.is_empty():
 		venue_image.texture = canon_places.yard_preview
-	elif venue_id == "pochette":
-		venue_image.texture = IdleArmorHub.BOOTHS.pochette
+	elif venue_id in ["pochette", "labor"]:
+		venue_image.texture = venue_panel.facility_plate(venue_id)
 	else:
 		venue_image.texture = load(path)
 	venue_image.visible = venue_image.texture != null
@@ -4719,26 +5046,45 @@ func _refresh_venue_panel() -> void:
 			continue
 		var source_actor: Node2D = resident_nodes[actor_index]
 		var room_actor := AnimatedSprite2D.new()
+		if venue_id == "home":
+			var room: Dictionary = legacy_houses.get(resident_id, legacy_houses.get("shared", {}))
+			var image_size := _point(room.image_size)
+			var contact := _point(room.sleep_spot)
+			if not legacy_houses.has(resident_id):
+				# V2 staging on the floor of the common placeholder illustration.
+				contact = {
+					"usagi": Vector2(780, 715), "shisa": Vector2(690, 680),
+					"kani": Vector2(1210, 760), "rakko": Vector2(1000, 790),
+					"kurimanju": Vector2(610, 755), "momonga": Vector2(840, 795)
+				}.get(resident_id, contact)
+			var image_scale := minf(venue_image.size.x / image_size.x, venue_image.size.y / image_size.y)
+			venue_image.add_child(room_actor)
+			source_actor.pose_home_view(room_actor, _room_point(contact, image_size),
+				float(room.sleeper_scale) * image_scale, source_actor.current_action == "sleep", bool(room.flip))
+			room_actor.set_meta("resident_id", resident_id)
+			venue_actors.append(room_actor)
+			venue_panel.attach_messages(room_actor, source_actor)
+			continue
 		room_actor.sprite_frames = source_actor.sprite.sprite_frames
 		var helper: bool = String(resident_states[actor_index].action) == "ramen_help"
-		var clip := "idle" if helper else "eating" if venue_id == "ramen" else "context_sleeping" if venue_id == "home" else "idle"
-		var animation := String(source_actor.clips.animation_for(clip, "S", clip))
+		var clip := "idle" if helper else "eating" if venue_id == "ramen" else "idle"
+		var variant := "momonga_v1_ramen" if venue_id == "ramen" and not helper and resident_id == "momonga" else clip
+		var animation := String(source_actor.clips.animation_for(clip, "S", variant))
 		room_actor.animation = animation if room_actor.sprite_frames.has_animation(animation) else "idle_S"
-		room_actor.scale = Vector2.ONE * (0.42 if venue_id == "ramen" else 0.50)
 		if venue_id == "ramen":
-			var interior: Dictionary = legacy_venues.ramen.interior
-			var seats: Array = interior.seats
-			var seat: int = mini(int(visits[resident_id].seat), seats.size() - 1)
-			room_actor.position = _room_point(Vector2(1180, 609), _point(interior.image_size)) if helper else _room_point(_point(seats[seat]), _point(interior.image_size))
-		elif venue_id == "home":
-			var room: Dictionary = legacy_houses.get(resident_id, legacy_houses.get("shared", {}))
-			room_actor.position = _room_point(_point(room.sleep_spot), _point(room.image_size))
+			RamenRoom.place_resident(room_actor, helper, int(visits[resident_id].seat))
 		else:
+			room_actor.scale = Vector2.ONE * 0.50
 			room_actor.position = Vector2(250, 225)
-		venue_image.add_child(room_actor)
+		if venue_id == "ramen" and helper:
+			ramen_counter_clip.add_child(room_actor)
+		else:
+			venue_image.add_child(room_actor)
 		room_actor.set_meta("resident_id", resident_id)
 		room_actor.play()
 		venue_actors.append(room_actor)
+		venue_panel.attach_messages(room_actor, source_actor)
+		RamenRoom.place_diner_message(room_actor)
 		if helper and venue_id == "ramen" and not guest.is_empty():
 			_greet_ramen_guest(actor_index, guest, room_actor)
 
@@ -4753,8 +5099,7 @@ func _greet_ramen_guest(helper_index: int, guest: String, actor: AnimatedSprite2
 		state.ramen_greeted_visit = visit_key
 		state.ramen_greet_until = game_seconds + 0.85
 	var remaining := float(state.ramen_greet_until) - game_seconds
-	var interior: Dictionary = legacy_venues.ramen.interior
-	var seat := _room_point(_point(interior.seats[0]), _point(interior.image_size))
+	var seat := RamenRoom.seat_center(int(venue_visits.snapshot()[guest].seat))
 	var facing := &"idle_W" if seat.x < actor.position.x else &"idle_E"
 	if remaining <= 0.0 or not actor.sprite_frames.has_animation(facing):
 		return
@@ -5025,51 +5370,30 @@ func _build_ui() -> void:
 	live_detail_contents.add_theme_font_size_override("font_size", 15)
 	live_detail_contents.add_theme_color_override("font_color", Color("#45343d"))
 	detail_scroll.add_child(live_detail_contents)
-	venue_panel.position = Vector2(450, 320)
-	venue_panel.custom_minimum_size = Vector2(540, 420)
 	venue_panel.add_theme_stylebox_override("panel", album_style.duplicate())
-	venue_panel.visible = false
+	venue_panel.hide()
 	ui.add_child(venue_panel)
-	var venue_layout := VBoxContainer.new()
-	venue_panel.add_child(venue_layout)
-	var close_venue := Button.new()
-	close_venue.text = "장소 닫기"
-	close_venue.pressed.connect(func() -> void: venue_panel.visible = false)
-	venue_layout.add_child(close_venue)
 	_rebuild_venue_selector()
 	venue_selector.item_selected.connect(func(_index: int) -> void: _refresh_venue_panel())
-	venue_layout.add_child(venue_selector)
-	venue_caption.add_theme_font_size_override("font_size", 16)
-	venue_caption.add_theme_color_override("font_color", Color("#45343d"))
-	venue_layout.add_child(venue_caption)
-	armor_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	armor_status.add_theme_color_override("font_color", Color("#45343d"))
-	armor_status.custom_minimum_size = Vector2(500, 0)
-	venue_layout.add_child(armor_status)
 	var cancel_requests := Button.new()
 	cancel_requests.text = "수락한 생활 요청 중단"
 	cancel_requests.pressed.connect(func() -> void:
 		for index in resident_states.size(): cancel_armor_request(index))
-	venue_layout.add_child(cancel_requests)
 	for ticket: String in IdleArmorRequests.WORK_TICKETS:
 		labor_ticket_selector.add_item(String(IdleArmorRequests.REQUESTS[ticket].title))
 		labor_ticket_selector.set_item_metadata(labor_ticket_selector.item_count - 1, ticket)
 	labor_ticket_selector.select(0)
 	labor_ticket_selector.hide()
-	venue_layout.add_child(labor_ticket_selector)
-	venue_layout.add_child(pochette_request_row)
+	venue_panel.configure(venue_selector, venue_caption, venue_image, armor_status,
+		cancel_requests, labor_ticket_selector, pochette_request_row)
 	pochette_request_row.hide()
 	_rebuild_pochette_controls()
-	venue_image.custom_minimum_size = Vector2(500, 300)
-	venue_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	venue_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	venue_layout.add_child(venue_image)
 	ramen_counter_clip.clip_contents = true
 	ramen_counter_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	venue_image.add_child(ramen_counter_clip)
 	ramen_counter_clip.add_child(ramen_counter_staff)
 	ramen_counter_staff.configure("ramen_armor", Vector2.ZERO)
-	ramen_counter_staff.scale = Vector2.ONE * 0.66
+	ramen_counter_staff.scale = Vector2.ONE * 0.86
 	ramen_counter_clip.hide()
 	venue_image.add_child(black_clock_star)
 	black_clock_star.hide()
@@ -5222,6 +5546,9 @@ func _layout_hud() -> void:
 
 
 func _place_hud_panel(panel: Control) -> void:
+	if panel == venue_panel:
+		venue_panel.place(get_viewport_rect().size, camera_overlay.minimap.get_global_rect(), hud.scale.x)
+		return
 	var origin := Vector2(hud_panel_origins[panel])
 	if not compact_hud:
 		panel.position = origin
@@ -5381,6 +5708,7 @@ func _refresh_presentation_visibility() -> void:
 	queue_redraw()
 
 func _refresh_progress_controls() -> void:
+	decor_button.visible = not observation_mode
 	material_label.text = "마을 재료  %d" % materials
 	album_label.text = "발견한 장면  %d" % discovered_scenes.size()
 	var unread_scenes := maxi(0, discovered_scenes.size() - album_seen_count)
@@ -5480,6 +5808,7 @@ func _refresh_progress_controls() -> void:
 func _toggle_observation_mode() -> void:
 	observation_mode = not observation_mode
 	if observation_mode:
+		decor_panel.hide()
 		album_panel.visible = false
 		journal_panel.visible = false
 	else:
@@ -5681,8 +6010,10 @@ func _draw_venue_occupancy() -> void:
 
 
 func _draw() -> void:
+	var worn_tracks: Array[Dictionary] = expanded_map_labels.worn_tracks if expanded_map_labels != null else []
 	preload("res://scripts/idle_game/idle_open_ground.gd").draw_ground(
-		self, map_mode, map_bounds, visual_textures["ground"], map_zones, map_zone_textures, canon_places.yard_ground, ground_overrides)
+		self, map_mode, map_bounds, visual_textures["ground"], map_zones, map_zone_textures,
+		canon_places.yard_ground, ground_overrides, worn_tracks)
 	canon_places.draw_paths(self)
 	for stage_index in range(mini(restoration_stage, shade_layers.size())):
 		draw_texture(shade_layers[stage_index], _point(content.activities.shared_shade.goal) - Vector2(125, 75))
@@ -5724,7 +6055,7 @@ func _draw() -> void:
 		draw_texture_rect(grass, Rect2(foot - size * Vector2(0.5, 1.0), size), false, Color(1, 1, 1, 0.82))
 	for slot_index in work.visual_slots.size():
 		var goal_id: int = int(work.approaches[slot_index])
-		if work_trace_until.has(goal_id):
+		if work_trace_until.has(goal_id) or goal_id == _embedded_grass_plot:
 			continue
 		var foot := _point(work.visual_slots[slot_index])
 		var width := float(21 + posmod(int(foot.x + foot.y), 8))
@@ -5739,6 +6070,8 @@ func _draw() -> void:
 	armor_hub.draw_job_tickets(self, picked_tags, map_mode == "full")
 	_draw_venue_occupancy()
 	canon_places.draw_facilities(self)
+	if training_ground.enabled and path_graph.has_point(2025):
+		FacilityExteriors.draw_facade(self, "hunt", path_graph.get_point_position(2025) + Vector2(-18, 16))
 	training_ground.draw(self)
 	for staff_id: String in armor_reactions:
 		if float(armor_reactions[staff_id].until) <= game_seconds:
@@ -5760,6 +6093,19 @@ func _draw() -> void:
 		var visual: Dictionary = prop_definitions[prop_id].visual
 		draw_texture_rect(prop_textures[prop_id], Rect2(_point(prop_anchors.get(prop_id, content.activities[prop_id].goal)) - _point(visual.pivot),
 			_point(visual.size)), false)
+
+
+func _refresh_embedded_grass() -> void:
+	var plot := -1
+	for index in resident_states.size():
+		var state: Dictionary = resident_states[index]
+		if (state.id == "rakko" and state.phase == "act" and state.action == "work"
+				and resident_nodes[index].visible and resident_nodes[index].sprite.animation == &"clip_rakko_dir05_grass_pull_S"):
+			plot = int(state.goal_id)
+			break
+	if plot != _embedded_grass_plot:
+		_embedded_grass_plot = plot
+		queue_redraw()
 
 
 func _armor_reaction_style() -> StyleBoxFlat:

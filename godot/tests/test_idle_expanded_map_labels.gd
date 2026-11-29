@@ -76,10 +76,15 @@ func _run() -> void:
 						break
 	labels.configure("full", built.zones, graph)
 	_check(labels.get_child_count() == 7, "reconfigure does not duplicate labels")
+	var riverside: Label = labels.get_node("riverside")
+	labels.avoid_resident_bodies([Rect2(riverside.position, Vector2(16, 16))])
+	_check(not riverside.visible, "a resident walking over the riverside label remains unobstructed")
+	labels.avoid_resident_bodies([])
+	_check(riverside.visible, "the label returns when the walking resident passes")
 	labels.configure("east", built.zones, graph)
-	_check(not labels.visible and labels.get_child_count() == 0 and labels.connectors.is_empty(), "east hides and clears labels and connectors")
+	_check(labels.get_child_count() == 0 and labels.connectors.is_empty(), "east clears labels and connectors")
 	labels.configure("base", built.zones, graph)
-	_check(not labels.visible and labels.get_child_count() == 0, "base hides and clears labels")
+	_check(labels.get_child_count() == 0 and labels.connectors.is_empty(), "base clears labels and connectors")
 	_check(built.zones == zones_before and graph.get_point_ids() == points_before, "zone and graph inputs preserved")
 	for id in points_before:
 		_check(graph.get_point_connections(id) == connections_before[id], "graph connections preserved")

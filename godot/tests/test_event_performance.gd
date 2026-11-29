@@ -301,7 +301,13 @@ func _perform(event_id: String, variant: String, last_try: bool) -> String:
 		for step in steps:
 			if step.do == "walk_to":
 				for actor in step.actors:
-					walks.append({"step": step, "actor": actor, "seen": false, "miss": -1.0})
+					var walk := {"miss": -1.0}
+					# Consecutive walks can move the same actor again before the next process frame.
+					var on_arrival := func(_state: String):
+						if is_same(performance.walking.get(actor), step):
+							walk.miss = actor.global_position.distance_to(step.spots[actor])
+					actor.arrived.connect(on_arrival)
+					walks.append({"result": walk, "actor": actor, "on_arrival": on_arrival})
 	var elapsed := 0.0
 	var neutral := true
 	while not events.active.is_empty() and elapsed < 20.0:
@@ -310,11 +316,8 @@ func _perform(event_id: String, variant: String, last_try: bool) -> String:
 		for participant in participants:
 			var actor = participant.actor
 			neutral = neutral and actor.reaction_kind.is_empty() and actor.unique_action.is_empty() and actor.social_destination == Vector2.INF
-		for walk in walks:
-			if is_same(performance.walking.get(walk.actor), walk.step):
-				walk.seen = true
-			elif walk.seen and walk.miss < 0.0:
-				walk.miss = walk.actor.global_position.distance_to(walk.step.spots[walk.actor])
+	for walk in walks:
+		walk.actor.arrived.disconnect(walk.on_arrival)
 	var last: Dictionary = world.debug_overlay.village_events[-1] if not world.debug_overlay.village_events.is_empty() else {}
 	if last.get("reason") == "subject_moved" and not last_try:
 		return "subject_moved"
@@ -322,7 +325,7 @@ func _perform(event_id: String, variant: String, last_try: bool) -> String:
 	_check(elapsed <= float(event.duration_seconds) + 0.1, id + " ends within its %ss cap (%.2fs)" % [event.duration_seconds, elapsed])
 	_check(neutral, id + " never sets reaction, unique action or social destination")
 	for walk in walks:
-		_check(walk.seen and walk.miss >= 0.0 and walk.miss <= 12.0, id + " walker reaches its spot (miss %.1fpx)" % walk.miss)
+		_check(walk.result.miss >= 0.0 and walk.result.miss <= 12.0, id + " walker reaches its spot (miss %.1fpx)" % walk.result.miss)
 	var texts := _labels(played)
 	for participant in participants:
 		var actor = participant.actor
@@ -335,7 +338,7 @@ func _perform(event_id: String, variant: String, last_try: bool) -> String:
 		_check(world.controllers[index].is_processing() and (world.cast.waiting_roam.has(index) if index < 3 else world.guest_visitors.drop_ins.has(index) and actor.visible), id + " hands %d back to roaming or its visit" % index)
 	for mob in observers:
 		_check(not mob.observing and mob.get_children().filter(func(child): return child is Label and not child.is_queued_for_deletion()).is_empty(), id + " frees its resident and label")
-	print("EVENT PERFORMANCE %s %.2fs walks=%s at=%s" % [id, elapsed, walks.map(func(walk): return snappedf(walk.miss, 0.1)), found[event_id]])
+	print("EVENT PERFORMANCE %s %.2fs walks=%s at=%s" % [id, elapsed, walks.map(func(walk): return walk.result.miss), found[event_id]])
 	if event.get("look_at", "") == "worker":
 		var worker: int = events._index("usagi")
 		world.controllers[worker].agent_activity = "idle"

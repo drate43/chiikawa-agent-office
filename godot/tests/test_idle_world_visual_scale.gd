@@ -76,7 +76,7 @@ func _check_cast_and_facilities(world: Node2D) -> void:
 		var art: Texture2D = world.visual_textures[visual.asset]
 		check(art.get_image() != null, resident.id + " has loaded home art")
 		if resident.id in ["chiikawa", "hachiware"]:
-			_check_home_opening(world, resident.id, art, destination, visual.region)
+			_check_home_opening(world, resident.id, art, destination)
 		print("%s %s texture=%s destination=%s" % [resident.id, kind, art.get_size(), destination.size])
 
 	for venue: String in world.armor_hub.anchors:
@@ -95,16 +95,17 @@ func _check_cast_and_facilities(world: Node2D) -> void:
 	_check_workbench(world)
 
 
-func _check_home_opening(world: Node2D, id: String, art: Texture2D, destination: Rect2, crop: Array) -> void:
-	# Measure the painted doorway in source pixels, then project it through the authored crop.
-	var source := Rect2(crop[0], crop[1], crop[2], crop[3])
-	var door := Rect2(410, 342, 501, 620) if id == "chiikawa" else Rect2(419, 282, 790, 572)
+func _check_home_opening(world: Node2D, id: String, art: Texture2D, destination: Rect2) -> void:
+	# Register the measured opening in each trimmed facade and project it to the world.
+	var source := Rect2(Vector2.ZERO, art.get_size())
+	var door := Rect2(25, 38, 102, 102) if id == "chiikawa" else Rect2(26, 33, 105, 96)
 	var image := art.get_image()
-	check(Rect2(Vector2.ZERO, art.get_size()).encloses(source) and source.encloses(door),
+	check(source.encloses(door),
 		id + " doorway remains inside the displayed source crop")
-	var paint := image.get_pixelv(Vector2i(door.get_center()))
-	var is_door_color := paint.b > paint.r + 0.12 if id == "chiikawa" else paint.r > paint.b + 0.18
-	check(paint.a > 0.9 and is_door_color, id + " guide samples the painted blue door or warm cave interior")
+	var sample := door.get_center() + (Vector2(-7, 0) if id == "chiikawa" else Vector2.ZERO)
+	var paint := image.get_pixelv(Vector2i(sample))
+	var is_door_color := paint.g > paint.r + 0.12 if id == "chiikawa" else paint.r > paint.b + 0.18
+	check(paint.a > 0.9 and is_door_color, id + " guide samples the painted teal door or warm cave interior")
 	var scale := destination.size / source.size
 	var guide := Rect2((door.position - source.position) * scale, door.size * scale)
 	for actor: Node2D in world.resident_nodes:

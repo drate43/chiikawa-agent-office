@@ -1,7 +1,12 @@
 extends "res://scripts/ambient_villager_actor.gd"
 
 const CharacterEngine := preload("res://scripts/idle_game/idle_character_engine.gd")
+const Resident := preload("res://scripts/idle_game/idle_resident.gd")
 const WALK_CLEARANCE := 24.0
+# Screen-plane spacing around a resident's feet. The taller axis protects the visible torso.
+const RESIDENT_PASSING_RADIUS := Vector2(50.0, 73.0)
+# From below, an upright resident's head and ears can still cover a small mob.
+const RESIDENT_FRONT_PASSING_RADIUS := Vector2(50.0, 99.0)
 const PATROL_WAIT_LIMIT := 2.0
 const ART_PATH := "res://data/ambient_villagers.json"
 
@@ -109,7 +114,7 @@ func tick(delta: float, walkers: Array = [], allows_detour := Callable()) -> voi
 			var distance := offset.length()
 			if distance > 0.0:
 				var next := position.move_toward(target, distance_left)
-				if not CharacterEngine.step_clear(position, next, walkers, self, WALK_CLEARANCE):
+				if not _step_clear(next, walkers):
 					patrol_wait += step
 					if patrol_wait >= PATROL_WAIT_LIMIT:
 						route.clear()
@@ -118,7 +123,7 @@ func tick(delta: float, walkers: Array = [], allows_detour := Callable()) -> voi
 						var side := offset.normalized().orthogonal() * minf(distance_left * 0.55, 6.0)
 						for shift: Vector2 in [side, -side]:
 							if allows_detour.call(position, position + shift) \
-									and CharacterEngine.step_clear(position, position + shift, walkers, self, WALK_CLEARANCE):
+									and _step_clear(position + shift, walkers):
 								position += shift
 								face_toward(global_position + shift)
 								velocity = shift.normalized() * travel_speed
@@ -139,3 +144,30 @@ func tick(delta: float, walkers: Array = [], allows_detour := Callable()) -> voi
 			velocity = Vector2.ZERO
 	if not claimed:
 		update_visual()
+
+
+# Standing and claimed mobs remain visible bodies even when their routine is paused.
+func resident_step_clear(from: Vector2, to: Vector2, foot_clearance_only := false) -> bool:
+	# A patrol in motion already yields to the resident in tick(). Assigning
+	# both walkers the avoidance step can pin a resident to a narrow approach.
+	if not is_visible_in_tree() or (not claimed and not interacting and not route.is_empty()):
+		return true
+	if foot_clearance_only:
+		return CharacterEngine.clears_foot(from, to, position, WALK_CLEARANCE)
+	var radius := RESIDENT_FRONT_PASSING_RADIUS if from.y > position.y else RESIDENT_PASSING_RADIUS
+	return _clears_resident_spacing(from, to, position, radius)
+
+
+static func _clears_resident_spacing(from: Vector2, to: Vector2, center: Vector2, radius: Vector2) -> bool:
+	return CharacterEngine.clears_foot((from - center) / radius, (to - center) / radius, Vector2.ZERO, 1.0)
+
+
+func _step_clear(destination: Vector2, walkers: Array) -> bool:
+	if not CharacterEngine.step_clear(position, destination, walkers, self, WALK_CLEARANCE):
+		return false
+	for actor: Node2D in walkers:
+		if actor is Resident and actor.is_visible_in_tree():
+			var foot := CharacterEngine.foot_position(actor)
+			if not _clears_resident_spacing(position, destination, foot, RESIDENT_PASSING_RADIUS):
+				return false
+	return true

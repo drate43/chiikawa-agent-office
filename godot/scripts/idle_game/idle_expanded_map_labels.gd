@@ -2,11 +2,13 @@ extends Node2D
 
 const Terrain := preload("res://scripts/idle_game/idle_open_ground.gd")
 const Layout := preload("res://scripts/idle_game/idle_prop_layout.gd")
+const VillageLayout := preload("res://scripts/idle_game/idle_v2_layout.gd")
 const ZONE_FEATURES := {"forest": "forest", "battle": "training", "meadow": "meadow",
 	"riverside": "riverside", "outer_living": "outer_living", "east_walk": "east_walk",
 	"southeast_rest": "southeast_rest"}
 const STOP_ZONES := ["outer_living", "east_walk", "southeast_rest"]
 var connectors: Dictionary = {}
+var worn_tracks: Array[Dictionary] = []
 
 
 func configure(map_mode: String, zones: Dictionary, graph: AStar2D) -> void:
@@ -14,8 +16,8 @@ func configure(map_mode: String, zones: Dictionary, graph: AStar2D) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	visible = map_mode == "full"
-	if not visible:
+	worn_tracks = VillageLayout.worn_tracks(graph, map_mode)
+	if map_mode != "full":
 		queue_redraw()
 		return
 	var features: Dictionary = Terrain.map_features(map_mode)
@@ -55,6 +57,12 @@ func configure(map_mode: String, zones: Dictionary, graph: AStar2D) -> void:
 		var start := center.clamp(rect.position, rect.end)
 		connectors[key] = {"start": start, "target": center, "stop": is_stop}
 	queue_redraw()
+
+
+func avoid_resident_bodies(bodies: Array[Rect2]) -> void:
+	for label: Label in get_children():
+		var text_bounds := Rect2(label.position, label.size).grow(8.0)
+		label.visible = not bodies.any(func(body: Rect2) -> bool: return text_bounds.intersects(body))
 
 
 func _label_position(center: Vector2, size: Vector2, graph: AStar2D, occupied: Array[Rect2], is_stop: bool) -> Vector2:

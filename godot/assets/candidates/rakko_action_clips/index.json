@@ -12,6 +12,7 @@
     "rakko_v1_dessert/action.json",
     "rakko_v1_read/action.json",
     "rakko_v1_field_work/action.json",
+    "rakko_dir05_grass_pull/action.json",
     "rakko_v1_look_around/action.json",
     "rakko_v1_job_ticket/action.json",
     "rakko_v1_grass_inspection/action.json",

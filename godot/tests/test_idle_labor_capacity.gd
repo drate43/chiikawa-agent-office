@@ -12,12 +12,29 @@ func _run() -> void:
 		quit(1)
 		return
 	village.resident_states[1].phase = "act"
+	village.resident_states[1].action = "rest"
+	OS.set_environment("CHIIKAWA_WEATHER", "rain")
 	village._request_pair(0, "friend")
+	_check(village.pair_session.is_empty(), "rain postpones outdoor invitations")
+	OS.set_environment("CHIIKAWA_WEATHER", "clear")
+	village.resident_nodes[0].hide()
+	village._request_pair(0, "friend")
+	_check(village.pair_session.is_empty(), "a resident indoors cannot invite an outdoor partner")
+	village.resident_nodes[0].show()
+	village._request_pair(0, "friend")
+	_check(village.pair_session.get("indices", []) == [0, 1], "two available residents accept the invitation")
 	village._schedule_next_action(0, "work")
 	_check(village.resident_states[0].phase == "pair_wait" and village.labor_queue.is_empty()
+		and village.armor_requests.current(village.resident_states[0].id).is_empty()
 		and not village.resident_states[0].has("labor_counter"), "a ready companion does not concurrently take a labor ticket")
 	village._cancel_pair()
 	_check(village.resident_states[0].phase == "recover", "a cancelled invitation releases its waiting companion")
+	village._request_pair(0, "friend")
+	_check(village.request_armor_visit(1, "labor") and village.pair_session.is_empty(),
+		"a newly accepted assignment preempts an outstanding invitation")
+	village._request_pair(0, "friend")
+	_check(village.pair_session.is_empty(), "a resident with an accepted assignment cannot rejoin")
+	village.cancel_armor_request(1)
 	var reserved := {}
 	for index in count:
 		village.request_armor_visit(index, "labor")
@@ -69,5 +86,22 @@ func _run() -> void:
 		for state: Dictionary in village.resident_states:
 			print([state.id, state.phase, state.goal_id, state.position, state.get("labor_counter", -1)])
 	_dispose(village)
+	var running := _spawn()
+	for index in running.resident_states.size():
+		running.request_armor_visit(index, "labor")
+		running._schedule_next_action(index, "work")
+	var peak_workers := 0
+	var working_while_queued := false
+	for step in 480:
+		running.tick_game(0.25)
+		var workers: Array = running.resident_states.filter(func(row):
+			return row.phase == "act" and row.action == "work" and row.has("armor_request_id"))
+		peak_workers = maxi(peak_workers, workers.size())
+		if workers.size() >= 2 and not running.labor_queue.is_empty():
+			working_while_queued = true
+			break
+	_check(working_while_queued, "multiple residents work while others wait in the uninterrupted village")
+	print("concurrent plot workers with tickets queued: ", peak_workers)
+	_dispose(running)
 	print("IDLE LABOR CAPACITY %s (%d checks)" % ["PASS" if failures == 0 else "FAIL", checks])
 	quit(0 if failures == 0 else 1)

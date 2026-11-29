@@ -44,7 +44,7 @@ export function resolveActivity(event: SafeEvent): Activity | null {
   if (event.kind === "approval" || event.kind === "input_required") return "waiting_approval";
   if (event.kind === "review") return "reviewing";
   if (event.kind === "plan") return "planning";
-  if (event.kind === "turn_started" || event.kind === "session_started") return "unknown";
+  if (event.kind === "turn_started" || event.kind === "session_started" || event.kind === "wait_resolved") return "unknown";
   if (event.kind === "tool_failed") return null;
   if (event.kind !== "tool_started") return null;
   if (event.commandKind === "debug") return "debugging";

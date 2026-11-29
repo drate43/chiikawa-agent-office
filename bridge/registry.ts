@@ -27,6 +27,8 @@ export class SessionRegistry {
     if (!/^[\w.:-]{1,160}$/.test(event.sessionId)) return null;
     const key = `${event.provider}:${event.sessionId}`;
     const previous = this.sessions.get(key);
+    if (event.kind === "wait_resolved" && (previous?.lifecycle !== "waiting"
+      || !["approval", "input_required"].includes(previous.lastEvent) || this.pending.has(key))) return null;
     if (event.kind === "session_end" && !previous) return null;
     // A transcript can flush its final idle line after process presence has ended.
     if (event.kind === "session_idle" && (previous?.lifecycle === "disconnected" || this.pending.has(key))) return null;

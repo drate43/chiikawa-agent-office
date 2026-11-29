@@ -54,7 +54,7 @@ async function logRecord(type, payload) {
 }
 async function deliver(stage) {
   switch (stage) {
-    case "claude_work": case "claude_resume":
+    case "claude_work": case "claude_after_approval": case "claude_resume":
       return hook("PreToolUse", { tool_name: "Edit", tool_use_id: stage });
     case "claude_approval": return hook("PermissionRequest");
     case "claude_input": return hook("PreToolUse", { tool_name: "AskUserQuestion", tool_use_id: stage });
@@ -63,9 +63,9 @@ async function deliver(stage) {
     case "codex_work":
       await logRecord("session_meta", { id: sessionId, cwd: privatePath });
       return logRecord("response_item", { type: "function_call", name: "apply_patch", arguments: secret });
-    case "codex_input": case "codex_approval":
+    case "codex_input": case "codex_approval": case "codex_cancel_wait":
       return logRecord("response_item", { type: "function_call", name: stage === "codex_input" ? "request_user_input" : "request_approval", arguments: secret });
-    case "codex_resume": case "codex_second":
+    case "codex_resume": case "codex_after_input": case "codex_second":
       return logRecord("response_item", { type: "function_call", name: "apply_patch", arguments: secret });
     case "codex_completed": return logRecord("event_msg", { type: "task_complete", last_agent_message: secret });
     case "codex_interrupted": return logRecord("event_msg", { type: "turn_aborted", reason: secret });

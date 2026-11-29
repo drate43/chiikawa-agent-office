@@ -217,6 +217,24 @@ assert.equal(planUpdates.at(-1).taskProgress.progressType, "event_only");
 assert.equal(planUpdates.at(-1).taskProgress.completedSteps, null);
 assert.equal(planUpdates.at(-1).taskProgress.steps.length, 0);
 planned.close();
+
+const waitUpdates: any[] = [];
+const waiting = new SessionRegistry(session => waitUpdates.push(session));
+const activeStatus = (activeFlags: string[]) => codexAdapter({
+  method: "thread/status/changed", params: { threadId: "waiting", status: { type: "active", activeFlags } }
+})!;
+waiting.apply(activeStatus([]));
+assert.equal(waitUpdates.length, 0, "an ordinary active notification does not create a session");
+for (const [flag, event] of [["waitingOnApproval", "approval"], ["waitingOnUserInput", "input_required"]]) {
+  waiting.apply(activeStatus([flag]));
+  assert.equal(waitUpdates.at(-1).lastEvent, event);
+  assert.equal(waitUpdates.at(-1).lifecycle, "waiting");
+  waiting.apply(activeStatus([]));
+  assert.equal(waitUpdates.at(-1).lastEvent, "wait_resolved");
+  assert.equal(waitUpdates.at(-1).lifecycle, "running");
+  assert.equal(waitUpdates.at(-1).taskProgress.blockedReason, null);
+}
+waiting.close();
 const originalHooks = { hooks: { Stop: [{ hooks: [{ type: "command", command: "echo existing" }] }] }, other: true };
 const installedHooks = updateClaudeHooks(originalHooks, "install");
 assert.equal(installedHooks.hooks.Stop.length, 2);
@@ -247,6 +265,8 @@ assert.equal(claudeQuestion.confidence, "explicit");
 assert.equal(JSON.stringify(claudeQuestion).includes("private question sentinel"), false);
 assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PermissionRequest",
   tool_name: "Bash" })!.kind, "approval");
+assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PermissionRequest",
+  tool_name: "AskUserQuestion" })!.kind, "input_required");
 assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PostToolUse",
   tool_name: "AskUserQuestion", tool_use_id: "question-1" })!.kind, "tool_completed");
 assert.equal(claudeAdapter({ session_id: "question-hook", hook_event_name: "PostToolUseFailure",

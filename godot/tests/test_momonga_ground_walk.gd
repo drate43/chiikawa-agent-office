@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Resident := preload("res://scripts/idle_game/idle_resident.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -36,6 +38,21 @@ func _run() -> void:
 					return _fail(mode + " did not preserve grounded baseline")
 		if frames.get_frame_texture("walk_E", 0).get_image().get_data() == frames.get_frame_texture("walk_E", 1).get_image().get_data():
 			return _fail("walk frame did not change")
+	var resident := Resident.new()
+	root.add_child(resident)
+	resident.configure("momonga", "모몽가", "res://assets/candidates/momonga_v1_walk_runtime/walk.res", ["grass_pull"])
+	var idle_frames := resident.sprite.sprite_frames
+	var side_duration := idle_frames.get_frame_count("walk_E") / idle_frames.get_animation_speed("walk_E")
+	var side_height := idle_frames.get_frame_texture("walk_E", 0).get_image().get_used_rect().size.y
+	for direction in ["walk_N", "walk_S"]:
+		var count := idle_frames.get_frame_count(direction)
+		var duration := count / idle_frames.get_animation_speed(direction)
+		if count != 2 or not is_equal_approx(duration, side_duration):
+			return _fail("idle village vertical gait must preserve two drawings and the side cycle duration")
+		for frame in count:
+			var body := idle_frames.get_frame_texture(direction, frame).get_image().get_used_rect()
+			if body.end.y != 130 or absi(body.size.y - side_height) > 4:
+				return _fail("idle village vertical gait lost foot contact or size consistency")
 	print("MOMONGA GROUND WALK PASS: startup and Live override, six side directions, four frames, tail bounds and foot baseline")
 	quit(0)
 

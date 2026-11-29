@@ -1,12 +1,9 @@
 extends Node2D
 
-# These are local, unapproved candidate poses. They are not directional sprite sheets.
-const IDLE_ASSETS := {
-	"ramen_armor": "res://assets/candidates/ramen_armor_gemini_web_20261127/idle.png",
-	"pochette_armor": "res://assets/candidates/pochette_armor_poses_20261103/idle.png",
-	"labor_armor": "res://assets/candidates/labor_armor_actions_gpt_v1/idle.png"}
+const VenueStaff := preload("res://scripts/idle_game/idle_venue_staff.gd")
 
 const BODY_HEIGHT := 112.0
+const RAMEN_OUTDOOR_BODY_HEIGHT := 100.0
 const FOOT_OFFSET_Y := -8.0
 const VISIBLE_ALPHA := 0.25
 
@@ -15,13 +12,15 @@ var sprite: AnimatedSprite2D
 var clips = null
 var standing_scale := 1.0
 var job_motion: Tween
+var display_height := BODY_HEIGHT
 
 
 # The world supplies the actual on-screen position; invalid IDs or assets fail closed.
-func configure(id: String, point: Vector2) -> bool:
-	if not IDLE_ASSETS.has(id) or not point.is_finite():
+func configure(id: String, point: Vector2, height := BODY_HEIGHT) -> bool:
+	var venue := id.trim_suffix("_armor")
+	if id != venue + "_armor" or not VenueStaff.ASSETS.has(venue) or not point.is_finite():
 		return false
-	var path: String = IDLE_ASSETS[id]
+	var path: String = VenueStaff.ASSETS[venue].idle
 	var texture: Texture2D = null
 	if ResourceLoader.exists(path):
 		texture = load(path) as Texture2D
@@ -29,8 +28,9 @@ func configure(id: String, point: Vector2) -> bool:
 		var image := Image.load_from_file(ProjectSettings.globalize_path(path))
 		if image != null and not image.is_empty():
 			texture = ImageTexture.create_from_image(image)
-	if texture == null or not _apply_pose(texture):
+	if texture == null or not _apply_pose(texture, height):
 		return false
+	display_height = height
 	staff_id = id
 	position = point
 	return true
@@ -41,19 +41,13 @@ func available() -> bool:
 
 
 func set_pose(path: String) -> bool:
-	if not IDLE_ASSETS.values().has(path) and not path in [
-		"res://assets/candidates/ramen_armor_gemini_web_20261127/welcome.png",
-		"res://assets/candidates/ramen_armor_gemini_web_20261127/work.png",
-		"res://assets/candidates/pochette_armor_poses_20261103/welcome.png",
-		"res://assets/candidates/pochette_armor_poses_20261103/work.png",
-		"res://assets/candidates/labor_armor_actions_gpt_v1/paper.png",
-		"res://assets/candidates/labor_armor_actions_gpt_v1/point.png",
-		"res://assets/candidates/labor_armor_actions_gpt_v1/reward.png"]:
+	var poses: Dictionary = VenueStaff.ASSETS.get(staff_id.trim_suffix("_armor"), {})
+	if not poses.values().has(path):
 		return false
 	if not ResourceLoader.exists(path):
 		return false
 	var texture := load(path) as Texture2D
-	return texture != null and _apply_pose(texture)
+	return texture != null and _apply_pose(texture, display_height)
 
 
 func set_job_pose(path: String, offset_x: float) -> bool:
@@ -66,7 +60,7 @@ func set_job_pose(path: String, offset_x: float) -> bool:
 	return true
 
 
-func _apply_pose(texture: Texture2D) -> bool:
+func _apply_pose(texture: Texture2D, height: float) -> bool:
 	# The imported texture can be smaller than its source PNG.
 	var image := texture.get_image()
 	if image == null or image.is_empty():
@@ -83,7 +77,7 @@ func _apply_pose(texture: Texture2D) -> bool:
 				break
 	if bottom <= top:
 		return false
-	var scale_factor := BODY_HEIGHT / float(bottom - top)
+	var scale_factor := height / float(bottom - top)
 	var frames := SpriteFrames.new()
 	frames.add_animation("idle_S")
 	frames.add_frame("idle_S", texture)

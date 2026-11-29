@@ -28,6 +28,7 @@
       "action_clip_ids": [
         "shisa_v1_study",
         "shisa_v1_field_work",
+        "shisa_v1_serve",
         "shisa_v1_signature_reaction",
         "shisa_v1_noodles",
         "context_studying"
@@ -63,6 +64,7 @@
       "action_clip_ids": [
         "kani_v1_book",
         "kani_v1_sort_books",
+        "kani_v1_field_work",
         "kani_v1_signature_reaction",
         "kani_v1_rice_ball"
       ],
@@ -97,6 +99,10 @@
       "action_clip_ids": [
         "rakko_v1_mentor",
         "rakko_v1_dessert",
+        "rakko_v1_field_work",
+        "rakko_dir05_grass_pull",
+        "rakko_v1_read",
+        "context_hunting",
         "rakko_v1_signature_reaction",
         "rakko_v1_ramen"
       ],
@@ -131,6 +137,7 @@
       "action_clip_ids": [
         "kurimanju_v1_sip",
         "kurimanju_v1_snack",
+        "kurimanju_v1_field_work",
         "kurimanju_v1_signature_reaction"
       ],
       "speed": 95,
@@ -164,6 +171,8 @@
       "action_clip_ids": [
         "momonga_v1_cute_pose",
         "momonga_v1_tail",
+        "momonga_v1_ramen",
+        "momonga_v1_field_work",
         "momonga_v1_signature_reaction",
         "context_studying"
       ],

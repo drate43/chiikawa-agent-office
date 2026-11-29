@@ -1,0 +1,85 @@
+{
+  "status": "original_local_candidate",
+  "distribution_allowed": false,
+  "source": "Original hand-authored vector drawings via tools/asset_pipeline/draw_v2_neighborhood_atlases.py",
+  "reference_images": [],
+  "cell_size": [
+    88,
+    88
+  ],
+  "foot_pivot": [
+    44,
+    82
+  ],
+  "directions": [
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE"
+  ],
+  "rows": [
+    "idle",
+    "walk_1",
+    "walk_2",
+    "walk_3",
+    "walk_4"
+  ],
+  "characters": [
+    {
+      "id": "acorn_post",
+      "description": "우편 가방을 멘 배달 주민",
+      "prop": "bag",
+      "atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/acorn_post.png",
+        "sha256": "db88ed62542390ce59cc164017bb2fa7097675a45bed7929a190af61cf9af0e0"
+      },
+      "previous_atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/acorn_post.png",
+        "sha256": "ad639161641333b1aea6880727cfea3036e27fbdeb858f5e9f1ff24e2b288f70"
+      }
+    },
+    {
+      "id": "shell_tinker",
+      "description": "장바구니를 든 장터 주민",
+      "prop": "basket",
+      "atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/shell_tinker.png",
+        "sha256": "380c45868a3bdca12914fc434fa48a7f0327127d183e4ccb1dd263a6223fe3ad"
+      },
+      "previous_atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/shell_tinker.png",
+        "sha256": "2d0bac5bc7b93dd2dcf3129e77416e17ca32dd263c7e23d4c9caf1052faa1817"
+      }
+    },
+    {
+      "id": "folded_book",
+      "description": "책을 읽는 산책 주민",
+      "prop": "book",
+      "atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/folded_book.png",
+        "sha256": "8c5bfb2599b6d1248555b6516e1110dd66c5afd1e45307e1526528cec383333f"
+      },
+      "previous_atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/folded_book.png",
+        "sha256": "2be90a99fa60c013239815c8af809563d1a3196210fd4063f6e56ed53b5f5e45"
+      }
+    },
+    {
+      "id": "reed_keeper",
+      "description": "물뿌리개를 든 돌봄 주민",
+      "prop": "watering_can",
+      "atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/reed_keeper.png",
+        "sha256": "8c5746ed6324810ced383079276c27f45144262e80100a0432bc4ac0af882b5d"
+      },
+      "previous_atlas": {
+        "path": "res://assets/candidates/v2_neighborhood_mobs/reed_keeper.png",
+        "sha256": "7005620cb08faf1aa92ffc55b68b2943c7288c10a4af4cac268aa8527c87087b"
+      }
+    }
+  ]
+}

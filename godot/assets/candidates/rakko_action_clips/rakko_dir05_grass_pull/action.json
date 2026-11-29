@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "character_id": "rakko",
+  "action_id": "rakko_dir05_grass_pull",
+  "animation_id": "rakko_dir05_grass_pull",
+  "behavior": "grass_pull",
+  "directions": [
+    "S"
+  ],
+  "frames_per_direction": 4,
+  "fps": 1.481,
+  "frame_size": 128,
+  "foot_pivot": [
+    64,
+    114
+  ],
+  "loop_policy": "loop",
+  "canon_status": "invented",
+  "distribution_allowed": false,
+  "original_reference_url": "",
+  "representative_picture": true,
+  "sheet_path": "res://assets/candidates/rakko_grass_pull_dir05_20261030/sheet.png",
+  "sheet_sha256": "432155393ba705f6d1d6ac26826bcad03765be6de49b6724d69f2cdc9a0ad503",
+  "display_scale": 0.98,
+  "temporary_source": "GPT DIR-05 two independent keyposes (low grip preparation and already pulled weed inspection), repeated into four timing cells; not four independent drawing phases",
+  "motion_complete": false,
+  "frame_durations_ms": [
+    720.0,
+    180.0,
+    150.0,
+    1350.0
+  ]
+}

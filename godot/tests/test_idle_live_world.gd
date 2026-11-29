@@ -40,6 +40,10 @@ func _run() -> void:
 	village.live_sessions.on_snapshot([])
 	village.live_sessions.on_session(_record(1, "turn_started", "running"))
 	_check(village.live_requests.has(0), "the running turn requests a resident")
+	var badge: Label = village.resident_nodes[0].session_badge_label
+	_check(badge.visible and badge.text.begins_with("AI · Codex"),
+		"the assigned resident has an AI badge before reaching the workstation")
+	var working_color: Color = badge.get_theme_stylebox("normal").bg_color
 	var saw_manager := false
 	for step in range(400):
 		village.tick_game(0.25)
@@ -98,6 +102,9 @@ func _run() -> void:
 	village.live_sessions.on_session(_record(sequence, "approval", "running"))
 	_check("승인" in village.resident_nodes[0].cue_label.text,
 		"approval wait replaces the work message")
+	var approval_color: Color = badge.get_theme_stylebox("normal").bg_color
+	_check("승인 대기" in badge.text and approval_color != working_color,
+		"approval has its own caption and color")
 	_check(village.resident_nodes[0].sprite.animation == "clip_waiting_S",
 		"approval wait has a visible waiting clip")
 	sequence += 1
@@ -105,12 +112,16 @@ func _run() -> void:
 	_check("입력" in village.resident_nodes[0].cue_label.text
 		and village.resident_nodes[0].sprite.animation == "clip_waiting_S",
 		"input wait keeps the factual cue and waiting clip")
+	var input_color: Color = badge.get_theme_stylebox("normal").bg_color
+	_check("입력 대기" in badge.text and input_color != approval_color and input_color != working_color,
+		"input has its own caption and color")
 	sequence += 1
 	var previous_weather := OS.get_environment("CHIIKAWA_WEATHER")
 	OS.set_environment("CHIIKAWA_WEATHER", "rain")
 	village.resident_states[0].last_meal_at = village.game_seconds
 	village.live_sessions.on_session(_record(sequence, "turn_completed", "completed"))
 	_check(village.resident_states[0].phase == "live_react", "turn completion starts a short factual reaction")
+	_check(not badge.visible, "the active AI badge clears when the lease begins release")
 	village.tick_game(2.25)
 	_check(not village.live_sessions.snapshot().slots.has(0), "slot is returned after the reaction")
 	_check(village.resident_states[0].action == "home", "rain during work sends released resident home while shelter is locked")

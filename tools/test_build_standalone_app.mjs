@@ -24,7 +24,7 @@ test("release packager copies only allowlisted project and Bridge files", async 
   try {
     const dirs = ["tools", "godot/scripts", "godot/scenes", "godot/world", "godot/data",
       "godot/assets/generated/chiikawa", "godot/assets/candidates/secret", "reviews/approved",
-      "bridge/node_modules/ws"];
+      "bridge/node_modules/ws", "references"];
     for (const dir of dirs) await mkdir(join(temporary, dir), { recursive: true });
     await cp(join(root, "tools/build_standalone_app.mjs"), join(temporary, "tools/build_standalone_app.mjs"));
     await mkdir(join(temporary, "tools/asset_pipeline"), { recursive: true });
@@ -54,7 +54,10 @@ test("release packager copies only allowlisted project and Bridge files", async 
     await writeFile(join(temporary, "godot/assets/generated/chiikawa/walk.png"), sheet);
     await writeFile(join(temporary, "godot/assets/candidates/secret/source.png"), "unapproved");
     const reviewPath = join(temporary, "reviews/approved/chiikawa.json");
+    await writeFile(join(temporary, "references/walk.png"), sheet);
     const review = {
+      version: 1, reviews: {}, sheet_path: "res://assets/generated/chiikawa/walk.png",
+      reference_path: "references/walk.png", reference_hash: sheetHash,
       manual_approved: true, stale: false, official_reference_exists: true,
       sheet_hash: sheetHash
     };
@@ -64,6 +67,15 @@ test("release packager copies only allowlisted project and Bridge files", async 
     });
     assert.equal(mismatched.status, 1);
     assert.match(mismatched.stderr, /일치하는 승인 시트 해시가 없습니다/);
+    for (const invalid of [{ kind: "idle_asset" }, { sheet_path: "res://assets/generated/other/walk.png" },
+      { reference_hash: "0".repeat(64) }]) {
+      await writeFile(reviewPath, JSON.stringify({ ...review, ...invalid }));
+      const refused = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--check"], {
+        cwd: temporary, encoding: "utf8"
+      });
+      assert.equal(refused.status, 1, JSON.stringify(invalid));
+      assert.match(refused.stderr, /일치하는 승인 시트 해시가 없습니다/);
+    }
     await writeFile(reviewPath, JSON.stringify(review));
     const clipDir = join(temporary, "godot/assets/generated/chiikawa_action_clips");
     const actionDir = join(clipDir, "hunting");
@@ -134,7 +146,7 @@ test("release packager copies only allowlisted project and Bridge files", async 
     await writeFile(join(temporary, "godot/project.godot"), '[application]\nrun/main_scene="res://scenes/main.tscn"\n');
     await writeFile(join(temporary, "godot/scenes/idle_village.tscn"), '[gd_scene format=3]\n[ext_resource type="Script" path="res://scripts/idle.gd" id="1"]\n[ext_resource type="Resource" path="res://world/idle_layout.tres" id="2"]\n');
     await writeFile(join(temporary, "godot/world/idle_layout.tres"), '[gd_resource type="Resource" format=3]\n');
-    await writeFile(join(temporary, "godot/scripts/idle.gd"), 'extends Node\nconst Clips = preload("res://scripts/action_clips.gd")\nconst Events = "res://data/idle_game/expanded_world_events.json"\n');
+    await writeFile(join(temporary, "godot/scripts/idle.gd"), 'extends Node\nconst Clips = preload("res://scripts/action_clips.gd")\nconst Roster = "res://data/idle_game/roster_additions.json"\nconst Events = "res://data/idle_game/expanded_world_events.json"\n');
     await mkdir(join(temporary, "godot/data/idle_game"), { recursive: true });
     await writeFile(join(temporary, "godot/data/idle_game/expanded_world_events.json"),
       '{"events":[],"nested":"res://data/idle_game/weather.json"}');
@@ -144,6 +156,8 @@ test("release packager copies only allowlisted project and Bridge files", async 
       action_clip_ids: ["hunting"],
       visual_assets: { ground: "res://assets/generated/ground.png" }
     }));
+    const rosterPath = join(temporary, "godot/data/idle_game/roster_additions.json");
+    await writeFile(rosterPath, JSON.stringify({ residents: [] }));
     const ground = "approved-ground";
     await writeFile(join(temporary, "godot/assets/generated/ground.png"), ground);
     await writeFile(join(temporary, "godot/assets/generated/ground.png.import"), "[remap]\n");
@@ -165,21 +179,36 @@ test("release packager copies only allowlisted project and Bridge files", async 
     assert.equal(noGroundRights.status, 1);
     assert.match(noGroundRights.stderr, /파일 해시와 일치하는 수동 승인 기록이 없습니다/);
     await writeFile(join(temporary, "reviews/approved/ground.json"), JSON.stringify(groundReview));
+    const weatherPath = join(temporary, "godot/data/idle_game/weather.json");
+    await rm(weatherPath);
+    const missingDependency = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(missingDependency.status, 1);
+    assert.match(missingDependency.stderr, /weather.json: 새 마을 런타임 파일이 없습니다/);
+    await writeFile(weatherPath, "{}");
     const idleCheck = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
       cwd: temporary, encoding: "utf8"
     });
     assert.equal(idleCheck.status, 0, idleCheck.stderr);
-    const villagePath = join(temporary, "godot/data/idle_game/village.json");
-    const village = JSON.parse(await readFile(villagePath, "utf8"));
-    village.residents.push({ id: "hachiware", walk: "res://assets/generated/hachiware/walk.res" });
-    await writeFile(villagePath, JSON.stringify(village));
+    await writeFile(rosterPath, JSON.stringify({ residents: [{ id: "hachiware", walk: "res://assets/generated/hachiware/walk.res" }] }));
     const missingResidentApproval = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
       cwd: temporary, encoding: "utf8"
     });
     assert.equal(missingResidentApproval.status, 1);
     assert.match(missingResidentApproval.stderr, /hachiware: 승인된 캐릭터 manifest가 없습니다/);
-    village.residents.pop();
-    await writeFile(villagePath, JSON.stringify(village));
+    assert.match(missingResidentApproval.stderr, /hachiware_action_clips\/index.json: 승인 행동 클립 의존성/);
+    await writeFile(rosterPath, JSON.stringify({ residents: [] }));
+    const villagePath = join(temporary, "godot/data/idle_game/village.json");
+    const village = JSON.parse(await readFile(villagePath, "utf8"));
+    await writeFile(villagePath, JSON.stringify({ ...village, residents: [] }));
+    await writeFile(rosterPath, JSON.stringify({ residents: [{ ...village.residents[0], action_clip_ids: ["resting"] }] }));
+    const missingRosterClip = spawnSync(process.execPath, ["tools/build_standalone_app.mjs", "--idle-mvp", "--check"], {
+      cwd: temporary, encoding: "utf8"
+    });
+    assert.equal(missingRosterClip.status, 1);
+    assert.match(missingRosterClip.stderr, /필수 행동 클립 resting이 없습니다/);
+    await writeFile(rosterPath, JSON.stringify({ residents: village.residents }));
     const fakeIdleGodot = join(temporary, "idle-godot-export");
     await writeFile(fakeIdleGodot, `#!/usr/bin/env node\nconst fs=require('node:fs');const path=require('node:path');const stage=process.argv[process.argv.indexOf('--path')+1];const present=p=>fs.existsSync(path.join(stage,p));if(!present('scenes/idle_village.tscn')||!present('scripts/idle.gd')||!present('data/idle_game/expanded_world_events.json')||!present('data/idle_game/weather.json')||!present('assets/generated/ground.png')||!present('assets/generated/chiikawa/walk.png')||!present('assets/generated/chiikawa_action_clips/hunting/sheet.png')||present('scenes/main.tscn')||!present('world/idle_layout.tres')||present('world/layout.tres')||present('assets/candidates')||fs.readFileSync(path.join(stage,'scripts/action_clips.gd'),'utf8').includes('assets/candidates')||!fs.readFileSync(path.join(stage,'project.godot'),'utf8').includes('run/main_scene="res://scenes/idle_village.tscn"'))process.exit(2);const out=process.argv.at(-1);fs.mkdirSync(path.join(out,'Contents/MacOS'),{recursive:true});fs.writeFileSync(path.join(out,'Contents/MacOS/Game'),'#!/bin/sh\\nexit 0\\n');\n`);
     await chmod(fakeIdleGodot, 0o755);

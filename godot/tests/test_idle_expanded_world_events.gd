@@ -19,7 +19,9 @@ func _check(value: bool, message: String) -> void:
 func _run() -> void:
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EXPANSION))
 	var original: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_events.json"))
-	_check(source.events.size() == 27 and original.events.size() == 50, "twenty-seven expansion definitions preserve original fifty")
+	var relationship_catalog: Dictionary = preload("res://data/idle_game/relationship_world_events.json").data
+	var runtime_count: int = original.events.size() + source.events.size() + relationship_catalog.events.size() - LIFE_IDS.size()
+	_check(source.events.size() == 30 and original.events.size() == 50, "thirty expansion definitions preserve original fifty")
 	var ids := {}
 	for event: Dictionary in original.events:
 		ids[event.id] = true
@@ -28,12 +30,12 @@ func _run() -> void:
 	for event: Dictionary in source.events:
 		_check(not ids.has(event.id) and String(event.id).begins_with("X"), "unique expansion ID " + event.id)
 		ids[event.id] = true
-		if event.id in ["X25", "X26", "X27"]:
+		_check(EventPerformance.invalid(event).is_empty() and Rules.weather_invalid(event).is_empty(), "supported performance and weather schema " + event.id)
+		if event.id in preload("res://scripts/idle_game/idle_village.gd").TICKET_ENCOUNTERS:
 			continue # Ticket-owned scenes are exercised by the labor integration test.
 		leads[event.actor] = true
 		_check(Rules.ACTORS.has(event.actor) and event.witnesses.all(func(id): return Rules.ACTORS.has(id)), "existing cast " + event.id)
 		_check(event.canon_scope == "inspired" and event.staging == "game_reconstruction", "no canon claim " + event.id)
-		_check(EventPerformance.invalid(event).is_empty() and Rules.weather_invalid(event).is_empty(), "supported performance and weather schema " + event.id)
 		_check(event.get("phase", "day") in LegacyRules.PHASES and event.once_per_day and event.cooldown_seconds >= 1200, "observed time and repeat limits " + event.id)
 		_check(not event.has("reward") and not event.has("rewards") and not event.has("album_reward"), "no reward declaration " + event.id)
 		var village := SCENE.instantiate()
@@ -43,7 +45,7 @@ func _run() -> void:
 		village.live_bridge_enabled = false
 		root.add_child(village)
 		village.set_process(false)
-		_check(village.world_event_catalog.events.size() == original.events.size() + source.events.size() - LIFE_IDS.size(), "runtime merges originals and expansion except dedicated life pair")
+		_check(village.world_event_catalog.events.size() == runtime_count, "runtime merges originals, expansion and relationship scenes except dedicated life pair")
 		_check(village.world_event_catalog.events.any(func(row): return row.id == event.id), "runtime has " + event.id)
 		village.pair_session.clear()
 		village.life_events.configure({"events": []})

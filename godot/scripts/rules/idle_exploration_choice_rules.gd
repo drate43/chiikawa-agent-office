@@ -2,6 +2,7 @@ extends RefCounted
 
 # The caller starts/releases the brief reciprocal reaction; these rules never
 # create a pair activity, reward, reservation, or encounter-history entry.
+const ResidentRules := preload("res://scripts/rules/idle_resident_rules.gd")
 const WALK_OBSERVATION_SECONDS := 0.6
 const NEARBY_RADIUS := 96.0
 const PAUSE_ROLL_END := 0.2
@@ -65,6 +66,8 @@ static func choose_companion(state: Dictionary, nearby: Array[Dictionary], now: 
 		# Any other valid nearby resident outranks the previous companion. With
 		# only that companion present, the bounded reaction interval still applies.
 		var cost := distance + (NEARBY_RADIUS * 2.0 if id == state.get("last_companion") else 0.0)
+		if ResidentRules.share_activity(state.get("id", ""), id, "greet"):
+			cost -= 24.0
 		if cost < best_cost:
 			best_cost = cost
 			target = {"choice": "nearby_resident", "target_id": id, "target_position": position}

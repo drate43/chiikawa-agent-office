@@ -7,6 +7,7 @@ const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 const CODEX_PET_PACK := "res://assets/candidates/codex_minipet_pack"
 const USAGI_SIDE_SCALE_PACK := "res://assets/candidates/usagi_codex_side_scale_v1"
 const MOMONGA_GROUND_WALK_PACK := "res://assets/candidates/momonga_ground_walk_context_v1"
+const MOMONGA_VERTICAL_WALK_SCALE := 77.0 / 65.45
 const WALK_ANIMATIONS := ["walk_N", "walk_NE", "walk_E", "walk_SE", "walk_S", "walk_SW", "walk_W", "walk_NW"]
 const IDLE_ANIMATIONS := ["idle_N", "idle_NE", "idle_E", "idle_SE", "idle_S", "idle_SW", "idle_W", "idle_NW"]
 const WALK_SCALE_PROFILES := {
@@ -14,17 +15,19 @@ const WALK_SCALE_PROFILES := {
 	"momonga": [59.7, 77.0 / 80.0], "kurimanju": [67.6, 77.0 / 82.0],
 	"rakko": [66.5, 77.0 / 81.0], "shisa": [65.3, 77.0 / 92.0], "kani": [57.8, 77.0 / 84.0],
 }
+const VILLAGE_DIAGONAL_FALLBACK_CAST := ["shisa", "kani", "rakko", "kurimanju", "momonga"]
 static var codex_pet_manifest := {}
 
 
 # Momonga ground gait, head-based size, direction sheets and idle-from-walk on the given animations;
 # returns the actor's display_scale. Same steps for the spawn walk and the Codex pet rows.
-static func fit(sprite_frames: SpriteFrames, character_id: String, animations: Array = IDLE_ANIMATIONS + WALK_ANIMATIONS) -> float:
+static func fit(sprite_frames: SpriteFrames, character_id: String, animations: Array = IDLE_ANIMATIONS + WALK_ANIMATIONS,
+		match_vertical_stride := false) -> float:
 	var idle_front: Texture2D = sprite_frames.get_frame_texture("idle_S", 0)
 	if character_id == "momonga":
 		_apply_momonga_ground_walk(sprite_frames, 77.0)
 	_normalize_walk_sizes(sprite_frames, float(FrameGeometry.body_height(idle_front.get_image())), character_id == "usagi", character_id, animations)
-	_apply_consistent_direction_art(sprite_frames, character_id)
+	_apply_consistent_direction_art(sprite_frames, character_id, match_vertical_stride)
 	_match_idle_to_walk(sprite_frames)
 	return FrameGeometry.TARGET_BODY_HEIGHT / 68.0 if character_id == "usagi" else float(WALK_SCALE_PROFILES[character_id][1])
 
@@ -170,7 +173,8 @@ static func apply_codex_pet_walk_art(agent: CharacterBody2D) -> void:
 	agent.display_scale = fit(sprite_frames, character_id, ["idle_S", "idle_E", "idle_W", "walk_E", "walk_NE", "walk_SE", "walk_W", "walk_NW", "walk_SW"])
 
 
-static func _apply_consistent_direction_art(sprite_frames: SpriteFrames, character_id: String) -> void:
+static func _apply_consistent_direction_art(sprite_frames: SpriteFrames, character_id: String,
+		match_vertical_stride: bool) -> void:
 	var files := {}
 	if character_id == "momonga":
 		for direction in ["N", "S"]:
@@ -193,10 +197,23 @@ static func _apply_consistent_direction_art(sprite_frames: SpriteFrames, charact
 			var image: Image = texture.get_image() if texture != null else Image.load_from_file(ProjectSettings.globalize_path(sources[frame]))
 			if image == null or image.get_size() != Vector2i(160, 160):
 				return
+			if character_id == "momonga" and match_vertical_stride:
+				# Match the white body and ears to the grounded side gait, excluding the blue tail.
+				# Scale uniformly around the foot; the near/far silhouettes stay distinct.
+				var size := roundi(160 * MOMONGA_VERTICAL_WALK_SCALE)
+				image.resize(size, size, Image.INTERPOLATE_LANCZOS)
+				var fitted := Image.create(160, 160, false, Image.FORMAT_RGBA8)
+				var pivot := FrameGeometry.RUNTIME_FOOT_PIVOT
+				var offset := Vector2i(roundi(pivot.x * (1.0 - MOMONGA_VERTICAL_WALK_SCALE)),
+					int(pivot.y) - image.get_used_rect().end.y)
+				fitted.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), offset)
+				image = fitted
 			if character_id == "shisa" and direction in ["SW", "W", "NW"]:
 				image.flip_x()
 			sheet.blit_rect(image, Rect2i(0, 0, 160, 160), Vector2i(frame * 160, 0))
-		_replace_animation_from_strip(sprite_frames, "walk_" + direction, {"image": sheet, "frames": sources.size(), "cell_size": 160}, 5.0)
+		# Two vertical poses can share the side loop's duration without inventing intermediate drawings.
+		var fps := 3.0 if character_id == "momonga" and match_vertical_stride else 5.0
+		_replace_animation_from_strip(sprite_frames, "walk_" + direction, {"image": sheet, "frames": sources.size(), "cell_size": 160}, fps)
 	# These sheets already use the same whole-clip body scale and foot pivot.
 	# In particular a real side face is narrower: do not widen it to a frontal face.
 
@@ -213,11 +230,89 @@ static func _match_idle_to_walk(sprite_frames: SpriteFrames) -> void:
 			sprite_frames.set_frame(idle, frame, neutral)
 
 
+static func apply_village_diagonal_fallbacks(frames: SpriteFrames, character_id: String) -> Dictionary[String, StringName]:
+	var fallback_directions: Dictionary[String, StringName] = {}
+	if character_id not in VILLAGE_DIAGONAL_FALLBACK_CAST:
+		return fallback_directions
+	for direction: String in ["NE", "NW", "SE", "SW"]:
+		var name := StringName("walk_" + direction)
+		var side := &"walk_E" if direction.ends_with("E") else &"walk_W"
+		if not frames.has_animation(name) or not frames.has_animation(side):
+			continue
+		var count := frames.get_frame_count(name)
+		if count == 0 or count != frames.get_frame_count(side):
+			continue
+		var shares_side_art := true
+		var duration := 0.0
+		for index in count:
+			if frames.get_frame_texture(name, index).get_image().get_data() != frames.get_frame_texture(side, index).get_image().get_data():
+				shares_side_art = false
+				break
+			duration += frames.get_frame_duration(name, index)
+		if not shares_side_art:
+			continue
+		fallback_directions[direction] = name
+		# This three-quarter pose already has a right-facing gaze and trailing scarf.
+		if character_id == "rakko" and direction == "SE":
+			continue
+		var source := &"walk_N" if direction.begins_with("N") else &"walk_S"
+		if not frames.has_animation(source) or frames.get_frame_count(source) == 0:
+			continue
+		var source_duration := 0.0
+		for index in frames.get_frame_count(source):
+			source_duration += frames.get_frame_duration(source, index)
+		var speed := frames.get_animation_speed(name) * source_duration / duration
+		var view := StringName("walk_%s_view" % direction)
+		frames.add_animation(view)
+		frames.set_animation_speed(view, speed)
+		frames.set_animation_loop(view, frames.get_animation_loop(name))
+		# Mirroring these gaits swaps the planted foot. Offset by half a gait
+		# here so IdleResident can keep the same cycle phase through the turn.
+		var source_count := frames.get_frame_count(source)
+		var mirrored_step := character_id == "rakko" and direction == "NW" or character_id == "momonga" and direction == "SW"
+		var phase_offset := source_count / 2 if mirrored_step else 0
+		for index in source_count:
+			var pose := (index + phase_offset) % source_count
+			frames.add_frame(view, frames.get_frame_texture(source, pose), frames.get_frame_duration(source, pose))
+		fallback_directions[direction] = view
+	return fallback_directions
+
+
+static func walk_contact_center_x(frames: SpriteFrames, animation: StringName) -> float:
+	var centers: Array[float] = []
+	for index in frames.get_frame_count(animation):
+		var image := frames.get_frame_texture(animation, index).get_image()
+		var bounds := image.get_used_rect()
+		var total := 0.0
+		var pixels := 0
+		for y in range(maxi(bounds.position.y, bounds.end.y - 4), bounds.end.y):
+			for x in range(bounds.position.x, bounds.end.x):
+				if image.get_pixel(x, y).a >= 0.5:
+					total += x + 0.5
+					pixels += 1
+		if pixels > 0:
+			centers.append(total / pixels)
+	if centers.is_empty():
+		return FrameGeometry.RUNTIME_FOOT_PIVOT.x
+	var center := 0.0
+	for frame_center in centers:
+		center += frame_center
+	return center / centers.size()
+
+
 static func _apply_momonga_ground_walk(sprite_frames: SpriteFrames, target_body_height: float) -> void:
 	# The pet's running row is a flying pose. Keep the dedicated grounded side gait in both Live and Mock.
 	var factor := target_body_height / 77.0
 	for direction in ["right", "left"]:
-		var sheet := Image.load_from_file(MOMONGA_GROUND_WALK_PACK.path_join(direction + ".png"))
+		var path := MOMONGA_GROUND_WALK_PACK.path_join(direction + ".png")
+		var texture := load(path) as Texture2D if ResourceLoader.exists(path) else null
+		var sheet: Image
+		if texture != null:
+			sheet = texture.get_image()
+		elif FileAccess.file_exists(path):
+			sheet = Image.new()
+			if sheet.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+				return
 		if sheet == null or sheet.get_size() != Vector2i(640, 160):
 			return
 		var normalized := Image.create(640, 160, false, Image.FORMAT_RGBA8)

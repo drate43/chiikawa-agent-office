@@ -2,18 +2,19 @@ extends RefCounted
 
 # The village layout and signs are game design. The stall art is unapproved local candidate art.
 const BOOTHS := {
-	"labor": preload("res://assets/candidates/labor_facade_tv_gemini_20261127/facade.png"),
-	"pochette": preload("res://assets/candidates/pochette_facade_tv_gemini_20261127/facade.png"),
-	"ramen": preload("res://assets/candidates/ramen_facade_tv_gemini_20261127/facade.png"),
+	"labor": preload("res://assets/candidates/v2_facility_exteriors/labor.png"),
+	"pochette": preload("res://assets/candidates/v2_facility_exteriors/pochette.png"),
+	"ramen": preload("res://assets/candidates/v2_facility_exteriors/ramen.png"),
 }
+const LABOR_COUNTER := preload("res://assets/candidates/labor_facade_tv_gemini_20261127/facade.png")
 const VisualScale := preload("res://scripts/idle_game/idle_world_visual_scale.gd")
+const FacilityExteriors := preload("res://scripts/idle_game/idle_facility_exteriors.gd")
 const EventStaff := preload("res://scripts/idle_game/idle_event_staff.gd")
 const ACTIVITIES := {"labor": "work", "pochette": "pochette_visit", "ramen": "eat"}
 const LABEL_INK := Color("#4f372d")
-# Ground cloth inside the open-front canopy.
+# Ground-level fixtures inside the open-front canopy.
 const POCHETTE_FLOOR_UV := Rect2(0.035, 0.79, 0.93, 0.202)
-# The visible facade at its 197 × 129 destination, excluding transparent padding.
-const RAMEN_FACADE_RECT := Rect2(1, 1, 195, 127)
+const LABOR_COUNTER_SOURCE := Rect2(120, 536, 684, 220)
 # The middle of the painted wooden top sits at row 17 of the 65px source.
 const NOODLE_TABLETOP_UV_Y := 17.0 / 65.0
 
@@ -45,12 +46,12 @@ func configure(activities: Dictionary, path_graph: AStar2D, noodle_table: Textur
 				staff = Vector2(reception[0], reception[1])
 				var board: Array = activity.ticket_board
 				_job_board = Rect2(Vector2(board[0], board[1]) - Vector2(55, 51), Vector2(110, 51))
-				_booth_rects[venue] = Rect2(staff + Vector2(-70, -123), Vector2(140, 123))
+				_booth_rects[venue] = FacilityExteriors.visual_rect(venue, staff + Vector2(0, -3))
 				_label_rects[venue] = Rect2(staff + Vector2(40, -84), Vector2(86, 24))
 				bounds = Rect2(staff + Vector2(-62, -119), Vector2(137, 121))
 			"pochette":
 				staff = center + Vector2(-103, 74)
-				var display := Rect2(center + Vector2(-86, -82), Vector2(172, 129))
+				var display := FacilityExteriors.visual_rect(venue, center + Vector2(0, 44))
 				_booth_rects[venue] = display
 				_label_rects[venue] = Rect2(center + Vector2(-56, -145), Vector2(160, 25))
 				_pochette_floor = Rect2(display.position + display.size * POCHETTE_FLOOR_UV.position,
@@ -60,8 +61,8 @@ func configure(activities: Dictionary, path_graph: AStar2D, noodle_table: Textur
 				bounds = display.merge(Rect2(staff_top, Vector2(62, EventStaff.BODY_HEIGHT)))
 			"ramen":
 				# The shopkeeper stands between the table and the facade, east of the meeting spot.
-				staff = center + Vector2(1, -57)
-				_booth_rects[venue] = Rect2(center + Vector2(-98, -213), Vector2(197, 129))
+				staff = center + Vector2(5, -57)
+				_booth_rects[venue] = FacilityExteriors.visual_rect(venue, center + Vector2(0, -86))
 				_label_rects[venue] = Rect2(center + Vector2(-67, -202), Vector2(134, 22))
 				bounds = Rect2(center + Vector2(-101, -215), Vector2(202, 258))
 		anchors[venue] = {"entrance": goals[0], "staff": staff, "goals": goals, "bounds": bounds}
@@ -80,11 +81,14 @@ func blocking_rects() -> Array[Rect2]:
 	if _pochette_floor.has_area():
 		result.append(_pochette_floor)
 	if _booth_rects.has("ramen"):
-		var booth: Rect2 = _booth_rects.ramen
-		result.append(Rect2(booth.position + RAMEN_FACADE_RECT.position, RAMEN_FACADE_RECT.size))
+		result.append(_booth_rects.ramen.grow(-1.0))
 	if _job_board.has_area():
 		result.append(Rect2(_job_board.position.x, _job_board.end.y + 5.0, _job_board.size.x, 13.0))
 	return result
+
+
+func facility_label_rect(venue: String) -> Rect2:
+	return _label_rects.get(venue, Rect2())
 
 
 func reaction_rect(staff_id: String) -> Rect2:
@@ -113,7 +117,12 @@ func hit_test(point: Vector2) -> String:
 
 func draw_facilities(canvas: CanvasItem) -> void:
 	for venue: String in anchors:
-		canvas.draw_texture_rect(BOOTHS[venue], _booth_rects[venue], false)
+		var display: Rect2 = _booth_rects[venue]
+		canvas.draw_texture(BOOTHS[venue], display.position)
+		if venue == "labor":
+			# Hide the lower edge of the counter staff's cropped pose behind the sill.
+			var counter := Rect2(Vector2(display.get_center().x - 29.0, display.end.y - 43.0), Vector2(58.0, 42.0))
+			canvas.draw_texture_rect_region(LABOR_COUNTER, counter, LABOR_COUNTER_SOURCE, Color("#ead2b3"))
 		var plate: Rect2 = _label_rects[venue]
 		if venue in ["labor", "pochette"]:
 			canvas.draw_rect(plate, Color("#fff2d6"))

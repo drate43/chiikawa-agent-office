@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SCENE := preload("res://scenes/idle_village.tscn")
+const FrameGeometry := preload("res://scripts/frame_geometry.gd")
 var failures := 0
 
 
@@ -22,6 +23,21 @@ func _run() -> void:
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
+	var room_sprite := AnimatedSprite2D.new()
+	root.add_child(room_sprite)
+	var contact := Vector2(230, 175)
+	for resident in village.resident_nodes:
+		resident.pose_home_view(room_sprite, contact, 0.6, false, true)
+		_check(room_sprite.visible and room_sprite.animation == "idle_S" and not room_sprite.flip_h,
+			"awake room resident keeps their standing pose and faces the room normally")
+		resident.pose_home_view(room_sprite, contact, 0.6, true, true)
+		_check(room_sprite.visible and room_sprite.animation == "clip_context_sleeping_S" and room_sprite.flip_h,
+			"sleep uses the resident's explicit lying pose and room orientation")
+		var frame := room_sprite.sprite_frames.get_frame_texture(room_sprite.animation, 0)
+		var pivot := FrameGeometry.RUNTIME_FOOT_PIVOT if frame.get_width() == FrameGeometry.RUNTIME_FRAME_SIZE else FrameGeometry.FOOT_PIVOT
+		_check((room_sprite.position + (pivot - frame.get_size() * 0.5) * room_sprite.scale).is_equal_approx(contact),
+			"the room view preserves the contact point when switching to sleep")
+	room_sprite.queue_free()
 	var state: Dictionary = village.resident_states[0]
 	state.action = "cushion"
 	state.phase = "act"

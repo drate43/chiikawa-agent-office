@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Mob := preload("res://scripts/idle_game/idle_background_mob.gd")
+const Resident := preload("res://scripts/idle_game/idle_resident.gd")
 var failures := 0
 
 
@@ -45,8 +46,34 @@ func _run() -> void:
 	_check(not first.cue.visible and not first.walk_to(0), "cue expires and claimed mob stays put")
 	first.release()
 	_check(first.walk_to(0), "release resumes independent movement")
+	var resident := Resident.new()
+	root.add_child(resident)
+	resident.position = Vector2(70, 65)
+	first.position = Vector2(100, 95)
+	first.route = PackedVector2Array([Vector2(100, 0)])
+	first.tick(0.12, [resident])
+	_check(first.position == Vector2(100, 95), "patrol yields before crossing a resident's visible torso")
+	_check(first.resident_step_clear(Vector2(100, 170), Vector2(100, 150)),
+		"a moving patrol gives the resident right of way")
+	first.route.clear()
+	_check(not first.resident_step_clear(Vector2(100, 170), Vector2(100, 150)),
+		"moving resident stops before a visible parked mob")
+	_check(first.resident_step_clear(Vector2(100, 170), Vector2(100, 150), true)
+		and not first.resident_step_clear(Vector2(100, 130), Vector2(100, 110), true),
+		"a narrow passing lane can use foot clearance while keeping bodies apart at ground level")
+	_check(first.resident_step_clear(Vector2(100, 150), Vector2(100, 170)),
+		"resident inside visual clearance can walk away")
+	_check(first.claim() and not first.resident_step_clear(Vector2(100, 170), Vector2(100, 150)),
+		"an event reservation preserves the visible obstacle for unrelated walkers")
+	first.release()
+	first.route = PackedVector2Array([Vector2(100, 0)])
+	resident.hide()
+	first.tick(0.12, [resident])
+	_check(first.position.y < 95.0, "an invisible resident does not obstruct the patrol")
 	first.hide()
 	_check(not first.claim(), "hidden mob cannot be claimed")
+	_check(first.resident_step_clear(Vector2(100, 170), Vector2(100, 150)),
+		"hidden mob leaves the resident path clear")
 	first.queue_free()
 	second.queue_free()
 	await process_frame

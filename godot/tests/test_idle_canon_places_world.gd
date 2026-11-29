@@ -81,8 +81,9 @@ func _check_place(village: Node, action: String, index: int) -> void:
 	_check(village.venue_panel.visible and village.venue_selector.selected == village.resident_states.size() + 3 + index \
 		and village.venue_caption.text == place.title and village.pochette_request_row.visible,
 		"clicking the building opens its own place and resident buttons: " + action)
-	_check(village.venue_image.visible and village.venue_image.texture == village.canon_places.yard_preview,
-		"bookyard location opens its shared art preview: " + action)
+	var expected_preview: Texture2D = village.venue_panel.facility_plate(action) if action == "bookshop_visit" else village.canon_places.yard_preview
+	_check(village.venue_image.visible and expected_preview != null and village.venue_image.texture == expected_preview,
+		"place opens its own art preview: " + action)
 	var origin: Vector2 = village.resident_nodes[index].position
 	var before_materials: int = village.materials
 	var before_album: Dictionary = village.discovered_scenes.duplicate()

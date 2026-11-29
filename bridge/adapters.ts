@@ -19,9 +19,9 @@ function claudeEvent(raw: Record<string, any>): SafeEvent | null {
   if (name === "SessionStart") return { ...base, kind: "session_started" };
   if (name === "SessionEnd") return { ...base, kind: "session_end" };
   if (name === "Stop") return { ...base, kind: "turn_completed", success: true };
-  if (name === "PermissionRequest") return { ...base, kind: "approval" };
-  if (name === "PreToolUse" && raw.tool_name === "AskUserQuestion") return { ...base, kind: "input_required",
+  if ((name === "PreToolUse" || name === "PermissionRequest") && raw.tool_name === "AskUserQuestion") return { ...base, kind: "input_required",
     tool: "AskUserQuestion", eventId: typeof raw.tool_use_id === "string" ? raw.tool_use_id : undefined };
+  if (name === "PermissionRequest") return { ...base, kind: "approval" };
   if (name === "PostToolUse") return { ...base, kind: "tool_completed", eventId: typeof raw.tool_use_id === "string" ? raw.tool_use_id : undefined };
   if (name === "PreToolUse" || name === "PostToolUseFailure") {
     const tool = String(raw.tool_name ?? "");
@@ -61,7 +61,11 @@ function codexEvent(raw: Record<string, any>): SafeEvent | null {
     if (status.type === "notLoaded") return { ...base, kind: "session_end" };
     if (status.type === "systemError") return { ...base, kind: "turn_failed", success: false };
     if (status.type === "idle") return { ...base, kind: "session_idle" };
-    if (status.type === "active") return status.activeFlags?.includes("waitingOnApproval") ? { ...base, kind: "approval" } : null;
+    if (status.type === "active" && Array.isArray(status.activeFlags)) {
+      if (status.activeFlags.includes("waitingOnUserInput")) return { ...base, kind: "input_required" };
+      if (status.activeFlags.includes("waitingOnApproval")) return { ...base, kind: "approval" };
+      if (status.activeFlags.length === 0) return { ...base, kind: "wait_resolved" };
+    }
   }
   if (method === "item/tool/requestUserInput") return { ...base, kind: "input_required" };
   if (method.endsWith("/requestApproval")) return { ...base, kind: "approval" };

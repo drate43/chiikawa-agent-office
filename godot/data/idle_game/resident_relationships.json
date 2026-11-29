@@ -1,0 +1,27 @@
+{
+  "chiikawa+hachiware": {
+    "official": "치이카와와 하치와레는 친한 친구이며 107화에서 함께 공부한다.",
+    "sources": ["https://www.chiikawaofficial.com/characters", "https://fod.fujitv.co.jp/title/5j00/5j00110106"],
+    "v2_activities": ["walk", "visit", "greet", "study"]
+  },
+  "chiikawa+usagi": {
+    "official": "공식 캐릭터 소개에서 우사기를 치이카와의 친한 친구로 소개한다.",
+    "sources": ["https://www.chiikawaofficial.com/characters"],
+    "v2_activities": ["walk", "visit", "greet"]
+  },
+  "kani+momonga": {
+    "official": "헌책방 주인과 모몽가는 친구이며 게 머리띠는 모몽가의 선물이다.",
+    "sources": ["https://www.chiikawaofficial.com/characters"],
+    "v2_activities": ["walk", "visit", "greet"]
+  },
+  "kurimanju+shisa": {
+    "official": "336화에서 쿠리만쥬가 시사의 공부를 가르친다.",
+    "sources": ["https://mezamashi.media/articles/-/284925"],
+    "v2_activities": ["study", "greet"]
+  },
+  "hachiware+rakko": {
+    "official": "249화에서 라코가 하치와레를 찻집에 데려가고 332화에서 함께 훈련한다.",
+    "sources": ["https://mezamashi.media/articles/-/125505", "https://mezamashi.media/articles/-/278785"],
+    "v2_activities": ["visit", "training"]
+  }
+}

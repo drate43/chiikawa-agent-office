@@ -4,6 +4,18 @@ extends Node2D
 const ActionClips := preload("res://scripts/action_clips.gd")
 const CastArt := preload("res://scripts/cast_art.gd")
 const FrameGeometry := preload("res://scripts/frame_geometry.gd")
+const SteeringRules := preload("res://scripts/rules/steering_rules.gd")
+const DIAGONAL_WALK_LEAN := 0.075
+const REGISTERED_DIAGONAL_LEAN := 0.145
+# The shallower cue keeps the existing scarf, cup and face readable.
+const SHALLOW_DIAGONAL_LEAN := 0.11
+const WALK_CONTACT_DIAGONAL_LEANS := {
+	"shisa": {"NE": DIAGONAL_WALK_LEAN, "NW": DIAGONAL_WALK_LEAN, "SE": REGISTERED_DIAGONAL_LEAN, "SW": REGISTERED_DIAGONAL_LEAN},
+	"kani": {"SE": REGISTERED_DIAGONAL_LEAN, "SW": REGISTERED_DIAGONAL_LEAN},
+	"rakko": {"NW": REGISTERED_DIAGONAL_LEAN, "SE": SHALLOW_DIAGONAL_LEAN, "SW": REGISTERED_DIAGONAL_LEAN},
+	"kurimanju": {"NW": REGISTERED_DIAGONAL_LEAN, "SE": SHALLOW_DIAGONAL_LEAN, "SW": SHALLOW_DIAGONAL_LEAN},
+	"momonga": {"NE": DIAGONAL_WALK_LEAN, "NW": DIAGONAL_WALK_LEAN, "SE": REGISTERED_DIAGONAL_LEAN, "SW": REGISTERED_DIAGONAL_LEAN},
+}
 const LIVE_ACTIVITY_CLIPS := {
 	"coding": "grass_pull", "researching": "gathering", "planning": "studying",
 	"reviewing": "sticker_work", "testing": "qualification_exam",
@@ -23,6 +35,9 @@ var walking_speed := 0.0
 var action_clock := 0.0
 var cue_remaining := 0.0
 var standing_scale := 1.0
+var side_walk_foot_pivots := {}
+var diagonal_fallbacks: Dictionary[String, StringName] = {}
+var profile_contact_x: Dictionary[StringName, float] = {}
 var body_bounds := Rect2()
 var walking_lane_offset := Vector2.ZERO
 var pair_label_side := 0
@@ -87,6 +102,7 @@ func configure(id: String, label: String, frames_path: String, clip_ids: Array, 
 	if source == null:
 		return
 	var frames := source.duplicate(true) as SpriteFrames
+	side_walk_foot_pivots.clear()
 	if not side_walk.is_empty():
 		_apply_side_walk(frames, side_walk)
 	clips = ActionClips.new(id, clip_ids)
@@ -98,7 +114,23 @@ func configure(id: String, label: String, frames_path: String, clip_ids: Array, 
 			frames.add_animation(idle_name)
 			frames.add_frame(idle_name, frames.get_frame_texture(walk_name, 0))
 	sprite.sprite_frames = frames
-	standing_scale = CastArt.fit(frames, id) if id == "momonga" else FrameGeometry.fit_scale(frames)
+	standing_scale = FrameGeometry.fit_scale(frames)
+	if id == "momonga":
+		standing_scale = CastArt.fit(frames, id, CastArt.IDLE_ANIMATIONS + CastArt.WALK_ANIMATIONS, true)
+	diagonal_fallbacks = CastArt.apply_village_diagonal_fallbacks(frames, id)
+	profile_contact_x.clear()
+	for direction in WALK_CONTACT_DIAGONAL_LEANS.get(id, {}):
+		if diagonal_fallbacks.has(direction):
+			var view := diagonal_fallbacks[direction]
+			profile_contact_x[view] = CastArt.walk_contact_center_x(frames, view)
+	if id == "momonga":
+		for direction in ["E", "W"]:
+			var walk := StringName("walk_" + direction)
+			var contact_x := CastArt.walk_contact_center_x(frames, walk)
+			profile_contact_x[walk] = contact_x
+			profile_contact_x[StringName("idle_" + direction)] = contact_x
+	if id == "kurimanju":
+		preload("res://scripts/idle_game/idle_kurimanju_poses.gd").apply_standing(frames)
 	play_action("rest", Vector2.DOWN)
 
 
@@ -106,13 +138,29 @@ func _apply_side_walk(frames: SpriteFrames, side_walk: Dictionary) -> void:
 	for side in ["right", "left"]:
 		if not side_walk.has(side):
 			continue
+		var cardinal := "walk_E" if side == "right" else "walk_W"
+		var animations: Array[String] = []
+		# The resident resources have true profiles. The Usagi pet strips face the camera
+		# at an angle, so they belong on the front diagonals.
+		if character_id not in ["hachiware", "usagi"] or not frames.has_animation(cardinal) \
+				or frames.get_frame_count(cardinal) < 2:
+			animations.append(cardinal)
+		if character_id == "usagi":
+			animations.append("walk_SE" if side == "right" else "walk_SW")
+		if animations.is_empty():
+			continue
 		var strip: Texture2D = load(String(side_walk[side]))
 		if strip == null or strip.get_height() != FrameGeometry.FRAME_SIZE \
 				or strip.get_width() != FrameGeometry.FRAME_SIZE * 8:
 			continue
-		var directions: Array = ["E", "NE", "SE"] if side == "right" else ["W", "NW", "SW"]
-		for direction in directions:
-			var animation: String = "walk_" + direction
+		var strip_image := strip.get_image()
+		var lowest_foot := 0
+		for index in range(8):
+			var pose := strip_image.get_region(Rect2i(index * FrameGeometry.FRAME_SIZE, 0,
+				FrameGeometry.FRAME_SIZE, FrameGeometry.FRAME_SIZE))
+			lowest_foot = maxi(lowest_foot, pose.get_used_rect().end.y)
+		for animation in animations:
+			side_walk_foot_pivots[animation] = lowest_foot
 			if frames.has_animation(animation):
 				frames.remove_animation(animation)
 			frames.add_animation(animation)
@@ -156,13 +204,18 @@ func walking_step(waypoint: Vector2, destination: Vector2, top_speed: float, del
 func walk_toward_waypoint(waypoint: Vector2, destination: Vector2, top_speed: float, normal_speed: float, delta: float) -> void:
 	var step := walking_step(waypoint, destination, top_speed, delta)
 	walking_speed = step.speed
-	sprite.speed_scale = clampf(walking_speed / normal_speed, 0.36, 1.0)
+	if character_id in CastArt.VILLAGE_DIAGONAL_FALLBACK_CAST and current_action == "walk" and delta > 0.0:
+		# A shortened step or a held position should advance only as far as the actor moved.
+		sprite.speed_scale = clampf(position.distance_to(step.position) / (normal_speed * delta), 0.0, 1.0)
+	else:
+		sprite.speed_scale = clampf(walking_speed / normal_speed, 0.36, 1.0)
 	position = step.position
 
 
 func play_action(action: String, direction: Vector2) -> void:
-	sprite.speed_scale = 1.0
-	if action != "walk" or current_action != "walk":
+	var continuing_walk := action == "walk" and current_action == "walk"
+	if not continuing_walk:
+		sprite.speed_scale = 1.0
 		walking_speed = 0.0
 	if action != "walk":
 		set_walking_lane(Vector2.ZERO)
@@ -172,20 +225,27 @@ func play_action(action: String, direction: Vector2) -> void:
 	action_clock = 0.0
 	pair_label_side = 0
 	safe_label_offset = 0
-	_apply_label_positions()
 	if sprite.sprite_frames == null:
+		_apply_label_positions()
 		return
 	var facing := "S"
 	if absf(direction.x) > absf(direction.y) * 1.5:
 		facing = "E" if direction.x >= 0.0 else "W"
 	elif direction.y < -0.25:
 		facing = "N"
-	var animation := "walk_" + facing if action == "walk" else ""
+	var animation := ""
+	if action == "walk":
+		var walk_facing := SteeringRules.facing_for(direction) if not direction.is_zero_approx() else facing
+		animation = diagonal_fallbacks.get(walk_facing, StringName("walk_" + walk_facing))
+		if not sprite.sprite_frames.has_animation(animation):
+			animation = "walk_" + facing
 	if animation.is_empty() and clips != null:
-		if action == "cushion":
-			animation = clips.animation_for("sleeping", "S", "context_sleeping")
+		if action == "cushion" or action == "sleep":
+			animation = sleep_animation()
 		elif action == "wake":
 			animation = clips.animation_for("waking_up", "S", "waking_up")
+		elif character_id == "rakko" and action in ["work", "work_hard", "work_unique", "live_coding"]:
+			animation = clips.animation_for("grass_pull", "S", "rakko_dir05_grass_pull")
 		elif action == "work":
 			animation = clips.animation_for("grass_pull", facing)
 		elif action == "work_hard":
@@ -243,28 +303,85 @@ func play_action(action: String, direction: Vector2) -> void:
 		elif action == "study":
 			animation = clips.animation_for("studying", facing)
 		elif action == "bookbrowse":
-			animation = clips.animation_for("kani_v1_book", "S", "kani_v1_book") if character_id == "kani" else clips.animation_for("studying", facing)
+			var reading: String = {"kani": "kani_v1_book", "rakko": "rakko_v1_read"}.get(character_id, "")
+			animation = clips.animation_for("studying", "S" if not reading.is_empty() else facing, reading)
 		elif action == "eat":
 			animation = clips.animation_for("eating", facing)
 		elif action in ["share", "friend", "explore_look"]:
 			animation = "idle_" + facing
 	if animation.is_empty() or not sprite.sprite_frames.has_animation(animation):
 		animation = "idle_" + facing if sprite.sprite_frames.has_animation("idle_" + facing) else "idle_S"
-	var scale_factor := standing_scale
-	if clips != null and clips.display_scales.has(animation):
-		scale_factor = float(clips.display_scales[animation])
-	elif clips != null and clips.body_heights.has(animation):
-		scale_factor = FrameGeometry.TARGET_BODY_HEIGHT / float(clips.body_heights[animation])
+	var scale_factor := animation_scale(animation)
 	var frame: Texture2D = sprite.sprite_frames.get_frame_texture(animation, 0)
 	var pivot := FrameGeometry.RUNTIME_FOOT_PIVOT if frame.get_size() == Vector2(FrameGeometry.RUNTIME_FRAME_SIZE, FrameGeometry.RUNTIME_FRAME_SIZE) else FrameGeometry.FOOT_PIVOT
-	sprite.scale = Vector2.ONE * scale_factor
-	sprite.position = (frame.get_size() * 0.5 - pivot) * scale_factor + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
+	pivot.y = float(side_walk_foot_pivots.get(animation, pivot.y))
+	pivot.x = profile_contact_x.get(StringName(animation), pivot.x)
+	var diagonal := animation.get_slice("_", 1) if action == "walk" else ""
+	var lean := 0.0
+	if diagonal in diagonal_fallbacks:
+		var contact_leans: Dictionary = WALK_CONTACT_DIAGONAL_LEANS.get(character_id, {})
+		lean = contact_leans.get(diagonal, DIAGONAL_WALK_LEAN)
+		if diagonal.ends_with("W"):
+			lean = -lean
+	# Only reflect poses whose movable scarf or tail trails the turn. The front
+	# Rakko scar and the everyday props keep their authored side.
+	sprite.flip_h = diagonal in diagonal_fallbacks and (character_id == "momonga"
+		and diagonal in ["NW", "SW"] or character_id == "rakko" and diagonal == "NW")
+	if sprite.flip_h:
+		pivot.x = frame.get_width() - pivot.x
+	# Apply the direction cue around the contact point. Horizontal shear leaves
+	# the feet at their original height and the actor's route position untouched.
+	var pose := Transform2D(Vector2(scale_factor, 0.0), Vector2(-lean, 1.0) * scale_factor, Vector2.ZERO)
+	pose.origin = pose.basis_xform(frame.get_size() * 0.5 - pivot) + Vector2(0, FrameGeometry.AGENT_GROUND_SINK)
+	sprite.transform = pose
 	var used: Rect2i = frame.get_image().get_used_rect()
-	body_bounds = Rect2(sprite.position + (Vector2(used.position) - frame.get_size() * 0.5) * scale_factor,
-		Vector2(used.size) * scale_factor)
+	var used_position := Vector2(used.position)
+	if sprite.flip_h:
+		used_position.x = frame.get_width() - used.end.x
+	body_bounds = pose * Rect2(used_position - frame.get_size() * 0.5, Vector2(used.size))
+	_apply_label_positions()
 	if sprite.sprite_frames.has_animation(animation) and (sprite.animation != animation or not sprite.is_playing()):
+		var old_frame_count := sprite.sprite_frames.get_frame_count(sprite.animation) if continuing_walk and sprite.is_playing() else 0
+		var cycle := (sprite.frame + sprite.frame_progress) / old_frame_count if old_frame_count > 0 else 0.0
+		# The eight-cell pet strips show the same step pattern twice, at the base gait cadence.
+		var old_cycles := 2 if side_walk_foot_pivots.has(sprite.animation) else 1
+		var next_cycles := 2 if side_walk_foot_pivots.has(animation) else 1
 		sprite.play(animation)
+		if old_frame_count > 0 and animation.begins_with("walk_"):
+			if old_cycles != next_cycles:
+				cycle = fposmod(cycle * old_cycles, 1.0) / next_cycles
+			var frame_phase := cycle * sprite.sprite_frames.get_frame_count(animation)
+			sprite.set_frame_and_progress(floori(frame_phase), fposmod(frame_phase, 1.0))
 	sprite.position += walking_lane_offset
+
+
+func sleep_animation() -> String:
+	return clips.animation_for("sleeping", "S", "context_sleeping") if clips != null else ""
+
+
+func animation_scale(animation: String) -> float:
+	if clips != null and clips.display_scales.has(animation):
+		return float(clips.display_scales[animation])
+	if clips != null and clips.body_heights.has(animation):
+		return FrameGeometry.TARGET_BODY_HEIGHT / float(clips.body_heights[animation])
+	return standing_scale
+
+
+func pose_home_view(view: AnimatedSprite2D, contact: Vector2, room_scale: float,
+		sleeping: bool, mirror_sleep: bool = false) -> void:
+	view.hide()
+	view.sprite_frames = sprite.sprite_frames
+	var animation := sleep_animation() if sleeping else "idle_S"
+	if animation.is_empty() or view.sprite_frames == null or not view.sprite_frames.has_animation(animation):
+		return
+	var frame := view.sprite_frames.get_frame_texture(animation, 0)
+	var size := frame.get_size()
+	var pivot := FrameGeometry.RUNTIME_FOOT_PIVOT if size.x == FrameGeometry.RUNTIME_FRAME_SIZE else FrameGeometry.FOOT_PIVOT
+	view.scale = Vector2.ONE * animation_scale(animation) * room_scale
+	view.flip_h = sleeping and mirror_sleep
+	view.position = contact + (size * 0.5 - pivot) * view.scale
+	view.show()
+	view.play(animation)
 
 
 func set_material_carry(active: bool) -> void:
@@ -319,7 +436,8 @@ func _apply_label_positions() -> void:
 	var name_x := -name_label.size.x if pair_label_side < 0 else 0.0 if pair_label_side > 0 else -name_label.size.x / 2.0
 	var cue_x := -cue_label.size.x if pair_label_side < 0 else 0.0 if pair_label_side > 0 else -cue_label.size.x / 2.0
 	var horizontal_shift := safe_label_offset
-	var vertical_shift := safe_label_vertical - (16 if safe_label_offset != 0 else 0)
+	var sprite_clearance := minf(0.0, body_bounds.position.y - name_label.size.y - 6.0 + 120.0)
+	var vertical_shift := sprite_clearance + safe_label_vertical - (16 if safe_label_offset != 0 else 0)
 	name_label.position = Vector2(name_x + horizontal_shift, -120 + vertical_shift)
 	var badge_x := -session_badge_label.size.x if pair_label_side < 0 else 0.0 if pair_label_side > 0 else -session_badge_label.size.x * 0.5
 	session_badge_label.position = Vector2(badge_x + horizontal_shift, -147 + vertical_shift)
@@ -339,7 +457,7 @@ func _process(delta: float) -> void:
 	cue_remaining = maxf(0.0, cue_remaining - delta)
 	if cue_remaining == 0.0:
 		cue_label.visible = false
-	if current_action in ["work", "tidy", "share", "friend"]:
+	if current_action in ["work", "tidy", "share", "friend"] and sprite.animation != &"clip_rakko_dir05_grass_pull_S":
 		action_clock += delta
 		sprite.rotation = sin(action_clock * 6.0) * 0.035
 	else:

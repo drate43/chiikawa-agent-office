@@ -2,6 +2,7 @@ extends SceneTree
 
 # The new village must produce a complete game loop without a live AI session.
 const SCENE := preload("res://scenes/idle_village.tscn")
+const USAGI_WALK := preload("res://assets/candidates/usagi_walk_runtime/walk.res")
 var failures := 0
 
 
@@ -16,22 +17,23 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _run() -> void:
+	# Keep the outdoor encounter independent of the host's rain schedule.
+	OS.set_environment("CHIIKAWA_WEATHER", "clear")
 	var save_path := "/private/tmp/idle-village-loop-%d.json" % OS.get_process_id()
 	DirAccess.remove_absolute(save_path)
 	var village := SCENE.instantiate()
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
+	var usagi: Node2D
 	_check(village.resident_nodes.size() == 8, "the village starts with all eight residents")
 	if village.resident_nodes.size() == 8:
 		_check(village.resident_nodes[0].position.distance_to(village.resident_nodes[1].position) >= 110.0,
 			"residents start apart instead of overlapping at home")
-		_check(village.resident_nodes[2].character_id == "usagi" and village.resident_nodes[2].sprite.sprite_frames != null,
-			"the third resident uses V1 walk art")
-		var usagi_frames: SpriteFrames = village.resident_nodes[2].sprite.sprite_frames
-		_check(usagi_frames.get_frame_count("walk_E") == 8 and usagi_frames.get_frame_count("walk_W") == 8
-			and usagi_frames.get_frame_count("walk_N") > 1 and usagi_frames.get_frame_count("walk_S") > 1,
-			"the third resident has animated side and vertical walks")
+		var third: Node2D = village.resident_nodes[2]
+		if third.character_id == "usagi" and third.sprite.sprite_frames != null:
+			usagi = third
+		_check(usagi != null, "the third resident starts with Usagi's walk art")
 		var actor = village.resident_nodes[0]
 		actor.play_action("rest", Vector2.DOWN)
 		var plain_rest: String = actor.sprite.animation
@@ -62,6 +64,9 @@ func _run() -> void:
 			break
 	_check(used_cushion, "a placed cushion causes a new resident activity")
 	_check(FileAccess.file_exists(save_path), "the changed village is saved")
+	# Force the walk directions after the natural-play checks have finished.
+	if usagi != null:
+		_check_usagi_walk(usagi)
 	village.queue_free()
 	await process_frame
 
@@ -76,3 +81,37 @@ func _run() -> void:
 	DirAccess.remove_absolute(save_path)
 	print("IDLE GAME LOOP: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)
+
+
+func _check_usagi_walk(usagi: Node2D) -> void:
+	var frames: SpriteFrames = usagi.sprite.sprite_frames
+	var headings := {
+		"E": Vector2.RIGHT, "W": Vector2.LEFT, "N": Vector2.UP, "S": Vector2.DOWN,
+		"SE": Vector2(1, 1), "SW": Vector2(-1, 1),
+	}
+	for direction: String in headings:
+		var animation := StringName("walk_" + direction)
+		# The eight-frame pet rows belong to the front diagonals. The cardinal
+		# views use the existing four-frame resource, including the true profiles.
+		var front_diagonal := direction in ["SE", "SW"]
+		var expected_count := 8 if front_diagonal else 4
+		if not frames.has_animation(animation):
+			_check(false, "Usagi is missing %s" % animation)
+			continue
+		var count := frames.get_frame_count(animation)
+		_check(count == expected_count and frames.get_animation_loop(animation),
+			"Usagi %s loops its %d frames (found %d)" % [animation, expected_count, count])
+		if count != expected_count:
+			continue
+		usagi.play_action("walk", headings[direction])
+		_check(usagi.sprite.animation == animation and usagi.sprite.is_playing(),
+			"Usagi plays %s in the village" % animation)
+		var first := frames.get_frame_texture(animation, 0).get_image().get_data()
+		var has_motion := false
+		for index in count:
+			var pixels := frames.get_frame_texture(animation, index).get_image().get_data()
+			has_motion = has_motion or pixels != first
+			if not front_diagonal:
+				var expected := USAGI_WALK.get_frame_texture(animation, index).get_image().get_data()
+				_check(pixels == expected, "Usagi %s frame %d uses the registered walk art" % [animation, index])
+		_check(has_motion, "Usagi %s shows distinct walking poses" % animation)

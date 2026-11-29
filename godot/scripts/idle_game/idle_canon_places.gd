@@ -2,8 +2,7 @@ extends RefCounted
 
 const PropLayout := preload("res://scripts/idle_game/idle_prop_layout.gd")
 const BOOK := preload("res://assets/candidates/chiikawa_study_book_original_ref_v2/book_runtime.png")
-const BOOK_STALL := preload("res://assets/candidates/bookshop_watercolor_20261127/stall.png")
-const BOOK_STALL_SOURCE := Rect2(112, 111, 1025, 1030)
+const FacilityExteriors := preload("res://scripts/idle_game/idle_facility_exteriors.gd")
 const CLEARANCE := 8.0
 const INK := Color("#604934")
 
@@ -127,8 +126,7 @@ func draw_facilities(canvas: CanvasItem) -> void:
 		var area: Rect2 = _installed[id].footprint
 		var center := area.get_center().x
 		if id == "bookshop":
-			var display := Rect2(center - 37.0, area.end.y - 70.0, 74.0, 70.0)
-			canvas.draw_texture_rect_region(BOOK_STALL, display, BOOK_STALL_SOURCE)
+			FacilityExteriors.draw_facade(canvas, "bookshop_v2", Vector2(center, area.end.y - 3.0))
 		else:
 			var parts := _study_table_parts(area)
 			var top: Rect2 = parts[0]

@@ -290,14 +290,25 @@ func _run() -> void:
 			"yielded": yielded, "first_phase": state.phase, "second_phase": other.phase, "first": actor.position, "second": peer.position,
 			"shortcuts": state.get("land_shortcuts", []), "original_route": route_before})
 		_dispose(village)
-	# Exercise the pair movement controller with the actual pair route installer.
+	_check_pair_shortcut()
+	OS.set_environment("CHIIKAWA_WEATHER", previous_weather)
+	var failures := checks.filter(func(check: Dictionary): return not check.ok)
+	var path := "/private/tmp/idle-land-traffic-%d.json" % OS.get_process_id()
+	var report := FileAccess.open(path, FileAccess.WRITE)
+	report.store_string(JSON.stringify({"checks": checks, "observations": observations, "passed": checks.size() - failures.size(), "total": checks.size()}, "\t"))
+	report.close()
+	print("IDLE LAND TRAFFIC: %s (%d/%d); report=%s" % ["PASS" if failures.is_empty() else "FAIL", checks.size() - failures.size(), checks.size(), path])
+	quit(0 if failures.is_empty() else 1)
+
+
+func _check_pair_shortcut() -> void:
 	var village := _spawn(61)
 	# Start west of the plaza where a shortcut still fits between the houses and study areas.
 	village.resident_nodes[0].position = village.path_graph.get_point_position(63)
 	for index in range(1, village.resident_nodes.size()):
 		village.resident_nodes[index].visible = false
 	village.pair_session = {"indices": [0, 1], "action": "shared_meal"}
-	village._begin_pair_routes("gather", {0: {"node": 61}, 1: {"node": 62}})
+	village._begin_pair_routes("gather", {0: {"node": 62}, 1: {"node": 61}})
 	for step in 1800:
 		if village._on_land_travel(0):
 			break
@@ -306,6 +317,9 @@ func _run() -> void:
 	_check(village._on_land_travel(0), "pair route installation records a confirmed shortcut")
 	var pair_state: Dictionary = village.resident_states[0]
 	var actor: Node2D = village.resident_nodes[0]
+	if not village._on_land_travel(0):
+		_dispose(village)
+		return
 	var target: Vector2 = pair_state.route[int(pair_state.route_index)]
 	village.resident_nodes[2].position = actor.position.lerp(target, 0.5)
 	village.resident_nodes[2].visible = true
@@ -319,11 +333,3 @@ func _run() -> void:
 	_check(pair_minimum > 16.0 and pair_state.phase == "pair_arrived", "pair traveller yields to late resident and reaches the original gathering point")
 	observations.append({"scenario": "pair_controller", "minimum_feet": pair_minimum, "phase": pair_state.phase})
 	_dispose(village)
-	OS.set_environment("CHIIKAWA_WEATHER", previous_weather)
-	var failures := checks.filter(func(check: Dictionary): return not check.ok)
-	var path := "/private/tmp/idle-land-traffic-%d.json" % OS.get_process_id()
-	var report := FileAccess.open(path, FileAccess.WRITE)
-	report.store_string(JSON.stringify({"checks": checks, "observations": observations, "passed": checks.size() - failures.size(), "total": checks.size()}, "\t"))
-	report.close()
-	print("IDLE LAND TRAFFIC: %s (%d/%d); report=%s" % ["PASS" if failures.is_empty() else "FAIL", checks.size() - failures.size(), checks.size(), path])
-	quit(0 if failures.is_empty() else 1)

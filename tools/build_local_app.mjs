@@ -1,3 +1,4 @@
+import { collectIdleRuntimeDependencies } from "./asset_pipeline/idle_runtime_dependencies.mjs";
 import { spawnSync } from "node:child_process";
 import { access, chmod, cp, mkdir, readdir, readFile, realpath, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -5,7 +6,11 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const godotDir = resolve(root, "godot");
-const idleMvp = process.argv.includes("--idle-mvp");
+const args = process.argv.slice(2);
+if (args.some(arg => arg !== "--idle-mvp")) {
+  throw Error("Local PoC usage: node tools/build_local_app.mjs [--idle-mvp]. For release checks use tools/build_standalone_app.mjs --idle-mvp --check.");
+}
+const idleMvp = args.includes("--idle-mvp");
 const appName = `Chiikawa Agent Office ${idleMvp ? "MVP" : "Dev"}`;
 const app = resolve(root, `dist/${appName}.app`);
 const zip = resolve(root, `dist/${appName}.zip`);
@@ -131,21 +136,20 @@ const importedFiles = new Set();
 if (idleMvp) {
   const village = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/village.json"), "utf8"));
   const rosterAdditions = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/roster_additions.json"), "utf8"));
-  const villageText = JSON.stringify(village);
-  for (const match of villageText.matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
-  for (const match of JSON.stringify(rosterAdditions).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
-  // The native scheduler reads the V1 catalog. Package its available visual
-  // sheets; missing candidates remain explicit unsupported runtime steps.
-  rawOnlyFiles.add("data/world_events.json");
-  rawOnlyFiles.add("data/idle_game/expanded_world_events.json");
-  rawOnlyFiles.add("data/idle_game/armor_hub_content.json");
-  rawOnlyFiles.add("data/idle_game/canon_places.json");
-  const canonPlaces = await readFile(resolve(godotDir, "data/idle_game/canon_places.json"), "utf8");
-  for (const match of canonPlaces.matchAll(/res:\/\/(assets\/[^"\s]+)/g)) importedFiles.add(match[1]);
-  rawOnlyFiles.add("data/venues.json");
-  rawOnlyFiles.add("data/house_interiors.json");
-  rawOnlyFiles.add("data/idle_game/roster_additions.json");
-  rawOnlyFiles.add("data/ambient_villagers.json");
+  const runtime = await collectIdleRuntimeDependencies(godotDir);
+  if (runtime.missing.length) throw Error(`Missing idle dependencies: ${runtime.missing.join(", ")}`);
+  for (const rel of runtime.files.keys()) rawOnlyFiles.add(rel);
+  for (const rel of runtime.assets.keys()) {
+    // CastArt formats its direction filenames at runtime. Momonga uses the
+    // generated names below; the other cast members load embedded walk.res.
+    if (!rel.includes("%") && /\.(png|jpg|webp|res|tres)$/.test(rel)) importedFiles.add(rel);
+  }
+  // Text resources can point to an atlas outside the scene's own dependencies.
+  for (const rel of importedFiles) {
+    if (!rel.endsWith(".tres")) continue;
+    const source = await readFile(resolve(godotDir, rel), "utf8");
+    for (const [, texture] of source.matchAll(/path="res:\/\/(assets\/[^"]+)"/g)) importedFiles.add(texture);
+  }
   for (const side of ["left", "right"]) {
     rawOnlyFiles.add(`assets/candidates/momonga_ground_walk_context_v1/${side}.png`);
   }
@@ -160,20 +164,6 @@ if (idleMvp) {
   for (const frames of Object.values(ambientArt.animations ?? {})) {
     for (const path of frames) rawOnlyFiles.add(path.slice(6));
   }
-  const ambientCatalog = JSON.parse(await readFile(resolve(godotDir, "data/world_events.json"), "utf8"));
-  const expandedCatalog = JSON.parse(await readFile(resolve(godotDir, "data/idle_game/expanded_world_events.json"), "utf8"));
-  for (const event of [...ambientCatalog.events, ...expandedCatalog.events]) {
-    for (const match of JSON.stringify({ visuals: event.visuals, performance: event.performance,
-      creature: event.creature }).matchAll(/res:\/\/(assets\/[^"\s]+)/g)) {
-      if (await isFile(resolve(godotDir, match[1]))) importedFiles.add(match[1]);
-    }
-  }
-  for (const rel of ["scripts/idle_game/idle_village.gd", "scripts/idle_game/idle_temporary_role_view.gd",
-      "scripts/idle_game/idle_venue_staff.gd", "scripts/idle_game/idle_armor_hub.gd", "scripts/idle_game/idle_event_staff.gd",
-      "scripts/idle_game/idle_map_modes.gd", "scripts/idle_game/idle_canon_places.gd", "scripts/idle_game/idle_open_ground.gd", "scripts/idle_game/idle_event_map_extension.gd", "scripts/idle_game/idle_black_clock_star.gd"]) {
-    const script = await readFile(resolve(godotDir, rel), "utf8");
-    for (const match of script.matchAll(/res:\/\/(assets\/[^\s"'\)\]]+)/g)) importedFiles.add(match[1]);
-  }
   for (const resident of [...village.residents, ...rosterAdditions.residents]) {
     const generatedIndex = `assets/generated/${resident.id}_action_clips/index.json`;
     const candidateIndex = `assets/candidates/${resident.id}_action_clips/index.json`;
@@ -181,6 +171,11 @@ if (idleMvp) {
     const index = JSON.parse(await readFile(resolve(godotDir, indexRel), "utf8"));
     rawOnlyFiles.add(indexRel);
     const selected = new Set([...village.action_clip_ids, ...(resident.action_clip_ids ?? [])]);
+    // These clips are selected by the village and resident scripts at spawn.
+    if (resident.id === "shisa") selected.add("shisa_v1_serve");
+    if (selected.has("grass_pull") && ["kani", "rakko", "kurimanju", "momonga"].includes(resident.id)) {
+      selected.add(`${resident.id}_v1_field_work`);
+    }
     for (const clip of index.clips ?? []) {
       if (!selected.has(clip.split("/")[0])) continue;
       const manifestRel = join(dirname(indexRel), clip);
@@ -254,25 +249,7 @@ if (await isFile(resolve(godotDir, "icon.svg"))) {
   }
 }
 
-if (idleMvp) {
-  const runtimeFiles = new Set(["scenes/idle_village.tscn", "data/idle_game/village.json"]);
-  const pending = ["scenes/idle_village.tscn"];
-  while (pending.length) {
-    const relativePath = pending.pop();
-    const source = await readFile(resolve(godotDir, relativePath), "utf8");
-    for (const match of source.matchAll(/res:\/\/((?:scripts|scenes)\/[^\s"']+\.(?:gd|tscn))/g)) {
-      if (runtimeFiles.has(match[1])) continue;
-      runtimeFiles.add(match[1]);
-      pending.push(match[1]);
-    }
-  }
-  for (const rel of runtimeFiles) {
-    const destination = resolve(bundledGodot, rel);
-    await mkdir(dirname(destination), { recursive: true });
-    await cp(resolve(godotDir, rel), destination);
-    if (await isFile(resolve(godotDir, `${rel}.uid`))) await cp(resolve(godotDir, `${rel}.uid`), `${destination}.uid`);
-  }
-} else {
+if (!idleMvp) {
   for (const dir of ["scripts", "scenes", "world", "data"]) {
     const src = resolve(godotDir, dir);
     if (!await exists(src)) continue;
@@ -292,6 +269,7 @@ for (const rel of rawOnlyFiles) {
   const dst = resolve(bundledGodot, rel);
   await mkdir(dirname(dst), { recursive: true });
   await cp(src, dst);
+  if (rel.endsWith(".gd") && await isFile(`${src}.uid`)) await cp(`${src}.uid`, `${dst}.uid`);
 }
 
 for (const rel of importedFiles) {
@@ -308,7 +286,7 @@ for (const rel of importedFiles) {
     for (const m of (await readFile(impSrc, "utf8")).matchAll(/res:\/\/\.godot\/imported\/([^\s"'\)\]]+)/g)) {
       ctexFiles.add(m[1]);
     }
-    if (!rel.endsWith(".png")) {
+    if (idleMvp || !rel.endsWith(".png")) {
       await cp(src, dst);
     }
   } else {
@@ -395,6 +373,7 @@ fi
 await chmod(executable, 0o755);
 const now = new Date();
 await utimes(app, now, now);
-spawnSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip]);
+const archive = spawnSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], { stdio: "inherit" });
+if (archive.status !== 0) throw Error("Could not archive the local app.");
 console.log(`Built self-contained local app: ${app}`);
-console.log(`Built shareable zip archive: ${zip}`);
+console.log(`Built local PoC archive: ${zip}`);

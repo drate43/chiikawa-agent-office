@@ -18,6 +18,16 @@ async function exists(path) {
   try { await access(path); return true; } catch { return false; }
 }
 
+async function matchesReviewFile(path, expectedHash) {
+  if (typeof path !== "string" || !path || !/^[a-f0-9]{64}$/.test(expectedHash ?? "")) return false;
+  const file = path.startsWith("res://") ? join(godotProject, path.slice(6)) : resolve(root, path);
+  try {
+    return createHash("sha256").update(await readFile(file)).digest("hex") === expectedHash;
+  } catch {
+    return false;
+  }
+}
+
 async function filesUnder(path, rejectSymlinks = true) {
   if (!await exists(path)) return [];
   const files = [];
@@ -47,7 +57,14 @@ if (idleMvp) {
   try { village = JSON.parse(idleRuntimeFiles.get("data/idle_game/village.json")); }
   catch { errors.push("data/idle_game/village.json: 새 마을 데이터를 읽지 못했습니다."); }
   if (village) {
-    for (const resident of village.residents ?? []) {
+    const rosterPath = "data/idle_game/roster_additions.json";
+    let residents = village.residents ?? [];
+    if (idleRuntimeFiles.has(rosterPath)) {
+      try {
+        residents = [...residents, ...JSON.parse(idleRuntimeFiles.get(rosterPath)).residents];
+      } catch { errors.push(`${rosterPath}: 추가 주민 데이터를 읽지 못했습니다.`); }
+    }
+    for (const resident of residents) {
       if (typeof resident.id !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(resident.id)) {
         errors.push("data/idle_game/village.json: 주민 ID가 올바르지 않습니다.");
         continue;
@@ -125,7 +142,17 @@ for (const path of characterFiles) {
     if (manifest.distribution_allowed !== true) errors.push(`${relative(root, path)}: 배포 권한이 없습니다.`);
     const sheet = join(dirname(path), "walk.png");
     const hash = createHash("sha256").update(await readFile(sheet)).digest("hex");
-    if (!validReviews.some(review => review.sheet_hash === hash)) errors.push(`${relative(root, sheet)}: 일치하는 승인 시트 해시가 없습니다.`);
+    let approvedWalk = false;
+    for (const review of validReviews) {
+      if (review.kind === undefined && review.version === 1 && review.sheet_hash === hash &&
+          review.reviews && typeof review.reviews === "object" && !Array.isArray(review.reviews) &&
+          await matchesReviewFile(review.sheet_path, hash) &&
+          await matchesReviewFile(review.reference_path, review.reference_hash)) {
+        approvedWalk = true;
+        break;
+      }
+    }
+    if (!approvedWalk) errors.push(`${relative(root, sheet)}: 일치하는 승인 시트 해시가 없습니다.`);
     const animationPath = join(dirname(path), "animation.json");
     const animation = JSON.parse(await readFile(animationPath, "utf8"));
     if (animation.version !== 1 || animation.character_id !== characterId ||
@@ -175,12 +202,7 @@ if (idleMvp) {
       errors.push(`${rel}: 파일 해시와 일치하는 수동 승인 기록이 없습니다.`);
       continue;
     }
-    const reference = review.reference_path.startsWith("res://")
-      ? join(godotProject, review.reference_path.slice(6)) : resolve(root, review.reference_path);
-    try {
-      const referenceHash = createHash("sha256").update(await readFile(reference)).digest("hex");
-      if (referenceHash !== review.reference_hash) throw Error("reference hash mismatch");
-    } catch {
+    if (!await matchesReviewFile(review.reference_path, review.reference_hash)) {
       errors.push(`${rel}: 승인 참고 파일 또는 해시가 올바르지 않습니다.`);
     }
   }

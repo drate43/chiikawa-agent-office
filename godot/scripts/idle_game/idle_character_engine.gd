@@ -3,6 +3,12 @@ extends RefCounted
 const LiveRules := preload("res://scripts/rules/idle_live_session_rules.gd")
 const Visibility := preload("res://scripts/idle_game/idle_visibility_policy.gd")
 
+# A wide lane fits one full resident silhouette when the other side of a
+# through-road is obstructed. Opposing travelers share this space equally.
+const OVERTAKING_LANE := 84.0
+const OPPOSING_LANE := 45.0
+const FOLLOWING_CLEARANCE := 44.0
+
 enum Owner { ROUTINE, LIVE_SESSION, PAIR, LIFE_EVENT, WORLD_EVENT }
 
 # Controllers own their execution state. The engine decides which controller may
@@ -44,6 +50,43 @@ static func entrance_clear(position: Vector2, residents: Array, guests: Dictiona
 	return true
 
 
+static func is_road_traveller(phase: String) -> bool:
+	return phase in ["travel", "live_travel", "live_manager_travel", "pair_gather", "pair_travel"]
+
+
+static func road_heading(actor: Node2D, state: Dictionary) -> Vector2:
+	var cursor := int(state.route_index)
+	if cursor >= state.route.size():
+		return Vector2.ZERO
+	return actor.position.direction_to(state.route[cursor])
+
+
+# Opposing walkers use opposite sides. Neighbors moving in the same direction use
+# opposite lanes so the faster one can pass without changing either route.
+func passing_lane(world: Node, index: int, target: Vector2) -> Vector2:
+	var actor: Node2D = world.resident_nodes[index]
+	var heading := actor.position.direction_to(target)
+	var closest := 125.0
+	var lane := Vector2.ZERO
+	for other in world.resident_states.size():
+		var peer: Node2D = world.resident_nodes[other]
+		var state: Dictionary = world.resident_states[other]
+		if other == index or not peer.visible or state.phase != "travel" or state.has("narrow_shoulder_peer"):
+			continue
+		var distance := actor.position.distance_to(peer.position)
+		if distance >= closest:
+			continue
+		var peer_heading := road_heading(peer, state)
+		var alignment := heading.dot(peer_heading)
+		if absf(alignment) < 0.7 or absf(heading.cross(peer.position - actor.position)) > 48.0:
+			continue
+		closest = distance
+		lane = heading.orthogonal() * (OVERTAKING_LANE if alignment > 0.0 else OPPOSING_LANE)
+		if alignment > 0.0 and String(world.resident_states[index].id) < String(state.id):
+			lane = -lane
+	return lane
+
+
 static func foot_position(actor: Node2D) -> Vector2:
 	var lane: Variant = actor.get("walking_lane_offset")
 	return actor.position + (Vector2(lane) if lane is Vector2 else Vector2.ZERO)
@@ -54,6 +97,18 @@ static func clears_foot(from: Vector2, to: Vector2, center: Vector2, clearance: 
 			and center.distance_squared_to(to) > center.distance_squared_to(from):
 		return true
 	return center.distance_to(Geometry2D.get_closest_point_to_segment(center, from, to)) >= clearance
+
+
+# Authored road centers can begin inside the clearance margin around scenery.
+# A parallel step can reach the end of the same edge without penetrating deeper.
+static func exits_footprint(from: Vector2, to: Vector2, bounds: Rect2) -> bool:
+	if not bounds.has_point(from):
+		return false
+	var low := from - bounds.position
+	var high := bounds.end - from
+	var nearest := minf(minf(low.x, low.y), minf(high.x, high.y))
+	return (low.x == nearest and to.x <= from.x) or (low.y == nearest and to.y <= from.y) \
+		or (high.x == nearest and to.x >= from.x) or (high.y == nearest and to.y >= from.y)
 
 
 static func step_clear(from: Vector2, to: Vector2, walkers: Array, actor: Node2D, clearance: float) -> bool:

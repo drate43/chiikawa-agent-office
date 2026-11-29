@@ -82,6 +82,12 @@
       "type": "number",
       "exclusiveMinimum": 0
     },
+    "frame_durations_ms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "number", "exclusiveMinimum": 0},
+      "description": "Optional playback time in milliseconds for each column, shared by all directions. The list must match frames_per_direction."
+    },
     "frame_size": {
       "const": 128
     },

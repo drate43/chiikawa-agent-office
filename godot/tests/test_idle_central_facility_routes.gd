@@ -23,6 +23,8 @@ func _check(ok: bool, message: String) -> void:
 
 func _place(village: Node, index: int, node_id: int, phase: String = "recover") -> void:
 	var state: Dictionary = village.resident_states[index]
+	village.venue_visits.cancel(state.id)
+	village.resident_nodes[index].show()
 	state.action = "home"
 	state.phase = phase
 	state.goal_id = node_id
@@ -90,8 +92,8 @@ func _check_pochette_visit(village: Node) -> void:
 func _check_crossing(village: Node) -> void:
 	var outbound := 0
 	var inbound := 1
-	_place(village, outbound, 44)
-	_place(village, inbound, 8)
+	_place(village, outbound, 45)
+	_place(village, inbound, 44)
 	village._schedule_next_action(outbound, "home")
 	village._schedule_next_action(inbound, "rain_shelter")
 	var minimum := INF
@@ -100,7 +102,8 @@ func _check_crossing(village: Node) -> void:
 		for index in [outbound, inbound]:
 			if village.resident_states[index].phase != "act":
 				village._tick_resident(index, STEP)
-		minimum = minf(minimum, village.resident_nodes[outbound].position.distance_to(village.resident_nodes[inbound].position))
+		minimum = minf(minimum, village.CharacterEngine.foot_position(village.resident_nodes[outbound]).distance_to(
+			village.CharacterEngine.foot_position(village.resident_nodes[inbound])))
 		if village.resident_states[outbound].phase == "act" and village.resident_states[inbound].phase == "act":
 			break
 	_check(village.resident_states[outbound].phase == "act" and village.resident_states[outbound].action == "home"

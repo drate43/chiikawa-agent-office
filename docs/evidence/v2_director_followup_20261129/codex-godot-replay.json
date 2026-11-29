@@ -1,0 +1,229 @@
+{
+	"badges": {
+		"approval": {
+			"rgb": "643600",
+			"text": "AI · Codex 승인 대기",
+			"visible": true
+		},
+		"cancel": {
+			"rgb": "55255e",
+			"text": "AI · Codex 입력 대기",
+			"visible": true
+		},
+		"input": {
+			"rgb": "55255e",
+			"text": "AI · Codex 입력 대기",
+			"visible": true
+		}
+	},
+	"checks": [
+		{
+			"message": "isolated Bridge begins with empty authoritative snapshot",
+			"ok": true
+		},
+		{
+			"message": "approval_wait arrives from raw Provider ingestion through WebSocket as approval",
+			"ok": true
+		},
+		{
+			"message": "approval_wait exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "approval shows the expected resident badge and background",
+			"ok": true
+		},
+		{
+			"message": "approval_resume arrives from raw Provider ingestion through WebSocket as wait_resolved",
+			"ok": true
+		},
+		{
+			"message": "approval_resume exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "approval restores running",
+			"ok": true
+		},
+		{
+			"message": "approval clears waiting badge",
+			"ok": true
+		},
+		{
+			"message": "approval_end arrives from raw Provider ingestion through WebSocket as session_idle",
+			"ok": true
+		},
+		{
+			"message": "approval_end exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "codex:11111111-2222-4333-8444-555555555555 releases presentation ownership and returns to life",
+			"ok": true
+		},
+		{
+			"message": "codex:11111111-2222-4333-8444-555555555555 actual task/terminal facts do not grant virtual materials, album or diary completion",
+			"ok": true
+		},
+		{
+			"message": "input_wait arrives from raw Provider ingestion through WebSocket as input_required",
+			"ok": true
+		},
+		{
+			"message": "input_wait exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "input shows the expected resident badge and background",
+			"ok": true
+		},
+		{
+			"message": "input_resume arrives from raw Provider ingestion through WebSocket as wait_resolved",
+			"ok": true
+		},
+		{
+			"message": "input_resume exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "input restores running",
+			"ok": true
+		},
+		{
+			"message": "input clears waiting badge",
+			"ok": true
+		},
+		{
+			"message": "input_end arrives from raw Provider ingestion through WebSocket as session_idle",
+			"ok": true
+		},
+		{
+			"message": "input_end exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "codex:11111111-2222-4333-8444-555555555555 releases presentation ownership and returns to life",
+			"ok": true
+		},
+		{
+			"message": "codex:11111111-2222-4333-8444-555555555555 actual task/terminal facts do not grant virtual materials, album or diary completion",
+			"ok": true
+		},
+		{
+			"message": "cancel_wait arrives from raw Provider ingestion through WebSocket as input_required",
+			"ok": true
+		},
+		{
+			"message": "cancel_wait exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "cancel shows the expected resident badge and background",
+			"ok": true
+		},
+		{
+			"message": "cancel_end arrives from raw Provider ingestion through WebSocket as turn_interrupted",
+			"ok": true
+		},
+		{
+			"message": "cancel_end exposes no raw prompt, tool input or transcript path in records/detail/HUD/copy/cues/badges",
+			"ok": true
+		},
+		{
+			"message": "codex:11111111-2222-4333-8444-555555555555 releases presentation ownership and returns to life",
+			"ok": true
+		},
+		{
+			"message": "codex:11111111-2222-4333-8444-555555555555 actual task/terminal facts do not grant virtual materials, album or diary completion",
+			"ok": true
+		}
+	],
+	"received": [
+		{
+			"event": "turn_started",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 1.0
+		},
+		{
+			"event": "approval",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 2.0
+		},
+		{
+			"event": "approval",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 3.0
+		},
+		{
+			"event": "wait_resolved",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 4.0
+		},
+		{
+			"event": "session_idle",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 5.0
+		},
+		{
+			"event": "session_idle",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 6.0
+		},
+		{
+			"event": "turn_started",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 7.0
+		},
+		{
+			"event": "input_required",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 8.0
+		},
+		{
+			"event": "input_required",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 9.0
+		},
+		{
+			"event": "wait_resolved",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 10.0
+		},
+		{
+			"event": "session_idle",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 11.0
+		},
+		{
+			"event": "session_idle",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 12.0
+		},
+		{
+			"event": "turn_started",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 13.0
+		},
+		{
+			"event": "input_required",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 14.0
+		},
+		{
+			"event": "input_required",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 15.0
+		},
+		{
+			"event": "session_idle",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 16.0
+		},
+		{
+			"event": "turn_interrupted",
+			"key": "codex:11111111-2222-4333-8444-555555555555",
+			"sequence": 17.0
+		}
+	],
+	"scope": "real scene with idle actors held for deterministic Provider-only reward isolation; actual work routes and lifecycle ticks"
+}

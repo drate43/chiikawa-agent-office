@@ -1,0 +1,50 @@
+{
+  "chiikawa": {
+    "capture": "actions.png",
+    "sha256": "05038b16648aaf0a62052bc5df81ad425f1a0a851491671adabac053dd9e5fa7",
+    "walk": "res://assets/candidates/chiikawa_walk_v2_runtime/walk.res",
+    "walk_sha256": "4fba5bf0040ddfc97c68dcca8c7cde5667907370b7ee2fa011e5273d07ecd19b"
+  },
+  "hachiware": {
+    "capture": "actions.png",
+    "sha256": "9c3d2545a8c3f3f560958b852369d94cf78d2f51dcc1dda56cc98bb491959727",
+    "walk": "res://assets/candidates/hachiware_existing_walk_20261105/v3_walk.res",
+    "walk_sha256": "ae60eaa26bd820e4b24972d430d8abe70f7d00f0524c6a5ead96f2c72544b47e"
+  },
+  "usagi": {
+    "capture": "actions.png",
+    "sha256": "cf0fa504876126de1699858b4dc3bda78cbcdd23502a9ea6eb17903b4e2300a8",
+    "walk": "res://assets/candidates/usagi_walk_runtime/walk.res",
+    "walk_sha256": "4e0f3665d94ad288bba0980b7394b6e58bca01f593f351f1d5bf90737db019f0"
+  },
+  "shisa": {
+    "capture": "actions.png",
+    "sha256": "f7e1e2fd3d281766088539cd0d524c8909413a0b6bc3e35c5b5a5564bb36a53d",
+    "walk": "res://assets/candidates/shisa_v1_walk_runtime/walk.res",
+    "walk_sha256": "bb83454b1f2a4e004e4a9286e2bad542f2058d3b17e1077a4bf204e0a1052799"
+  },
+  "kani": {
+    "capture": "actions.png",
+    "sha256": "707427aa524b9f3e1e25972d72fef241c5fad9b24a10d3adccd35b0393c2a6e4",
+    "walk": "res://assets/candidates/kani_v1_walk_runtime/walk.res",
+    "walk_sha256": "dc25d9f2bc652886d5d59927742e982ad33ddd54978f343c9d77d26e26f53d9d"
+  },
+  "rakko": {
+    "capture": "actions.png",
+    "sha256": "86120fe443c382e8c4eae324d37547284497961e438c90040b97677d9bf34000",
+    "walk": "res://assets/candidates/rakko_v1_walk_runtime/walk.res",
+    "walk_sha256": "c194d973b3aa39806fb103a2fdb1d9acac85c3aafe16922c68ceb8e27197ac05"
+  },
+  "kurimanju": {
+    "capture": "actions.png",
+    "sha256": "32610cdb278c9b2f24ed6f1078a6525c5ea7043c1a2e98cb4c4a3c457da83112",
+    "walk": "res://assets/candidates/kurimanju_v1_walk_runtime/walk.res",
+    "walk_sha256": "e512371372ed0a3ef9df891bfb53aacc4f88a2d3b55392d20f768c08da07fd86"
+  },
+  "momonga": {
+    "capture": "actions.png",
+    "sha256": "5db36a2e23b5d32483f1bc1cd7646cebf485e9c2635188e238e4c82c76023c13",
+    "walk": "res://assets/candidates/momonga_v1_walk_runtime/walk.res",
+    "walk_sha256": "fc4b4f27b15205fd96f5d3cad9bc6191e1f4b9ec6f9b71a6927ef4f19d8e7668"
+  }
+}
