@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "status": "local_candidate",
+  "blender": "5.3.0",
+  "source": {
+    "file": "background-visitor-motion.blend",
+    "sha256": "52d4d5c0d6ff8d5580dc09c7fb6ad4a08590ad9516640185d29c04b25ab68314"
+  },
+  "assets": {
+    "background_visitor": {
+      "size": [
+        256,
+        256
+      ],
+      "frames": [
+        {
+          "file": "background_visitor_0001.png",
+          "frame": 1,
+          "pivot": [
+            128,
+            225
+          ],
+          "sha256": "9795121175b045daba341d82f327cc517c7654ec090d5fbbb61c1b07ccc76084"
+        },
+        {
+          "file": "background_visitor_0002.png",
+          "frame": 2,
+          "pivot": [
+            128,
+            225
+          ],
+          "sha256": "d79c31082d4f28a2cb425a1bc7dd72283d4b6110e5ecd880306d3f39435e21b3"
+        },
+        {
+          "file": "background_visitor_0003.png",
+          "frame": 3,
+          "pivot": [
+            128,
+            225
+          ],
+          "sha256": "80c67af9cc451fbdd13df030dcced2a7fab1fc79a6d1201410030d59c6d8b3b5"
+        },
+        {
+          "file": "background_visitor_0004.png",
+          "frame": 4,
+          "pivot": [
+            128,
+            225
+          ],
+          "sha256": "19985b13cf34ecdf859e5019e244285cbeeffb53637e73eda65cd6fbc2957b90"
+        },
+        {
+          "file": "background_visitor_0005.png",
+          "frame": 5,
+          "pivot": [
+            128,
+            225
+          ],
+          "sha256": "d43bf4f9e0269f1d7d8662388b0330394c9c72fc64e50fac5772f39e78ae8885"
+        },
+        {
+          "file": "background_visitor_0006.png",
+          "frame": 6,
+          "pivot": [
+            128,
+            225
+          ],
+          "sha256": "9e97f403154cd7018e820d590fa944cae7285c5eaa4125f986dd8c0bcfca2bbc"
+        }
+      ]
+    }
+  }
+}

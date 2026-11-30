@@ -30,12 +30,20 @@ func _run() -> void:
 		village.resident_nodes[index].position = village.path_graph.get_point_position([53, 56][index])
 	village.game_seconds = 45.0
 	var before: Dictionary = village.game_snapshot()
+	var scout: Dictionary = village.resident_states[2]
+	var previous_scout := scout.duplicate(true)
+	scout.merge({"action": "labor_scout", "phase": "act", "armor_request_id": "ticket-fixture"}, true)
+	village._tick_life_events(0.25)
+	_check(village.life_events.snapshot().is_empty(), "a new ambient event waits for the dispatched scout")
+	village.resident_states[2] = previous_scout.duplicate(true)
 	village._tick_life_events(0.25)
 	_check(village.life_events.snapshot().id == "V22", "V1 waving event starts between residents resting at a distance")
+	village.resident_states[2] = scout
 	for step in range(40):
 		village.game_seconds += 0.25
 		village._tick_life_events(0.25)
-	_check(village.life_events.snapshot().is_empty(), "preview, action and reaction complete")
+	village.resident_states[2] = previous_scout
+	_check(village.life_events.snapshot().is_empty(), "an ambient event already playing finishes while the scout waits")
 	_check(village.journal.entry_count() == 1 and village.journal.recent_entries()[0].action == "ambient_V22",
 		"only observed virtual event completion enters the diary")
 	_check(village.materials == before.materials and village.discovered_scenes == before.discovered_scenes,

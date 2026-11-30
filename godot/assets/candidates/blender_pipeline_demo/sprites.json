@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "status": "local_candidate",
+  "blender": "5.3.0",
+  "source": {
+    "file": "blender-sprite-demo.blend",
+    "sha256": "c89e70e59229c5a5ac8253512286fec1617c1cbfef5e10de19730c9480c83d16"
+  },
+  "assets": {
+    "mint_visitor": {
+      "size": [
+        256,
+        256
+      ],
+      "frames": [
+        {
+          "file": "mint_visitor_0001.png",
+          "frame": 1,
+          "pivot": [
+            128,
+            228
+          ],
+          "sha256": "b98214b14c1407524e3ba48db84fa43d96a28d4c7a00be2546816c62e199271b"
+        }
+      ]
+    },
+    "seed_basket": {
+      "size": [
+        256,
+        256
+      ],
+      "frames": [
+        {
+          "file": "seed_basket_0001.png",
+          "frame": 1,
+          "pivot": [
+            128,
+            228
+          ],
+          "sha256": "6b7dcbde1da0364a491ec92749077ea6be9c78f8d91bdcb28304e068fd444cc7"
+        }
+      ]
+    }
+  }
+}

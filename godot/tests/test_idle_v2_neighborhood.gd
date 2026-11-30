@@ -1,7 +1,9 @@
 extends "res://tests/test_idle_armor_requests_world.gd"
 
 const Mob := preload("res://scripts/idle_game/idle_v2_neighborhood_actor.gd")
-const CaptureDir := "/private/tmp/chi-v2-neighborhood"
+const FoldedBookAtlas := "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/folded_book.png"
+
+var capture_dir := OS.get_temp_dir().path_join("chi-v2-neighborhood-%d" % OS.get_process_id())
 
 
 func _run() -> void:
@@ -13,6 +15,13 @@ func _run() -> void:
 		quit(1)
 		return
 	_check_art(village, actors)
+	var folded_book: Node2D = village.neighborhood_passers[0]
+	var frame: Texture2D = folded_book.sprite.sprite_frames.get_frame_texture("idle_S", 0)
+	var expected_atlas := Image.new()
+	var loaded := expected_atlas.load_png_from_buffer(FileAccess.get_file_as_bytes(FoldedBookAtlas)) == OK
+	_check(folded_book.role.art == "folded_book" and loaded and frame is AtlasTexture
+		and frame.atlas.get_image().get_data() == expected_atlas.get_data(),
+		"the ordinary village renders the original folded-book atlas")
 	_check_spawn_separation(village, actors)
 	var event_actors: Dictionary = village.world_event_adapter._actors
 	_check(event_actors.mob == actors[0] and event_actors.mob2 == actors[1]
@@ -114,8 +123,9 @@ func _check_routes(village: Node, mode: String) -> void:
 
 func _capture() -> void:
 	seed(20261128)
-	var path := "%s/world-%d.json" % [CaptureDir, OS.get_process_id()]
-	DirAccess.make_dir_recursive_absolute(CaptureDir)
+	var path := "%s/world-%d.json" % [capture_dir, OS.get_process_id()]
+	DirAccess.make_dir_recursive_absolute(capture_dir)
+	print("Native capture directory: ", capture_dir)
 	# Instantiate through the normal scene entry point with an isolated save.
 	var world := SCENE.instantiate()
 	world.save_path = path
@@ -131,6 +141,7 @@ func _capture() -> void:
 	for frame in 140:
 		world.tick_game(0.1)
 	await _capture_frame(world, "overview-day", world.map_bounds)
+	await _capture_frame(world, "seed-basket", Rect2(265, 920, 260, 175))
 	await _capture_frame(world, "day", Rect2(110, 205, 1200, 676))
 	for frame in 80:
 		world.tick_game(0.1)
@@ -154,4 +165,4 @@ func _capture_frame(world: Node, name: String, area: Rect2) -> void:
 	RenderingServer.force_draw()
 	var display := root.get_texture().get_image()
 	_check(DisplayServer.window_can_draw() and display != null and not display.is_empty()
-		and display.save_png("%s/%s.png" % [CaptureDir, name]) == OK, "%s native frame captured" % name)
+		and display.save_png(capture_dir.path_join(name + ".png")) == OK, "%s native frame captured" % name)

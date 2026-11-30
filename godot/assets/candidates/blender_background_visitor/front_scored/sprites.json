@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "status": "local_candidate",
+  "blender": "5.3.0",
+  "source": {
+    "file": "background-visitor-scored.blend",
+    "sha256": "3f9db509bbd5f2c4622042804c5cb353584391d4111588935642351dad377f4f"
+  },
+  "assets": {
+    "background_visitor": {
+      "size": [
+        256,
+        256
+      ],
+      "frames": [
+        {
+          "file": "background_visitor_0001.png",
+          "frame": 1,
+          "pivot": [
+            128,
+            226
+          ],
+          "sha256": "1294693cb86ee75b178370fa995682d4bdf6d76722e13737dc8403730b70c703"
+        }
+      ]
+    }
+  }
+}

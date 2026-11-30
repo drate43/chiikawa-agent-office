@@ -48,6 +48,7 @@ Bridge 통합 검사는 임시 저장, 합성 세션과 로컬 포트를 사용�
 
 - [로드맵](docs/ROADMAP.md)
 - [모듈과 실행 경계](docs/MODULES.md)
+- [Blender 스프라이트 제작과 Godot 검증](docs/BLENDER_ASSET_PIPELINE.md)
 - [패키징과 배포 승인 조건](tools/STANDALONE_APP.md)
 
 현재 브랜치는 로컬 개발용 V2입니다. 런타임 그림은 로컬 후보를 포함하며, 공개 배포에는 승인 에셋과 배포 검증이 필요합니다.

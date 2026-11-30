@@ -1,0 +1,202 @@
+{
+  "User edit": {
+    "alpha_128_bbox": [
+      378,
+      304,
+      930,
+      963
+    ],
+    "width_over_height": 0.838,
+    "face_width_over_height": 0.692,
+    "face_bottom_over_height": 0.645,
+    "ear_center_x_over_height": [
+      -0.197,
+      0.217
+    ],
+    "cloth_modal_srgb": [
+      223,
+      216,
+      251
+    ],
+    "face_modal_srgb": [
+      105,
+      121,
+      126
+    ],
+    "centered_silhouette_iou": 1.0,
+    "left_sleeve": {
+      "notch_y": 112,
+      "tip_y": 119,
+      "notch_to_tip_px": 5,
+      "tip_to_body_px": 18
+    },
+    "right_sleeve": {
+      "notch_y": 112,
+      "tip_y": 119,
+      "notch_to_tip_px": 6,
+      "tip_to_body_px": 19
+    }
+  },
+  "Scored": {
+    "alpha_128_bbox": [
+      44,
+      29,
+      212,
+      228
+    ],
+    "width_over_height": 0.844,
+    "face_width_over_height": 0.693,
+    "face_bottom_over_height": 0.638,
+    "ear_center_x_over_height": [
+      -0.204,
+      0.213
+    ],
+    "cloth_modal_srgb": [
+      223,
+      216,
+      251
+    ],
+    "face_modal_srgb": [
+      105,
+      121,
+      126
+    ],
+    "centered_silhouette_iou": 0.943573,
+    "left_sleeve": {
+      "notch_y": 116,
+      "tip_y": 122,
+      "notch_to_tip_px": 6,
+      "tip_to_body_px": 16
+    },
+    "right_sleeve": {
+      "notch_y": 123,
+      "tip_y": 124,
+      "notch_to_tip_px": 0,
+      "tip_to_body_px": 3
+    }
+  },
+  "Sleeve revision": {
+    "alpha_128_bbox": [
+      44,
+      29,
+      212,
+      228
+    ],
+    "width_over_height": 0.844,
+    "face_width_over_height": 0.693,
+    "face_bottom_over_height": 0.638,
+    "ear_center_x_over_height": [
+      -0.204,
+      0.213
+    ],
+    "cloth_modal_srgb": [
+      223,
+      216,
+      251
+    ],
+    "face_modal_srgb": [
+      105,
+      121,
+      126
+    ],
+    "centered_silhouette_iou": 0.955278,
+    "left_sleeve": {
+      "notch_y": 116,
+      "tip_y": 122,
+      "notch_to_tip_px": 6,
+      "tip_to_body_px": 16
+    },
+    "right_sleeve": {
+      "notch_y": 112,
+      "tip_y": 121,
+      "notch_to_tip_px": 8,
+      "tip_to_body_px": 22
+    }
+  },
+  "verification": {
+    "blender": "5.3.0",
+    "source_sha256": "a4e68f89ddc14cddf73e64f301d5b5fb723c6aa4fb1b87a9a6fc6841e2e66a81",
+    "scored_seed_sha256": "3f9db509bbd5f2c4622042804c5cb353584391d4111588935642351dad377f4f",
+    "user_edit_sha256": "8f63576d2f7a3bdee269308b5e04fc1643ba2b366c648b994d3cbf2ccd209e0e",
+    "reopened_render_pixels_match": [
+      "front",
+      "right",
+      "rear"
+    ],
+    "pixels_match_scored": [
+      "right",
+      "rear"
+    ],
+    "front_changed_alpha_bbox": [
+      185,
+      142,
+      209,
+      170
+    ],
+    "front_max_rgba_delta_at_least_16_bbox": [
+      184,
+      142,
+      209,
+      170
+    ],
+    "rear_alpha_128_rows": {
+      "110": {
+        "left": 45,
+        "right_inclusive": 211,
+        "width": 167
+      },
+      "145": {
+        "left": 59,
+        "right_inclusive": 196,
+        "width": 138
+      },
+      "152": {
+        "left": 66,
+        "right_inclusive": 202,
+        "width": 137
+      },
+      "155": {
+        "left": 67,
+        "right_inclusive": 202,
+        "width": 136
+      },
+      "157": {
+        "left": 68,
+        "right_inclusive": 202,
+        "width": 135
+      },
+      "165": {
+        "left": 68,
+        "right_inclusive": 188,
+        "width": 121
+      },
+      "175": {
+        "left": 69,
+        "right_inclusive": 186,
+        "width": 118
+      }
+    },
+    "pivot": [
+      128,
+      226
+    ],
+    "placement": {
+      "method": "Offline alpha bounds and scene scale, with prior recorded anchor and route",
+      "alpha_nonzero_bbox": [
+        43,
+        28,
+        213,
+        229
+      ],
+      "scale": 0.27,
+      "world_width_px": 45.9,
+      "world_height_px": 54.27,
+      "world_bottom_minus_pivot_px": 0.54,
+      "prior_anchor": [
+        974,
+        201
+      ],
+      "prior_route_clearance_px": 82.2
+    }
+  }
+}

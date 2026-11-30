@@ -65,7 +65,7 @@ func _complete_encounter(village: Node, resident_index: int, encounter: String, 
 		village.garden_state.variant = "flower"
 		village.garden_state.elapsed_game_seconds = village.content.garden.stage_seconds.back()
 		village.garden_state.observed_scene = false
-	village.ambient_next_start = 0.0
+	village.ambient_next_start = village.game_seconds + 150.0
 	village.world_event_next_attempt = 0.0
 	var stock: int = village.materials
 	var definition: Dictionary = village.world_event_catalog.events[0]

@@ -194,6 +194,23 @@ func _check_landmarks(full: Dictionary) -> void:
 	var nodes := {}
 	for node: Dictionary in expanded.content.paths.nodes:
 		nodes[int(node.id)] = Vector2(node.point[0], node.point[1])
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://assets/candidates/blender_pipeline_demo/sprites.json"))
+	var basket_source: Dictionary = manifest.assets.seed_basket
+	var source_pivot := Vector2(basket_source.frames[0].pivot[0], basket_source.frames[0].pivot[1])
+	var source_size := Vector2(basket_source.size[0], basket_source.size[1])
+	for mode: String in ["base", "east", "full"]:
+		var baskets: Array = Terrain.map_features(mode).landmarks.filter(
+			func(item: Dictionary) -> bool: return item.asset == "seed_basket")
+		_check(baskets.size() == 1, mode + " displays one seed basket")
+		if baskets.size() == 1:
+			var basket: Dictionary = baskets[0]
+			var rect: Rect2 = basket.draw_rect
+			_check(basket.foot == Vector2(395, 1015) and rect.size == Vector2(80, 80)
+				and (rect.position + rect.size * source_pivot / source_size).is_equal_approx(basket.foot),
+				mode + " preserves the seed basket's field position and Blender ground pivot")
+			_check(Terrain.village_scenery_blockers().has(basket.footprint),
+				mode + " keeps the seed basket out of off-road walking")
 	var village_count := Terrain.VILLAGE_LANDMARKS.size()
 	_check(Terrain.map_features("base").landmarks.size() == village_count and village_count > 0,
 		"the village scenery appears in the base map as well")

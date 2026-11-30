@@ -1,0 +1,42 @@
+{
+  "User reference": {
+    "left": {
+      "tip_offset_from_pivot": 80,
+      "tip_center_row": 122.0,
+      "mean_contour_error": 0.0
+    },
+    "right": {
+      "tip_offset_from_pivot": 79,
+      "tip_center_row": 121.5,
+      "mean_contour_error": 0.0
+    }
+  },
+  "Hood revision": {
+    "left": {
+      "tip_offset_from_pivot": 75,
+      "tip_center_row": 124.5,
+      "mean_contour_error": 4.36
+    },
+    "right": {
+      "tip_offset_from_pivot": 80,
+      "tip_center_row": 122.0,
+      "mean_contour_error": 1.76
+    }
+  },
+  "Arms revision": {
+    "left": {
+      "tip_offset_from_pivot": 80,
+      "tip_center_row": 122.0,
+      "mean_contour_error": 1.68
+    },
+    "right": {
+      "tip_offset_from_pivot": 79,
+      "tip_center_row": 120.5,
+      "mean_contour_error": 0.44
+    }
+  },
+  "orthographic_rgba_preserved": {
+    "right": true,
+    "rear": true
+  }
+}

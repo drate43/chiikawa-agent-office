@@ -126,6 +126,8 @@ var world_event_adapter: RefCounted
 var world_event_next_attempt := 45.0
 var ambient_next_start := 0.0
 var world_event_catalog := {}
+const PochettePajamaVisitor := preload("res://scripts/idle_game/idle_pochette_pajama_visitor.gd")
+var pajama_visitor: Sprite2D
 const NeighborhoodActor := preload("res://scripts/idle_game/idle_v2_neighborhood_actor.gd")
 var background_mobs: Array[Node2D] = []
 var neighborhood_passers: Array[Node2D] = []
@@ -520,6 +522,10 @@ func _ready() -> void:
 	pochette_seated_actor.scale = Vector2.ONE * (60.0 / pochette_seated_actor.texture.get_height())
 	pochette_seated_actor.z_index = 2
 	add_child(pochette_seated_actor)
+	pajama_visitor = PochettePajamaVisitor.new()
+	pajama_visitor.name = "PochettePajamaVisitor"
+	pajama_visitor.configure(Vector2(stall.position.x - 31.0, stall.end.y - 26.0))
+	add_child(pajama_visitor)
 	var labor_position: Vector2 = armor_hub.anchors.labor.staff
 	labor_counter_clip.position = labor_position + Vector2(-38, -83)
 	labor_counter_clip.size = Vector2(76, 40)
@@ -758,6 +764,8 @@ func tick_game(delta: float) -> void:
 		live_sessions.tick(step)
 		_tick_temporary_roles(step)
 		_tick_visitor(step)
+		if is_instance_valid(pajama_visitor):
+			pajama_visitor.tick(step)
 		var patrol_walkers: Array = resident_nodes + background_mobs + neighborhood_passers + temporary_role_view.walking_actors()
 		for mob in background_mobs:
 			mob.tick(step, patrol_walkers, _allows_temporary_detour)
@@ -992,7 +1000,7 @@ func _tick_life_events(delta: float) -> void:
 		and (DisplayServer.get_name() == "headless" or DisplayServer.window_can_draw())
 	var active: Dictionary = life_events.snapshot()
 	if active.is_empty():
-		if game_seconds < ambient_next_start:
+		if game_seconds < ambient_next_start or resident_states.any(_waiting_for_ticket_encounter):
 			return
 		active = life_events.try_start(observations, game_seconds, period, observed)
 		if not active.is_empty():
@@ -1395,7 +1403,7 @@ func _tick_world_events(delta: float) -> void:
 	var observed: bool = observing_enabled and window_lifecycle.focused \
 		and (DisplayServer.get_name() == "headless" or DisplayServer.window_can_draw())
 	if active.is_empty():
-		if game_seconds < ambient_next_start:
+		if game_seconds < ambient_next_start and not waiting_for_ticket:
 			_remember_world_event_positions(observations)
 			return
 		if game_seconds < world_event_next_attempt:

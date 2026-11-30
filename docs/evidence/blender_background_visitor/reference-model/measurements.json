@@ -1,0 +1,83 @@
+{
+  "User edit": {
+    "alpha_128_bbox": [
+      378,
+      304,
+      930,
+      963
+    ],
+    "width_over_height": 0.838,
+    "face_width_over_height": 0.692,
+    "face_bottom_over_height": 0.645,
+    "ear_center_x_over_height": [
+      -0.197,
+      0.217
+    ],
+    "cloth_modal_srgb": [
+      223,
+      216,
+      251
+    ],
+    "face_modal_srgb": [
+      105,
+      121,
+      126
+    ],
+    "centered_silhouette_iou": 1.0,
+    "sha256": "8f63576d2f7a3bdee269308b5e04fc1643ba2b366c648b994d3cbf2ccd209e0e"
+  },
+  "Previous": {
+    "alpha_128_bbox": [
+      56,
+      25,
+      200,
+      228
+    ],
+    "width_over_height": 0.709,
+    "face_width_over_height": 0.542,
+    "face_bottom_over_height": 0.557,
+    "ear_center_x_over_height": [
+      -0.213,
+      0.203
+    ],
+    "cloth_modal_srgb": [
+      159,
+      145,
+      190
+    ],
+    "face_modal_srgb": [
+      115,
+      134,
+      150
+    ],
+    "centered_silhouette_iou": 0.82,
+    "sha256": "18604f6e58e83c263ff6c4a43ea0c436a593090f846ee637857d499791b2ee46"
+  },
+  "New front": {
+    "alpha_128_bbox": [
+      44,
+      29,
+      212,
+      228
+    ],
+    "width_over_height": 0.844,
+    "face_width_over_height": 0.693,
+    "face_bottom_over_height": 0.638,
+    "ear_center_x_over_height": [
+      -0.204,
+      0.213
+    ],
+    "cloth_modal_srgb": [
+      223,
+      216,
+      251
+    ],
+    "face_modal_srgb": [
+      105,
+      121,
+      126
+    ],
+    "centered_silhouette_iou": 0.958,
+    "sha256": "309796d011cde4cceb2cc8289dd3f8ec9a105b42b470709b4d8f2020ed5c50c7"
+  }
+}

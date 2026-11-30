@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "status": "local_candidate",
+  "blender": "5.3.0",
+  "source": {
+    "file": "background-visitor-walk.blend",
+    "sha256": "669ecbdfb9ae53f902e622eff889a7e68bf1a123bf9384a79ca89a52564cccab"
+  },
+  "assets": {
+    "background_visitor": {
+      "size": [
+        256,
+        256
+      ],
+      "frames": [
+        {
+          "file": "background_visitor_0001.png",
+          "frame": 1,
+          "pivot": [
+            128,
+            226
+          ],
+          "sha256": "3fb7a951efae9c10e249c1fe10e2c5a9a5544c72c51577dcffc98b5d3965b655"
+        },
+        {
+          "file": "background_visitor_0002.png",
+          "frame": 2,
+          "pivot": [
+            128,
+            226
+          ],
+          "sha256": "fa206be6e735e24ca6a87b248e0ffa4ca9f803768d497c2ba72c2f312731175d"
+        },
+        {
+          "file": "background_visitor_0003.png",
+          "frame": 3,
+          "pivot": [
+            128,
+            226
+          ],
+          "sha256": "d198fbf6de91db1721ddf07d12bb6020e500bd38d21b8115852547299f788c16"
+        },
+        {
+          "file": "background_visitor_0004.png",
+          "frame": 4,
+          "pivot": [
+            128,
+            226
+          ],
+          "sha256": "dda233da9aa240392c31795522a671984406a0967b85c6b2e72d580e51a6eaab"
+        }
+      ]
+    }
+  }
+}

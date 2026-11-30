@@ -1,5 +1,18 @@
 # 로드맵
 
+## Blender 작업 상태
+
+치이카와 단독 기본 모델의 정면·정측면을 같은 배율로 대조했습니다. 현재 검수 원본은 [chiikawa-contour-study.blend](../art/source/chiikawa-contour-study.blend)이며, 발 간격과 가려지는 부착 깊이는 확인 범위 밖입니다. [전후 비교](evidence/cast-broadcast-profiles/chiikawa-contour-study/comparison.png)
+
+- [ ] 치이카와 기본 모델의 좌우 대칭과 각도 전환을 추가로 검수합니다. 기준 두 컷은 정면과 옆면입니다.
+- [ ] 검수한 치이카와 모델에서 이동과 생활 동작을 제작하고 Godot에서 게임 크기와 접지를 확인합니다.
+- [ ] 카니의 전체 옆모습에 필요한 방송 근거와 기존 주역 동작의 미달 항목을 보완합니다. [주역 자료](evidence/cast-broadcast-profiles/FRONT_SIDE.md)
+
+
+V2 마을은 기존 동네 주민 외형과 순찰길을 사용합니다. 민트 주민의 정면·측면·뒷면·대각선 보행은 Blender 파이프라인 시안으로 보관합니다. [제작·검증 방법](BLENDER_ASSET_PIPELINE.md)
+
+포셰트 잠옷 노점 옆 라벤더 주민이 기존 외곽을 유지한 채 네 자세로 짧게 왕복합니다. [보행 검수와 마을 캡처](evidence/blender_background_visitor/walk-cycle/godot/README.md)
+
 2026-11-29 [V2 주역 미달 동작 재검수](V2_CAST_MOTION_2026-11-29.md). 라코 제초, 쿠리만쥬 잔 정리, 시사·모몽가 뒤 대각을 보완했습니다. 라코·시사·쿠리만쥬 80점, 모몽가 78점이며 추가 방향·전환 원화가 필요합니다.
 
 2026-11-29 [V2 주역 동작 후속 검수](V2_CAST_FOLLOWUP_2026-11-29.md). 주역 8명과 토벌·독서·라멘의 실제 화면을 다시 확인했습니다. 치이카와·하치와레·후루혼야가 80점 초과로 올라왔으며 고유 방향 원화와 라코 당김은 미완료입니다.

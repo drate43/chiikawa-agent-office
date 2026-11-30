@@ -11,6 +11,7 @@ const NEIGHBOR_DOME_REGION := Rect2(156, 125, 1206, 814)
 const NEIGHBOR_HOMES := [Rect2(19, 416, 67, 45), Rect2(7, 495, 60, 42)]
 const GROVE_SOURCE_RECT := Rect2(1980, 45, 205, 137)
 const ART := {
+	"seed_basket": preload("res://assets/candidates/blender_pipeline_demo/seed_basket_0001.png"),
 	"flowers": preload("res://assets/candidates/village_flowering_bush_calendar_ref_v1/bush.png"),
 	"bush": preload("res://assets/candidates/village_bush_canon_style_v1/bush.png"),
 	"trees": preload("res://assets/candidates/village_tree_variants_v1/tall.png"),
@@ -104,6 +105,8 @@ const FULL_AREAS := [
 	["south_crossing", "남쪽 들판길", "외곽 쉼터로 이어지는 산책길", [1600, 1180], [610, 270], "#a9c989"],
 ]
 const VILLAGE_LANDMARKS := [
+	# Source pivot from the Blender sprite manifest, normalized against the full PNG.
+	["seed_basket", [395, 1015], [80, 80], [40, 21], Vector2(0.5, 228.0 / 256.0)],
 	["trees", [526, 255], [126, 157], [27, 18]],
 	["rock", [570, 282], [60, 37], [23, 12]],
 	["bush", [597, 295], [82, 49], [30, 14]],
@@ -378,11 +381,11 @@ static func _build_features(trails: Array, area_rows: Array, landmark_rows: Arra
 			"patch_rect": V2.rectangle(patch_rect) if transform_area else patch_rect})
 	for row: Array in landmark_rows:
 		var foot := Vector2(row[1][0], row[1][1])
-		if compact:
+		if compact and FULL_LANDMARKS.has(row):
 			foot = V2.point(foot)
 		var size := Vector2(row[2][0], row[2][1])
 		var footprint := Vector2(row[3][0], row[3][1])
-		var pivot := Vector2(0.5, 0.93)
+		var pivot: Vector2 = row[4] if row.size() > 4 else Vector2(0.5, 0.93)
 		features.landmarks.append({"asset": row[0], "foot": foot, "footprint": Rect2(foot - footprint / 2.0, footprint),
 			"draw_rect": Rect2(foot - size * pivot, size)})
 	return features

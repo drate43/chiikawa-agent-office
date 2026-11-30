@@ -1,0 +1,24 @@
+{
+  "Before": {
+    "Crown": 4.32,
+    "Cheek left": 2.6,
+    "Cheek right": 2.63,
+    "Lower junction left": 1.7,
+    "Lower junction right": 1.8,
+    "Body left": 1.67,
+    "Body right": 1.15,
+    "Face left": 1.6,
+    "Face right": 1.83
+  },
+  "After": {
+    "Crown": 0.42,
+    "Cheek left": 0.73,
+    "Cheek right": 0.42,
+    "Lower junction left": 0.5,
+    "Lower junction right": 1,
+    "Body left": 1.67,
+    "Body right": 1.15,
+    "Face left": 1.6,
+    "Face right": 1.83
+  }
+}
