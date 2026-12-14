@@ -1,0 +1,22 @@
+{
+	"action_id": "celebrating",
+	"animation_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "5560f74f47741a078912352a705c96e9f97792b13394037d48e0c1dd50b15d10",
+	"version": 1
+}

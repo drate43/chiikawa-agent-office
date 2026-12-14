@@ -65,6 +65,12 @@ func _run() -> void:
 	village._arrive_live_route(0)
 	_check(_contains_id(village.content.live_activity_stations.debugging.approaches,
 		int(village.resident_states[0].goal_id)), "a changed activity retargets on arrival")
+	var reached: Vector2 = village.resident_states[0].goal
+	village.resident_nodes[0].position = reached
+	village.live_requests[0].state.activity = "researching"
+	village._arrive_live_route(0)
+	_check(village.resident_states[0].phase == "live_act" and village.resident_nodes[0].position == reached,
+		"repeated activity changes do not send the resident chasing workstations forever")
 	village.live_requests[0].state = {"status": "working", "activity": "coding", "text": "작업 중"}
 	village.resident_nodes[0].position = village.path_graph.get_point_position(int(village.content.residents[0].home_node))
 	village._start_live_route(0, alternate_target, false)

@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_idle",
+	"animation_id": "codex_idle",
+	"behavior": "idle",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "dfcd4b8ffa2300118823be15a85e2d299dd7a3ebb7dc8370fb0ac668185de0c1",
+	"version": 1
+}

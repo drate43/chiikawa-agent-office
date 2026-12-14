@@ -1,0 +1,22 @@
+{
+	"action_id": "receive_reward",
+	"animation_id": "receive_reward",
+	"behavior": "receive_reward",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "aac5f65cd86cc475e882e7bb6ee5119b246b7df506c52d6d47c643f9e109453c",
+	"version": 1
+}

@@ -2,7 +2,7 @@ extends SceneTree
 
 const SCENE := preload("res://scenes/idle_village.tscn")
 const PropLayout := preload("res://scripts/idle_game/idle_prop_layout.gd")
-const FACILITY_EDGES := [[77, 42], [8, 43], [43, 44], [44, 95], [95, 45], [44, 46], [15, 1805]]
+const FACILITY_EDGES := [[77, 5406], [5406, 42], [8, 5501], [43, 44], [43, 5501], [5501, 95], [95, 45], [95, 46], [15, 1805]]
 const STEP := 0.1
 const FOOT_CLEARANCE := 8.0
 
@@ -46,9 +46,9 @@ func _check_graph(village: Node, mode: String) -> void:
 			"%s approach %s clears every house and facility by 8px" % [mode, edge])
 	_check(not graph.are_points_connected(10, 42), "%s shop approach bypasses the Kani house" % mode)
 	_check(graph.get_point_connections(42).size() == 1, "%s shop stop is separate from through traffic" % mode)
-	_check(shop.entrance == Vector2(1080, 260) and graph.get_point_position(1805).distance_to(shop.entrance) >= 65.0,
+	_check(shop.entrance == Vector2(1066, 278) and graph.get_point_position(1805).distance_to(shop.entrance) >= 65.0,
 		"%s regular visitors and event guests have separate approach positions" % mode)
-	_check(village._point(village.content.activities.rain_shelter.goal) == Vector2(250, 190)
+	_check(village._point(village.content.activities.rain_shelter.goal) == Vector2(610, 178)
 		and village.content.activities.rain_shelter.approaches.map(func(id: float) -> int: return int(id)) == [45, 46], "%s rain uses the new shade" % mode)
 	for resident: Dictionary in village.content.residents:
 		for destination in [42, 45, 46, 1805]:
@@ -73,10 +73,12 @@ func _check_pochette_visit(village: Node) -> void:
 	_check(village.request_armor_visit(index, "pochette"), "regular request is accepted")
 	village._schedule_next_action(index)
 	var arrived := _walk_until(village, index, "pochette_visit")
-	_check(arrived and village.resident_nodes[index].position.distance_to(Vector2(1080, 260)) <= 1.0,
+	_check(arrived and village.resident_nodes[index].position.distance_to(Vector2(1066, 278)) <= 1.0,
 		"regular visitor walks to the new shop entrance: %s at %s" % [village.resident_states[index].phase, village.resident_nodes[index].position])
 	if not arrived:
 		return
+	_check(village.resident_nodes[index].visible and village.venue_visits.snapshot().has("chiikawa"),
+		"the outdoor shopper remains visible while the stall is reserved")
 	var history: Array = village.armor_requests.recent_entries()
 	_check(history.is_empty(), "walk and arrival do not complete the visit")
 	var duration: float = village.resident_states[index].remaining
@@ -86,14 +88,14 @@ func _check_pochette_visit(village: Node) -> void:
 	_check(history.size() == 1 and history[0].status == "completed", "shop visit completes through the activity")
 	village._schedule_next_action(index, "home")
 	_check(_walk_until(village, index, "home")
-		and village.resident_nodes[index].position.distance_to(Vector2(150, 575)) <= 1.0, "visitor can walk home from the shop")
+		and village.resident_nodes[index].position.distance_to(Vector2(135, 560)) <= 1.0, "visitor can walk home from the shop")
 
 
 func _check_crossing(village: Node) -> void:
 	var outbound := 0
 	var inbound := 1
 	_place(village, outbound, 45)
-	_place(village, inbound, 44)
+	_place(village, inbound, 43)
 	village._schedule_next_action(outbound, "home")
 	village._schedule_next_action(inbound, "rain_shelter")
 	var minimum := INF
@@ -130,8 +132,8 @@ func _check_shade_pair(village: Node) -> void:
 		village._tick_pair_session(STEP)
 		minimum = minf(minimum, village.resident_nodes[first].position.distance_to(village.resident_nodes[second].position))
 	_check(village.pair_session.get("phase") == "act"
-		and village.resident_nodes[first].position == Vector2(205, 240)
-		and village.resident_nodes[second].position == Vector2(295, 240),
+		and village.resident_nodes[first].position == Vector2(565, 228)
+		and village.resident_nodes[second].position == Vector2(655, 228),
 		"shade pair walks to both designated seats and settles together")
 	print("CENTRAL FACILITY SHADE PAIR: minimum foot gap %.2fpx" % minimum)
 	_check(is_finite(minimum) and minimum >= FOOT_CLEARANCE * 2.0,

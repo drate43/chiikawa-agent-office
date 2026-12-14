@@ -1,0 +1,22 @@
+{
+	"action_id": "sticker_work",
+	"animation_id": "sticker_work",
+	"behavior": "sticker_work",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "515b3b4b13d71bed3ed4cb30e8d8cd24173e5c8e7b1ea6f89632f19b6ee0362a",
+	"version": 1
+}

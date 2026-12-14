@@ -228,6 +228,8 @@ func _reserved_stage_fixture(event_id: String, starting_nodes: Dictionary) -> No
 		mob.hide()
 	village.ambient_next_start = 0.0
 	village.world_event_next_attempt = 0.0
+	if event_id == "V30":
+		village.request_training_observation("V30")
 	village._tick_world_events(EVENT_STEP)
 	return village
 

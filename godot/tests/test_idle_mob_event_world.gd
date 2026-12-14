@@ -1,51 +1,39 @@
-extends SceneTree
-
-const SCENE := preload("res://scenes/idle_village.tscn")
-var failures := 0
-
-
-func _initialize() -> void:
-	call_deferred("_run")
-
-
-func _check(ok: bool, message: String) -> void:
-	if not ok:
-		failures += 1
-		push_error("IDLE MOB EVENT WORLD FAIL: " + message)
+extends "res://tests/test_idle_armor_requests_world.gd"
 
 
 func _run() -> void:
-	var path := "/private/tmp/idle-mob-event-%d.json" % OS.get_process_id()
-	var village := SCENE.instantiate()
-	village.save_path = path
-	village.live_bridge_enabled = false
-	root.add_child(village)
-	village.set_process(false)
-	_check(village.background_mobs.size() == 2 and village.background_mobs[0].visible,
-		"two actual V1 candidate mobs exist in the new village")
-	village.game_seconds = 60.0
-	village.world_event_catalog.events = village.world_event_catalog.events.filter(
-		func(event: Dictionary) -> bool: return event.id == "V17")
-	village.world_events.configure(village.world_event_catalog, village.world_event_adapter.capabilities())
-	village._tick_world_events(0.25)
-	_check(village.world_events.snapshot().get("id", "") == "V17", "automatic selection starts V17 with real mob roles")
-	for mob in village.background_mobs:
-		_check(mob.claimed, "event owns the visible mob while speaking")
-	for index in range(90):
-		village.tick_game(0.25)
-		if village.world_events.snapshot().is_empty():
+	var world := _spawn()
+	var id := "V17"
+	var definition: Dictionary = world.world_event_catalog.events.filter(func(row): return row.id == id)[0]
+	var ids := [definition.actor, definition.witnesses[0]]
+	_check(ids == ["chiikawa", "usagi"], id + " uses a named pair")
+	_check(world.background_mobs.is_empty() and world.neighborhood_passers.is_empty(), "no substitute actors")
+	world.life_events.configure({"events": []})
+	world.world_event_catalog.events = [definition]
+	world.world_events.configure(world.world_event_catalog, world.world_event_adapter.capabilities())
+	world.game_seconds = 180.0
+	for i in world.resident_nodes.size():
+		var actor: Node2D = world.resident_nodes[i]
+		var state: Dictionary = world.resident_states[i]
+		state.remaining = 100.0
+		if actor.character_id not in ids:
+			state.phase = "recover"
+			continue
+		var point := 53 if actor.character_id == ids[0] else 69
+		state.merge({"phase": "act", "action": "rest", "goal_id": point,
+			"position": world.path_graph.get_point_position(point)}, true)
+		actor.position = state.position
+		actor.show()
+	world._tick_world_events(.1)
+	_check(world.world_events.snapshot().get("id") == id, "event starts with existing actors")
+	var before: int = world.materials
+	for i in 120:
+		world.game_seconds += .1
+		world._tick_world_events(.1)
+		if world.world_events.snapshot().is_empty():
 			break
-	var found := false
-	for entry in village.journal.snapshot().entries:
-		if entry.action == "ambient_V17" and entry.status == "completed":
-			found = true
-
-	_check(found, "two actual speaking mobs complete and enter the journal")
-	_check(not village.background_mobs[0].claimed and not village.background_mobs[1].claimed,
-		"completed scene releases both mobs")
-	village.queue_free()
-	await process_frame
-	for suffix in ["", ".tmp", ".bak"]:
-		DirAccess.remove_absolute(path + suffix)
-	print("IDLE MOB EVENT WORLD: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
+	_check(world.world_events.snapshot().is_empty(), "event releases the pair")
+	_check(world.materials == before and world.journal.snapshot().entries.any(
+		func(e): return e.action == "ambient_" + id and e.resident_ids == ids), "only the named pair is recorded")
+	_dispose(world)
 	quit(0 if failures == 0 else 1)

@@ -1,0 +1,22 @@
+{
+	"action_id": "celebrating",
+	"animation_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "867c5088a5617def4e49dfe93563e5ff8f0bc02879e9cf359f488e8826da66ee",
+	"version": 1
+}

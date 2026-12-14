@@ -29,7 +29,7 @@ func _village(path: String) -> Node:
 func _run() -> void:
 	var old_weather := OS.get_environment("CHIIKAWA_WEATHER")
 	var had_weather := OS.has_environment("CHIIKAWA_WEATHER")
-	for offset: float in [0.0, 535.0]:
+	for offset: float in [0.0, 180.0, 535.0]:
 		for weather: String in ["clear", "rain"]:
 			OS.set_environment("CHIIKAWA_WEATHER", weather)
 			await _check_world(offset, weather)
@@ -50,7 +50,7 @@ func _check_world(offset: float, weather: String) -> void:
 	village._update_environment()
 	var sky: Dictionary = village._environment_state()
 	scenario = "%s/%s" % [sky.period, weather]
-	_check(sky.period == ("morning" if offset == 0.0 else "night") and sky.raining == (weather == "rain"),
+	_check(sky.period == {0.0: "morning", 180.0: "day", 535.0: "night"}[offset] and sky.raining == (weather == "rain"),
 		"scenario uses the requested clock and weather")
 	village.materials = 10
 	_check(village.place_prop("cushion"), "first placement succeeds")
@@ -72,18 +72,21 @@ func _check_world(offset: float, weather: String) -> void:
 	_check(not village.recovered_props.has("cushion"), "installed prop consumes the recovery token")
 	_check(village.move_prop("cushion") and village.prop_placements.get("cushion", "") == "cushion_side",
 		"owned cushion moves to a validated second slot")
-	_check(village.content.activities.cushion.goal == [615, 184] and village.prop_anchors.cushion == [615, 145]
+	_check(village.content.activities.cushion.goal == Layout.CUSHION_SIDE.goal and village.prop_anchors.cushion == Layout.CUSHION_SIDE.anchor
 		and village.materials == after_purchase,
 		"new visual and activity goal move together without a new charge")
 	_visit_cushion(village)
 	var before_return: int = village.materials
 	var saved_side := _village(path)
-	_check(saved_side.prop_placements.get("cushion") == "cushion_side" and saved_side.content.activities.cushion.goal == [615, 184],
+	_check(saved_side.prop_placements.get("cushion") == "cushion_side" and saved_side.content.activities.cushion.goal == Layout.CUSHION_SIDE.goal,
 		"side placement and its usable destination survive restart")
-	saved_side.free()
+	village.free()
+	village = saved_side
+	village.environment_elapsed_offset = offset - village.game_seconds
+	village._update_environment()
 	_check(village.move_prop("cushion") and not village.prop_placements.has("cushion") and village.materials == before_return,
 		"legacy base slot remains a safe return option")
-	_check(village.content.activities.cushion.goal == [425, 591] and village.prop_anchors.cushion == [425, 550],
+	_check(village.content.activities.cushion.goal == [1045, 922] and village.prop_anchors.cushion == [1045, 908],
 		"activity target returns with the object")
 	var cushion_node: int = village.content.activities.cushion.approaches[0]
 	_check(village.path_graph.get_point_connections(cushion_node).size() == 1,
@@ -108,6 +111,36 @@ func _visit_cushion(village: Node) -> void:
 	var graph: AStar2D = village.path_graph
 	var stop := int(village.content.activities.cushion.approaches[0])
 	var point := graph.get_point_position(stop)
+	var mat := Layout.prop_rect(village.content, "cushion", {"anchor": village.prop_anchors.cushion})
+	_check(mat.grow(-12).has_point(point), "the nap contact stays on the woven surface, inside its trim")
+	for id in graph.get_point_ids():
+		for next in graph.get_point_connections(id):
+			if next < id or id == stop or next == stop:
+				continue
+			if Layout.segment_intersects_rect(graph.get_point_position(id), graph.get_point_position(next), mat):
+				_check(false, "only the dedicated seat path can reach the cushion")
+	_check(graph.get_point_connections(stop).size() == 1, "seating has a single access edge")
+	for path in [graph.get_id_path(39, 5221), graph.get_id_path(5221, 39)]:
+		_check(not path.is_empty() and not path.has(stop), "district and reception traffic bypass the seated resident")
+	# Begin at the entrance, not on the cushion. Only the ordinary chooser may reserve it.
+	var index: int = village.resident_states.find_custom(func(row: Dictionary) -> bool: return row.id == "hachiware")
+	var walker: Dictionary = village.resident_states[index]
+	walker.goal_id = 5403 if stop == 5303 else 5215
+	walker.phase = "recover"
+	walker.action = "work"
+	walker.position = graph.get_point_position(walker.goal_id)
+	village.resident_nodes[index].position = walker.position
+	walker.recent.assign(["work"])
+	walker.last_rest_at = village.game_seconds - 115.0
+	walker.last_meal_at = village.game_seconds
+	if village.prop_placements.is_empty() and scenario == "day/clear":
+		_check(village.pair_cooldowns.has("cushion"), "restart preserves the nap delay")
+	village.pair_cooldowns.erase("cushion")
+	village._schedule_next_action(index)
+	if scenario != "day/clear":
+		_check(village.cushion_owner < 0 and walker.action != "cushion", "nap respects the weather and time")
+		return
+	_check(village.cushion_owner == index, "only Hachiware reserves a cushion after an outing")
 	var visitor := -1
 	var approaching := -1
 	for step in 1200:
@@ -125,10 +158,7 @@ func _visit_cushion(village: Node) -> void:
 		if state.phase == "act" and approaching == owner and village.resident_nodes[owner].position.distance_to(point) < 1.0:
 			visitor = owner
 			break
-	_check(visitor >= 0, "resident follows the scheduled route and settles at the installed cushion")
-	_check(graph.get_point_connections(stop).size() == 1, "seating has a single access edge")
-	for path in [graph.get_id_path(39, 5221), graph.get_id_path(5221, 39)]:
-		_check(not path.is_empty() and not path.has(stop), "district and reception traffic bypass the seated resident")
+	_check(visitor == index, "resident follows the scheduled route and settles at the installed cushion")
 	if visitor < 0:
 		return
 	_check(not village.move_prop("cushion") and not village.recover_prop("cushion"), "seated resident keeps the cushion in place")
@@ -142,7 +172,7 @@ func _visit_cushion(village: Node) -> void:
 			break
 		village.tick_game(0.1)
 	_check(village.resident_nodes[visitor].position.distance_to(point) > 25.0, "resident can leave the cushion on foot")
-	# A second resident can have a valid reservation by the time the first one leaves.
+	_check(village.pair_cooldowns.has("cushion") and village.cushion_owner == -1, "the nap has a cooldown and frees its seat")
 	for step in 1200:
 		if not village._busy_props().has("cushion"):
 			return

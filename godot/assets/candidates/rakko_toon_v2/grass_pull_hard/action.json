@@ -1,0 +1,22 @@
+{
+	"action_id": "grass_pull_hard",
+	"animation_id": "grass_pull_hard",
+	"behavior": "grass_pull_hard",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 8.0,
+	"frame_size": 128.0,
+	"frames_per_direction": 8.0,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "86568dd9dd198ea128e597af6171d481ceda56c0f7b7c1968027327f7b7f37bb",
+	"version": 1.0
+}

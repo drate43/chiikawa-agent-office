@@ -1,0 +1,32 @@
+{
+	"action_id": "grass_pull",
+	"animation_id": "grass_pull",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_durations_ms": [
+		290,
+		180,
+		110,
+		230,
+		265,
+		175,
+		100,
+		250
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e5191d7cccc753b2b37b96770c807afdaf35580ef9bd99d01dc11c43ec588c56",
+	"version": 1
+}

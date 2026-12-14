@@ -5,19 +5,19 @@ const PROP_IDS := ["cushion", "snack_basket", "tidy_basket"]
 
 # The district road uses node 83 and the labor counter reserves 5221.
 # Both cushions need their own dead-end approach off those routes.
-const CUSHION_SIDE := {"goal": [615, 184], "anchor": [615, 145], "approaches": [5303], "allowed": ["cushion"]}
+const CUSHION_SIDE := {"goal": [126, 752], "anchor": [126, 738], "approaches": [5303], "allowed": ["cushion"]}
 
 
 static func install_cushion_bays(content: Dictionary) -> void:
 	var cushion: Dictionary = content.activities.cushion
-	cushion.goal = [425, 591]
-	cushion.prop_anchor = [425, 550]
+	cushion.goal = [1045, 922]
+	cushion.prop_anchor = [1045, 908]
 	cushion.approaches = [5302]
 	content.paths.nodes.append_array([
-		{"id": 5301, "point": [364, 595]}, {"id": 5302, "point": cushion.goal},
+		{"id": 5301, "point": [976, 924]}, {"id": 5302, "point": cushion.goal},
 		{"id": 5303, "point": CUSHION_SIDE.goal},
 	])
-	content.paths.edges.append_array([[3, 5301], [5301, 5302], [43, 5303]])
+	content.paths.edges.append_array([[5215, 5301], [5301, 5302], [5403, 5303]])
 
 
 static func default_slots(content: Dictionary) -> Dictionary:
@@ -111,7 +111,13 @@ static func _valid_slot(content: Dictionary, graph: AStar2D, slot: Dictionary, p
 		for neighbor in graph.get_point_connections(id):
 			if neighbor <= id:
 				continue
-			if segment_intersects_rect(start, graph.get_point_position(neighbor), rect):
+			var end := graph.get_point_position(neighbor)
+			# Only the final spur may enter its own cushion. Both junctions and
+			# every unrelated road stay clear, including traffic to the counter.
+			if prop_id == "cushion" and ((seen.has(id) and rect.has_point(start) and not rect.has_point(end)) \
+					or (seen.has(neighbor) and rect.has_point(end) and not rect.has_point(start))):
+				continue
+			if segment_intersects_rect(start, end, rect):
 				return false
 	return true
 

@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_idle",
+	"animation_id": "codex_idle",
+	"behavior": "idle",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e2294385ce535e03704c5de5627301d35708a6f0ecc109c9ad541a86bbe7d89a",
+	"version": 1
+}

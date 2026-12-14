@@ -1,7 +1,8 @@
 extends Control
 
 var controller: Node
-var minimap: Control
+var hud: Control
+var minimap: Minimap
 var map_controls := HBoxContainer.new()
 signal zoom_changed
 
@@ -10,6 +11,7 @@ class Minimap extends Control:
 	const Terrain := preload("res://scripts/idle_game/idle_open_ground.gd")
 	const MapModes := preload("res://scripts/idle_game/idle_map_modes.gd")
 	var controller: Node
+	var worn_tracks: Array[Dictionary] = []
 
 	func _draw() -> void:
 		if controller == null:
@@ -19,7 +21,7 @@ class Minimap extends Control:
 			return
 		var ratio := size / bounds.size
 		draw_set_transform(-bounds.position * ratio, 0.0, ratio)
-		Terrain.draw_ground(self, _map_mode(), bounds, null, {}, {})
+		Terrain.draw_ground(self, _map_mode(), bounds, null, {}, {}, null, {}, worn_tracks)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.12, 0.14, 0.18))
 		for area: Dictionary in Terrain.map_features(_map_mode()).areas:
@@ -76,8 +78,9 @@ class Minimap extends Control:
 		queue_redraw()
 
 
-func configure(camera_controller: Node) -> void:
+func configure(camera_controller: Node, hud_root: Control = null) -> void:
 	controller = camera_controller
+	hud = hud_root
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	minimap = Minimap.new()
@@ -118,19 +121,59 @@ func refresh() -> void:
 	minimap.queue_redraw()
 
 
+func hud_rects() -> Array[Rect2]:
+	var bounds: Array[Rect2] = []
+	if minimap.is_visible_in_tree():
+		bounds.append(minimap.get_global_rect())
+	if hud != null:
+		for item in hud.get_children():
+			if item is Button or item is PanelContainer or (item is Label and not item.text.is_empty()):
+				if item.is_visible_in_tree():
+					bounds.append(item.get_global_rect())
+	return bounds
+
+
+static func _on_screen(actor: Node2D, view: Rect2) -> bool:
+	return view.has_point(actor.global_position) or (actor.has_method("sprite_bounds") and view.intersects(actor.sprite_bounds()))
+
+
+static func _edge_marker(screen: Vector2, view_size: Vector2, occupied: Array[Rect2]) -> Vector2:
+	var margin := Vector2(22, 22)
+	var edge := screen.clamp(margin, view_size - margin)
+	var axis := Vector2.RIGHT if edge.y != screen.y else Vector2.DOWN
+	for step in ceili(view_size.dot(axis) / 24.0):
+		for side in [1, -1]:
+			var point: Vector2 = edge + axis * step * 24.0 * side
+			if point != point.clamp(margin, view_size - margin):
+				continue
+			if not occupied.any(func(rect: Rect2): return rect.has_point(point)):
+				return point
+	return Vector2.INF
+
+
 func _draw() -> void:
 	if controller == null:
 		return
 	var camera: Camera2D = controller.camera
 	var view_size := camera.get_viewport_rect().size
-	var view_rect := Rect2(Vector2.ZERO, view_size)
+	var world_size := view_size / camera.zoom
+	var view_rect := Rect2(camera.global_position - world_size * 0.5, world_size)
+	var occupied: Array[Rect2] = []
+	for rect in hud_rects():
+		occupied.append(rect.grow(12.0))
+	for actor in controller.actors:
+		if is_instance_valid(actor) and actor.is_visible_in_tree() and actor.has_method("sprite_bounds"):
+			var box: Rect2 = actor.sprite_bounds()
+			if view_rect.intersects(box):
+				occupied.append(Rect2((box.position - view_rect.position) * camera.zoom, box.size * camera.zoom).grow(12))
 	for index in controller.actors.size():
 		var actor = controller.actors[index]
-		if not is_instance_valid(actor) or not actor.is_visible_in_tree():
+		if not is_instance_valid(actor) or not actor.is_visible_in_tree() or _on_screen(actor, view_rect):
 			continue
 		var screen: Vector2 = (actor.global_position - camera.global_position) * camera.zoom + view_size / 2.0
-		if view_rect.has_point(screen):
+		var edge := _edge_marker(screen, view_size, occupied)
+		if not edge.is_finite():
 			continue
-		var edge := screen.clamp(Vector2(22, 22), view_size - Vector2(22, 22))
+		occupied.append(Rect2(edge, Vector2.ZERO).grow(22))
 		draw_circle(edge, 10.0, Color.SKY_BLUE if index in controller.live_indices else Color.LIGHT_GOLDENROD)
 		draw_string(ThemeDB.fallback_font, edge + Vector2(-4, 4), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.BLACK)

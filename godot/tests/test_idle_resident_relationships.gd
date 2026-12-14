@@ -19,7 +19,7 @@ func _rules() -> void:
 	var state := {"id": "hachiware", "position": Vector2.ZERO}
 	var candidates: Array[Dictionary] = [state,
 		{"id": "rakko", "phase": "dwell", "position": Vector2(34, 0)},
-		{"id": "momonga", "phase": "dwell", "position": Vector2(25, 0)}]
+		{"id": "chiikawa", "phase": "dwell", "position": Vector2(45, 0)}]
 	_check(Resident.available_partner_index(candidates, 0, {}, [], "visit") == 1, "Hachiware chooses Rakko for a nearby visit")
 	_check(Resident.available_partner_index(candidates, 0, {}, [], "walk") == 2, "the same residents yield a different walking partner")
 	state.last_companion = "rakko"
@@ -36,8 +36,8 @@ func _rules() -> void:
 	var nearby: Array[Dictionary] = []
 	for id: String in ["rakko", "chiikawa"]:
 		nearby.append({"id": id, "visible": true, "available": true, "ai_busy": false,
-			"position": Vector2(30 if id == "rakko" else 40, 0)})
-	_check(Exploration.choose_companion(state, nearby, 60).target_id == "chiikawa", "greeting favors Chiikawa over a slightly closer neighbor")
+			"position": Vector2(50 if id == "rakko" else 40, 0)})
+	_check(Exploration.choose_companion(state, nearby, 60).target_id == "chiikawa", "greeting favors the nearer eligible resident")
 	state.encounter_times = {"chiikawa": 50}
 	_check(Exploration.choose_companion(state, nearby, 60).target_id == "rakko", "greeting cooldown overrides familiarity")
 	nearby[0].ai_busy = true
@@ -66,10 +66,13 @@ func _run() -> void:
 	_check(plan.get("resident_ids") == ["rakko", "hachiware"], "X12 favors Hachiware in an equally available training group")
 	context.recent_event_cast_counts = {"hachiware": 1}
 	plan = Rules.assess(training, trainees, context, caps)
-	_check(plan.get("resident_ids", []).size() == 2 and plan.resident_ids[1] != "hachiware", "other eligible trainees get a turn after a recent event")
+	_check(plan.get("resident_ids") == ["rakko", "hachiware"], "recent encounters cannot replace the trainee in X12")
+	trainees[2].available = false
+	_check(Rules.assess(training, trainees, context, caps).status == "blocked", "X12 waits while Hachiware is unavailable")
 	var trace := TracedEvents.new()
 	village.world_events = trace
-	for cast in [["R01", "shisa", "kurimanju"], ["R01", "chiikawa", "hachiware"], ["R02", "kani", "momonga"]]:
+	for cast in [["R01", "shisa", "kurimanju"], ["R02", "kani", "momonga"], ["R02", "hachiware", "usagi"],
+			["R02", "chiikawa", "hachiware"], ["R02", "chiikawa", "usagi"], ["R01", "chiikawa", "hachiware"]]:
 		var definitions := catalog.filter(func(e): return e.id == cast[0])
 		_check(definitions.size() == 1, "runtime includes " + str(cast))
 		if definitions.size() != 1:
@@ -120,7 +123,7 @@ func _run() -> void:
 		trace.load_snapshot(saved, village.game_seconds)
 		_check(trace.audit(projection.residents, projection.context, village.game_seconds + 2000)[0].reason.begins_with("already_used"),
 			"daily limit survives snapshot restore")
-		if cast[1] == "chiikawa":
+		if event.id == "R01" and cast[1] == "chiikawa":
 			await _interrupt(village, trace, event, cast)
 	_dispose(village)
 	print("IDLE RESIDENT RELATIONSHIPS ", "PASS" if failures == 0 else "FAIL", " (", checked - failures, "/", checked, ")")
@@ -153,8 +156,8 @@ func _dispose(village: Node) -> void:
 func _friend_visit(village: Node) -> void:
 	var first := _place(village, "hachiware", 59, "rest", "dwell")
 	var friend := _place(village, "rakko", 60, "rest", "dwell")
-	var neighbor := _place(village, "momonga", 60, "rest", "dwell")
-	_settle_nonparticipants(village, {"first": {"id": "hachiware"}, "friend": {"id": "rakko"}, "neighbor": {"id": "momonga"}})
+	var neighbor := _place(village, "usagi", 60, "rest", "dwell")
+	_settle_nonparticipants(village, {"first": {"id": "hachiware"}, "friend": {"id": "rakko"}, "neighbor": {"id": "usagi"}})
 	for index in village.resident_states.size():
 		var state: Dictionary = village.resident_states[index]
 		state.last_meal_at = village.game_seconds
@@ -166,7 +169,9 @@ func _friend_visit(village: Node) -> void:
 	village._request_pair(first, "friend")
 	_check(village.pair_session.is_empty(), "night delays an outdoor friend visit")
 	village.environment_elapsed_offset = village_noon
-	# Same graph bay makes both hosts equally distant for the invitation decisions.
+	# Usagi is a walking companion, but Rakko is closer.
+	village.resident_nodes[neighbor].position += Vector2(60, 0)
+	village.resident_states[neighbor].position = village.resident_nodes[neighbor].position
 	for mutation in ["hidden", "prior", "task", "open"]:
 		village.resident_nodes[friend].visible = mutation != "hidden"
 		first_state.last_companion = "rakko" if mutation == "prior" else ""
@@ -226,7 +231,9 @@ func _gate_checks(event: Dictionary, projection: Dictionary, caps: Dictionary, c
 		for actor in observations:
 			if actor.id == cast[2]: actor.merge(change, true)
 		_check(Rules.assess(event, observations, projection.context, caps).status == "blocked", "witness must qualify " + str(change))
-	var stranger: String = ("kurimanju" if cast[2] == "hachiware" else "hachiware") if event.id == "R01" else "usagi"
+	var stranger := "usagi" if cast[1] == "kani" else "momonga"
+	if event.id == "R01":
+		stranger = "kurimanju" if cast[2] == "hachiware" else "hachiware"
 	var pair: Array = projection.residents.filter(func(row): return row.id in [cast[1], cast[2]]).duplicate(true)
 	for actor in pair:
 		if actor.id == cast[2]: actor.id = stranger

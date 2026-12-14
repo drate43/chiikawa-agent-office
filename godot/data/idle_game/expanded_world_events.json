@@ -14,7 +14,7 @@
   "events": [
     {
       "id": "X01",
-      "title": "아침에 몸을 깨우는 치이카와",
+      "title": "잠에서 깬 치이카와",
       "actor": "chiikawa",
       "witnesses": [],
       "zones": [
@@ -62,7 +62,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…!",
+            "text": "으아…!",
             "seconds": 1.2
           },
           {
@@ -85,7 +85,7 @@
     },
     {
       "id": "X02",
-      "title": "빗소리에 귀 기울이는 하치와레",
+      "title": "빗소리에 귀를 기울이는 하치와레",
       "actor": "hachiware",
       "witnesses": [],
       "zones": [
@@ -117,11 +117,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/251222",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X02",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "313화에서 하치와레가 아침 체조 음악에 귀를 기울입니다. 음악 대신 빗소리를 듣는 장면과 대사는 V2에서 구성했습니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -146,7 +146,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "톡… 톡…",
+            "text": "톡, 톡… 무슨 소리지?",
             "seconds": 1.2
           },
           {
@@ -157,7 +157,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "소리가 다르네.",
+            "text": "아, 비 오는구나!",
             "seconds": 1.2
           },
           {
@@ -184,7 +184,7 @@
     },
     {
       "id": "X03",
-      "title": "빗속에서 제자리 도약하는 우사기",
+      "title": "빗속에서 폴짝 뛰는 우사기",
       "actor": "usagi",
       "witnesses": [],
       "zones": [
@@ -207,11 +207,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X03",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "공식 소개에 나온 우사기의 활발한 성격을 참고했습니다. 빗속에서 뛰는 장면과 말풍선은 V2 연출입니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -232,7 +232,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "!",
+            "text": "우나!",
             "seconds": 1.2,
             "with_previous": true
           },
@@ -257,7 +257,7 @@
     },
     {
       "id": "X04",
-      "title": "저녁 꼬리 손질을 멈추는 모몽가",
+      "title": "꼬리를 다듬고 뽐내는 모몽가",
       "actor": "momonga",
       "witnesses": [],
       "zones": [
@@ -280,11 +280,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X04",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "공식 소개에 나온 모몽가의 풍성한 꼬리와 귀여움을 뽐내는 성격을 참고했습니다. 손질 순서와 대사는 V2 연출입니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -305,7 +305,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…됐어.",
+            "text": "어때, 내 꼬리!",
             "seconds": 1.2
           },
           {
@@ -323,7 +323,7 @@
     },
     {
       "id": "X05",
-      "title": "간식 한입 뒤 잠깐 쉬는 쿠리만쥬",
+      "title": "쿠리만쥬의 저녁 간식",
       "actor": "kurimanju",
       "witnesses": [],
       "zones": [
@@ -346,11 +346,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X05",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "공식 소개에서 쿠리만쥬는 안주를 곁들이고 한 모금 마신 뒤 길게 한숨을 쉽니다. 저녁 시간대와 말풍선은 V2 연출입니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -370,18 +370,18 @@
           },
           {
             "who": "lead",
-            "do": "say",
-            "text": "…",
-            "seconds": 1.2
-          },
-          {
-            "who": "lead",
             "do": "clip",
             "visual": {
               "behavior": "eating",
               "variant": "kurimanju_v1_sip"
             },
             "seconds": 2
+          },
+          {
+            "who": "lead",
+            "do": "say",
+            "text": "꿀꺽.",
+            "seconds": 1.2
           }
         ]
       },
@@ -389,7 +389,7 @@
     },
     {
       "id": "X06",
-      "title": "아침 한 모금 전 호흡을 고르는 랏코",
+      "title": "랏코의 아침 커피",
       "actor": "rakko",
       "witnesses": [],
       "zones": [
@@ -421,11 +421,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/5053",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X06",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "179화에서 랏코가 피로를 풀 음료를 주문합니다. 아침에 혼자 커피를 마시는 순서와 대사는 V2에서 구성했습니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -437,7 +437,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "천천히.",
+            "text": "향이 좋군.",
             "seconds": 1.2
           },
           {
@@ -466,7 +466,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "좋군.",
+            "text": "후우…",
             "seconds": 1.2
           }
         ]
@@ -475,7 +475,7 @@
     },
     {
       "id": "X07",
-      "title": "밤 공부 중 졸음을 털어내는 시사",
+      "title": "졸음을 참으며 공부하는 시사",
       "actor": "shisa",
       "witnesses": [],
       "zones": [
@@ -498,11 +498,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/125505",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X07",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "249화에서 시사가 술 자격증 공부를 합니다. 밤에 잠을 참으며 공부하는 장면과 대사는 V2에서 구성했습니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -523,7 +523,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "한 줄만 더…",
+            "text": "아직 안 졸려요…",
             "seconds": 1.2
           },
           {
@@ -541,7 +541,7 @@
     },
     {
       "id": "X08",
-      "title": "낮 간식 전에 눈인사하는 카니",
+      "title": "주먹밥을 꺼내는 카니",
       "actor": "kani",
       "witnesses": [
         "hachiware"
@@ -597,7 +597,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "쉬었다 하자.",
+            "text": "여기서 쉬어 갈까?",
             "seconds": 1.2,
             "with_previous": true
           },
@@ -631,7 +631,7 @@
     },
     {
       "id": "X09",
-      "title": "밤의 작은 소리에 함께 멈칫",
+      "title": "한밤중에 들린 소리",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -660,11 +660,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X09",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "공식 소개에 나온 두 친구의 관계를 참고했습니다. 한밤중에 둘이 놀라 서로를 돌아보는 장면과 대사는 V2 연출입니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -676,7 +676,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…?",
+            "text": "응…?",
             "seconds": 1.2,
             "with_previous": true
           },
@@ -703,7 +703,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "조용해졌네.",
+            "text": "이제 안 들리지?",
             "seconds": 1.2
           },
           {
@@ -717,7 +717,7 @@
     },
     {
       "id": "X10",
-      "title": "비가 잦아들기를 기다리는 둘",
+      "title": "비가 그치길 기다리는 모몽가와 카니",
       "actor": "momonga",
       "witnesses": [
         "kani"
@@ -737,11 +737,11 @@
       "once_per_day": true,
       "weight": 0.5,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "source_ref": "res://data/idle_game/expanded_world_events.json#X10",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "게임에서 구성한 짧은 생활 장면입니다. 말풍선과 동작의 조합은 원작 장면·공식 대사로 확인된 사실이 아닙니다. 실제 AI 작업이나 재료·앨범 보상과 연결하지 않습니다.",
+      "note": "공식 소개에서 모몽가와 카니는 친구입니다. 둘이 함께 비가 그치기를 기다리는 장면과 대사는 V2 연출입니다.",
       "asset_review": "기존 미승인 로컬 후보 클립만 재사용하며 새 그림·캐릭터 에셋을 포함하지 않습니다.",
       "performance": {
         "steps": [
@@ -759,13 +759,13 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "아직 와?",
+            "text": "비야, 그만 좀 와!",
             "seconds": 1.2
           },
           {
             "who": "witness",
             "do": "say",
-            "text": "조금 더 기다리자.",
+            "text": "…조금만.",
             "seconds": 1.2
           },
           {
@@ -781,7 +781,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "…",
+            "text": "곧… 그칠 거야.",
             "seconds": 1.2,
             "with_previous": true
           },
@@ -796,7 +796,7 @@
     },
     {
       "id": "X11",
-      "title": "다시 마주친 친구의 짧은 안부",
+      "title": "또 만났네!",
       "actor": "hachiware",
       "witnesses": [
         "chiikawa",
@@ -859,7 +859,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "또 만났네.",
+            "text": "어? 또 만났네!",
             "seconds": 1.5
           },
           {
@@ -879,7 +879,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "잠깐 쉬어 가자.",
+            "text": "여기서 좀 쉴까?",
             "seconds": 1.5
           },
           {
@@ -893,9 +893,10 @@
     {
       "id": "X12",
       "relationship_activity": "training",
-      "title": "라코와 토벌장 발걸음 연습",
+      "require_relationship": true,
+      "title": "랏코와 하치와레의 토벌",
       "actor": "rakko",
-      "witnesses": ["chiikawa", "hachiware", "usagi"],
+      "witnesses": ["hachiware"],
       "zones": ["hamlet", "central", "rest", "east_trail", "outer_living"],
       "duration_seconds": 15,
       "cooldown_seconds": 1800,
@@ -911,26 +912,27 @@
       "weather": "clear",
       "zone_quiet": "battle",
       "stage": {"zone": "battle", "required_anchor": [2500, 250], "points": [[2500, 250], [2400, 250]]},
-      "source": "https://www.chiikawaofficial.com/characters",
-      "source_ref": "res://data/idle_game/expanded_world_events.json#X12",
+      "source": "https://mezamashi.media/articles/-/311745",
+      "source_ref": "https://mezamashi.media/articles/-/311746",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "공식 캐릭터 소개의 라코가 친구들의 토벌 기술 향상을 돕는다는 설정을 참고했습니다. 발걸음 연습, 장소 배치, 대사, 왕복 순서는 게임에서 구성했습니다.",
+      "note": "343화에서 하치와레가 긴장하며 랏코와 토벌에 나서고 344화에서 둘이 함께 돌아옵니다. 마을 안의 왕복 경로와 대사는 V2에서 구성했습니다. 전투 결과나 의뢰 보상은 없습니다.",
       "asset_status": "existing_candidate",
-      "asset_review": "기존 걷기와 대기 동작을 사용합니다.",
+      "asset_review": "기존 걷기와 방향 전환을 사용합니다.",
       "weight": 0.5,
       "performance": {
         "steps": [
           {"who": "lead", "do": "face", "target": "witness"},
           {"who": "witness", "do": "face", "target": "lead", "with_previous": true},
-          {"who": "lead", "do": "say", "text": "오늘은 발걸음부터 맞춰 볼까?", "seconds": 1.5},
+          {"who": "lead", "do": "say", "text": "토벌하러 가자.", "seconds": 1.5},
           {"who": "lead", "do": "walk_to", "target": "stage", "timeout": 1.0},
           {"who": "witness", "do": "walk_to", "target": "stage", "offset": [-100, 0], "timeout": 1.0, "with_previous": true},
-          {"who": "lead", "do": "say", "text": "내가 먼저 가 볼게.", "seconds": 1.3},
-          {"who": "lead", "do": "walk_to", "target": "stage", "offset": [0, 28], "speed_scale": 0.45, "timeout": 1.0},
-          {"who": "witness", "do": "face", "target": "lead"},
-          {"who": "witness", "do": "walk_to", "target": "stage", "offset": [-100, 28], "speed_scale": 0.45, "timeout": 1.0},
-          {"who": "lead", "do": "say", "text": "이제 돌아가자.", "seconds": 1.3},
+          {"who": "witness", "do": "say", "text": "선생님이랑 같이요?!", "seconds": 1.5},
+          {"who": "lead", "do": "walk_to", "target": "stage", "offset": [0, 28], "speed_scale": 0.6, "timeout": 1.0},
+          {"who": "witness", "do": "walk_to", "target": "stage", "offset": [-100, 28], "speed_scale": 0.45, "timeout": 1.0, "with_previous": true},
+          {"who": "lead", "do": "face", "target": "witness"},
+          {"who": "witness", "do": "face", "target": "lead", "with_previous": true},
+          {"who": "lead", "do": "say", "text": "자, 돌아가자.", "seconds": 1.3},
           {"who": "lead", "do": "walk_to", "target": "lead", "return_origin": true, "timeout": 1.0},
           {"who": "witness", "do": "walk_to", "target": "witness", "return_origin": true, "timeout": 1.0, "with_previous": true}
         ]
@@ -938,7 +940,8 @@
     },
     {
       "id": "X13",
-      "title": "토벌장의 이끼바위",
+      "title": "게임 전용 연습 · 움직이는 이끼바위",
+      "practice_only": true,
       "actor": "rakko",
       "witnesses": [
         "chiikawa",
@@ -986,32 +989,25 @@
       "source_ref": "res://data/idle_game/expanded_world_events.json#X13",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "프로젝트용 창작 이끼바위 스프라이트",
+      "asset_review": "V2 게임 전용 이끼바위의 토벌 연습용 입체 모델입니다.",
       "weight": 0.45,
-      "note": "주민이 소리를 낮추고 길을 양보하면 이끼바위가 숲 쪽으로 물러나는 창작 사건입니다.",
+      "note": "이끼바위는 V2에서 만든 생물입니다. 랏코와 동행이 움직이는 돌을 보고 돌아오는 장면과 대사도 게임용입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/moss_pebble_encounter/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            160,
-            150
-          ],
-          "fps": 1,
-          "scale": 0.56,
-          "foot_pivot": [
-            80,
-            145
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/moss_pebble.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.28,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "바위가 움직였어. 같이 살펴보자.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1048,7 +1044,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "놀라지 않게 길을 비켜 주자.",
+            "text": "저 돌을 봐라.",
             "seconds": 1.4
           },
           {
@@ -1067,10 +1063,14 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "아…?!",
+              "hachiware": "돌에 발이 있어요!",
+              "usagi": "우나?!"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -1092,7 +1092,7 @@
     },
     {
       "id": "X14",
-      "title": "아노코가 나타난 토벌 공터",
+      "title": "토벌터에서 마주친 아노코",
       "actor": "rakko",
       "witnesses": [
         "chiikawa",
@@ -1142,26 +1142,25 @@
       "source_ref": "https://mezamashi.media/articles/-/263183",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.55,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "322화에서 아노코가 토벌 대상이 됩니다. 랏코와 동행이 멀리서 지켜보는 장면과 대사는 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_anoko_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [1310, 1200],
-          "fps": 1,
-          "scale": 0.1272,
-          "foot_pivot": [677, 1162]
+          "path": "res://assets/candidates/v2_encounter_models/anoko.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.517,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "저기 아노코가 있어. 여기서 살피자.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1198,7 +1197,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "지금은 거리를 두고 돌아가자.",
+            "text": "잠깐. 내 뒤로.",
             "seconds": 1.4
           },
           {
@@ -1217,10 +1216,14 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "으아…!",
+              "hachiware": "저렇게 컸어요…?",
+              "usagi": "하아?"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -1292,26 +1295,25 @@
       "source_ref": "https://mezamashi.media/articles/-/275257",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "330화에서 데카츠요가 말을 거는 상대는 아노코입니다. 모몽가가 숲에서 데카츠요를 마주치는 장면과 대사는 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_dekatsuyo_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [1448, 1086],
-          "fps": 1,
-          "scale": 0.1253,
-          "foot_pivot": [721, 993]
+          "path": "res://assets/candidates/v2_encounter_models/dekatsuyo.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.47,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "나무 사이에서 데카츠요가 나왔어.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1348,7 +1350,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "놀라지 않게 이쪽 길을 비켜 줄까?",
+            "text": "뭘 봐, 저리 가!",
             "seconds": 1.4
           },
           {
@@ -1368,9 +1370,8 @@
           },
           {
             "who": "lead",
-            "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1392,7 +1393,7 @@
     },
     {
       "id": "X16",
-      "title": "숲 공터에서 마주친 가면 키메라",
+      "title": "숲에서 마주친 가면 키메라",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware",
@@ -1442,26 +1443,25 @@
       "source_ref": "https://tv.apple.com/jp/episode/umc.cmc.1lkw9vkxsmn6q2t115txespxf",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "16화의 가면 키메라를 참고했습니다. 치이카와와 동행이 숲에서 놀라는 장면과 말풍선은 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_mask_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [1295, 1214],
-          "fps": 1,
-          "scale": 0.1136,
-          "foot_pivot": [672, 1049]
+          "path": "res://assets/candidates/v2_encounter_models/mask.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.42,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "가면을 쓴 키메라가 보여. 멈추자.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1498,7 +1498,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "지나갈 때까지 여기서 기다리자.",
+            "text": "와아앙…!",
             "seconds": 1.4
           },
           {
@@ -1517,10 +1517,14 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "hachiware": "이제 갔어. 괜찮아?",
+              "usagi": "우라!",
+              "rakko": "됐다. 안심해라."
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -1542,7 +1546,7 @@
     },
     {
       "id": "X17",
-      "title": "버섯을 보러 나온 오데",
+      "title": "초원에서 만난 오데",
       "actor": "hachiware",
       "witnesses": [
         "chiikawa",
@@ -1592,32 +1596,25 @@
       "source_ref": "https://mezamashi.media/articles/-/4041",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "189화에서 오데가 치이카와 일행에게 버섯을 함께 먹자고 권합니다. 초원에서 인사만 나누는 장면과 대사는 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_ode_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1290,
-            1219
-          ],
-          "fps": 1,
-          "scale": 0.1485,
-          "foot_pivot": [
-            624,
-            1160
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/ode.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.58,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "오데다. 버섯을 찾고 있나 봐.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1654,7 +1651,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "인사하고 먼저 돌아가자.",
+            "text": "어, 오데다!",
             "seconds": 1.4
           },
           {
@@ -1673,10 +1670,14 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "와아!",
+              "usagi": "야하!",
+              "momonga": "나도 끼워 줘!"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -1698,7 +1699,7 @@
     },
     {
       "id": "X18",
-      "title": "이른 숲길에 나타난 고블린",
+      "title": "숲길에서 수군대는 고블린 넷",
       "actor": "usagi",
       "witnesses": [
         "chiikawa",
@@ -1739,7 +1740,7 @@
             250
           ],
           [
-            2000,
+            1940,
             250
           ]
         ]
@@ -1748,26 +1749,26 @@
       "source_ref": "https://mezamashi.media/articles/-/3474",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "네 마리가 고개를 돌려 수군거리는 V2 전용 Blender 모델입니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "196화에서 오데와 고블린이 버섯을 먹던 일행에게 다가옵니다. 숲길에서 우사기 일행이 고블린 네 마리만 마주치는 장면과 말풍선은 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_goblin_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [1292, 1218],
-          "fps": 1,
-          "scale": 0.1042,
-          "foot_pivot": [630, 990]
+          "path": "res://assets/candidates/v2_encounter_models/goblin_group.png",
+          "walk_path": "res://assets/candidates/v2_encounter_models/goblin_group_walk.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.42,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "고블린이 보여. 잠깐 멈추자.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1780,7 +1781,7 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              -100,
+              -160,
               0
             ],
             "timeout": 1.0,
@@ -1791,8 +1792,8 @@
             "do": "appear",
             "target": "stage",
             "offset": [
-              128,
-              92
+              -148,
+              134
             ],
             "seconds": 0.6
           },
@@ -1804,7 +1805,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "따라가지 말고 다른 길로 가자.",
+            "text": "하아?!",
             "seconds": 1.4
           },
           {
@@ -1812,10 +1813,10 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              166,
-              130
+              -60,
+              131
             ],
-            "timeout": 1.8
+            "timeout": 3.25
           },
           {
             "who": "creature",
@@ -1823,10 +1824,14 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "앗…!",
+              "hachiware": "휴, 깜짝이야…",
+              "momonga": "놀랐잖아!"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -1848,7 +1853,7 @@
     },
     {
       "id": "X19",
-      "title": "동쪽 초원에 들른 노란 별 셋",
+      "title": "저녁 들판의 노란 별 셋",
       "actor": "hachiware",
       "witnesses": [
         "chiikawa",
@@ -1897,32 +1902,25 @@
       "source_ref": "https://abema.tv/video/episode/19-181_s1_p75",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "노란 별 셋을 참고했습니다. 저녁 들판에서 별들을 보는 장소와 대사는 V2에서 구성했습니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_star_trio_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            2172,
-            724
-          ],
-          "fps": 1,
-          "scale": 0.0597,
-          "foot_pivot": [
-            1080,
-            670
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/star_trio.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.43,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "저기 노란 별 셋이 왔어.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -1959,7 +1957,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "같이 인사해 볼까?",
+            "text": "별이 하나, 둘… 셋!",
             "seconds": 1.4
           },
           {
@@ -1978,10 +1976,13 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "와아…!",
+              "usagi": "우나!"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -2003,7 +2004,7 @@
     },
     {
       "id": "X20",
-      "title": "숲 바위 틈의 카부토무시",
+      "title": "숲에서 만난 카부토무시",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware",
@@ -2052,32 +2053,25 @@
       "source_ref": "https://www.anime-chiikawa.jp/images/episodes/086.jpg",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "86화에 등장한 카부토무시를 참고했습니다. 숲에서 치이카와와 동행이 그 모습을 바라보는 장면과 말풍선은 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_kabuto_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1672,
-            941
-          ],
-          "fps": 1,
-          "scale": 0.0525,
-          "foot_pivot": [
-            834,
-            909
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/kabuto.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.17,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "바위 틈에서 작은 소리가 났어.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -2114,7 +2108,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "조금 떨어져서 지켜보자.",
+            "text": "와…!",
             "seconds": 1.4
           },
           {
@@ -2133,10 +2127,13 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "hachiware": "어디로 가는 걸까?",
+              "usagi": "우나…?"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -2158,7 +2155,7 @@
     },
     {
       "id": "X21",
-      "title": "깊은 숲의 산할머니",
+      "title": "숲길에 나타난 산할머니",
       "actor": "usagi",
       "witnesses": [
         "chiikawa",
@@ -2204,35 +2201,28 @@
         ]
       },
       "canon_scope": "inspired",
-      "source_ref": "https://www.anime-chiikawa.jp/images/episodes/307.jpg",
+      "source_ref": "https://mezamashi.media/articles/-/242086",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "307화에서 덫에 걸린 세 친구 앞에 할머니가 나타납니다. 덫 없이 둘만 마주치는 장면과 말풍선은 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_yamanba_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1199,
-            1312
-          ],
-          "fps": 1,
-          "scale": 0.0886,
-          "foot_pivot": [
-            597,
-            1271
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/yamanba.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.397,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "숲 안쪽에 누군가 있어.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -2269,7 +2259,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "길을 기억해 두고 마을로 돌아가자.",
+            "text": "우나?",
             "seconds": 1.4
           },
           {
@@ -2288,10 +2278,13 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "응…?",
+              "hachiware": "아는 할머니야?"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -2313,7 +2306,7 @@
     },
     {
       "id": "X22",
-      "title": "토벌 공터의 벌레",
+      "title": "랏코가 발견한 벌레",
       "actor": "rakko",
       "witnesses": [
         "chiikawa",
@@ -2362,32 +2355,25 @@
       "source_ref": "https://www.youtube.com/watch?v=h0vBWdZf2l0",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "51화의 벌레와 랏코를 참고했습니다. 동행과 함께 벌레를 지켜보는 장면과 대사는 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_bug_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1536,
-            1024
-          ],
-          "fps": 1,
-          "scale": 0.1234,
-          "foot_pivot": [
-            756,
-            901
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/bug.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.4,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "토벌 대상이 보여. 여기서 움직임을 보자.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -2424,7 +2410,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "가까이 붙지 말고 돌아가자.",
+            "text": "발밑을 봐라.",
             "seconds": 1.4
           },
           {
@@ -2443,10 +2429,13 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "아…!",
+              "hachiware": "아, 벌레였어요?"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -2468,7 +2457,7 @@
     },
     {
       "id": "X23",
-      "title": "초원의 켄다마 구경",
+      "title": "켄다마 아저씨를 만난 하치와레",
       "actor": "hachiware",
       "witnesses": [
         "chiikawa",
@@ -2517,32 +2506,25 @@
       "source_ref": "https://www.hulu.jp/watch/100173376",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "84화의 켄다마 아저씨를 참고했습니다. 초원에서 둘이 구경하는 장면과 대사는 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_kendama_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1278,
-            1230
-          ],
-          "fps": 1,
-          "scale": 0.1011,
-          "foot_pivot": [
-            654,
-            1046
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/kendama.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.373,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "켄다마 아저씨가 왔어. 같이 구경하자.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -2579,7 +2561,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "공이 또 올라갔어!",
+            "text": "저기, 켄다마 아저씨!",
             "seconds": 1.4
           },
           {
@@ -2603,10 +2585,13 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "chiikawa": "와아!",
+              "usagi": "야하!"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -2628,7 +2613,7 @@
     },
     {
       "id": "X24",
-      "title": "밤 숲길의 코끼리",
+      "title": "한밤중에 나타난 꿈속 코끼리",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware",
@@ -2674,35 +2659,28 @@
         ]
       },
       "canon_scope": "inspired",
-      "source_ref": "https://www.anime-chiikawa.jp/images/episodes/350.jpg",
+      "source_ref": "https://mezamashi.media/articles/-/311755",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "352화에서 치이카와가 악몽 속 코끼리와 눈싸움을 합니다. 동행과 밤 숲에서 코끼리를 보는 장면과 말풍선은 V2에서 각색했습니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_elephant_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1064,
-            1478
-          ],
-          "fps": 1,
-          "scale": 0.0855,
-          "foot_pivot": [
-            530,
-            1399
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/elephant.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.4,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
         "steps": [
           {
             "who": "lead",
-            "do": "say",
-            "text": "밤 숲길에 코끼리가 보여.",
-            "seconds": 1.2
+            "do": "face",
+            "target": "witness"
           },
           {
             "who": "lead",
@@ -2739,7 +2717,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "먼저 집으로 돌아가자.",
+            "text": "아…?!",
             "seconds": 1.4
           },
           {
@@ -2758,10 +2736,13 @@
             "seconds": 0.5
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "이제 돌아가도 되겠어.",
-            "seconds": 1.0
+            "text_by_actor": {
+              "hachiware": "우리, 꿈꾼 거야?",
+              "usagi": "하아?!"
+            },
+            "seconds": 1.2
           },
           {
             "who": "lead",
@@ -2783,7 +2764,8 @@
     },
     {
       "id": "X25",
-      "title": "토벌 의뢰 · 이끼바위의 위협",
+      "title": "게임 전용 연습 · 토벌 의뢰 · 움직이는 이끼바위",
+      "practice_only": true,
       "actor": [
         "chiikawa",
         "hachiware",
@@ -2829,23 +2811,17 @@
       "source_ref": "res://data/idle_game/expanded_world_events.json#X13",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "프로젝트용 창작 이끼바위 스프라이트",
+      "asset_review": "V2 게임 전용 이끼바위의 토벌 연습용 입체 모델입니다.",
       "weight": 0.45,
-      "note": "주민이 소리를 낮추고 길을 양보하면 이끼바위가 숲 쪽으로 물러나는 창작 사건입니다. 장비가 확인된 참가자의 준비·장난감처럼 움찔하는 동작·회복은 V2용 창작 연출입니다.",
+      "note": "이끼바위는 V2에서 만든 생물입니다. 가까이 다가왔다가 달아나는 모습과 주민의 반응은 게임용입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/moss_pebble_encounter/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            160,
-            150
-          ],
-          "fps": 1,
-          "scale": 0.56,
-          "foot_pivot": [
-            80,
-            145
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/moss_pebble.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.28,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
@@ -2853,16 +2829,25 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "가까이 오기 전에 소리를 내 볼게.",
-            "seconds": 1.0
+            "text": "저게 뭐지?",
+            "seconds": 1.0,
+            "reactions": {
+              "chiikawa": "응…?",
+              "usagi": "하아?",
+              "kurimanju": "흠?",
+              "momonga": "뭐야, 너!",
+              "rakko": "기척이 있군.",
+              "shisa": "어라…?",
+              "kani": "…응?"
+            }
           },
           {
             "who": "creature",
             "do": "appear",
             "target": "stage",
             "offset": [
-              24,
-              112
+              105,
+              47
             ],
             "seconds": 0.6
           },
@@ -2887,8 +2872,8 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              -52,
-              130
+              124,
+              103
             ],
             "timeout": 1.2
           },
@@ -2900,8 +2885,17 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "수풀 쪽으로 물러났어요. 발자국을 보고하러 가요.",
-            "seconds": 1.1
+            "text": "돌이 달아나네!",
+            "seconds": 1.1,
+            "reactions": {
+              "chiikawa": "와…!",
+              "usagi": "야하!",
+              "kurimanju": "…!",
+              "momonga": "거기 서 봐!",
+              "rakko": "제법 빠르군.",
+              "shisa": "돌이 도망갔어요!",
+              "kani": "…갔네."
+            }
           }
         ],
         "variants": [
@@ -2918,8 +2912,17 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "바위가 간 길은 비었어. 돌아가서 알려야지.",
-                "seconds": 1.1
+                "text": "발도 달렸어!",
+                "seconds": 1.1,
+                "reactions": {
+                  "chiikawa": "아…!",
+                  "usagi": "우나?!",
+                  "kurimanju": "응…?",
+                  "momonga": "다시 나와 봐!",
+                  "rakko": "발이 있었군.",
+                  "shisa": "발이 보였어요!",
+                  "kani": "…발이?"
+                }
               }
             ]
           }
@@ -2928,7 +2931,7 @@
     },
     {
       "id": "X26",
-      "title": "토벌 의뢰 · 벌레를 몰아내기",
+      "title": "토벌 의뢰 · 달아난 벌레",
       "actor": [
         "chiikawa",
         "hachiware",
@@ -2972,23 +2975,17 @@
       "source_ref": "https://www.youtube.com/watch?v=h0vBWdZf2l0",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.65,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다. 장비가 확인된 참가자의 준비·장난감처럼 움찔하는 동작·회복은 V2용 창작 연출입니다.",
+      "note": "51화의 벌레를 참고했습니다. 마을 의뢰를 받은 주민이 벌레를 보고 놀라는 장면과 말풍선은 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_bug_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1536,
-            1024
-          ],
-          "fps": 1,
-          "scale": 0.1234,
-          "foot_pivot": [
-            756,
-            901
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/bug.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.4,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
@@ -2996,16 +2993,23 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "발밑을 조심해. 옆으로 몰아내자.",
-            "seconds": 1.0
+            "text": "무슨 소리지?",
+            "seconds": 1.0,
+            "reactions": {
+              "chiikawa": "아…?",
+              "usagi": "우나?",
+              "rakko": "이쪽인가.",
+              "shisa": "무슨 소리죠?",
+              "kani": "…어?"
+            }
           },
           {
             "who": "creature",
             "do": "appear",
             "target": "stage",
             "offset": [
-              28,
-              126
+              105,
+              47
             ],
             "seconds": 0.6
           },
@@ -3030,8 +3034,8 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              55,
-              134
+              124,
+              103
             ],
             "timeout": 1.8
           },
@@ -3043,8 +3047,15 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "벌레가 물러났어요. 창구에 알리러 가요.",
-            "seconds": 1.1
+            "text": "휴, 멀리 갔네.",
+            "seconds": 1.1,
+            "reactions": {
+              "chiikawa": "후우…",
+              "usagi": "우라!",
+              "rakko": "달아났군.",
+              "shisa": "멀리도 갔네요!",
+              "kani": "…휴."
+            }
           }
         ],
         "variants": [
@@ -3061,8 +3072,15 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "벌레가 떠났어. 풀이 조용해졌네.",
-                "seconds": 1.1
+                "text": "또 오려나?",
+                "seconds": 1.1,
+                "reactions": {
+                  "chiikawa": "으응…",
+                  "usagi": "하아?",
+                  "rakko": "조용해졌군.",
+                  "shisa": "이젠 조용하네요.",
+                  "kani": "…조용해."
+                }
               }
             ]
           }
@@ -3071,8 +3089,9 @@
     },
     {
       "id": "X27",
-      "title": "토벌 의뢰 · 아노코와 조우",
+      "title": "토벌 의뢰 · 아노코를 만나고 돌아온 날",
       "actor": [
+        "chiikawa",
         "rakko",
         "usagi",
         "hachiware",
@@ -3113,23 +3132,17 @@
       "source_ref": "https://mezamashi.media/articles/-/263183",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.55,
-      "note": "공개 TV 장면을 바탕으로 한 V2 배치와 거리 유지 연출입니다.",
+      "note": "322화에서 아노코가 토벌 대상이 됩니다. 주민별 반응과 집게로 돌아오는 시점, 귀환판 앞 착지는 V2에서 구성했습니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_anoko_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1310,
-            1200
-          ],
-          "fps": 1,
-          "scale": 0.1272,
-          "foot_pivot": [
-            677,
-            1162
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/anoko.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.517,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
@@ -3137,16 +3150,22 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "저렇게 큰 상대는 무리하면 안 돼.",
-            "seconds": 1.0
+            "text": "어, 뭔가 움직여!",
+            "seconds": 1.0,
+            "reactions": {
+              "chiikawa": "아…?",
+              "usagi": "우라?",
+              "momonga": "누구야, 나와!",
+              "rakko": "저건…"
+            }
           },
           {
             "who": "creature",
             "do": "appear",
             "target": "stage",
             "offset": [
-              28,
-              126
+              107,
+              62
             ],
             "seconds": 0.6
           },
@@ -3154,6 +3173,12 @@
             "who": "lead",
             "do": "face",
             "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1.65,
+            "ticket_pose": "toy_reaction"
           },
           {
             "who": "lead",
@@ -3165,8 +3190,8 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              55,
-              134
+              124,
+              103
             ],
             "timeout": 1.8
           },
@@ -3178,15 +3203,27 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "아노코를 발견했어요. 물러나 위치를 알려요.",
-            "seconds": 1.1
+            "text": "다음에 다시 오자…",
+            "seconds": 1.45,
+            "reactions": {
+              "chiikawa": "와아앙…!",
+              "usagi": "우라앗!",
+              "momonga": "나부터 데려가 줘!",
+              "rakko": "오늘은 여기까지다."
+            }
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "ticket_pose": "recall",
+            "seconds": 5.2
           }
         ],
         "variants": [
           {
             "id": "mark_retreat",
             "weight": 1,
-            "from": 6,
+            "from": 7,
             "steps": [
               {
                 "who": "lead",
@@ -3196,8 +3233,20 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "아노코가 간 쪽을 기억해 두자.",
-                "seconds": 1.1
+                "text": "일단 돌아가야겠어.",
+                "seconds": 1.45,
+                "reactions": {
+                  "chiikawa": "흐읍…",
+                  "usagi": "하아…!",
+                  "momonga": "빨리 데리러 와!",
+                  "rakko": "여기서 물러난다."
+                }
+              },
+              {
+                "who": "lead",
+                "do": "wait",
+                "ticket_pose": "recall",
+                "seconds": 5.2
               }
             ]
           }
@@ -3206,7 +3255,8 @@
     },
     {
       "id": "X28",
-      "title": "토벌 의뢰 · 바위 뒤의 움직임",
+      "title": "게임 전용 연습 · 토벌 의뢰 · 이끼바위가 움직인 자리",
+      "practice_only": true,
       "actor": [
         "chiikawa",
         "hachiware",
@@ -3252,23 +3302,17 @@
       "source_ref": "res://data/idle_game/expanded_world_events.json#X13",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "프로젝트용 창작 이끼바위 스프라이트",
+      "asset_review": "V2 게임 전용 이끼바위의 토벌 연습용 입체 모델입니다.",
       "weight": 0.45,
-      "note": "기존 토벌 조우의 무대와 후보 그림을 재사용한 게임용 창작 변주입니다.",
+      "note": "이끼바위는 V2에서 만든 생물입니다. 돌이 떠난 자리를 바라보는 행동과 말풍선은 게임용입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/moss_pebble_encounter/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            160,
-            150
-          ],
-          "fps": 1,
-          "scale": 0.56,
-          "foot_pivot": [
-            80,
-            145
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/moss_pebble.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.28,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
@@ -3276,16 +3320,25 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "바위 뒤에서 움직임이 보여요.",
-            "seconds": 1.0
+            "text": "지금 움직였어?",
+            "seconds": 1.0,
+            "reactions": {
+              "chiikawa": "으응?",
+              "usagi": "우나…?",
+              "kurimanju": "…",
+              "momonga": "거기 누구야!",
+              "rakko": "저쪽인가.",
+              "shisa": "어라, 방금…",
+              "kani": "…어라?"
+            }
           },
           {
             "who": "creature",
             "do": "appear",
             "target": "stage",
             "offset": [
-              0,
-              62
+              105,
+              47
             ],
             "seconds": 0.6
           },
@@ -3293,6 +3346,12 @@
             "who": "lead",
             "do": "face",
             "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1.65,
+            "ticket_pose": "toy_reaction"
           },
           {
             "who": "lead",
@@ -3304,8 +3363,8 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              -52,
-              130
+              124,
+              103
             ],
             "timeout": 1.2
           },
@@ -3322,15 +3381,24 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "움직인 자리를 기억해 창구에 알려요.",
-            "seconds": 1.1
+            "text": "여기 있었는데…",
+            "seconds": 1.1,
+            "reactions": {
+              "chiikawa": "아…!",
+              "usagi": "우라?",
+              "kurimanju": "음…?",
+              "momonga": "어디 숨었어!",
+              "rakko": "흔적이 없군.",
+              "shisa": "어디 갔죠?",
+              "kani": "…없네."
+            }
           }
         ],
         "variants": [
           {
             "id": "check_behind_rock",
             "weight": 1,
-            "from": 7,
+            "from": 8,
             "steps": [
               {
                 "who": "lead",
@@ -3340,8 +3408,17 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "바위 뒤는 지금 조용해. 창구에 알려주자.",
-                "seconds": 1.1
+                "text": "그냥 돌인 줄 알았어!",
+                "seconds": 1.1,
+                "reactions": {
+                  "chiikawa": "와…",
+                  "usagi": "야하!",
+                  "kurimanju": "흠.",
+                  "momonga": "한 번 더 해 봐!",
+                  "rakko": "보통 돌이 아니군.",
+                  "shisa": "그냥 돌인 줄 알았어요!",
+                  "kani": "…돌이 아닌가?"
+                }
               }
             ]
           }
@@ -3350,7 +3427,7 @@
     },
     {
       "id": "X29",
-      "title": "토벌 의뢰 · 들풀 사이의 발자국",
+      "title": "토벌 의뢰 · 풀 사이로 사라진 벌레",
       "actor": [
         "chiikawa",
         "hachiware",
@@ -3394,23 +3471,17 @@
       "source_ref": "https://www.youtube.com/watch?v=h0vBWdZf2l0",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.45,
-      "note": "기존 토벌 조우의 무대와 후보 그림을 재사용한 게임용 창작 변주입니다.",
+      "note": "51화의 벌레를 참고했습니다. 풀 사이로 벌레가 사라지는 장면과 대사는 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_bug_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1536,
-            1024
-          ],
-          "fps": 1,
-          "scale": 0.1234,
-          "foot_pivot": [
-            756,
-            901
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/bug.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.4,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
@@ -3418,16 +3489,23 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "들풀 너머로 발자국이 이어져요.",
-            "seconds": 1.0
+            "text": "풀이 왜 흔들리지?",
+            "seconds": 1.0,
+            "reactions": {
+              "chiikawa": "응?",
+              "usagi": "하아?",
+              "rakko": "풀잎이 흔들리는군.",
+              "shisa": "풀 사이에 뭐가…",
+              "kani": "…무슨 소리?"
+            }
           },
           {
             "who": "creature",
             "do": "appear",
             "target": "stage",
             "offset": [
-              28,
-              126
+              105,
+              47
             ],
             "seconds": 0.6
           },
@@ -3435,6 +3513,12 @@
             "who": "lead",
             "do": "face",
             "target": "creature"
+          },
+          {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1.65,
+            "ticket_pose": "toy_reaction"
           },
           {
             "who": "lead",
@@ -3446,8 +3530,8 @@
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              55,
-              134
+              124,
+              103
             ],
             "timeout": 1.8
           },
@@ -3464,15 +3548,22 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "벌레가 빠져나간 방향을 보고해요.",
-            "seconds": 1.1
+            "text": "아, 벌레구나!",
+            "seconds": 1.1,
+            "reactions": {
+              "chiikawa": "으아!",
+              "usagi": "우라!",
+              "rakko": "벌레였나.",
+              "shisa": "벌레였네요!",
+              "kani": "…벌레!"
+            }
           }
         ],
         "variants": [
           {
             "id": "follow_tracks",
             "weight": 1,
-            "from": 7,
+            "from": 8,
             "steps": [
               {
                 "who": "lead",
@@ -3482,8 +3573,15 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "발자국이 풀 끝에서 끊겼네. 돌아가자.",
-                "seconds": 1.1
+                "text": "놀랐잖아…",
+                "seconds": 1.1,
+                "reactions": {
+                  "chiikawa": "후…",
+                  "usagi": "우나?",
+                  "rakko": "풀숲으로 갔군.",
+                  "shisa": "깜짝 놀랐어요.",
+                  "kani": "…휴우."
+                }
               }
             ]
           }
@@ -3492,7 +3590,7 @@
     },
     {
       "id": "X30",
-      "title": "토벌 의뢰 · 초원 귀갓길 확인",
+      "title": "토벌 의뢰 · 멀어지는 아노코",
       "actor": [
         "rakko",
         "usagi",
@@ -3534,23 +3632,17 @@
       "source_ref": "https://mezamashi.media/articles/-/263183",
       "staging": "game_reconstruction",
       "asset_status": "existing_candidate",
-      "asset_review": "TV 애니메이션 등장인물을 참고한 V2 후보 그림",
+      "asset_review": "기존 V2 조우 그림을 바탕으로 입체 모델과 8프레임 동작을 만들었습니다. 배포 승인 전 후보입니다.",
       "weight": 0.45,
-      "note": "기존 토벌 조우의 무대와 후보 그림을 재사용한 게임용 창작 변주입니다.",
+      "note": "322화에서 아노코가 토벌 대상이 됩니다. 아노코가 멀어진 뒤 돌아오는 장면과 말풍선은 V2 연출입니다.",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/tv_encounter_anoko_v2/sprite.png",
-          "columns": 1,
-          "cell_size": [
-            1310,
-            1200
-          ],
-          "fps": 1,
-          "scale": 0.1272,
-          "foot_pivot": [
-            677,
-            1162
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/anoko.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.517,
+          "foot_pivot": [160, 304]
         }
       },
       "performance": {
@@ -3558,16 +3650,21 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "먼저 마을로 돌아갈 길을 확인해요.",
-            "seconds": 1.0
+            "text": "어라, 저쪽에…",
+            "seconds": 1.0,
+            "reactions": {
+              "usagi": "우나?",
+              "momonga": "거기 누구야?",
+              "rakko": "기척이 난다."
+            }
           },
           {
             "who": "creature",
             "do": "appear",
             "target": "stage",
             "offset": [
-              28,
-              126
+              107,
+              62
             ],
             "seconds": 0.6
           },
@@ -3577,12 +3674,18 @@
             "target": "creature"
           },
           {
+            "who": "lead",
+            "do": "wait",
+            "seconds": 1.65,
+            "ticket_pose": "toy_reaction"
+          },
+          {
             "who": "creature",
             "do": "walk_to",
             "target": "stage",
             "offset": [
-              55,
-              134
+              124,
+              103
             ],
             "timeout": 1.8
           },
@@ -3594,15 +3697,20 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "아노코가 멀어졌어요. 안전한 길로 돌아가요.",
-            "seconds": 1.1
+            "text": "멀리도 가네…",
+            "seconds": 1.1,
+            "reactions": {
+              "usagi": "우라!",
+              "momonga": "나 좀 보고 가!",
+              "rakko": "꽤 멀리 갔군."
+            }
           }
         ],
         "variants": [
           {
             "id": "warn_about_route",
             "weight": 1,
-            "from": 5,
+            "from": 6,
             "steps": [
               {
                 "who": "lead",
@@ -3612,8 +3720,13 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "아노코가 지나간 길은 비워 두자.",
-                "seconds": 1.1
+                "text": "나도 돌아갈까?",
+                "seconds": 1.1,
+                "reactions": {
+                  "usagi": "야하!",
+                  "momonga": "나도 갈 거야!",
+                  "rakko": "그만 돌아가지."
+                }
               }
             ]
           }

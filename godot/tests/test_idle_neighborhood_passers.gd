@@ -3,6 +3,7 @@ extends "res://tests/test_idle_armor_requests_world.gd"
 
 func _run() -> void:
 	var village := _spawn()
+	preload("res://tests/legacy_neighborhood_fixture.gd").attach(village)
 	var passers: Array = village.neighborhood_passers
 	_check(passers.size() == 2 and village.background_mobs.size() == 2,
 		"two local passers coexist with the two separately cast event mobs")

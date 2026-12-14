@@ -38,21 +38,27 @@ func _run() -> void:
 		_check((room_sprite.position + (pivot - frame.get_size() * 0.5) * room_sprite.scale).is_equal_approx(contact),
 			"the room view preserves the contact point when switching to sleep")
 	room_sprite.queue_free()
-	var state: Dictionary = village.resident_states[0]
+	village.environment_elapsed_offset = 180.0
+	OS.set_environment("CHIIKAWA_WEATHER", "clear")
+	village.materials = 2
+	_check(village.place_prop("cushion"), "nap uses a placed cushion")
+	village.cushion_owner = 1
+	var state: Dictionary = village.resident_states[1]
 	state.action = "cushion"
 	state.phase = "act"
 	state.remaining = 0.1
 	state.goal_id = int(village.content.activities.cushion.approaches[0])
-	village.resident_states[0] = state
-	village.resident_nodes[0].play_action("cushion", Vector2.DOWN)
+	state.position = village.path_graph.get_point_position(state.goal_id)
+	village.resident_nodes[1].position = state.position
+	village.resident_nodes[1].play_action("cushion", Vector2.DOWN)
 	var materials_before: int = village.materials
 	village.tick_game(0.25)
-	_check(village.resident_states[0].phase == "wake", "nap transitions into a visible wake phase")
-	_check(village.resident_nodes[0].sprite.animation == "clip_waking_up_S",
+	_check(village.resident_states[1].phase == "wake", "nap transitions into a visible wake phase")
+	_check(village.resident_nodes[1].sprite.animation == "clip_waking_up_S",
 		"wake uses the existing V1 clip")
 	_check(village.materials == materials_before, "waking gives no material")
 	village.tick_game(2.25)
-	_check(village.resident_states[0].phase != "wake", "wake ends before the next life activity")
+	_check(village.resident_states[1].phase != "wake", "wake ends before the next life activity")
 	village.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(save_path)

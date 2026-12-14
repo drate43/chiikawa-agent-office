@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_idle",
+	"animation_id": "codex_idle",
+	"behavior": "idle",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "f11bec9d6007856a256f336037b528a8c565987fbb0331c58592694746ec90da",
+	"version": 1
+}

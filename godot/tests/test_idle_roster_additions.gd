@@ -29,19 +29,23 @@ func _initialize() -> void:
 				reached[int(edge[0])] = true
 				changed = true
 	var used_nodes := {}
+	var walks := roster.catalog()
 	for resident in base.residents:
+		check(walks.get(resident.id) == resident.walk, resident.id + " walk")
 		used_nodes[int(resident.home_node)] = true
 	for resident in additions.residents:
 		var id: String = resident.id
 		var home_node := int(resident.home_node)
-		check(roster.catalog().has(id) and roster.catalog()[id] == resident.walk and FileAccess.file_exists(resident.walk), id + " walk")
+		check(walks.get(id) == resident.walk and FileAccess.file_exists(resident.walk), id + " walk")
 		check(nodes.has(home_node) and reached.has(home_node) and not used_nodes.has(home_node) and nodes.get(home_node) == resident.home, id + " reachable distinct graph point")
 		used_nodes[home_node] = true
 		check(resident.home[0] >= 0 and resident.home[0] < 1440 and resident.home[1] >= 0 and resident.home[1] < 810, id + " in world bounds")
-		check(additions.visual_assets.has(resident.home_visual.asset) and FileAccess.file_exists(additions.visual_assets[resident.home_visual.asset]), id + " temporary house")
+		check(additions.visual_assets.has(resident.home_visual.asset) and FileAccess.file_exists(additions.visual_assets[resident.home_visual.asset]), id + " resting spot")
 		check(resident.speed > 0 and resident.preference in ["work", "rest", "eat"], id + " speed and preference")
+		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(resident.action_index))
 		for clip in resident.action_clip_ids:
-			check(FileAccess.file_exists("res://assets/candidates/%s_action_clips/%s/action.json" % [id, clip]), id + " clip " + String(clip))
+			var path := "%s/action.json" % clip
+			check(index.clips.has(path) and FileAccess.file_exists(resident.action_index.get_base_dir().path_join(path)), id + " clip " + String(clip))
 		check(not roster.available().has(id) and not roster.admit(id, id), id + " defaults to one resident")
 	check(roster.available().is_empty(), "all cast already resident")
 	print("IDLE ROSTER ADDITIONS: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))

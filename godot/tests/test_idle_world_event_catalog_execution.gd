@@ -93,17 +93,18 @@ func _fixture(village, event: Dictionary) -> Dictionary:
 		var worker := _place(village, "hachiware", 40, "live", "live_act")
 		village.live_requests[worker] = {"key": "fixture-catalog-worker", "state": {
 			"status": "working", "activity": event.get("worker_activity", "coding")}}
-	if event.id == "V16":
-		village.background_mobs[0].position = village.path_graph.get_point_position(61)
-		village.background_mobs[0].start_interaction("bush", 1000.0, Vector2(820, 445))
-	if event.id == "V17":
-		return {"status": "ready", "lead": lead, "node": 53, "witness_node": 69}
 	var nodes: Array = [53, 69, 50, 47, 5, 6, 12, 9, 10, 38, 1003, 1005, 1804, 2010, 2015, 2012, 2011]
+	if event.id == "X01":
+		nodes = village.content.activities.rest.sleep_bays
 	if event.id == "X12":
 		nodes = [1003, 1005]
 	if event.id == "V18":
 		# Observe the worker from the open north road, not through the protected passage.
 		nodes = [10, 70, 77, 61]
+	if event.id in ["V13", "X08"]:
+		village.materials = 4
+		village.place_prop("snack_basket")
+		nodes = [53, 69]
 	if event.id == "B":
 		village.materials = 2
 		village.place_prop("cushion")
@@ -114,6 +115,10 @@ func _fixture(village, event: Dictionary) -> Dictionary:
 			var lead_index := _place(village, lead, node_id, action)
 			if lead_index < 0:
 				return {"status": "blocked", "reason": "fixture_cast_missing:" + lead}
+			if event.id == "X01":
+				_place(village, lead, node_id, "rest", "wake")
+				village.resident_states[lead_index].night_mat_sleeping = true
+				village.resident_states[lead_index].remaining = 2.0
 			if event.id == "B":
 				_place(village, lead, node_id, "cushion")
 			if event.get("requires_sleep", false) and event.id != "B":
@@ -197,6 +202,8 @@ func _run() -> void:
 		village.pair_session.clear()
 		village.life_events.configure({"events": [event] if LIFE_IDS.has(event.id) else []})
 		var selected: Array = village.world_event_catalog.events.filter(func(row: Dictionary) -> bool: return row.id == event.id)
+		if not selected.is_empty():
+			event = selected[0]
 		village.world_event_catalog.events = selected
 		var traced := TracedEvents.new()
 		village.world_events = traced
@@ -236,6 +243,8 @@ func _run() -> void:
 			village.world_event_next_attempt = 0.0
 			if LIFE_IDS.has(event.id):
 				village._tick_life_events(0.25)
+			elif event.get("practice_only", false):
+				village.request_training_observation("V30")
 			else:
 				village._tick_world_events(0.25)
 			var active: Dictionary = village.life_events.snapshot() if LIFE_IDS.has(event.id) else traced.snapshot()

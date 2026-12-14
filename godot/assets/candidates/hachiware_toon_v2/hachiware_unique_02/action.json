@@ -1,0 +1,22 @@
+{
+	"action_id": "hachiware_unique_02",
+	"animation_id": "hachiware_unique_02",
+	"behavior": "hachiware_unique_02",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "ad019a940b02126f471fbdb612bf234b09d1cd3b48e9e5c1add13446ca231c1a",
+	"version": 1
+}

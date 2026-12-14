@@ -1,15 +1,15 @@
 extends RefCounted
 
-# Game reconstruction: ground markings for familiarization and a pause before returning.
-# Positions are taken from the existing event stage, and the markings have no collision.
+# Stable stage keys are shared by the map and X12. Only the wooden signs are scenery.
 const STATIONS := {"practice": [2005, 2006], "recovery": [2031, 2030]}
 const MARK_RADIUS := 12.0
 const SIGN_SIZE := Vector2(132, 24)
 const SIGN_INK := Color("#624b31")
 
 var anchors: Dictionary = {}
-var labels := {"practice": "준비와 발걸음 연습", "recovery": "숨 고르기 · 귀환", "encounter": "토벌 생물 출현 관찰"}
+var labels := {"practice": "랏코와 토벌하러", "recovery": "돌아오는 길", "encounter": "토벌 상대 찾기"}
 var enabled := false
+var occupied := false
 var _signs: Dictionary = {}
 
 
@@ -28,14 +28,17 @@ func configure(graph: AStar2D, map_mode: String) -> void:
 			points.append(graph.get_point_position(node_id))
 		anchors[role] = points
 		var middle := (points[0] + points[1]) / 2.0
-		# The compact layout's entrance passes west of the recovery marks.
-		var offset := Vector2(0, -39) if role == "practice" else Vector2(32, 70)
-		_signs[role] = Rect2(middle + offset - SIGN_SIZE / 2.0, SIGN_SIZE)
+		# Leave the fork from both encounter positions to the gate clear.
+		var offset := Vector2(0, -39) if role == "practice" else Vector2(46, 78)
+		var size := SIGN_SIZE if role == "practice" else Vector2(104, SIGN_SIZE.y)
+		_signs[role] = Rect2(middle + offset - size / 2.0, size)
 	_signs["encounter"] = Rect2(_signs.practice.position - Vector2(0, 30), SIGN_SIZE)
 	enabled = true
 
 
 func hit_test(point: Vector2) -> String:
+	if occupied:
+		return ""
 	if enabled and _signs.encounter.has_point(point):
 		return "encounter"
 	for role: String in anchors:
@@ -48,21 +51,25 @@ func hit_test(point: Vector2) -> String:
 
 
 func draw(canvas: CanvasItem) -> void:
-	for role: String in anchors:
-		for foot: Vector2 in anchors[role]:
-			if role == "practice":
-				canvas.draw_circle(foot, MARK_RADIUS, Color("#e8d3a4"), true, -1, true)
-				for offset: Vector2 in [Vector2(-4, -4), Vector2(4, 3)]:
-					var toe := foot + offset
-					canvas.draw_line(toe + Vector2(-2, 1), toe + Vector2(2, 0), Color("#947858"), 3.5, true)
-					canvas.draw_circle(toe + Vector2(2, -0.5), 2.2, Color("#947858"), true, -1, true)
-			else:
-				canvas.draw_circle(foot, MARK_RADIUS, Color("#c3d197"), true, -1, true)
-				canvas.draw_arc(foot, 9.0, 0.22 * PI, 1.78 * PI, 14, Color("#8b9e6e"), 1.4, true)
+	if not enabled or occupied:
+		return
+	for role: String in ["practice", "recovery"]:
+		var center: Vector2 = _signs[role].get_center()
+		var top := center - Vector2(0, 38 if role == "practice" else 8)
+		var base := center + Vector2(0, 22)
+		canvas.draw_line(top, base, Color("#77533d"), 8.0, true)
+		canvas.draw_line(top, base, Color("#c6925c"), 5.0, true)
 	for role: String in _signs:
 		var plate: Rect2 = _signs[role]
-		canvas.draw_rect(plate, Color("#ead7ad"))
-		canvas.draw_rect(plate.grow(-1.0), Color("#a68864"), false, 1.5)
+		var left := plate.position
+		var right := plate.end
+		var edge := PackedVector2Array([left + Vector2(5, 0), Vector2(right.x - 5, left.y),
+			Vector2(right.x, left.y + 12), right - Vector2(5, 0), Vector2(left.x + 5, right.y),
+			left + Vector2(0, 12), left + Vector2(5, 0)])
+		canvas.draw_colored_polygon(edge, Color("#f3d8a1"))
+		canvas.draw_polyline(edge, Color("#866347"), 1.5, true)
+		for side in [-1, 1]:
+			canvas.draw_circle(plate.get_center() + Vector2((plate.size.x * 0.5 - 11.0) * side, 0), 1.8, Color("#97704d"))
 		var font := ThemeDB.fallback_font
 		var font_size := 15
 		var baseline := plate.position.y + (plate.size.y - font.get_height(font_size)) / 2.0 + font.get_ascent(font_size)

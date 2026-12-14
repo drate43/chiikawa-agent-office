@@ -8,6 +8,8 @@ const INK := Color("#604934")
 
 var _places := {}
 var _installed := {}
+var _covered_titles: Array[String] = []
+var bookshop_open := false
 var yard_preview: Texture2D
 var yard_ground: Texture2D
 
@@ -89,7 +91,22 @@ func install(content: Dictionary, bounds: Rect2, obstacles: Array = []) -> bool:
 			trail.append(next)
 			previous = node_id
 		layouts[id].trail = trail
-		activities[site.activity] = {"goal": site.spur.back().point.duplicate(), "approaches": [previous],
+		var approaches := [previous]
+		if site.has("counter"):
+			var node: Dictionary = site.counter.node
+			var start := int(site.counter.connection)
+			var counter_id := int(node.id)
+			var point := _point(node.point)
+			if node_positions.has(counter_id) or not node_positions.has(start) or not bounds.grow(-CLEARANCE).has_point(point) \
+					or blocked.any(func(rect: Rect2) -> bool:
+						return PropLayout.segment_intersects_rect(node_positions[start], point, rect.grow(CLEARANCE))):
+				return false
+			node_positions[counter_id] = point
+			nodes.append(node.duplicate())
+			edges.append([start, counter_id])
+			approaches.append(counter_id)
+			layouts[id].counter = point
+		activities[site.activity] = {"goal": site.spur.back().point.duplicate(), "approaches": approaches,
 			"duration": site.duration, "actor_action": site.actor_action, "cue": site.cue}
 	content.paths.nodes.append_array(nodes)
 	content.paths.edges.append_array(edges)
@@ -105,20 +122,32 @@ func blocking_rects() -> Array[Rect2]:
 	return result
 
 
+func _title(id: String) -> String:
+	return "헌책방 · 영업 중" if id == "bookshop" and bookshop_open else _places[id].title
+
+
+func protect_titles(hud: Array[Rect2], view: Rect2) -> bool:
+	var covered: Array[String] = []
+	for id: String in _installed:
+		var plate := _title_rect(_installed[id].footprint, _title(id))
+		if not view.encloses(plate) or hud.any(func(rect: Rect2) -> bool: return rect.intersects(plate)):
+			covered.append(id)
+	if _covered_titles == covered:
+		return false
+	_covered_titles = covered
+	return true
+
+
 func hit_test(world_point: Vector2) -> String:
 	for id: String in _installed:
 		var layout: Dictionary = _installed[id]
 		var footprint: Rect2 = layout.footprint
-		var title: String = _places[id].title
-		if footprint.has_point(world_point) or _title_rect(footprint, title).has_point(world_point) \
-				or world_point.distance_to(layout.trail[-1]) <= 15.0:
+		var title := _title(id)
+		if footprint.has_point(world_point) or (id not in _covered_titles and _title_rect(footprint, title).has_point(world_point)) \
+				or world_point.distance_to(layout.trail[-1]) <= 15.0 \
+				or (layout.has("counter") and world_point.distance_to(layout.counter) <= 15.0):
 			return _places[id].activity
 	return ""
-
-
-func draw_paths(canvas: CanvasItem) -> void:
-	for layout: Dictionary in _installed.values():
-		canvas.draw_polyline(layout.trail, Color("#b8a47740"), 7.0, true)
 
 
 func draw_facilities(canvas: CanvasItem) -> void:
@@ -135,9 +164,11 @@ func draw_facilities(canvas: CanvasItem) -> void:
 			canvas.draw_rect(top, Color("#dfb780"))
 			canvas.draw_rect(top, INK, false, 2.0)
 			canvas.draw_texture_rect(BOOK, Rect2(center - 12, top.position.y + 2, 24, 16), false)
+		if id in _covered_titles:
+			continue
 		var font := ThemeDB.fallback_font
 		var font_size := 14
-		var title: String = _places[id].title
+		var title := _title(id)
 		var label := _title_rect(area, title)
 		canvas.draw_rect(label, Color("#fff2d6"))
 		canvas.draw_rect(label, Color("#a98262"), false, 1.0)

@@ -1,0 +1,22 @@
+{
+	"action_id": "sticker_work",
+	"animation_id": "sticker_work",
+	"behavior": "sticker_work",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "13836070fa56f82c7b7d9869c747cc8be4f2b64f2bcb1368ac1ca0428212523c",
+	"version": 1
+}

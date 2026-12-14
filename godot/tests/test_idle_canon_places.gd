@@ -7,7 +7,7 @@ const Stages := preload("res://scripts/idle_game/idle_event_stages.gd")
 const Routes := preload("res://scripts/idle_game/idle_route_graph.gd")
 const PropLayout := preload("res://scripts/idle_game/idle_prop_layout.gd")
 
-const OBSTACLES := [Rect2(325, 619, 170, 81), Rect2(928, 570, 144, 80), Rect2(780, 400, 80, 85)]
+const OBSTACLES := [Rect2(304, 548.46, 170, 81), Rect2(928, 570, 144, 80), Rect2(780, 400, 80, 85)]
 
 var failures := 0
 var checks := 0
@@ -59,10 +59,15 @@ func _check_mode(places: RefCounted, content: Dictionary, bounds: Rect2, mode: S
 	_check(ok, "sites install in " + mode)
 	if not ok:
 		return
-	_check(content.paths.nodes.size() == original_nodes + 4 and places.blocking_rects().size() == 2 \
+	_check(content.paths.nodes.size() == original_nodes + 5 and places.blocking_rects().size() == 2 \
 		and content.activities.work == work and content.activities.home == home,
 		"only new spurs and two footprints are installed in " + mode)
 	var graph := Routes.build(content.paths)
+	var counter: int = places.place("bookshop").counter.node.id
+	_check(content.activities.bookshop_visit.approaches == [2302, counter]
+		and graph.get_point_connections(counter).size() == 1 and graph.get_id_path(9, counter).has(5405)
+		and places.hit_test(graph.get_point_position(counter)) == "bookshop_visit",
+		"the bookseller reaches a dedicated bay without passing through the shopper in " + mode)
 	var footprints: Array[Rect2] = places.blocking_rects()
 	for activity_id: String in ["bookshop_visit", "exam_study"]:
 		var definition: Dictionary = content.activities[activity_id]
@@ -105,7 +110,7 @@ func _check_mode(places: RefCounted, content: Dictionary, bounds: Rect2, mode: S
 		_check(not definition.has("scene_id") and not definition.has("material_reward") \
 			and site.staging == "game_reconstruction" and not site.source_refs.is_empty(),
 			"new activity contains reconstructions with no album or economy reward: " + activity_id)
-	_check(places.hit_test(Vector2(429, 204)).is_empty() and places.hit_test(Vector2(1200, 240)).is_empty(),
+	_check(places.hit_test(graph.get_point_position(98)).is_empty() and places.hit_test(Vector2(1200, 240)).is_empty(),
 		"house and ordinary ground clicks remain available to existing UI in " + mode)
 
 

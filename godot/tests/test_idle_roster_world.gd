@@ -27,17 +27,22 @@ func _village(path: String) -> Node:
 func _check_place_choices(village: Node) -> void:
 	var expected: Array[String] = ["郎 · 라멘 가게"]
 	for resident: Dictionary in village.content.residents:
-		expected.append("우사기 쉼터" if resident.id == "usagi" else String(resident.name) + "의 집")
+		expected.append({"chiikawa": "치이카와의 집", "hachiware": "하치와레의 동굴"}.get(resident.id, String(resident.name) + "의 한때 · 게임 연출"))
 	expected.append_array(["포셰트 잠옷 노점", "일감 표 · 풀 제출", "헌책방", "검정 공부 자리"])
 	var choices: Array[String] = []
 	for index in range(village.venue_selector.item_count):
 		choices.append(village.venue_selector.get_item_text(index))
 	_check(choices == expected, "place selector lists the current homes and every public place exactly once")
+	_check(not choices.has("우사기 쉼터") and not village.roster_catalog.usagi.has("home_visual") and village._arrival_cue("home", "usagi") == "우나…",
+		"Usagi returns to open grass and the bubble is a short call")
 	village._open_venue_panel()
 	for index in range(choices.size()):
 		village.venue_selector.select(index)
 		village.venue_selector.item_selected.emit(index)
 		_check(village.venue_caption.text.begins_with(choices[index]), "place selection opens " + choices[index])
+		if choices[index] in ["헌책방", "검정 공부 자리"]:
+			_check(village.armor_status.text.contains("검정 합격") == (choices[index] == "검정 공부 자리"),
+				"only the study area explains the exam")
 	village.venue_selector.select(0)
 	village.venue_panel.hide()
 

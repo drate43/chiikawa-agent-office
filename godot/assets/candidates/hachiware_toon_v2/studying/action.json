@@ -1,0 +1,22 @@
+{
+	"action_id": "studying",
+	"animation_id": "studying",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "c9ac51947e902d4432365c16a572259911a3ebc2b1772a76f5b6a6eb1392343d",
+	"version": 1
+}

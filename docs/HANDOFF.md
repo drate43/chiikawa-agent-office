@@ -1,5 +1,7 @@
 # 이어받기 안내
 
+2026-12-14 [V2 마을과 주민](ROADMAP.md)을 확인하려면 프로젝트 루트에서 `tools/run_idle_mvp.command`를 실행합니다. 실행한 뒤 **앨범 보기 → 괴물·이웃**에서 [고블린의 두 모습과 관찰 방법](MODULES.md#고블린-관찰)을 확인할 수 있습니다. [우사기의 작업 복귀](evidence/v2_usagi_return_20261214.png)와 [번호 표지를 없앤 일감 접수처](evidence/v2_labor_counter_20261214.png)는 모의 세션에서 확인했습니다. 우사기의 춤은 **앨범 보기 → 주민 몸짓 → 우사기 → 우사기 춤**에서 바로 재생합니다. [기존 동작 영상](evidence/v2_village_20261213/resident-motions.mp4)은 우사기 춤과 일부 주민 모델을 바꾸기 전 기록입니다. [앨범의 마을 안내와 아노코 의뢰](VILLAGE_CANON_RESEARCH.md)를 확인합니다. [마을 화면](evidence/v2_gray_passers_20261214.png)과 [강변 토벌장](evidence/v2_river_20261214.png)은 임시 저장으로 실행해 확인했습니다. 집을 누른 채로 밤과 아침을 지나거나 포셰트 노점을 확대하면 [시간대와 체류 상태에 따른 변화](VILLAGE_CANON_RESEARCH.md#장소를-눌러-확대하면)를 확인할 수 있습니다. 지도나 주민 행동을 바꾸면 [독립 검토 절차](../skills/chiikawa-game-studio/SKILL.md#독립적인-마을-설계-검토)와 [동작 검사](../skills/chiikawa-v2-motion/SKILL.md)를 따릅니다. 기본 씬과 구버전 앱은 이 변경을 표시하지 않습니다.
+
 2026-11-29 [V2 주역 미달 동작 재검수](V2_CAST_MOTION_2026-11-29.md)에서 라코 제초와 쿠리만쥬 컵 복귀 타이밍, 시사·모몽가 뒤 대각 접지를 보완했습니다. 실제 자율 발생 화면과 방향별 전후 비교가 있으며 네 주역의 미달 원화 요구를 장면별로 기록했습니다.
 
 2026-11-29 [V2 주역 동작 후속 검수](V2_CAST_FOLLOWUP_2026-11-29.md)에서 기존 클립 프레임 시간, 토벌 도구 접점, 독서와 라멘 손님 자세를 수정했습니다. 라코 제초는 80점이며 당김 중간 자세가 남았습니다.
@@ -106,6 +108,7 @@
 | [SESSION_HANDOFF_2026-10-26.md](SESSION_HANDOFF_2026-10-26.md) | 이번 Codex 세션의 변경·검증·미완료 사항과 재시작 지점입니다. |
 | [BRIEF_GAP_REVIEW.md](BRIEF_GAP_REVIEW.md) | 기획 이후 확정된 결정표, 추가개발요건, 결정 대기 항목입니다. |
 | [MODULES.md](MODULES.md) | `village_world.gd` 모듈 분리 방식과 남은 분리 계획입니다. 분리 작업은 이 패턴을 그대로 따릅니다. |
+| [V2 주민별 동작 제작](../skills/chiikawa-v2-motion/SKILL.md) | 옆모습과 손의 접점, Blender 렌더링과 앨범 재생을 확인합니다. |
 | [게임 스튜디오 역할](../skills/chiikawa-game-studio/SKILL.md) | 시니어 총괄 디렉터와 전문 페르소나의 위임·종합 검토 방식입니다. 세계관·맵·아트·애니메이션 작업에 적용합니다. |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | 최종 목표 기획서 원문입니다. 수정하지 않습니다. |
 | [../contracts/](../contracts/) | 에셋 계약(스키마, 1.0 행동 카탈로그)입니다. |
@@ -217,5 +220,5 @@ headless 기준 세트는 `godot/tests/test_*.gd`에서 이름에 `_gui`·`_live
 - 2026-11-06 앨범 미열람 표시: 기존 버튼에 `새 장면 N`을 넣고 발견한 장면 종류 수와 저장된 `album_seen_count` 차이로 셉니다. 열 때 즉시 읽음 저장, 이전 저장은 현재 발견 수로 초기화합니다. `test_idle_album_unread.gd`·`test_idle_offline_return.gd`·`test_idle_live_world.gd`에서 첫 발견·읽음·재실행·반복·오프라인/실제 AI 무관성을 확인했습니다. 새 에셋이나 보상은 없습니다.
 - 2026-11-06 1배속 시각 관람 사전 확인은 [기록](evidence/idle_game_20261106/render_preflight.md)대로 `--headless` 더미 렌더러의 null 텍스처로 두 프레임 PNG부터 실패했습니다. 사용자 화면/앱은 건드리지 않았고 20분 관람은 NOT_TESTED입니다. idle 기능 검사 23개는 순차 실행에서 23/23 통과했습니다. 시각 관람 판정을 기능 수치로 대체하지 않습니다.
 - 디렉터 후속으로 새 마을 저장에 [임시 파일·직전 정상 백업 복구](MODULES.md)를 추가했습니다. 손상 파일·교체 중 기본 파일 누락·정상 파일 우선·이전 저장 호환 검사와 idle 기능 24/24가 통과했습니다. 시각 관람의 NOT_TESTED 상태는 유지합니다.
-- 2026-11-06 운영 승격형 로컬 MVP: `tools/run_idle_mvp.command` 또는 `node tools/build_local_app.mjs --idle-mvp`로 기존 Bridge·새 `idle_village.tscn`을 사용합니다. 별도 `dist/Chiikawa Agent Office MVP.app`/ZIP을 만들며 기존 Dev 앱과 `main.tscn`을 바꾸지 않습니다. 기존 월드 저장과 다른 `user://idle_village.json`을 쓰고, 저장 스키마 버전·미래 버전 쓰기 방지 및 `village.json.visual_assets` 경로 계약을 [모듈 문서](MODULES.md)에 적었습니다. 번들 Bridge→Godot 2프레임은 창 없이 종료 코드 0, idle 24/24·에셋 감사 38개 참조(전부 미승인 후보)를 확인했습니다. 실제 1배속 최신 화면과 정식 릴리스는 미검증입니다.
+- 2026-11-06 운영 승격형 로컬 MVP: `tools/run_idle_mvp.command` 또는 `node tools/build_local_app.mjs --idle-mvp`로 기존 Bridge·새 `idle_village.tscn`을 사용합니다. 별도 `dist/Chiikawa Agent Office MVP.app`/ZIP을 만들며 기존 Dev 앱과 `main.tscn`을 바꾸지 않습니다. 현재 V2 전용 저장 위치와 이전 진행 이관, 저장 스키마 버전·미래 버전 쓰기 방지 및 `village.json.visual_assets` 경로 계약을 [모듈 문서](MODULES.md)에 적었습니다. 번들 Bridge→Godot 2프레임은 창 없이 종료 코드 0, idle 24/24·에셋 감사 38개 참조(전부 미승인 후보)를 확인했습니다. 실제 1배속 최신 화면과 정식 릴리스는 미검증입니다.
 - 공유 코드 `fast -j 2`는 193건 중 191건이 첫 실행에서 통과했습니다. 나머지 `test_floating_panels`·`test_restoration_stages`는 샌드박스에서 `user://` 저장 실패가 났고 정상 저장 권한으로 각각 재실행해 통과했습니다. `test_action_clips`와 릴리스 빌더 합성 3건도 통과했습니다. 출시 패키지는 새 마을 의존성만 묶고 레거시 월드 파일을 제외하기로 디렉터가 결정했습니다. 승인 계약/의존성 스테이징 전 `build_standalone_app.mjs --idle-mvp --check`는 명시적으로 BLOCKED입니다.

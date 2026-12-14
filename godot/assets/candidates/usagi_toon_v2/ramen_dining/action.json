@@ -1,0 +1,32 @@
+{
+	"action_id": "ramen_dining",
+	"animation_id": "ramen_dining",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 7,
+	"frame_durations_ms": [
+		175,
+		115,
+		140,
+		95,
+		105,
+		125,
+		180,
+		205
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e548c41038ca6ff19c585017b46f03397013ade435cdba9933f6ec15ced1fd81",
+	"version": 1
+}

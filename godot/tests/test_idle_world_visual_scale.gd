@@ -29,6 +29,8 @@ func _run() -> void:
 	var world := Village.instantiate()
 	var save_path := "/private/tmp/idle-visual-scale-%d.json" % OS.get_process_id()
 	world.save_path = save_path
+	world.settings_path = save_path + ".cfg"
+	world.live_bridge_enabled = false
 	root.add_child(world)
 	world.set_process(false)
 	var camera: Camera2D = world.camera_controller.camera
@@ -52,8 +54,9 @@ func _run() -> void:
 		await process_frame
 	check(canvas.drawn_modes == ["base", "east", "full"], "all three terrain modes draw in Godot")
 	world.queue_free()
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(save_path)
+	for path in [save_path, save_path + ".cfg"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 	print("IDLE WORLD VISUAL SCALE: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)
 
@@ -67,6 +70,9 @@ func _check_cast_and_facilities(world: Node2D) -> void:
 		print("%s imported=%s visible_height=%.1f" % [actor.character_id, frame.get_size(), bounds.size.y])
 
 	for resident: Dictionary in world.content.residents:
+		if resident.id not in ["chiikawa", "hachiware"]:
+			check(not resident.has("home_visual"), "%s has no fictional house" % resident.id)
+			continue
 		var visual: Dictionary = resident.home_visual
 		var anchor := Vector2(float(resident.home[0]), float(resident.home[1]))
 		var pivot := Vector2(float(visual.pivot[0]), float(visual.pivot[1]))
@@ -98,14 +104,22 @@ func _check_cast_and_facilities(world: Node2D) -> void:
 func _check_home_opening(world: Node2D, id: String, art: Texture2D, destination: Rect2) -> void:
 	# Register the measured opening in each trimmed facade and project it to the world.
 	var source := Rect2(Vector2.ZERO, art.get_size())
-	var door := Rect2(25, 38, 102, 102) if id == "chiikawa" else Rect2(26, 33, 105, 96)
+	# The Blender orthographic exports carry three texels per design pixel.
+	const DENSITY := 3.0
+	var aperture := Rect2(37, 55, 74, 84) if id == "chiikawa" else Rect2(26, 37, 104, 94)
+	var door := Rect2(aperture.position * DENSITY, aperture.size * DENSITY)
 	var image := art.get_image()
 	check(source.encloses(door),
 		id + " doorway remains inside the displayed source crop")
-	var sample := door.get_center() + (Vector2(-7, 0) if id == "chiikawa" else Vector2.ZERO)
-	var paint := image.get_pixelv(Vector2i(sample))
-	var is_door_color := paint.g > paint.r + 0.12 if id == "chiikawa" else paint.r > paint.b + 0.18
-	check(paint.a > 0.9 and is_door_color, id + " guide samples the painted teal door or warm cave interior")
+	var inside := image.get_pixelv(Vector2i(door.get_center()))
+	var rim := image.get_pixel(117, 297) if id == "chiikawa" else image.get_pixel(240, 138)
+	check(rim.a > 0.9 and inside.a > 0.9, id + " has both a painted entrance and a visible frame")
+	if id == "chiikawa":
+		check(rim.g > rim.r + 0.12 and inside.g > inside.r + 0.04 and inside.r > rim.r + 0.1,
+			"the pale door is surrounded by a stronger teal arch")
+	else:
+		check(absf(inside.r - inside.b) < 0.04 and inside.b > 0.77 and rim.b > rim.r and rim.b < inside.b - 0.12,
+			"the cool gray cave has an inset stone edge")
 	var scale := destination.size / source.size
 	var guide := Rect2((door.position - source.position) * scale, door.size * scale)
 	for actor: Node2D in world.resident_nodes:
@@ -113,8 +127,10 @@ func _check_home_opening(world: Node2D, id: String, art: Texture2D, destination:
 			continue
 		var height: float = actor.sprite_bounds().size.y
 		var width: float = actor.sprite_bounds().size.x
-		check(guide.size.y + 2.0 >= height and guide.size.x + 2.0 >= width,
+		check(guide.size.y >= height and guide.size.x >= width,
 			id + " opening fits the standing resident at the authored scale")
+		check(absf(destination.position.x + guide.get_center().x - actor.position.x) <= (guide.size.x - width) * 0.5,
+			id + " fits on both sides of the doorway at home")
 		var view := world.get_canvas_transform()
 		print("%s opening screen=%s extent=%s cast=%s" % [id,
 			view * (destination.position + guide.position), guide.size * view.get_scale(), Vector2(width, height)])
@@ -158,11 +174,24 @@ func _check_workbench(world: Node2D) -> void:
 	var surface := workbench.to_global(drawn_rect.position + drawn_rect.size * uv)
 	var view := world.get_canvas_transform()
 	var surface_screen := view * surface
-	for node_id: int in world.content.live_workstation.approaches:
+	var desk: Rect2 = workbench.global_transform * drawn_rect
+	var seats: Array = world.content.live_workstation.approaches
+	check(world.content.activities.labor_stickers.approaches == seats
+		and world.content.live_activity_stations.planning.approaches == seats,
+		"planning, fallback visits and sticker work share the same seats")
+	for node_id: int in seats:
 		var feet: Vector2 = world.path_graph.get_point_position(node_id)
 		var feet_screen := view * feet
-		var screen_gap := feet_screen.y - surface_screen.y
-		check(is_equal_approx(screen_gap, 40.0 * view.get_scale().y), "workbench top is 40px above each worker’s feet")
+		var screen_gap := surface_screen.y - feet_screen.y
+		check(is_equal_approx(screen_gap, 40.0 * view.get_scale().y), "workbench surface stays 40px below both workers")
+		for actor: Node2D in world.resident_nodes:
+			var start := actor.position
+			actor.position = feet
+			for action in ["live_planning", "live_work", "labor_stickers"]:
+				actor.play_action(action, Vector2.DOWN)
+				check(not desk.intersects(actor.sprite_bounds()),
+					"%s stays visible at workbench %d during %s" % [actor.character_id, node_id, action])
+			actor.position = start
 		print("workbench screen=%s worker screen=%s vertical_gap=%.1f" %
 			[surface_screen, feet_screen, screen_gap])
 

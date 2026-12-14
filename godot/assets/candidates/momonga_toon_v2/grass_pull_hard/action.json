@@ -1,0 +1,22 @@
+{
+	"action_id": "grass_pull_hard",
+	"animation_id": "grass_pull_hard",
+	"behavior": "grass_pull_hard",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4ae774a4db3a8df6f538a1bb36de11d78dc0bdddc475428dad35ce4f27a7659e",
+	"version": 1
+}

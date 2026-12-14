@@ -59,10 +59,9 @@ func _run() -> void:
 				var path: PackedVector2Array = Routes.route(action_graph, home, target_id, 17)
 				_check(not path.is_empty() and path[path.size() - 1].distance_to(action_graph.get_point_position(target_id)) < 1.0,
 					"resident can walk from home to each activity approach")
-	var usagi_door := graph.get_point_position(13)
-	var usagi_access := graph.get_id_path(13, 3)
-	_check(usagi_door.x < 300.0 and usagi_access == PackedInt64Array([13, 91, 92, 3]),
-		"Usagi's house uses the west residential approach with its original home id")
+	var usagi_stop := graph.get_point_position(13)
+	_check(usagi_stop.x > graph.get_point_position(20).x and graph.get_point_connections(13) == PackedInt64Array([20]),
+		"Usagi keeps the original return ID on a private branch of the eastern field")
 	var first: Dictionary = content.residents[0]
 	var work_id := int(content.activities.work.approaches[0])
 	var long_path: PackedVector2Array = Routes.route(graph, graph.get_point_position(int(first.home_node)), work_id, 3)

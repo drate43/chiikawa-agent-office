@@ -3,17 +3,38 @@ extends RefCounted
 # Candidate art only. The caller places and draws these game-world figures.
 const REPORT_INSPECTION_REMAINING := 0.95
 
+const SEATED := {
+	"idle": "res://assets/candidates/v2_labor_desk/seated/idle.png",
+	"welcome": "res://assets/candidates/v2_labor_desk/seated/welcome.png",
+	"work": "res://assets/candidates/v2_labor_desk/seated/work.png",
+}
+
 const ASSETS := {
-	"ramen": {"idle": "res://assets/candidates/ramen_armor_gemini_web_20261127/idle.png",
-		"welcome": "res://assets/candidates/ramen_armor_gemini_web_20261127/welcome.png",
-		"work": "res://assets/candidates/ramen_armor_gemini_web_20261127/work.png"},
-	"pochette": {"idle": "res://assets/candidates/pochette_armor_poses_20261103/idle.png",
-		"welcome": "res://assets/candidates/pochette_armor_poses_20261103/welcome.png",
-		"work": "res://assets/candidates/pochette_armor_poses_20261103/work.png"},
-	"labor": {"idle": "res://assets/candidates/labor_armor_actions_gpt_v1/idle.png",
-		"work": "res://assets/candidates/labor_armor_actions_gpt_v1/paper.png",
-		"point": "res://assets/candidates/labor_armor_actions_gpt_v1/point.png",
-		"reward": "res://assets/candidates/labor_armor_actions_gpt_v1/reward.png"}}
+	"ramen": {"idle": "res://assets/candidates/v2_labor_desk/ramen/idle.png",
+		"welcome": "res://assets/candidates/v2_labor_desk/ramen/welcome.png",
+		"work": "res://assets/candidates/v2_labor_desk/ramen/work.png"},
+	"pochette": {"idle": "res://assets/candidates/v2_labor_desk/pochette/idle.png",
+		"welcome": "res://assets/candidates/v2_labor_desk/pochette/welcome.png",
+		"work": "res://assets/candidates/v2_labor_desk/pochette/work.png"},
+	"labor": {"idle": "res://assets/candidates/v2_labor_desk/idle.png",
+		"work": "res://assets/candidates/v2_labor_desk/paper.png",
+		"point": "res://assets/candidates/v2_labor_desk/point.png",
+		"ticket": "res://assets/candidates/v2_labor_desk/ticket.png",
+		"reward": "res://assets/candidates/v2_labor_desk/reward.png"}}
+
+
+static func seated_texture(pose: String) -> Texture2D:
+	return pose_texture(SEATED.get(pose, SEATED.idle))
+
+
+static func pose_texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if FileAccess.file_exists(path):
+		var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if image != null and not image.is_empty():
+			return ImageTexture.create_from_image(image)
+	return null
 
 
 # Physical counter stages are driven by the resident's action, not by accepting a queued request.
@@ -24,7 +45,7 @@ static func states(visits: Dictionary, manager_intake: bool, residents: Array = 
 		if not visit is Dictionary:
 			continue
 		var venue := String(visit.get("venue_id", ""))
-		if venue not in ["ramen", "pochette"]:
+		if venue not in ["ramen", "pochette"] or visit.get("place_id") == "ramen_helper":
 			continue
 		var phase := String(visit.get("phase", ""))
 		if phase == "approaching":
@@ -41,6 +62,8 @@ static func states(visits: Dictionary, manager_intake: bool, residents: Array = 
 	var result := {}
 	for staff in poses:
 		result[staff] = {"pose": poses[staff], "asset": ASSETS[staff][poses[staff]]}
+	if not manager_intake and poses.labor == "point":
+		result.labor.asset = ASSETS.labor.ticket
 	return result
 
 

@@ -1,0 +1,22 @@
+{
+	"action_id": "sticker_work",
+	"animation_id": "sticker_work",
+	"behavior": "sticker_work",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "1b973fe62a1b1502710248b28f0d51f95d0010f95a4a58591e967612ad1dfc07",
+	"version": 1
+}

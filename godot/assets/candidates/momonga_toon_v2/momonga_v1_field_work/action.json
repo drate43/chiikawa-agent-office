@@ -1,0 +1,22 @@
+{
+	"action_id": "momonga_v1_field_work",
+	"animation_id": "momonga_v1_field_work",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "edd46b1d5764d9143f227779c005f9e74a0f41e0b9477e767cb5a878b16cec59",
+	"version": 1
+}

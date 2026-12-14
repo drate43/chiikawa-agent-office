@@ -1,0 +1,22 @@
+{
+	"action_id": "surprised",
+	"animation_id": "surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "58e7cbbfb6a8cb46e24715905c71dfd7f377af19e37d8c8cbb48de2cd8c5b18c",
+	"version": 1
+}

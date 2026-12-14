@@ -1,0 +1,22 @@
+{
+	"action_id": "waking_up",
+	"animation_id": "waking_up",
+	"behavior": "waking_up",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "ee72daeaafa71ab5c79144637bf5533850b7882d704075cd18ca078e8aa9035e",
+	"version": 1
+}

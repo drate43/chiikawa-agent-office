@@ -45,6 +45,11 @@ func _run() -> void:
 	view.sync(policy.reconcile(source), records, [])
 	_check(view.snapshot().size() == 2 and view.reserved_destination_ids().size() == 2,
 		"the second assistant enters after the first clears the doorway")
+	for item: Dictionary in view.snapshot().values():
+		var actor: Node2D = item.actor
+		_check(actor.sprite.sprite_frames.get_frame_count("walk_E") == 8 and
+			actor.clips.animation_ids.has(actor.character_id + "_v1_signature_reaction"),
+			"temporary roles use the resident's eight-step walk and personal clips")
 	var first: Node2D = view.snapshot()["codex:a"].actor
 	_check(first.position.is_equal_approx(Vector2(100, 20)), "walk follows graph corner")
 	view.tick(3.0)
@@ -71,6 +76,39 @@ func _run() -> void:
 			break
 	_check(minimum >= 39.9 and walker.position.is_equal_approx(Vector2(100, 100)),
 		"the assistant detours around a stationary resident and still reaches its assignment")
+	# A temporary actor has one live badge. Privacy and departures clear it immediately.
+	records["codex:a"].lastEvent = "approval"
+	var request := Policy.new().reconcile(source)
+	view.sync(request, records, [])
+	_check(walker.session_badge_label.text == "Codex 승인 대기" and not walker.cue_label.visible,
+		"the seated assistant shows one live state")
+	records["codex:a"].lastEvent = "input_required"
+	view.sync(request, records, [])
+	_check(walker.session_badge_label.text == "Codex 입력 대기", "the same assistant follows changes of state")
+	view.sync(request, records, [], [], {}, {"codex:a": true})
+	_check(not walker.session_badge_label.visible and not walker.cue_label.visible,
+		"a hidden session leaves no provider or activity over the assistant")
+	resident.position = Vector2.ZERO
+	var before := world.get_child_count()
+	view.sync(request, records, [], View.CHARACTERS, {}, {}, [resident])
+	_check(not walker.visible and view.snapshot().is_empty() and view.walking_actors().is_empty()
+		and view.reserved_destination_ids().is_empty() and world.get_child_count() == before,
+		"a roster takeover releases the work point without spawning a sign at the blocked gate")
+	records["codex:b"] = records["codex:a"].duplicate()
+	request = Policy.new().reconcile(source)
+	view.sync(request, records, [], ["momonga"])
+	_check(request.slots.size() == 2 and view.snapshot().size() == 1 and view.walking_actors().size() == 1
+		and view.walking_actors()[0].character_id == "shisa" and view.reserved_destination_ids().size() == 1,
+		"one available character takes one seat while the other session stays in the list")
+	view.tick(3.0)
+	view.sync(request, records, [])
+	_check(view.snapshot().size() == 2 and view.walking_actors().size() == 2
+		and view.actors["codex:b"].actor.character_id == "momonga",
+		"the waiting session can still be cast when the second character becomes available")
+	view.sync({}, {}, [])
+	_check(view.reserved_destination_ids().is_empty() and view.walking_actors().all(
+		func(actor: Node2D) -> bool: return not actor.session_badge_label.visible and not actor.cue_label.visible),
+		"leaving assistants release their seats and have no lingering work captions")
 	world.queue_free()
 	await process_frame
 	if failures == 0:

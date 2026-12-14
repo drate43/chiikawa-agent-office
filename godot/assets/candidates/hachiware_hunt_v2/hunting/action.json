@@ -1,0 +1,23 @@
+{
+	"action_id": "hunting",
+	"animation_id": "hunting",
+	"behavior": "hunting",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"E",
+		"W"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 6.0,
+	"frame_size": 128.0,
+	"frames_per_direction": 8.0,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e146bbbd544567eec88e58ec8dbca9877594d1a6afa3ba15d4f6bd4408a33713",
+	"version": 1.0
+}

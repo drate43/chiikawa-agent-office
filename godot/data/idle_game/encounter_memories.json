@@ -1,0 +1,180 @@
+{
+  "stories": [
+    {
+      "event": "D",
+      "ids": ["rakko", "chiikawa"],
+      "lines": ["그 노래가 귀에 남더군.", "에헤…♪"],
+      "title": "랏코가 기억한 노래"
+    },
+    {
+      "event": "V04",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["그 노을, 귤 맛이 날까?", "와아…!"],
+      "title": "귤빛 노을의 맛"
+    },
+    {
+      "event": "V06",
+      "ids": ["hachiware", "rakko"],
+      "lines": ["선생님, 서서 드셔도 돼요?", "다 먹고 나면 바로 갈 수 있지."],
+      "title": "서서 먹는 한 그릇"
+    },
+    {
+      "event": "V25",
+      "ids": ["shisa", "kurimanju"],
+      "lines": ["그날 커피, 조금 썼나요?", "음…?"],
+      "title": "커피를 건넨 날"
+    },
+    {
+      "event": "V26",
+      "ids": ["kani", "momonga"],
+      "lines": ["…또 옮겨 달라고?", "이번에도 네가 옮겨 줘!"],
+      "title": "모몽가의 부탁"
+    },
+    {
+      "event": "V28",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["그때 부른 노래, 또 들을래?", "응!♪"],
+      "title": "다시 듣고 싶은 노래"
+    },
+    {
+      "event": "V28",
+      "ids": ["hachiware", "usagi"],
+      "lines": ["그 노래 끝에 또 외쳐 줄래?", "우나♪"],
+      "title": "노래 끝에 우나"
+    },
+    {
+      "event": "V32",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["아이스 보고 폴짝 뛰었지?", "에헤헤…"],
+      "title": "아이스를 보고 폴짝"
+    },
+    {
+      "event": "V34",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["그 영화, 또 보면 놀랄까?", "으…응!"],
+      "title": "광장에서 본 영화"
+    },
+    {
+      "event": "X10",
+      "ids": ["kani", "momonga"],
+      "lines": ["…그때 빗소리 좋았어.", "내 목소리가 더 좋지?"],
+      "title": "빗소리와 모몽가 목소리"
+    },
+    {
+      "event": "X12",
+      "ids": ["hachiware", "rakko"],
+      "lines": ["그날 토벌길, 떨렸어요!", "그래도 잘 따라오더군."],
+      "title": "선생님과 걸은 토벌길"
+    },
+    {
+      "event": "X19",
+      "ids": ["hachiware", "usagi"],
+      "lines": ["그 노란 별 셋은 어디서 잘까?", "우나…?"],
+      "title": "노란 별 셋의 잠자리"
+    },
+    {
+      "event": "R01",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["그 문제, 나도 어려웠어.", "에…?"],
+      "title": "어려웠던 한 문제"
+    },
+    {
+      "event": "R01",
+      "ids": ["shisa", "kurimanju"],
+      "lines": ["그 문제, 혼자 풀어 볼게요!", "음!"],
+      "title": "이번엔 혼자서"
+    },
+    {
+      "event": "R02",
+      "ids": ["kani", "momonga"],
+      "lines": ["…아침에 같이 걸었지.", "다음엔 날 업고 가!"],
+      "title": "함께 걸은 아침"
+    },
+    {
+      "event": "R02",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["아침에 같이 걸은 길, 또 갈까?", "응…!"],
+      "title": "다시 걷고 싶은 길"
+    },
+    {
+      "event": "R02",
+      "ids": ["chiikawa", "usagi"],
+      "lines": ["와아…!", "야하!"],
+      "title": "우사기와 아침 산책"
+    },
+    {
+      "event": "R02",
+      "ids": ["hachiware", "usagi"],
+      "lines": ["아침엔 진짜 빨랐어!", "우라!"],
+      "title": "우사기의 발걸음"
+    },
+    {
+      "event": "W11",
+      "ids": ["hachiware", "usagi"],
+      "lines": ["그 샛길에 고블린 또 있을까?", "우나?!"],
+      "title": "고블린이 막았던 샛길"
+    },
+    {
+      "event": "W17",
+      "ids": ["hachiware", "chiikawa"],
+      "lines": ["그 버섯, 이젠 더 컸을까?", "응…!"],
+      "title": "넷이서 지키던 버섯"
+    }
+  ],
+  "journal_only": [
+    {
+      "event": "V10",
+      "ids": ["rakko", "kurimanju"],
+      "lines": ["그 커피, 향이 좋았지?", "으음."],
+      "title": "커피 향의 여운"
+    },
+    {
+      "event": "V12",
+      "ids": ["momonga", "chiikawa"],
+      "lines": ["그 책, 딱 한 쪽만 더 읽자!", "으응!"],
+      "title": "한 쪽만 더"
+    },
+    {
+      "event": "V27",
+      "ids": ["kani", "chiikawa"],
+      "lines": ["그때처럼… 폴짝 인사할까?", "와아!"],
+      "title": "둘이서 폴짝"
+    },
+    {
+      "event": "V27",
+      "ids": ["hachiware", "kani"],
+      "lines": ["그 게 인사, 연습했어!", "…같이 해 볼까?"],
+      "title": "게 인사 연습"
+    },
+    {
+      "event": "V37",
+      "ids": ["momonga", "usagi"],
+      "lines": ["그 수박, 내가 먼저 봤거든!", "우나?"],
+      "title": "먼저 본 수박"
+    },
+    {
+      "event": "X17",
+      "ids": ["hachiware", "momonga"],
+      "lines": ["오데 또 만나면 뭐 할래?", "이번엔 나부터 불러!"],
+      "title": "초원에서 만난 오데"
+    },
+    {
+      "event": "W06",
+      "ids": ["shisa", "rakko"],
+      "lines": ["책만 펴면 그 돌이 생각나요.", "녀석도 공부가 궁금했나."],
+      "title": "움직이는 돌의 공부"
+    },
+    {
+      "event": "W06",
+      "ids": ["shisa", "hachiware"],
+      "lines": ["그 돌은 어디까지 갔을까요?", "저쪽 풀밭쯤 갔을까?"],
+      "title": "돌이 걸어간 곳"
+    },
+    {
+      "event": "W13",
+      "ids": ["shisa", "chiikawa"],
+      "lines": ["할머니께 인사하다 말았죠?", "아…!"],
+      "title": "끝맺지 못한 인사"
+    }
+  ]
+}

@@ -52,7 +52,7 @@ func _check_training(village: Node, event: Dictionary) -> void:
 	for actor: Node2D in village.resident_nodes:
 		if actor.character_id == "rakko":
 			lead = actor
-		if actor.character_id == "chiikawa":
+		if actor.character_id == event.witnesses[0]:
 			witness = actor
 	var starts := [lead.position, witness.position]
 	var materials: int = village.materials
@@ -73,12 +73,12 @@ func _check_training(village: Node, event: Dictionary) -> void:
 		reached[1] = reached[1] or witness.position.distance_to(witness_anchor) <= 1.0
 		reached[2] = reached[2] or lead.position.distance_to(lead_practice) <= 1.0
 		reached[3] = reached[3] or witness.position.distance_to(witness_practice) <= 1.0
-	_check(reached == [true, true, true, true], "both actors physically reach the shifted staging and practice locations")
+	_check(reached == [true, true, true, true], "both actors physically reach the projected departure and return locations")
 	_check(traced.last_result.get("status") == "completed" and traced_adapter.rejected.is_empty(),
 		"the standard adapter completes the entire event: " + str(traced.last_result.get("reason", "")))
 	_check(lead.position == starts[0] and witness.position == starts[1],
 		"both participants return to their exact starting feet")
-	_check(traced.issued == 12 and traced.acknowledged.size() == 12,
+	_check(traced.issued == 13 and traced.acknowledged.size() == traced.issued,
 		"each real command is acknowledged once")
 	var diary: Array = village.journal.recent_entries().filter(func(entry: Dictionary): return entry.action == "ambient_X12")
 	_check(diary.size() == 1 and village.materials == materials and village.discovered_scenes == album,

@@ -62,18 +62,15 @@ func _run() -> void:
 	_dispose(village)
 
 	village = _spawn(61)
-	var removable := -1
-	for index in village.resident_states.size():
-		if village.resident_states[index].id == "shisa":
-			removable = index
+	var removable: int = village.resident_states.find_custom(func(state): return state.id == "kani")
 	_dispose(village)
 	village = _greeting(removable)
 	before = [village.materials, village.discovered_scenes.duplicate(true), village.journal.entry_count()]
 	var survivor_position: Vector2 = village.resident_nodes[0].position
-	_check(village.remove_resident("shisa"), "greeting peer can leave through normal roster action")
+	_check(village.remove_resident("kani"), "greeting peer can leave through normal roster action")
 	_check(not village.resident_states[0].has("exploration_peer") and village.resident_states[0].phase == "explore_pause", "departure frees surviving greeting participant")
 	_check(village.resident_nodes[0].position == survivor_position and village.resident_nodes.size() == village.resident_states.size(), "departure keeps survivor coordinates and actor/state indices aligned")
-	_check(not village.resident_states.any(func(state): return state.get("exploration_peer", "") == "shisa") and not village.venue_visits.snapshot().has("shisa"), "departed peer leaves no greeting or venue reservation")
+	_check(not village.resident_states.any(func(state): return state.get("exploration_peer", "") == "kani") and not village.venue_visits.snapshot().has("kani"), "departed peer leaves no greeting or venue reservation")
 	var resumed := _until(village, func(): return village.resident_states[0].phase != "explore_pause", 50)
 	_check(resumed, "survivor resumes current exploration after peer departure")
 	_unchanged(village, before, "peer departure grants no life progress")

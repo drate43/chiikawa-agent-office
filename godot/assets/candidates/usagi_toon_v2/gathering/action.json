@@ -1,0 +1,22 @@
+{
+	"action_id": "gathering",
+	"animation_id": "gathering",
+	"behavior": "gathering",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 7,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "574828ec1a7eb1d7bf2eebfe8b01e84933b057293dbc73a29fc34f836740d403",
+	"version": 1
+}

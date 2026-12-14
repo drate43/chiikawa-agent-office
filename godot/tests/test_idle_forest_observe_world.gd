@@ -82,7 +82,7 @@ func _check_finished_visit() -> void:
 	var departure: PackedVector2Array = village.resident_states[0].route
 	_check(departure.has(village.path_graph.get_point_position(FOREST_PASS)),
 		"the resident's departure rejoins the forest passage")
-	_check(_arrive(village, 0, "home") and village.resident_nodes[0].position.distance_to(Vector2(150, 575)) <= 1.0,
+	_check(_arrive(village, 0, "home") and village.resident_nodes[0].position.distance_to(Vector2(135, 560)) <= 1.0,
 		"resident walks back from the forest observation to the house")
 	_check(_forest_entries(village).size() == 1, "the return trip does not repeat observation completion")
 	_dispose(village)

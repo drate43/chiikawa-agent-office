@@ -1,0 +1,22 @@
+{
+	"action_id": "rakko_v1_field_work",
+	"animation_id": "rakko_v1_field_work",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 6.0,
+	"frame_size": 128.0,
+	"frames_per_direction": 8.0,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "b4c482c1ea060285f2aec5561b7e6957c19d5533e87c54ab70b75b6607d7616e",
+	"version": 1.0
+}

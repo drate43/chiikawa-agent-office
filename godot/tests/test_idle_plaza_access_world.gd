@@ -38,6 +38,7 @@ func _check_graph(village: Node, mode: String) -> void:
 			return PropLayout.segment_intersects_rect(first, second, rect.grow(FOOT_RADIUS))),
 			"%s through edge %d→%d clears fixed facilities and houses" % [mode, main[index], main[index + 1]])
 	var stops: Array = village.content.activities.friend.approaches 		+ village.content.live_activity_stations.testing.approaches 		+ village.content.live_activity_stations.reviewing.approaches
+	stops += village.content.live_workstation.approaches
 	var checked_stops := {}
 	for id: int in stops:
 		var termination := graph.get_point_connections(id)
@@ -239,7 +240,7 @@ func _run() -> void:
 	_check_friend_route_at_ramen(village)
 	_dispose(village)
 	_check_friend()
-	for activity in ["testing", "reviewing"]:
+	for activity in ["testing", "reviewing", "planning"]:
 		_check_live_activity(activity)
 	OS.set_environment("CHIIKAWA_WEATHER", previous_weather)
 	print("IDLE PLAZA ACCESS WORLD: %d/%d PASS" % [checks - failures, checks])

@@ -56,6 +56,10 @@ func load_snapshot(value: Variant, now: float = -1.0) -> void:
 	for candidate in value.entries:
 		if not candidate is Dictionary:
 			continue
+		# Earlier saves kept the witnessed recall only in the journal.
+		if candidate.get("action") == "ambient_X27" and candidate.get("scene_id") == "":
+			candidate = candidate.duplicate()
+			candidate.scene_id = _content.activities.get("ambient_X27", {}).get("scene_id", "")
 		var entry := _validated(candidate, now)
 		if entry.is_empty() or seen.has(entry.event_id):
 			continue
@@ -144,9 +148,14 @@ func _validated(event: Dictionary, now: float) -> Dictionary:
 		return {}
 	var day := Time.get_date_string_from_unix_time(int(at) + int(offset) * 60)
 	var title := String(_content.scenes[scene_id].title) if not scene_id.is_empty() else String(definition.get("cue", action))
-	return {"event_id": event_id, "source": "virtual_life", "status": "completed", "observed": true,
+	var entry := {"event_id": event_id, "source": "virtual_life", "status": "completed", "observed": true,
 		"action": action, "scene_id": scene_id, "resident_ids": ids, "names": names, "title": title,
 		"at": int(at), "utc_offset_minutes": int(offset), "date": day}
+	var source_event: Variant = event.get("recollection", "")
+	if action == "friend" and ids.size() == 2 and source_event is String \
+			and _content.activities.has("ambient_" + source_event):
+		entry.recollection = source_event
+	return entry
 
 
 func _insert_by_time(entry: Dictionary) -> void:

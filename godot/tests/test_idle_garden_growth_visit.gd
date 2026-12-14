@@ -35,7 +35,7 @@ func _run() -> void:
 			sprout_actor = _acting_resident(village)
 			break
 	_check(sprout_actor == 0, "first resident notices the new sprout at the bush")
-	_check(village.resident_nodes[0].cue_label.text == "새싹이 올라왔네", "sprout reaction appears overhead")
+	_check(village.resident_nodes[0].cue_label.text == "앗…!", "Chiikawa notices the sprout with a short exclamation")
 	village._save_game()
 	village.queue_free()
 	await process_frame

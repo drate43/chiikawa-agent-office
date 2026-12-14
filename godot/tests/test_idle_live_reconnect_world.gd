@@ -41,7 +41,12 @@ func _run() -> void:
 	var coding_stops: Array = village.content.live_activity_stations.get(village._live_station_key(0), village.content.live_workstation).approaches
 	_check(coding_stops.any(func(id): return int(id) == work_slot) and village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
 		"resident uses the configured work approach")
+	village._open_live_sessions()
 	village.live_sessions.on_connection(false)
+	_check("연결 끊김" in village.live_queue_label.text and "연결 확인 중" in village.live_detail_contents.text
+		and "연결 확인 중" in village.live_session_list.get_item_text(0)
+		and "작업 상태 표시 중" not in village.live_detail_contents.text,
+		"a dropped bridge immediately distinguishes last known work from current activity")
 	var badge: Label = village.resident_nodes[0].session_badge_label
 	_check(badge.visible and "확인 중" in badge.text, "a disconnected lease has a confirming badge during grace")
 	_check(village.live_sessions.snapshot().slots.has(0)
@@ -55,6 +60,8 @@ func _run() -> void:
 	_check(village.live_sessions.snapshot().slots.has(0)
 		and village.live_sessions.snapshot().slots[0].key == "claude:reconnect-fixture",
 		"restored snapshot keeps the current visit without creating another")
+	_check("코드 작성 중" in village.live_detail_contents.text and "연결 확인 중" not in village.live_detail_contents.text,
+		"the authoritative snapshot restores the selected task without another event")
 	_check(village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(work_slot)) <= 1.0,
 		"reconnect does not teleport the resident")
 	for step in range(100):

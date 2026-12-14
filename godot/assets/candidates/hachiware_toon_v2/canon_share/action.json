@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_share",
+	"animation_id": "canon_share",
+	"behavior": "receive_reward",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "337f6631e183d781abc15294a9e2cf362457526a2b0ac451d51633b2bb972d82",
+	"version": 1
+}

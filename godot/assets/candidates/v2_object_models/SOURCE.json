@@ -1,0 +1,145 @@
+{
+  "generator": "art/environment/objects/objects.py",
+  "shared_model_tools": "art/environment/buildings/build.py",
+  "model": "art/environment/objects/objects.blend",
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "density": 3,
+  "method": "Editable orthographic V2 meshes with turned rims, joined timber, folded cloth, woven bindings, garden growth and canvas panels. The original footprints, meal space, work positions and live tag anchors are preserved. No external textures.",
+  "visual_references": {
+    "https://www.anime-chiikawa.jp/images/episodes/126.jpg": "Yellow lemons, aqua oval seals and packing tubs. Table and crate are V2 staging.",
+    "https://www.anime-chiikawa.jp/images/episodes/064.jpg": "Open cloth sack, folded rim, leaf tips and blue hand-stitched repair.",
+    "https://www.anime-chiikawa.jp/images/episodes/127.jpg": "Canvas supported on slender poles, not the exact form of the V2 community shelter.",
+    "https://www.anime-chiikawa.jp/images/episodes/159.jpg": "Pale green teacup. The picnic setting uses V2 props."
+  },
+  "source_hashes": {
+    "art/environment/objects/objects.py": "26b4bf07f1fb37370daea572598d03d544bdc7358199bff43a592d6e833cc5c3",
+    "art/environment/objects/objects.blend": "311b0878387d18fae95c22c3fe7309a601c18d768f3ca971e3ecef22ed02c88d",
+    "art/environment/buildings/build.py": "7ed499903a9356cb6db876339f04cd745c9fd956a382d61239b0ea7ca332d461"
+  },
+  "inputs": {
+    "village_field_details_v2/linen.svg": "6819cd3a9a8f354b59d26f19cfda236d5531a6afd8169d5f8840aef808af8bcb",
+    "village_field_details_v2/garden.svg": "7826ec5904a095f189ebe8d24ffbdc092ca01c4b480ee3562589dbf827ad58c6",
+    "village_field_details_v2/tea.svg": "74e109234b4b549c5da25b5277039b333149b59d1ae71b9f2063ad89b894a7e1",
+    "village_field_details_v2/bundle.svg": "b4b2fed7c5f31db70b70270b9d214857f53a42ed81fc04c06aa137d1d6802d82",
+    "blender_pipeline_demo/seed_basket_0001.png": "6b7dcbde1da0364a491ec92749077ea6be9c78f8d91bdcb28304e068fd444cc7",
+    "village_bench_canon_style_v1/bench.png": "74bbaa619a3b62ca595798e1462019e521e8a76618043a701396a21a329fdedf",
+    "idle_work_sack_20261127/sack.png": "23ab981cc8f77ea9f283ae71f89c576036470e7ce2e533d655302413aa1d4946",
+    "village_sticker_workbench_20261030/sticker_workbench.png": "84d69114a67f8afc6594f0795bb6dafccea2442ba1221b11c97b7df7bb6e9001",
+    "village_rest_mat_20261030/mat_runtime_150x90.png": "5390d1b7bf2c07eca6724d0b438a18ae41aa2d5c8bba891bedb06dd3cba09766",
+    "idle_noodle_table_20261104/noodle_table_empty_144x65.png": "453a757541dbddd36e0a69573ad101c834ef45b31ffedd3db770ded2d55b7db5",
+    "village_pantry_basket_20261030/basket.png": "6476ca8f9f9980e9b9dc7a0d914a4a9b5452efce27bbfd50cfa64b8251289643",
+    "idle_snack_basket_20261105/snack_basket_56x42.png": "bd0a16ac5deaf5c6ff9a66b773a6dd77dd6ae22c8e577c49574c26973265be80",
+    "idle_rest_cushion_20261105/rest_cushion_110x70.png": "8b9928776a0b7069cafebd7fdcd49569ce38b3b3bb1233cc1928486c23c0d9d5",
+    "idle_shared_shade_refined_20261104/layer_01_floor.png": "566ab7bc16dc9b26cfe18293c55388c2c0443757bf8c623229e1563fa2b0a1ff",
+    "idle_shared_shade_refined_20261104/layer_02_posts_flowers.png": "69bc14a09109eea4a02e2add8143dbc30994c5875f56f79c325d0be98bf9771d",
+    "idle_shared_shade_refined_20261104/layer_03_roof.png": "b4958f1391408c410d3875fcb342ef5cba0fa8bf74ecf26a2bc9881d0347983d",
+    "idle_shared_garden_bush_20261105/state_00_soil.png": "5d8beed064286855f18dd5ec7300c580a8dc8abea4a0d89ef9cf1379263869bc",
+    "idle_shared_garden_bush_20261105/state_01_sprout.png": "bd47dff39eedc0b5af5874403289eff2728d268190a5d0a4355b29da46a70c7c",
+    "idle_shared_garden_bush_20261105/state_02_leaves.png": "7c361fa548274f731bf510b56c6d2147c11eea5bdd7a45cc08be6da41b71af2e",
+    "idle_shared_garden_bush_20261105/state_03_flowers.png": "cd6fb575bd5a91c0b69398f046b9c4ba95fb51a1eb714084594b432645768bd9",
+    "idle_shared_garden_bush_20261105/state_04_berries.png": "cbd17886af61e0d161eb57cb9dc566ca2c2b67be0ba55c988371773c87a053cd"
+  },
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_object_models/linen.png",
+      "sha256": "98b61c87a8c0fb9f5195b22c7068c55119381fb94daea4115d7bc1033d4f6541"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/garden.png",
+      "sha256": "b416c215cdf3273424fca24115159482785cc6f717d7c3d905c5745ceddcf93d"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/bundle.png",
+      "sha256": "d4092b2852e2158a75e60a72fc37a74bda98edbb72a5e3fed994d1570a91c709"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/tea.png",
+      "sha256": "7b132c98e4c3ee82060abea1d6cf8ae6780ca54358ec80575e2dd523403c9889"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/bench.png",
+      "sha256": "5184974153a94996d970573ac4ff395c3829309cc37fad1b2ac60f53bfc896a4"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/seed_basket.png",
+      "sha256": "433073ea5cf6b25d289137c8b0e8c0578cc71b36b4f802d13b199c3310085e3d"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/sticker_workbench.png",
+      "sha256": "a20e95e72868778b91a7119060cd7e5197da2afd74ece58a318cb616da4a463f"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/noodle_table.png",
+      "sha256": "007e316e5d2b10145b6a5661f14cd0cbad0050da4d98e49c25f893b1189285fd"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/snack_basket.png",
+      "sha256": "cc75d21e0af6291949422ddb4977389219962433a8aeba62bffa094a96c10e91"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/tidy_basket.png",
+      "sha256": "475d42c4c48dc4936b866b6fae7c90647465006c6dcb4cfb7ad11d75f894b83f"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/work_sack.png",
+      "sha256": "bf8e2fc96c553a5dbe6d4495b12f07d33e4681da18e7cb4e3f4bd07f726159c7"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/cushion.png",
+      "sha256": "ef6d602a255d477d763b598fcfdb074a86bdb2c43e136c27e8c964828fee794e"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/rest_mat.png",
+      "sha256": "eb948880da24f44c35b182e40623fd28ba04b86f0f93d987724f5b96c38c3766"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/job_board.png",
+      "sha256": "63bfece92b9e8a06981b22d14d7407cfd40a68472a1b58deae1a92ff366a0ba8"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/job_tag.png",
+      "sha256": "c6ca40f8adaddbfab062ae7b26dd7e68a05a7563695cc346d9d02fe44ae3fa70"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/job_tag_muted.png",
+      "sha256": "3a0450838919dfbcf59c81d175e2a2f9769adff60493d2d628a5bef350fd0431"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/lantern.png",
+      "sha256": "1e1633663aefe477161e3a93f84e79055ce20bb4f0616918610e8aa0aa8227f8"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/shade_floor.png",
+      "sha256": "04d6e7c5536743466544ca54b4ae40a0fadf6b571a1b91dc955832deb0e7fde9"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/shade_posts.png",
+      "sha256": "0e83c6a5da8dc5efa524e77596c762c86f7a619a5e0a98c95d097c98d2d63ed9"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/shade_roof.png",
+      "sha256": "1a5e74fada32a15929587c437062f6ef02d4b95d343048232e156235ec002d0b"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/garden_soil.png",
+      "sha256": "2acd4a16267bb97196a4a87c445eef99a83fedb41efcd012923ef34ce107c267"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/garden_sprout.png",
+      "sha256": "27d9c1d45080c6ab6a7a4cc472e97ce595b4ced62548d0cdcbbaa4aae1c12f3b"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/garden_leaves.png",
+      "sha256": "2619610aa5ada0268d0ed171bcfb55fe9100b53477c7dab3d4c8f65d121106ff"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/garden_flower.png",
+      "sha256": "9e1d5ba08083cc8130acb0d8bf839ec8497aa54727b1d2bb683764ce991c1a9b"
+    },
+    {
+      "path": "res://assets/candidates/v2_object_models/garden_berry.png",
+      "sha256": "f7e5a8dc8128e44b0440a3fe7605c05aa008913520b579a506c593c5c0c9ba85"
+    }
+  ]
+}

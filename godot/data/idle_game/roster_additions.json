@@ -1,7 +1,11 @@
 {
   "version": 1,
   "visual_assets": {
-    "roster_temporary_home": "res://assets/candidates/village_life_generated_v1/vine_cottage.png"
+    "spot_shisa": "res://assets/candidates/v2_building_models/spot_shisa.png",
+    "spot_kani": "res://assets/candidates/v2_building_models/spot_kani.png",
+    "spot_rakko": "res://assets/candidates/v2_building_models/spot_rakko.png",
+    "spot_kurimanju": "res://assets/candidates/v2_building_models/spot_kurimanju.png",
+    "spot_momonga": "res://assets/candidates/v2_building_models/spot_momonga.png"
   },
   "residents": [
     {
@@ -9,22 +13,17 @@
       "preferred_outings": ["exam_study", "ramen_help", "river_lookout"],
       "name": "시사",
       "home": [
-        250,
-        533
+        252,
+        486
       ],
-      "home_node": 2,
+      "home_node": 5311,
       "home_visual": {
-        "asset": "roster_temporary_home",
-        "size": [
-          90,
-          70
-        ],
-        "pivot": [
-          45,
-          68
-        ]
+        "asset": "spot_shisa",
+        "size": [48, 36],
+        "pivot": [5, 47]
       },
-      "walk": "res://assets/candidates/shisa_v1_walk_runtime/walk.res",
+      "walk": "res://assets/candidates/shisa_toon_v2/walk.res",
+      "action_index": "res://assets/candidates/shisa_toon_v2/index.json",
       "action_clip_ids": [
         "shisa_v1_study",
         "shisa_v1_field_work",
@@ -43,30 +42,27 @@
     {
       "id": "kani",
       "preferred_outings": ["bookshop_visit", "pochette_visit", "explore_walk"],
-      "name": "후루혼야",
+      "name": "카니",
       "home": [
-        700,
-        334
+        803,
+        172
       ],
       "home_node": 9,
       "home_visual": {
-        "asset": "roster_temporary_home",
-        "size": [
-          90,
-          70
-        ],
-        "pivot": [
-          45,
-          68
-        ]
+        "asset": "spot_kani",
+        "size": [38, 29],
+        "pivot": [-14, 31]
       },
-      "walk": "res://assets/candidates/kani_v1_walk_runtime/walk.res",
+      "walk": "res://assets/candidates/kani_toon_v2/walk.res",
+      "action_index": "res://assets/candidates/kani_toon_v2/index.json",
       "action_clip_ids": [
         "kani_v1_book",
         "kani_v1_sort_books",
+        "kani_v1_offer",
         "kani_v1_field_work",
         "kani_v1_signature_reaction",
-        "kani_v1_rice_ball"
+        "kani_v1_rice_ball",
+        "kani_v1_ramen"
       ],
       "speed": 105,
       "preference": "rest",
@@ -78,24 +74,19 @@
     {
       "id": "rakko", "field_job": "labor_scout",
       "preferred_outings": ["forest_observe", "event_walk", "east_walk"],
-      "name": "라코",
+      "name": "랏코",
       "home": [
         900,
-        300
+        291
       ],
       "home_node": 12,
       "home_visual": {
-        "asset": "roster_temporary_home",
-        "size": [
-          90,
-          70
-        ],
-        "pivot": [
-          45,
-          68
-        ]
+        "asset": "spot_rakko",
+        "size": [48, 36],
+        "pivot": [-20, 17]
       },
-      "walk": "res://assets/candidates/rakko_v1_walk_runtime/walk.res",
+      "walk": "res://assets/candidates/rakko_toon_v2/walk.res",
+      "action_index": "res://assets/candidates/rakko_toon_v2/index.json",
       "action_clip_ids": [
         "rakko_v1_mentor",
         "rakko_v1_dessert",
@@ -118,25 +109,22 @@
       "preferred_outings": ["southeast_rest", "rest", "river_lookout"],
       "name": "쿠리만쥬",
       "home": [
-        1266,
-        520
+        1321,
+        550
       ],
-      "home_node": 26,
+      "home_node": 5312,
       "home_visual": {
-        "asset": "roster_temporary_home",
-        "size": [
-          90,
-          70
-        ],
-        "pivot": [
-          45,
-          68
-        ]
+        "asset": "spot_kurimanju",
+        "size": [48, 36],
+        "pivot": [-20, 37]
       },
-      "walk": "res://assets/candidates/kurimanju_v1_walk_runtime/walk.res",
+      "walk": "res://assets/candidates/kurimanju_toon_v2/walk.res",
+      "action_index": "res://assets/candidates/kurimanju_toon_v2/index.json",
       "action_clip_ids": [
         "kurimanju_v1_sip",
         "kurimanju_v1_snack",
+        "kurimanju_v1_shell",
+        "kurimanju_v1_ramen",
         "kurimanju_v1_field_work",
         "kurimanju_v1_signature_reaction"
       ],
@@ -152,22 +140,17 @@
       "preferred_outings": ["east_walk", "field_roam", "pochette_visit"],
       "name": "모몽가",
       "home": [
-        790,
-        663
+        603,
+        585
       ],
-      "home_node": 37,
+      "home_node": 5313,
       "home_visual": {
-        "asset": "roster_temporary_home",
-        "size": [
-          90,
-          70
-        ],
-        "pivot": [
-          45,
-          68
-        ]
+        "asset": "spot_momonga",
+        "size": [48, 36],
+        "pivot": [75, 66]
       },
-      "walk": "res://assets/candidates/momonga_v1_walk_runtime/walk.res",
+      "walk": "res://assets/candidates/momonga_toon_v2/walk.res",
+      "action_index": "res://assets/candidates/momonga_toon_v2/index.json",
       "action_clip_ids": [
         "momonga_v1_cute_pose",
         "momonga_v1_tail",

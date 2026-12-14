@@ -1,0 +1,23 @@
+{
+	"action_id": "hunting",
+	"animation_id": "hunting",
+	"behavior": "hunting",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"E",
+		"W"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4825290a8ada919315a5bf0b3c8b1fac0f73bb34285a92ec292307be34484296",
+	"version": 1
+}

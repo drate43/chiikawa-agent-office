@@ -1,0 +1,22 @@
+{
+	"action_id": "sticker_work",
+	"animation_id": "sticker_work",
+	"behavior": "sticker_work",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e5d68573138c59ea7ed386314b76e9a7b31bbd782f1c690d4230deb6bb48f100",
+	"version": 1
+}

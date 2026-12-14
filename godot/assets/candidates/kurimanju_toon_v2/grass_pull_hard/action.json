@@ -1,0 +1,22 @@
+{
+	"action_id": "grass_pull_hard",
+	"animation_id": "grass_pull_hard",
+	"behavior": "grass_pull_hard",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6b55e459f54716f0608560f6e5133e9c13cf7bc8bd2503c34d9c257e9a00a23e",
+	"version": 1
+}

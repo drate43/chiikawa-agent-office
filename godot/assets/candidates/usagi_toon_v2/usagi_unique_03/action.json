@@ -1,0 +1,22 @@
+{
+	"action_id": "usagi_unique_03",
+	"animation_id": "usagi_unique_03",
+	"behavior": "usagi_unique_03",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "147030f2580378bb61e9efb2586a025e251df221f8c23ed4efbce3196a8aca4a",
+	"version": 1
+}

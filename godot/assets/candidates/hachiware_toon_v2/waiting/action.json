@@ -1,0 +1,22 @@
+{
+	"action_id": "waiting",
+	"animation_id": "waiting",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "63802d46faa99f9b105c7723fafd6317dbf51c44c7d402fc78cf50a1319a3551",
+	"version": 1
+}

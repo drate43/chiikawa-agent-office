@@ -15,3 +15,7 @@ references/private/*
 references/local/
 art/characters/*/source/
 art/characters/*/review/
+
+# Local tools and agent state
+__pycache__/
+.codex/agent-memory/

@@ -83,6 +83,23 @@ func _run() -> void:
 	_check(village.summary_label.text.contains("치이카와 · 동쪽 산책터에서 강을 바라봐요"), "recap uses the full activity cue for visits without a scene")
 	_check(village.summary_label.get_visible_line_count() == village.summary_label.get_line_count(),
 		"compact HUD displays the full visit recap")
+	village.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	for id in ["usagi", "chiikawa", "hachiware", "chiikawa"]:
+		village.activity_log.append({"resident": id, "action": "eat", "scene_id": ""})
+	lifecycle.tick(240.0)
+	village.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	village.game_seconds += 10
+	village._refresh_ui()
+	village._toggle_journal()
+	var digest: String = village.journal_contents.text
+	_check(not village.summary_label.visible and "자리를 비운 동안 · 4분" in digest, "latest return survives the short HUD summary")
+	_check(digest.count("치이카와") == 1 and "하치와레" in digest and "우사기" in digest,
+		"digest shows distinct residents and excludes previous intervals")
+	_check(village.journal.entry_count() == 0 and "codex:test" not in digest, "the digest never writes unobserved scenes or real work")
+	village.journal_date_filter.add_item("2001-01-01")
+	village.journal_date_filter.select(1)
+	village._refresh_journal_panel()
+	_check("자리를 비운 동안" not in village.journal_contents.text, "a past date never shows the recent digest")
 	_check(Engine.max_fps == original_fps, "headless does not change process FPS")
 	village.queue_free()
 	await process_frame

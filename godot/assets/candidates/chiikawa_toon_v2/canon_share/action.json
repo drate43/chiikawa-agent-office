@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_share",
+	"animation_id": "canon_share",
+	"behavior": "receive_reward",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "060bc9b08360dda861206a292021c46fdbceb36032ee0a3bd01632a545a7de98",
+	"version": 1
+}

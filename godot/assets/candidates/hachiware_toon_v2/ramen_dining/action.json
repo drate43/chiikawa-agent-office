@@ -1,0 +1,32 @@
+{
+	"action_id": "ramen_dining",
+	"animation_id": "ramen_dining",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_durations_ms": [
+		250,
+		150,
+		115,
+		180,
+		120,
+		220,
+		275,
+		280
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "32480d12abf3c5c3e1c58292391a91886a57f8ace75cfe3f805a34363ffbb6ee",
+	"version": 1
+}

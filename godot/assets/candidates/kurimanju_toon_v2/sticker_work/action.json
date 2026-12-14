@@ -1,0 +1,22 @@
+{
+	"action_id": "sticker_work",
+	"animation_id": "sticker_work",
+	"behavior": "sticker_work",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "68020962aa31bd44cf8e5f95de7c1a3d72684f455b6cc70418900ecc85ddfb7c",
+	"version": 1
+}

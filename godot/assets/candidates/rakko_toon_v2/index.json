@@ -1,0 +1,32 @@
+{
+	"character_id": "rakko",
+	"clips": [
+		"rakko_v1_mentor/action.json",
+		"rakko_v1_dessert/action.json",
+		"rakko_v1_field_work/action.json",
+		"rakko_dir05_grass_pull/action.json",
+		"rakko_v1_read/action.json",
+		"context_hunting/action.json",
+		"rakko_v1_signature_reaction/action.json",
+		"rakko_v1_ramen/action.json",
+		"context_sleeping/action.json",
+		"waking_up/action.json",
+		"grass_pull/action.json",
+		"grass_pull_hard/action.json",
+		"codex_idle/action.json",
+		"resting/action.json",
+		"gathering/action.json",
+		"surprised/action.json",
+		"receive_reward/action.json",
+		"eating/action.json",
+		"studying/action.json",
+		"qualification_exam/action.json",
+		"hunting/action.json",
+		"waiting/action.json",
+		"sticker_work/action.json",
+		"codex_disappointed/action.json",
+		"codex_surprised/action.json",
+		"celebrating/action.json"
+	],
+	"version": 1
+}

@@ -1,0 +1,32 @@
+{
+	"action_id": "shade_seat_local",
+	"animation_id": "shade_seat_local",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_durations_ms": [
+		490,
+		240,
+		180,
+		230,
+		510,
+		180,
+		210,
+		360
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "56a15151436ad2b52b17f1a2dda67b39b36edc1b60f295150283cfc593f5a110",
+	"version": 1
+}

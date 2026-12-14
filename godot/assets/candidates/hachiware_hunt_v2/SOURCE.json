@@ -1,0 +1,33 @@
+{
+  "character_id": "hachiware",
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "base": {
+    "art/characters/hachiware/solo_3d_v2/motions.blend": "a84751402bb77d5b94635a681aef8045bd76f63c99cb22b683031e326f4f50d7",
+    "art/characters/turns/pack_toon.gd": "310722635f26225805a2acfb49bfebeaff3e0b5790bc9ddb487d99bf0d52b57e",
+    "godot/scripts/frame_geometry.gd": "cd5d90469457ed42e3bb52cc16e8ca490200474465f4b54bdff53dcdc5666b62",
+    "godot/assets/candidates/hachiware_toon_v2/walk.res": "5b3826abbfbb8a745eb948f964102c62ea5ba3cc9175b23c646285898ce8ae5b",
+    "godot/assets/candidates/hachiware_toon_v2/hunting/action.json": "a7c2c973eca6210981181c6cc70bb8318b9262717ba2710dbf3c7e4d2737bfdc",
+    "godot/assets/candidates/hachiware_toon_v2/hunting/sheet.png": "7351617d564321d8fdf0448e817b1e32b532fbd57017471ce0f0abf84e80ef66"
+  },
+  "model": {
+    "art/characters/hachiware/hunt_cape/hunt_cape.blend": "8b5087512e2057e5b177a21105cb35ab6b0dffa345c3f40d2d3f38ffb573c6cc"
+  },
+  "build": {
+    "art/characters/hachiware/hunt_cape/build.py": "6659e5fd99895efd09feab1e1847e8cd29ef86ef1a9fbfd7a37a91b45e6900c1",
+    "art/characters/hachiware/hunt_cape/pack.gd": "9229ec2c4d19b069e62d1028219830ef799c2f0afd6399a1816e3f58db02caa4",
+    "art/characters/hachiware/hunt_cape/pack.py": "c2f238314419500cfc33c1494cf39b4edf8ac6d7042e7ff128d63b8fc63d2f2b"
+  },
+  "assets": {
+    "walk.res": "16e3161dca75bd7a0ef5eb122564192cc12ce0eb9daff07e4b6bbc0bc8289a24",
+    "index.json": "e358cf4becb2db490db60264f6174dd2d9a05da0d332a64bf246a6e12f4947e5",
+    "hunting/action.json": "ff51c432c384c8fd87798326473808b0df282d078c17eb35d588ed7aa1a53908",
+    "hunting/sheet.png": "e146bbbd544567eec88e58ec8dbca9877594d1a6afa3ba15d4f6bd4408a33713"
+  },
+  "visual_review_only": {
+    "https://www.anime-chiikawa.jp/images/episodes/217.jpg": "White mantle and two slanted tied ends below the chin.",
+    "https://www.anime-chiikawa.jp/images/episodes/332.jpg": "Narrow band at the shoulders.",
+    "https://www.anime-chiikawa.jp/images/episodes/343.jpg": "Flared white hem with short crease strokes."
+  },
+  "staging": "Mantle drape in profile and back, tail tuck and hem timing are local interpretations. No downloaded textures or frames."
+}

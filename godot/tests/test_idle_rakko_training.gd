@@ -12,7 +12,7 @@ var failures := 0
 func _initialize() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/idle_game/expanded_world_events.json"))
 	var event: Dictionary = catalog.events.filter(func(row: Dictionary): return row.id == "X12")[0]
-	var residents := [_resident("rakko", Vector2(1600.25, 350)), _resident("chiikawa", Vector2(1600, 495))]
+	var residents := [_resident("rakko", Vector2(1600.25, 350)), _resident("hachiware", Vector2(1600, 495))]
 	var context := {"phase": "day", "weather": "clear", "game_day": 1, "quiet_zones": ["battle"],
 		"anchors": {"zone:battle": {"safe": true, "position": Vector2(2500, 250)}}}
 	var plan := Rules.assess(event, residents, context, CAPABILITIES)
@@ -22,10 +22,10 @@ func _initialize() -> void:
 		return
 	_check(plan.bindings.lead_origin.id != plan.bindings.lead.id \
 		and plan.bindings.witness_origin.id != plan.bindings.witness.id, "return anchors have distinct non-actor IDs")
-	for witness: String in ["hachiware", "usagi"]:
+	for witness: String in ["chiikawa", "usagi"]:
 		var alternatives := [residents[0], _resident(witness, Vector2(1600, 495))]
-		_check(Rules.assess(event, alternatives, context, CAPABILITIES).status == "eligible",
-			"X12 also accepts " + witness)
+		_check(Rules.assess(event, alternatives, context, CAPABILITIES).status != "eligible",
+			"X12 does not substitute " + witness)
 	var alternate := context.duplicate(true)
 	alternate.anchors["zone:battle"].position = Vector2(2400, 250)
 	_check(Rules.assess(event, residents, alternate, CAPABILITIES).reason == "stage_anchor_mismatch:zone:battle",

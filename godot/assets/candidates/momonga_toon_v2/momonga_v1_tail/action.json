@@ -1,0 +1,22 @@
+{
+	"action_id": "momonga_v1_tail",
+	"animation_id": "momonga_v1_tail",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0df9ef579db22acd320276db1b73390e0013073f1210d681dd50e5252bac4319",
+	"version": 1
+}

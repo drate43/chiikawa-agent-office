@@ -15,6 +15,8 @@ func _run() -> void:
 	var village := _spawn(61)
 	village.game_seconds = 660.25
 	village.content.activities.rest.approaches = [EAST_REST, WEST_REST]
+	# Limit this crossing fixture to the two opposing routes even after dark.
+	village.content.activities.rest.sleep_bays = []
 	var field_index: int = village.resident_states.find_custom(func(state: Dictionary): return state.id == "kurimanju")
 	_check(field_index >= 0, "Kurimanju is present in the eight-resident fixture")
 	if field_index < 0:

@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_friend",
+	"animation_id": "canon_friend",
+	"behavior": "idle",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "b80b097c73155dd9b0852450012969af29433b20f99a91d15ab1fbb91d7a896d",
+	"version": 1
+}

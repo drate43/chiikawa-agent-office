@@ -46,13 +46,13 @@ func _run() -> void:
 		documented[area.id] = area.center
 		_check(not String(area.title).is_empty() and not String(area.purpose).is_empty(),
 			"minimap receives the district's actual purpose: " + area.id)
-	_check(documented.get("pochette") == Vector2(1080, 180) and documented.get("shared_shade") == Vector2(250, 190),
+	_check(documented.get("pochette") == Vector2(1114, 194) and documented.get("shared_shade") == Vector2(610, 178),
 		"shop and shade centers match their relocated positions in the minimap")
 	_check(documented.get("east_walk") == Terrain.V2.point(Vector2(2850, 770))
 		and documented.get("southeast_rest") == Terrain.V2.point(Vector2(2880, 1240)),
 		"viewpoint and rest markers point to the real activity destinations")
-	for anchor: Vector2 in [Vector2(150, 575), Vector2(195, 410), Vector2(429, 204), Vector2(312, 687), Vector2(103, 653),
-			Vector2(1080, 260), Vector2(520, 310), Vector2(320, 310), Vector2(510, 780), Vector2(1000, 684)]:
+	for anchor: Vector2 in [Vector2(135, 560), Vector2(246, 225), Vector2(610, 283), Vector2(295, 687), Vector2(103, 653),
+			Vector2(1066, 278), Vector2(510, 314), Vector2(335, 307), Vector2(523, 778), Vector2(1000, 684)]:
 		_check(_near_trail(anchor, base.paths), "village trail reaches an existing door or work approach: " + str(anchor))
 	for anchor: Vector2 in [Vector2(2400, 250), Vector2(2850, 770), Vector2(2880, 1240),
 			Vector2(2200, 1150), Vector2(2100, 345), Vector2(2100, 700), Vector2(2150, 305)]:
@@ -156,12 +156,12 @@ func _check_central_stays(base: Dictionary, east: Dictionary, full: Dictionary) 
 	for id: int in main_ids:
 		_check(_near_trail(node_points[id], [main]), "painted through trail follows junction %d" % id)
 	_check(not _near_trail(Vector2(861, 309), base.paths), "retired link through the northern yards fades back to grass")
-	for id: int in [42, 98, 5221, 5222, 5228, 5230, 97]:
+	for id: int in [42, 71, 98, 5221, 5222, 5228, 5230, 97]:
 		_check(_near_trail(node_points[id], base.paths), "visible approach reaches facility %d" % id)
 	var ramen_lane: Array = [Vector2(900, 681), Vector2(1000, 684), Vector2(1128, 660)]
 	for point: Vector2 in ramen_lane:
 		_check(_near_trail(point, base.paths), "the ramen front lane connects both entrances: " + str(point))
-	for id: int in [71, 78, 79, 74, 80, 81]:
+	for id: int in [78, 79, 74, 80, 81]:
 		_check(not _near_trail(node_points[id], base.paths) and node_points.has(id),
 			"internal walking point %d does not need a painted road" % id)
 	for open_point: Vector2 in [Vector2(920, 1360), Vector2(3049, 876), Vector2(2300, 693)]:
@@ -242,7 +242,8 @@ func _check_landmarks(full: Dictionary) -> void:
 	_check(Terrain.GROVE.get_image() != null and Terrain.grove_rect.end.y < nodes[2003].y - 8.0
 		and Terrain.grove_rect.size == Terrain.GROVE_SOURCE_RECT.size,
 		"forest grove finishes north of the forest entrance and stage")
-	_check(nodes.has(2050) and not base.visual_assets.has("rest_mat") and not Terrain.ART.has("mat"),
+	_check(nodes.has(2050) and not Terrain.ART.has("mat")
+		and not full.landmarks.any(func(item: Dictionary) -> bool: return item.asset == "rest_mat"),
 		"the southeast natural rest point remains without fixed mat artwork")
 	var observer: Vector2 = nodes[2060]
 	_check(observer == Terrain.V2.point(Vector2(2150, 305)), "forest observation point follows the full layout")

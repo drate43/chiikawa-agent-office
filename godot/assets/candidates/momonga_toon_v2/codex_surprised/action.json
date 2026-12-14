@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_surprised",
+	"animation_id": "codex_surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "cab19f725c792841917eb8cd03023471c21dbc5bf831b57752b649c6b9095db1",
+	"version": 1
+}

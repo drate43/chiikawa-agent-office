@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Extension := preload("res://scripts/idle_game/idle_event_map_extension.gd")
 const Hub := preload("res://scripts/idle_game/idle_armor_hub.gd")
 const Village := preload("res://scenes/idle_village.tscn")
 const Staff := preload("res://scripts/idle_game/idle_venue_staff.gd")
@@ -34,7 +35,7 @@ func _run() -> void:
 	var table := load(String(village.visual_assets.noodle_table)) as Texture2D
 	hub.configure(village.activities, graph, table)
 	var entrances := {"labor": [5221, 5222], "pochette": [42], "ramen": [5230]}
-	var staff := {"labor": Vector2(558, 748), "pochette": Vector2(977, 254), "ramen": Vector2(1005, 583)}
+	var staff := {"labor": Vector2(570, 740), "pochette": Vector2(1011, 268), "ramen": Vector2(1001, 574)}
 	for venue: String in entrances:
 		var venue_data: Dictionary = hub.anchors[venue]
 		var approach_ids: Array = entrances[venue]
@@ -53,23 +54,46 @@ func _run() -> void:
 	check(hub.hit_test(Vector2(900, 300)) == "", "shop click area stays clear of Rakko's door")
 	check(hub.hit_test(Vector2.ZERO) == "", "empty terrain does not open a facility")
 	check(not hub.reaction_rect("unknown").has_area(), "an unknown venue has no reaction plate")
-	for venue: String in ["labor", "pochette"]:
-		var expected_position: Vector2 = hub.anchors[venue].staff + Vector2(-115, -130 if venue == "labor" else -95)
-		check(hub.reaction_rect(venue) == Rect2(expected_position, Vector2(230, 28)),
-			venue + " keeps its reaction at the designated clear position")
+	var reply := hub.reaction_rect("labor")
+	var bench: Array = village.live_workstation.rect
+	check(reply.size == Vector2(230, 28) and reply.position.x > float(bench[0]) + float(bench[2])
+		and reply.end.y < hub.booth_rect("labor").position.y and reply.position.x < hub.anchors.labor.staff.x
+		and reply.end.x > hub.anchors.labor.staff.x, "the clerk's full reply clears both workbench and booth")
+	var message: Rect2 = hub.reaction_rect("pochette")
+	var stall: Rect2 = hub._booth_rects.pochette
+	check(message.size == Vector2(230, 28) and message.get_center().x == stall.get_center().x
+		and message.position.y >= hub.facility_label_rect("pochette").end.y + 8.0
+		and message.end.y <= stall.position.y - 8.0, "shop reaction stays between the sign and canopy, above passing residents")
 	check(graph.get_point_connections(35) == original_edges, "facilities leave navigation connections intact")
 	for venue: String in ["pochette", "ramen"]:
 		var stop_id: int = entrances[venue][0]
 		check(graph.get_point_connections(stop_id).size() == 1, venue + " waiting point stays off through routes")
 	check(table != null, "the communal eating table stays present")
 	var solids: Array[Rect2] = hub.blocking_rects()
-	check(solids.size() == 3, "stall, facade and ticket board protect their own ground")
-	if solids.size() == 3:
+	check(solids.size() == 4, "stall, shop, labor desk and board protect their own ground")
+	if solids.size() == 4:
+		check(solids[2].has_point(Vector2(606, 654)), "field outings stop before the roof")
+		check(solids[2].has_point(Vector2(558, 721)), "labor counter closes the diagonal across the staff")
+		check(solids[3].has_point(hub._job_board.get_center()), "the whole board is solid")
+		for id: int in routed.activities.work.reception_approaches + [routed.activities.work.return_node]:
+			check(not solids[2].grow(8.0).has_point(graph.get_point_position(id)), "handoff clears the booth")
 		_check_pochette_floor(hub, routed, graph, solids[0])
 		_check_ramen_facade(hub, routed, graph, solids[1])
 		check(hub.hit_test(hub._job_board.get_center()) == "labor", "the ticket board opens the labor panel")
 		for id: int in routed.activities.work.ticket_approaches:
-			check(not solids[2].grow(8.0).has_point(graph.get_point_position(id)), "ticket picker can stand clear of the board")
+			check(graph.get_point_position(id).y - hub._job_board.end.y >= 104.0,
+				"An upright resident including long ears fits below the job tags")
+		# The full village adds a walking and rest spur absent from the base map.
+		var full := VenueStages.with_venue_nodes(Extension.build(village).content)
+		var full_graph := RouteGraph.build(full.paths)
+		for edge: Array in full.paths.edges:
+			var a := full_graph.get_point_position(int(edge[0]))
+			var b := full_graph.get_point_position(int(edge[1]))
+			check(not PropLayout.segment_intersects_rect(a, b, solids[3].grow(8.0)),
+				"The road runs around the job board %s" % [edge])
+		var lawn := full_graph.get_point_position(2024)
+		check(not Rect2(lawn - Vector2(55, 110), Vector2(110, 110)).intersects(solids[3]),
+			"A resting resident on the plaza lawn clears the tags and both posts")
 	_check_labor_frontage(hub, routed, graph)
 
 	var canvas := FacilityCanvas.new()
@@ -95,7 +119,7 @@ func _check_pochette_floor(hub: RefCounted, village: Dictionary, graph: AStar2D,
 	check(display.encloses(footprint) and footprint.size.x < display.size.x and footprint.size.y < display.size.y,
 		"footprint follows the smaller opaque ground cloth inside the full texture")
 	check(absf(footprint.end.y - painted_bottom) <= 2.0, "protected floor reaches the actual painted hem")
-	check(hub.anchors.pochette.entrance == Vector2(1080, 260)
+	check(hub.anchors.pochette.entrance == Vector2(1066, 278)
 		and hub.anchors.pochette.entrance.y - painted_bottom >= 32.0, "shop queue stays 32px below the artwork")
 	check(hub.hit_test(Vector2(580, 260)) == "", "the old shop location no longer opens the relocated store")
 
@@ -216,7 +240,11 @@ func _check_staff_visuals() -> void:
 				Vector2(pixels.size) * sprite.global_scale)
 			if venue == "labor":
 				var label: Rect2 = world.armor_hub._label_rects.labor
-				check(label.position.x - visible.end.x >= 8.0, "%s pose clears the labor sign by 8px" % pose)
+				# The full-height world anchor is transparent. The clerk is clipped to the service window.
+				var window: Rect2 = world.labor_counter_clip.get_global_rect()
+				check(actor.modulate.a == 0.0 and world.labor_counter_clip.clip_contents
+					and window.position.y - label.end.y >= 8.0 and label.get_center().x == window.get_center().x,
+					"%s clerk window clears the centered labor sign by 8px" % pose)
 			if venue == "ramen":
 				_check_ramen_staff_poses(world, visible, pose)
 			if venue == "pochette":

@@ -218,6 +218,26 @@ func _run() -> void:
 	denied_id = "chiikawa"
 	_check(adapter.tick(group_seconds + 0.01).get(fast.token) == "failed", "shared group deadline remains finite during continuous blockage")
 	_reset(adapter)
+	# Two approaches converge at (10, 0) before the walkers split at (20, 0).
+	graph.add_point(4, Vector2(10, 10))
+	graph.connect_points(4, 1)
+	graph.add_point(5, Vector2(20, 10))
+	graph.connect_points(2, 5)
+	actors.hachiware.position = Vector2(10, 10)
+	var joining := slow.duplicate(true)
+	joining.target_position = Vector2(20, 10)
+	started = adapter.submit([fast, joining], event)
+	var merge_seconds := group_seconds + 0.5
+	_check(is_equal_approx(started[0].timeout_seconds, merge_seconds) and is_equal_approx(started[1].timeout_seconds, merge_seconds),
+		"two incoming lanes share a single yield allowance at submission")
+	denied_id = "hachiware"
+	adapter.tick(0.9)
+	denied_id = ""
+	_check(adapter.tick(0.75).get(joining.token) == "arrived" and actors.hachiware.position == joining.target_position,
+		"the yielding walker must actually arrive after the paths merge")
+	graph.remove_point(4)
+	graph.remove_point(5)
+	_reset(adapter)
 	actors.hachiware.position = Vector2(30, 0)
 	event.bindings = {"lead": {"id": "chiikawa", "position": Vector2.ZERO},
 		"witness": {"id": "hachiware", "position": Vector2(-30, 0)}}

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SCENE := preload("res://scenes/idle_village.tscn")
+const FIVE_MINUTES := 300.0
 var failures := 0
 
 
@@ -31,7 +32,24 @@ func _run() -> void:
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
-	village.tick_game(1200.0)
+	village.observing_enabled = true
+	village.window_lifecycle.focused = true
+	# The bounded diary can evict early greetings before the 20-minute visit ends.
+	var paired_entries := {}
+	for _period in range(4):
+		village.tick_game(FIVE_MINUTES)
+		for entry: Dictionary in village.journal.snapshot().entries:
+			if village.content.activities.get(entry.action, {}).get("paired", false):
+				paired_entries[entry.event_id] = entry
+	var visits := []
+	for entry: Dictionary in paired_entries.values():
+		var cast: Array = entry.resident_ids
+		_check(cast.size() == 2 and village.relationships.can_invite(cast[0], cast[1], entry.action),
+			"natural invitation respects the activity and pair " + str(entry))
+		if entry.action == "friend":
+			visits.append(cast)
+	_check(not visits.is_empty(), "a natural visit reaches the diary")
+	print("Natural visits: ", visits)
 	var scene_actions := {"snack_share": "snack_basket", "tidy_help": "tidy_basket",
 		"shared_shade": "shared_shade"}
 	var completed := {}
@@ -45,7 +63,7 @@ func _run() -> void:
 			if not completed.has(action):
 				completed[action] = []
 			completed[action].append(float(entry.time))
-	_check(first_friend <= 300.0, "the first friendship scene still appears within five minutes")
+	_check(first_friend <= FIVE_MINUTES, "the first friendship scene still appears within five minutes")
 	print("first friends_greet at ", first_friend, " game seconds")
 	for action in scene_actions.values():
 		var times: Array = completed.get(action, [])
@@ -78,6 +96,7 @@ func _run() -> void:
 	await process_frame
 	var returned := SCENE.instantiate()
 	returned.save_path = save_path
+	returned.settings_path = save_path + ".cfg"
 	returned.live_bridge_enabled = false
 	root.add_child(returned)
 	returned.set_process(false)
@@ -104,6 +123,7 @@ func _run() -> void:
 	file.close()
 	var offline := SCENE.instantiate()
 	offline.save_path = save_path
+	offline.settings_path = save_path + ".cfg"
 	offline.live_bridge_enabled = false
 	root.add_child(offline)
 	offline.set_process(false)

@@ -208,5 +208,8 @@ func _at_destination(village: Node, index: int, inside_venue: bool) -> bool:
 	var actor: Node2D = village.resident_nodes[index]
 	var resident: String = village.resident_states[index].id
 	if inside_venue:
-		return not actor.visible and village.venue_visits.snapshot().get(resident, {}).get("phase") == "staying"
+		var visit: Dictionary = village.venue_visits.snapshot().get(resident, {})
+		# The open-air pajama stall keeps its visitor in the world. Indoors, only the room shows them.
+		return visit.get("phase") == "staying" and visit.get("venue_id") == STAFF_BY_ACTION[village.resident_states[index].action].trim_suffix("_help") \
+			and actor.visible == (visit.venue_id == "pochette")
 	return actor.visible and not village.venue_visits.snapshot().has(resident)

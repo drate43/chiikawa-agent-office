@@ -1,0 +1,22 @@
+{
+	"action_id": "grass_pull_hard",
+	"animation_id": "grass_pull_hard",
+	"behavior": "grass_pull_hard",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "b182527f222f98c3c3779d55a66540761c60356ab634dce5f66e62f3b27f7789",
+	"version": 1
+}

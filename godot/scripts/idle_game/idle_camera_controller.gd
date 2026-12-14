@@ -84,11 +84,15 @@ func _on_viewport_resized() -> void:
 	_clamp_position()
 
 
-func follow_actor(index: int) -> bool:
+func follow_actor(index: int, minimum_multiplier := 1.0) -> bool:
 	if index < 0 or index >= actors.size() or not is_instance_valid(actors[index]):
 		return false
 	_cancel_mode(false)
 	framed_area = Rect2()
+	# A close view requested from the album must preserve a closer manual zoom.
+	var minimum := full_zoom * clampf(minimum_multiplier, 1.0, MAX_ZOOM_MULTIPLIER)
+	if camera.zoom.x < minimum:
+		camera.zoom = Vector2.ONE * minimum
 	follow_index = index
 	_update_follow()
 	return true

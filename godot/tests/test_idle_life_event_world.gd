@@ -14,6 +14,49 @@ func _check(ok: bool, message: String) -> void:
 		push_error("IDLE LIFE EVENT WORLD FAIL: " + message)
 
 
+func _check_visibility(village: Node, source: Dictionary, id: String, hidden_index: int) -> void:
+	var events: Array = source.events.filter(func(event: Dictionary) -> bool: return event.id == id)
+	var before: int = village.journal.entry_count()
+	for index in [0, 1]:
+		village.resident_states[index].action = "rest"
+		village.resident_states[index].phase = "act"
+		village.resident_nodes[index].position = village.path_graph.get_point_position([53, 38][index])
+		village.resident_nodes[index].show()
+	var actor: Node2D = village.resident_nodes[hidden_index]
+	village.game_seconds = 60.0
+	village.ambient_next_start = 0.0
+	village.life_events.configure({"events": events})
+	if id == "V23":
+		village.resident_states[hidden_index].action = "home"
+		actor.position = village.path_graph.get_point_position(village.content.residents[hidden_index].home_node)
+		village.venue_visits.cancel("chiikawa")
+		village.venue_visits.reserve("chiikawa", "home", "home_chiikawa", 1)
+		_check(village.venue_visits.arrive("chiikawa"), "Chiikawa has entered the house")
+		village._refresh_presentation_visibility()
+	else:
+		actor.hide()
+	village._tick_life_events(0.25)
+	_check(not actor.visible and village.life_events.snapshot().is_empty(),
+		"%s cannot start with an invisible participant" % id)
+
+	if id == "V23":
+		village.venue_visits.cancel("chiikawa")
+		village.resident_states[hidden_index].action = "rest"
+		actor.position = village.path_graph.get_point_position(53)
+	village._refresh_presentation_visibility()
+	village.life_events.configure({"events": events})
+	village._tick_life_events(0.25)
+	village.game_seconds += 1.25
+	village._tick_life_events(1.25)
+	_check(village.life_events.snapshot().get("phase") == "action" and not actor.sprite.visible,
+		"%s can use a visible overlay while its base sprite is hidden" % id)
+	actor.hide()
+	village.game_seconds += 10.0
+	village._tick_life_events(10.0)
+	_check(village.life_events.snapshot().is_empty() and actor.sprite.visible and not actor.visible
+		and village.journal.entry_count() == before, "%s releases the overlay without recording an invisible finish" % id)
+
+
 func _run() -> void:
 	var path := "/private/tmp/idle-life-event-world-%d.json" % OS.get_process_id()
 	var village := SCENE.instantiate()
@@ -27,7 +70,8 @@ func _run() -> void:
 		state.phase = "act"
 		state.remaining = 30.0
 		village.resident_states[index] = state
-		village.resident_nodes[index].position = village.path_graph.get_point_position([53, 56][index])
+		village.resident_nodes[index].show()
+		village.resident_nodes[index].position = village.path_graph.get_point_position([53, 38][index])
 	village.game_seconds = 45.0
 	var before: Dictionary = village.game_snapshot()
 	var scout: Dictionary = village.resident_states[2]
@@ -95,6 +139,8 @@ func _run() -> void:
 			break
 	_check(village.journal.entry_count() == 3 and village.journal.recent_entries()[0].action == "ambient_V23",
 		"observed morning yawn completes and enters the diary")
+	_check_visibility(village, life_source, "V22", 1)
+	_check_visibility(village, life_source, "V23", 0)
 	village.queue_free()
 	await process_frame
 	for suffix in ["", ".tmp", ".bak"]:

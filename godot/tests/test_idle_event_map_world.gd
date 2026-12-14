@@ -63,6 +63,24 @@ func _run() -> void:
 	_check(village.resident_nodes[0].position.x > Layout.point(Vector2(2150, 700)).x
 		and village.resident_nodes[1].position.x < Layout.point(Vector2(2350, 700)).x,
 		"both walkers continue without stopping")
+	var actor: Node2D = village.resident_nodes[0]
+	var walk: Dictionary = village.resident_states[0]
+	walk.action = "event_walk"
+	walk.route = PackedVector2Array([walk.route[0], walk.route[0] + Vector2.RIGHT * 100.0])
+	walk.field_stops = [0]
+	var longest := 0.0
+	var paused := false
+	for tick in 600:
+		var foot: Vector2 = actor.position + actor.walking_lane_offset
+		village._tick_resident(0, 1.0 / 60.0)
+		longest = maxf(longest, foot.distance_to(actor.position + actor.walking_lane_offset))
+		paused = paused or walk.has("field_pause")
+		if walk.phase == "act":
+			break
+	_check(paused and walk.phase == "act" and actor.walking_lane_offset.is_zero_approx(),
+		"the walker reaches the trail stop and the final destination on foot")
+	_check(longest <= float(village.content.residents[0].speed) / 60.0 + 0.01,
+		"pausing and arriving do not snap a walker sideways by the width of the lane")
 	for index in [0, 1]:
 		village.resident_nodes[index].set_walking_lane(Vector2.ZERO)
 		village.resident_states[index] = saved_states[index]

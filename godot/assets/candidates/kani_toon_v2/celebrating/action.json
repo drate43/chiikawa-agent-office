@@ -1,0 +1,22 @@
+{
+	"action_id": "celebrating",
+	"animation_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "5321cbaf64bb0b9b6ef2f7a795e5d3f39fd3a33a55f7690da9ad496c2b1b2da5",
+	"version": 1
+}

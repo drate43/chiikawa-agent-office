@@ -49,9 +49,39 @@ func _run() -> void:
 	controller.toggle_tour()
 	controller.move_to(Vector2(1000, 400))
 	_check(controller.mode == "" and camera.global_position.x > 720.0, "manual minimap movement cancels tour")
+	var resident := preload("res://scripts/idle_game/idle_resident.gd").new()
+	root.add_child(resident)
+	resident.position = Vector2(100, 222)
+	resident.body_bounds = Rect2(-35, -80, 70, 80)
+	var view := Rect2(0, 0, 200, 200)
+	_check(Overlay._on_screen(resident, view), "a visible face needs no offscreen number")
+	resident.position.y = 284
+	_check(not Overlay._on_screen(resident, view), "show a number once the last pixel leaves")
+	var occupied: Array[Rect2] = [resident.sprite_bounds().grow(12)]
+	occupied[0].position.y = 140
+	var bottom := Overlay._edge_marker(Vector2(100, 320), view.size, occupied)
+	_check(bottom.y == 178 and not occupied[0].has_point(bottom), "a different offscreen resident cannot cover a visible face")
+	occupied.append(Rect2(bottom, Vector2.ZERO).grow(22))
+	_check(Overlay._edge_marker(Vector2(100, 321), view.size, occupied) != bottom, "separate neighboring numbers")
+	resident.free()
 	var overlay := Overlay.new()
 	root.add_child(overlay)
-	overlay.configure(controller)
+	var hud := Control.new()
+	root.add_child(hud)
+	var prop := Button.new()
+	prop.position = Vector2(60, 158)
+	prop.size = Vector2(80, 40)
+	hud.add_child(prop)
+	overlay.configure(controller, hud)
+	var blockers: Array[Rect2] = []
+	for rect in overlay.hud_rects():
+		blockers.append(rect.grow(12))
+	var marker := Overlay._edge_marker(Vector2(100, 320), view.size, blockers)
+	_check(marker.is_finite() and not prop.get_global_rect().grow(10).has_point(marker), "numbers clear visible prop buttons")
+	_check(overlay.hud_rects().has(overlay.minimap.get_global_rect()), "numbers and labels reserve the current minimap")
+	prop.hide()
+	_check(not overlay.hud_rects().has(prop.get_global_rect()), "hidden controls free the marker lane")
+	hud.queue_free()
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true

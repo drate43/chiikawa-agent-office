@@ -93,7 +93,7 @@ func _run() -> void:
 	event.phase = "reaction"
 	view.apply(event, [actor])
 	_check(actor.get_node_or_null("IdleLifeEventVisual") == null and actor.sprite.visible, "reaction removes sheet and restores original visibility")
-	_check(actor.cue_label.text == "잠깐 몸을 폈어요", "reaction describes the fictional observed action")
+	_check(actor.cue_label.text == "으음…", "Chiikawa ends the yawn with a soft sound")
 	view.clear()
 	_check(actor.cue_label.text == "원래 생활 문구" and actor.cue_label.visible, "clear restores surviving prior cue")
 	_check(actor.sprite.visible and actor.sprite.transform == original_transform, "clear restores actor presentation")

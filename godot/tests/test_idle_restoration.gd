@@ -43,7 +43,7 @@ func _run() -> void:
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
-	_check(not village.game_snapshot().restoration_unlocked, "both props must be placed before restoration")
+	_check(not village.game_snapshot().restoration_unlocked, "snack basket must be placed before restoration")
 	_check(not village.restore_shared_shade(), "a missing prop prevents restoration")
 	village.queue_free()
 	await process_frame
@@ -53,13 +53,13 @@ func _run() -> void:
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
-	_check(not village.game_snapshot().restoration_unlocked, "both required scenes must be watched")
-	_check(not village.restore_shared_shade(), "one watched scene cannot unlock restoration")
+	_check(not village.game_snapshot().restoration_unlocked, "the sharing scene must be watched")
+	_check(not village.restore_shared_shade(), "a cushion nap alone cannot unlock restoration")
 	village.queue_free()
 	await process_frame
 
-	_write_save(save_path, 40, {"cushion": true, "snack_basket": true},
-		{"cushion_nap": 1, "snack_share": 1}, 0)
+	_write_save(save_path, 40, {"snack_basket": true},
+		{"snack_share": 1}, 0)
 	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/idle_game/village.json"))
 	var stage_costs: Array = content.restoration.stage_costs
 	_check(stage_costs.size() == 3, "restoration defines three stage costs")
@@ -67,7 +67,7 @@ func _run() -> void:
 	village.save_path = save_path
 	root.add_child(village)
 	village.set_process(false)
-	_check(village.game_snapshot().restoration_unlocked, "watched cushion and snack scenes unlock restoration")
+	_check(village.game_snapshot().restoration_unlocked, "sharing snacks unlocks restoration without buying a cushion")
 	var prior_materials := 40
 	for stage in range(1, 4):
 		_check(village.restore_shared_shade(), "stage %d can be restored" % stage)

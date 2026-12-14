@@ -1,0 +1,4 @@
+interface:
+  display_name: "치이카와 V2 주민 동작"
+  short_description: "V2 주민의 옆모습과 고유 동작을 Blender에서 고치고 Godot에서 확인합니다."
+  default_prompt: "$chiikawa-v2-motion으로 제공된 주민 모델의 동작을 고치고 마을과 앨범에서 확인해 주세요."

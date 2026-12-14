@@ -1,0 +1,22 @@
+{
+	"action_id": "shisa_v1_serve",
+	"animation_id": "shisa_v1_serve",
+	"behavior": "receive_reward",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "3465fc138fade60980587d765ca2227ee91a27a3681093319701a2dee4136a8b",
+	"version": 1
+}

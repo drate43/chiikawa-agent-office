@@ -25,8 +25,8 @@ func _run() -> void:
 		"pochette event sees the actual on-screen staff actor")
 	_check(village._world_event_context("V20").roles.staff.id == "ramen_armor",
 		"ramen event sees its own staff actor")
-	_check(village._world_event_context().roles.mob.id == "mob" and village._world_event_context().roles.mob2.id == "mob2",
-		"two visible mob actors are distinct event roles")
+	_check(not village._world_event_context().roles.has("mob") and not village._world_event_context().roles.has("mob2"),
+		"no phantom audience remains after retiring the anonymous walkers")
 	_check(village._world_event_context("V06").anchors.has("venue:ramen")
 		and not village._world_event_context().anchors.has("zone:battle"),
 		"new ramen route supplies a safe anchor while absent battle remains unavailable")

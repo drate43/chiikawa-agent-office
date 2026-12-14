@@ -31,7 +31,8 @@ func try_start(residents: Array, now: float, phase: String = "", observed: bool 
 	if not _active.is_empty() or now < _next_attempt:
 		return {}
 	_next_attempt = now + _attempt_seconds
-	var candidate := Rules.choose(_definitions, residents, phase, now, _cooldowns, _previous_id)
+	var pool := _definitions if observed else _definitions.filter(func(d: Dictionary): return not d.has("guest"))
+	var candidate := Rules.choose(pool, residents, phase, now, _cooldowns, _previous_id)
 	if candidate.is_empty():
 		return {}
 	var definition: Dictionary = candidate.definition
@@ -47,6 +48,9 @@ func try_start(residents: Array, now: float, phase: String = "", observed: bool 
 		"canon_scope": definition.get("canon_scope", "inspired"),
 		"staging": definition.get("staging", "game_reconstruction"),
 		"asset_status": definition.get("asset_status", "existing_candidate")}
+	if definition.has("guest"):
+		_active.source_ref = "res://scripts/idle_game/idle_guest_visits.gd#" + String(definition.id)
+		_active.canon_scope = "original"
 	return snapshot()
 
 
@@ -61,6 +65,8 @@ func advance(delta: float, residents: Array, now: float, phase: String = "", obs
 	var eligible := Rules.participants(_active.definition, residents, phase)
 	if eligible != _active.resident_ids:
 		return cancel(now, "participant_unavailable")
+	if _active.definition.has("guest") and not observed:
+		return cancel(now, "observation_lost")
 	_active.observed = bool(_active.observed) and observed
 	_active.elapsed = float(_active.elapsed) + delta
 	var action_end := PREVIEW_SECONDS + float(_active.definition.duration_seconds)

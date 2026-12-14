@@ -2,6 +2,7 @@ extends RefCounted
 
 # Resources are cached, event leases are bounded by catalog.max_active. Preparing
 # a lease does not create, reveal, observe or complete an event creature.
+const GoblinGroup := preload("res://scripts/idle_game/idle_goblin_group.gd")
 const Geometry := preload("res://scripts/frame_geometry.gd")
 
 var _definitions := {}
@@ -20,6 +21,17 @@ func configure(catalog: Dictionary, parent: Node2D) -> void:
 	for definition in catalog.get("events", []):
 		if definition is Dictionary and definition.get("id") is String and definition.get("creature") is Dictionary:
 			_definitions[definition.id] = definition.duplicate(true)
+
+
+# Browsing the field guide borrows only the cached picture, never an encounter slot.
+func portrait(event_id: String) -> Texture2D:
+	var source: Dictionary = _definitions.get(event_id, {}).get("creature", {})
+	var sheet: Dictionary = source.get("sheet", {})
+	var path: String = sheet.get("path", "")
+	if sheet.get("columns") == 1 and ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	var resource := _resource(sheet)
+	return null if resource.is_empty() else resource.frames.get_frame_texture(&"default", 0)
 
 
 # position is supplied by the NEW scene, never the old event.stage coordinates.
@@ -79,17 +91,23 @@ func spawn(role_id: String) -> Node2D:
 		return lease.node
 	if lease.spawned:
 		return null
-	var node := Node2D.new()
+	var node: Node2D
+	if lease.resource.path == GoblinGroup.GROUP_PATH:
+		var group := GoblinGroup.new()
+		group.setup(lease.resource.scale, Geometry.AGENT_GROUND_SINK)
+		node = group
+	else:
+		node = Node2D.new()
+		var sprite := AnimatedSprite2D.new()
+		sprite.name = "CreatureSprite"
+		sprite.sprite_frames = lease.resource.frames
+		sprite.position = lease.resource.offset
+		sprite.scale = Vector2.ONE * float(lease.resource.scale)
+		sprite.play("default")
+		node.add_child(sprite)
 	node.name = "IdleEventCreature"
 	node.position = lease.position
 	node.hide()
-	var sprite := AnimatedSprite2D.new()
-	sprite.name = "CreatureSprite"
-	sprite.sprite_frames = lease.resource.frames
-	sprite.position = lease.resource.offset
-	sprite.scale = Vector2.ONE * float(lease.resource.scale)
-	sprite.play("default")
-	node.add_child(sprite)
 	_parent.add_child(node)
 	lease.node = node
 	lease.owned = true
@@ -126,7 +144,21 @@ func status(role_id: String) -> Dictionary:
 		"role_id": role_id, "event_id": lease.event_id, "present": present, "visible": visible,
 		"planned": not present and not lease.spawned, "position": node.position if present else lease.position,
 		"asset_path": lease.resource.path, "ready": true,
-		"source_ref": "res://data/world_events.json#" + String(lease.event_id)}
+		"source_ref": _definitions[lease.event_id].get("source_ref", "res://data/world_events.json#" + String(lease.event_id))}
+
+
+func label_obstacles() -> Array[Rect2]:
+	var areas: Array[Rect2] = []
+	for lease: Dictionary in _leases.values():
+		var actor: Node2D = lease.node if is_instance_valid(lease.node) else null
+		if actor == null or not _visible(actor, lease.resource):
+			continue
+		for child in actor.get_children():
+			if child is AnimatedSprite2D and child.visible:
+				var size: Vector2 = lease.resource.cell
+				var origin: Vector2 = child.offset - size * 0.5 if child.centered else child.offset
+				areas.append((actor.transform * child.transform * Rect2(origin, size)).grow(3.0))
+	return areas
 
 
 func actor_facts() -> Array[Dictionary]:
@@ -167,6 +199,13 @@ func release(role_id: String = "") -> void:
 
 
 func _matching_sprite(node: Node2D, resource: Dictionary) -> bool:
+	if resource.path == GoblinGroup.GROUP_PATH:
+		if not node is GoblinGroup or node.get_child_count() != GoblinGroup.FEET.size():
+			return false
+		for member in node.get_children():
+			if not member is AnimatedSprite2D or not _sprite_matches(member, resource):
+				return false
+		return true
 	for child in node.get_children():
 		if child is AnimatedSprite2D and _sprite_matches(child, resource):
 			return true

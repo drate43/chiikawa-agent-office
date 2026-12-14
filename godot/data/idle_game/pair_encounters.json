@@ -1,0 +1,77 @@
+{
+  "dialogue_scope": "대사와 동작의 조합은 V2에서 구성했습니다. 만날 수 있는 상대와 활동, 원작 근거는 resident_relationships.json에서 정합니다.",
+  "pairs": [
+    {
+      "ids": ["chiikawa", "hachiware"],
+      "encounters": [
+        {"motions": ["workbook", "thinking"], "lines": ["으음…?", "어디서 막혔어?"]},
+        {"motions": ["little_dance", "guitar"], "lines": ["와아…♪", "그 노래, 한 번 더 할까?"]}
+      ]
+    },
+    {
+      "ids": ["chiikawa", "usagi"],
+      "encounters": [
+        {"motions": ["shy_greeting", "double_jump"], "lines": ["앗…!", "우라!"]},
+        {"motions": ["little_dance", "quick_turn"], "lines": ["으… 읏!", "야하♪"]}
+      ]
+    },
+    {
+      "ids": ["hachiware", "usagi"],
+      "encounters": [
+        {"motions": ["guitar", "quick_turn"], "lines": ["같이 해 볼까?", "야하♪"]},
+        {"motions": ["friend_photo", "double_jump"], "lines": ["뛰는 순간에 찍는다!", "우라!"]}
+      ]
+    },
+    {
+      "ids": ["kani", "momonga"],
+      "encounters": [
+        {"motions": ["bookmark_hug", "cheeks"], "lines": ["…이 머리띠, 어때?", "내가 골랐으니까!"]},
+        {"motions": ["reading", "head_pat"], "lines": ["…벌써 다 읽었어?", "다 읽었어! 쓰다듬어 줘!"]}
+      ]
+    },
+    {
+      "ids": ["shisa", "kurimanju"],
+      "encounters": [
+        {"motions": ["study", "listen"], "lines": ["술 자격시험, 이 문제 좀 봐 주실래요?", "음…"]},
+        {"motions": ["study", "listen"], "lines": ["가르쳐 주신 문제, 풀었어요!", "…!"]}
+      ]
+    },
+    {
+      "ids": ["chiikawa", "rakko"],
+      "encounters": [
+        {"motions": ["shy_greeting", "mentor"], "lines": ["아…!", "가려는 곳이 저쪽인가?"]},
+        {"motions": ["little_dance", "mentor"], "lines": ["흐응…♪", "노랫소리가 여기서 났군."]}
+      ]
+    },
+    {
+      "ids": ["hachiware", "rakko"],
+      "encounters": [
+        {"motions": ["thinking", "mentor"], "lines": ["선생님, 오늘도 특훈인가요?", "저쪽으로 가자."]},
+        {"motions": ["thinking", "mentor"], "lines": ["선생님, 근처에 맛있는 가게가 있어요?", "이쪽이다. 따라와."]}
+      ]
+    }
+  ],
+  "breaks": [
+    {
+      "ids": ["shisa", "kurimanju"],
+      "encounters": [
+        {"motions": ["study", "listen"], "lines": ["술 자격시험, 여기서 막혔어요.", "흠…"]},
+        {"motions": ["coffee", "listen"], "lines": ["아와모리에 넣어 보세요. 커피예요!", "음!"], "before": "cup"}
+      ]
+    },
+    {
+      "ids": ["hachiware", "kurimanju"],
+      "encounters": [
+        {"motions": ["thinking", "listen"], "lines": ["술 자격증은 어떻게 따셨어요?", "흠…"], "before": "cup"},
+        {"motions": ["thinking", "nibble"], "lines": ["그렇게 먹는 거군요!", "음."]}
+      ]
+    },
+    {
+      "ids": ["chiikawa", "kurimanju"],
+      "encounters": [
+        {"motions": ["shy_greeting", "nibble"], "lines": ["와아…!", "음."]},
+        {"motions": ["little_dance", "listen"], "lines": ["으음…!", "…!"]}
+      ]
+    }
+  ]
+}

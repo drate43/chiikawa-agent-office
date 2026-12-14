@@ -1,0 +1,22 @@
+{
+	"action_id": "momonga_v1_cute_pose",
+	"animation_id": "momonga_v1_cute_pose",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "a52837fe7382b6264303ad00e31b909b37ca0fee687c69da631d6d923b2b344d",
+	"version": 1
+}

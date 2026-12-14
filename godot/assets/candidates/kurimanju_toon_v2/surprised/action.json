@@ -1,0 +1,22 @@
+{
+	"action_id": "surprised",
+	"animation_id": "surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6a7331e9dcc55a781410c1475f508634997f4eafb595dab87f6bca9a4e72cf9f",
+	"version": 1
+}

@@ -190,7 +190,9 @@ func _check_preview_selection(block_kani: bool) -> void:
 	village.world_event_catalog.events = village.world_event_catalog.events.filter(func(event): return event.id in ["V01", "X08"])
 	village._configure_world_event_adapter()
 	village.life_events.configure({"events": []})
-	var nodes := {"chiikawa": 5, "hachiware": 7, "kani": 61}
+	village.materials = 3
+	_check(village.place_prop("snack_basket"), "Kani has a source of food for X08")
+	var nodes := {"chiikawa": 2024, "hachiware": 69, "kani": 53}
 	var positions := {}
 	var indices := {}
 	for index in village.resident_states.size():
@@ -255,8 +257,15 @@ func _run() -> void:
 	var progression := "--progression" in OS.get_cmdline_user_args()
 	var save := "/private/tmp/idle-cast-opportunity-%d.json" % OS.get_process_id()
 	var report_path := save.get_basename() + "-report.json"
-	var village := SCENE.instantiate()
-	village.set_script(VillageTrace)
+	# Replacing the script on an instantiated village strands its unparented HUD.
+	var village := VillageTrace.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.position = Vector2(720, 405)
+	village.add_child(camera)
+	var ui := CanvasLayer.new()
+	ui.name = "UI"
+	village.add_child(ui)
 	village.save_path = save
 	village.settings_path = save + ".cfg"
 	village.live_bridge_enabled = false

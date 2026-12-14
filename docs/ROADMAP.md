@@ -1,17 +1,73 @@
 # 로드맵
 
-## Blender 작업 상태
+## V2 마을과 Blender 작업 상태
+
+여덟 주민이 [개별 지침을 받은 로컬 Qwen](MODULES.md#로컬-주민-ai)으로 외출할 곳과 길에서 비키는 방법, 개인 동작, 밤에 집에서 쉬는 자세, 만남에서 나눌 대화와 행동을 고릅니다. [라멘집 앞 통행](evidence/v2_traffic_20261214/ramen.mp4)과 [일감표 주변의 동선](V2_MAP_REDESIGN.md)을 조정했습니다.
+
+[고블린 넷](evidence/v2_goblin_20261214.png)이 숲길과 강변에 함께 나타납니다. 네 마리가 서로 다른 박자로 출발하고 멈춥니다. [앨범의 고블린](evidence/v2_goblin_album_20261214.png)에서 **치킨 보기**를 누르면 [치킨을 든 한 마리](evidence/v2_goblin_chicken_20261214.png)를 확대해서 볼 수 있습니다. [관찰 방법](MODULES.md#고블린-관찰)에서 지도와 시간대 조건을 확인하세요.
+
+[마을과 강변](VILLAGE_CANON_RESEARCH.md)은 시설·소품·자연물의 Blender 모델을 갱신하고 게시판의 겹친 길과 토벌 귀환 동선을 정리했습니다. [주민 동작](IDLE_MVP_TEMP_ASSETS.md)에서는 우사기의 두 발이 땅에서 떨어지지 않도록 춤을 바꾸고 쿠리만쥬의 옆모습과 하치와레의 토벌 복장을 수정했습니다.
+
+[여덟 주민의 최신 보행 영상](#여덟-주민의-옆모습)을 추가했습니다. [시사와 모몽가의 이전 보행 영상](evidence/v2_turns_20261214/walk.mp4)에서 시사의 기본 눈썹과 짧은 꼬리, 모몽가가 양쪽으로 돌아설 때의 볼과 꼬리를 확인할 수 있습니다.
+
+[회색 모브 세 명](evidence/v2_gray_passers_20261214.png)은 마을 길에서 갈 수 있는 곳을 추린 뒤 [로컬 Qwen](MODULES.md#로컬-주민-ai)에 다음 목적지를 묻습니다. [둥근귀·삼각귀·긴귀의 보행](evidence/v2_gray_walk_20261214.png)은 [모브 자료](VILLAGE_CANON_RESEARCH.md)를 참고해 모델마다 따로 만들었습니다.
+
+[일감 접수처](evidence/v2_labor_counter_20261214.png)에 하위 세션용 번호 표지가 생기지 않습니다. 추가 세션은 목록에서 엽니다.
+
+[우사기가 생활로 돌아올 때](evidence/v2_usagi_return_20261214.png) 작업 중 표정을 반복하지 않도록 했습니다. [랏코의 디저트 동작](IDLE_MVP_TEMP_ASSETS.md)에서는 팔과 식기가 이어지게 했습니다. 카니와 쿠리만쥬의 라멘 전용 동작을 추가해 [라멘집](evidence/v2_kani_ramen_20261214.png) 손님 여덟 명이 모두 면을 먹습니다.
+
+2026-12-14에 여덟 주민의 다음 외출을 고르던 [로컬 Qwen](MODULES.md#로컬-주민-ai)을 생물 13종의 조우 36개로 확대했습니다. [실제 모델 검사](../tools/test_creature_qwen.gd)에서 조우마다 첫 이동에 선택을 한 번씩 적용하고, 토벌 의뢰 6건은 현장을 떠나 보고하러 가는 단계까지 확인했습니다.
+
+[마을 전경](evidence/v2_director_20261213/village.png)에서 [시설과 생활 소품, 식생, 실내](VILLAGE_CANON_RESEARCH.md#배경과-오브젝트)를 갱신했습니다. [헌책방 아래](evidence/v2_director_20261213/bookshop.png)에서 라코 앞을 지나는 하치와레의 머리가 가려지던 지름길을 막았습니다. [구역별 동선 검사](../godot/tests/test_idle_v2_district_routes.gd)에서 갈림길과 출입구 사이의 여유를 확인합니다.
+
+[강변](evidence/v2_director_20261213/river.png)에서 물에 떠 보이던 갈대와 바위를 기슭으로 옮겼습니다. V2 게임과 브리지 검사 187개가 통과했습니다. [여러 작업이 동시에 도착하는 검사](../godot/tests/test_idle_visible_crowd_world.gd)에서는 주민 두 명의 그림 경계가 최장 1.6초 겹쳤습니다. 둘 다 멈춰 있는 동안 겹친 시간은 최장 0.4초였습니다.
+
+[자동 관람과 복귀 요약](MODULES.md)을 추가했습니다. 설정에서 **자리를 비우면 자동 관람**을 끌 수 있습니다. 생활 일기의 [최근 기록](evidence/v2_director_20261213/digest.png)에서 창을 열어 둔 채 자리를 비운 사이에 주민들이 한 일과 지금 할 수 있는 일을 볼 수 있습니다. 마지막 복귀 소식은 게임을 종료하면 사라집니다.
+
+[주민 여덟 명의 모델과 동작](IDLE_MVP_TEMP_ASSETS.md)과 [갑옷 직원 세 명](../godot/assets/candidates/v2_labor_desk/SOURCE.json)을 교체했습니다. [이전 이웃 네 명](../godot/assets/candidates/v2_neighborhood_mobs/round_v3/SOURCE.json)은 시안으로 보관합니다. [AI 세션](IDLE_LIVE_SESSION_INTEGRATION.md)은 같은 작업이 주민을 반복해서 부르지 않도록 조정했습니다. 관람 모드에서도 승인이나 입력이 필요한 세션을 상단에서 바로 열 수 있습니다. [알림 예시](evidence/v2_director_20261213/request.png)는 실제 계정 정보가 없는 테스트 세션으로 촬영했습니다.
+
+2026-12-13에 [마을 외관과 실내](VILLAGE_CANON_RESEARCH.md#배경과-오브젝트)를 갱신했습니다. 외관 7장, 작업·식사 소품 3장, 포셰트 담당의 잠옷 제시 자세 2장과 실내 4장을 교체하고 두 집의 야간 화면을 추가했습니다. [주민의 체류 상태](MODULES.md)와 [일감표 뒤쪽 길](V2_MAP_REDESIGN.md#생활-동선-실측)을 함께 조정했습니다. 다른 여섯 주민의 쉼터에도 야간 조명과 침구를 추가했습니다.
+
+[주거지와 상점가, 일감표, 토벌장 귀환로](V2_MAP_REDESIGN.md#생활-동선-실측)를 조정했습니다. 사건 21종에 [재회 대화 25개](../godot/data/idle_game/encounter_memories.json)를 연결했습니다. 두 주민이 함께 겪은 일을 다음 만남에서 떠올리면 **생활 일기 → 다시 만난 날**에 대화가 남습니다. [게임 화면](evidence/v2_town_20261213/journal.png)에서 함께 공부했던 일을 다시 이야기하는 예를 볼 수 있습니다. 대사는 V2용으로 썼습니다. Godot와 로컬 브리지 검사 184개가 통과했습니다.
+
+2026-12-13에 여덟 주민의 [보행과 생활 동작](IDLE_MVP_TEMP_ASSETS.md), [시설 외관·갑옷 직원·토벌장 귀환](VILLAGE_CANON_RESEARCH.md)을 V2 실행 씬에 적용했습니다. 앨범에서 [주민별 동작](evidence/v2_village_20261213/resident-motions.mp4)을 살펴보고 아노코 의뢰를 접수할 수 있습니다. [장터와 창구 동선](VILLAGE_CANON_RESEARCH.md#마을과-주민의-동선), [야외 조우](../godot/data/idle_game/wildlife_world_events.json), 주민의 친분과 날씨별 행동, 귀환 장면의 일기·앨범 연동을 적용했습니다. [로컬 검수 후보](evidence/idle_game_20261105/asset_release_audit.md)로 배포 승인이 남아 있습니다.
+
+간식 바구니를 놓고 두 주민이 간식을 나누는 모습을 보면 그늘막 복원을 시작할 수 있습니다. 방석은 선택 사항입니다. 그늘막을 완성하고 정원을 열면 **앨범 보기 → 내 장면**에서 꽃과 열매 2종, 동행 3쌍, 재회 도장을 확인할 수 있습니다. [휴식과 간식 자리](V2_VILLAGE_ROUTES.md#휴식과-간식-자리)에서 실제 화면을 볼 수 있습니다. [장면의 저장과 복원](MODULES.md), [주민과 소품의 Blender 원본](IDLE_MVP_TEMP_ASSETS.md)을 함께 확인할 수 있습니다.
+
+### 주민의 하루와 토벌
+
+[우사기의 표정과 두리번 동작](evidence/v2_routines_20261214/usagi.mp4), [쿠리만쥬의 식사와 카니의 헌책 판매](evidence/v2_routines_20261214/meals-books.mp4), [랏코의 드라이브](evidence/v2_routines_20261214/drive.mp4), [세 주인공의 비행](evidence/v2_routines_20261214/flight.mp4), [랏코의 보행](evidence/v2_routines_20261214/rakko.mp4), [랏코와 하치와레의 토벌](evidence/v2_routines_20261214/scout.mp4)은 임시 저장에서 동작과 사건을 지정해 촬영했습니다. [101화의 운전 장면](https://times.abema.tv/articles/-/10168040)과 [129화의 세 주인공 비행 장면](https://times.abema.tv/articles/-/10200749)을 참고했습니다. 도로와 승하차 지점, 다른 주민의 비행과 조우 효과는 게임에 맞춰 구성했습니다.
+
+[세 친구의 기타 연주](evidence/v2_routines_20261214/guitar.mp4), [쿠리만쥬의 안주와 한잔](evidence/v2_routines_20261214/kurimanju.mp4), [쿠리만쥬와 랏코의 최근 옆모습](evidence/v2_routines_20261214/side-walk.mp4)은 장면 확인용으로 약속이나 목적지를 지정해 촬영했습니다. [세 친구의 관계와 표현 범위](V2_RELATIONSHIP_SOURCES.md#세-친구의-소풍)에 원작과 게임에서 정한 부분을 구분했습니다.
+
+별도로 로컬 Qwen을 켜고 실제 업무 연결을 끈 임시 저장 두 개를 맑은 날 전체 지도에서 각각 게임 시간 30분씩 가속 실행했습니다. 세 친구는 각각 3회씩 연주했습니다. 주민의 일반 이동, 동행 및 들판 이동 중 위치가 12초 동안 8픽셀 안에 머문 경우는 없었습니다. 실제 업무가 합류할 때는 [다섯 주민 교차로 검사](../godot/tests/test_idle_basket_merge.gd)에서 따로 확인했습니다.
+
+토벌 의뢰 19건 중 14건은 Qwen의 토벌 선택이 기록됐고 나머지 5건은 게임 규칙으로 시작했습니다. 18건이 끝났고 1건은 진행 중이었습니다. 화면에 나타난 조우는 의뢰 18건과 그 밖의 조우 6건이었습니다. 주민별 의뢰는 랏코와 우사기 각 6회, 카니 3회, 모몽가 2회, 치이카와와 하치와레 각 1회였습니다. 시사는 의뢰 대상이지만 두 번의 실행에서는 선택되지 않았습니다. 쿠리만쥬는 일반 의뢰에서 제외했습니다.
+
+[표정 확인 자료](V2_RESIDENT_EXPRESSION_REFERENCES.md#v2에서-상황별로-바뀌는-표정)와 [로컬 행동 선택](MODULES.md#로컬-주민-ai)에 구현 위치를 정리했습니다.
+
+### 여덟 주민의 옆모습
+
+[마을에서 양방향으로 걷는 영상](evidence/v2_profiles_20261214/walk.mp4)에서 두 명씩 차례로 확인할 수 있습니다. 사용자가 제공한 옆모습 그림을 바탕으로 얼굴과 머리 형태를 맞추고, 추가로 받은 그림에 맞춰 멈춰 있을 때 가까운 앞발을 가슴 높이로 올렸습니다. 걸을 때는 보폭에 따른 손의 움직임을 유지했습니다.
+
+[얼굴 모델](../art/characters/turns/portrait.py)에 눈과 볼, 입 위치를 주민별로 지정했습니다. [치이카와·하치와레·우사기](../art/characters/turns/toon.py)는 옆을 보면 가까운 귀만 보입니다. [나머지 다섯 주민](../art/characters/turns/additional.py)은 쿠리만쥬의 귀와 갈색 무늬, 모몽가의 귀와 볼 털, 카니의 집게, 랏코의 망토 위 표정, 시사의 세 갈래 갈기를 조정했습니다.
+
+마을의 좌우 걷기·대기와 실내의 좌우 대기에 반영했습니다. 토벌에서 완전히 옆을 보는 치이카와·하치와레·우사기·쿠리만쥬·시사도 같은 얼굴을 씁니다. 모몽가·카니·랏코의 토벌 자세는 비스듬한 각도를 유지했습니다.
+
+참고 그림은 사용자 제공 자료로 기록했습니다. 원본 파일명은 `codex-clipboard-sbduiO.png`이며 SHA-256은 `a19cf4388f0e2db999488171ee6242053ac080fa192ce5e5a3358f26ef6107f4`입니다.
+
+### 이전 조형 연구
 
 치이카와 단독 기본 모델의 정면·정측면을 같은 배율로 대조했습니다. 현재 검수 원본은 [chiikawa-contour-study.blend](../art/source/chiikawa-contour-study.blend)이며, 발 간격과 가려지는 부착 깊이는 확인 범위 밖입니다. [전후 비교](evidence/cast-broadcast-profiles/chiikawa-contour-study/comparison.png)
 
 - [ ] 치이카와 기본 모델의 좌우 대칭과 각도 전환을 추가로 검수합니다. 기준 두 컷은 정면과 옆면입니다.
-- [ ] 검수한 치이카와 모델에서 이동과 생활 동작을 제작하고 Godot에서 게임 크기와 접지를 확인합니다.
+- [x] 검수한 치이카와 모델에서 이동과 생활 동작을 제작하고 Godot에서 게임 크기와 접지를 확인합니다.
 - [ ] 카니의 전체 옆모습에 필요한 방송 근거와 기존 주역 동작의 미달 항목을 보완합니다. [주역 자료](evidence/cast-broadcast-profiles/FRONT_SIDE.md)
 
 
-V2 마을은 기존 동네 주민 외형과 순찰길을 사용합니다. 민트 주민의 정면·측면·뒷면·대각선 보행은 Blender 파이프라인 시안으로 보관합니다. [제작·검증 방법](BLENDER_ASSET_PIPELINE.md)
+V2 마을의 동네 주민과 장소별 직원은 [현재 에셋 목록](IDLE_MVP_TEMP_ASSETS.md)에서 확인합니다. 민트 주민의 정면·측면·뒷면·대각선 보행은 Blender 파이프라인 시안으로 보관합니다. [제작·검증 방법](BLENDER_ASSET_PIPELINE.md)
 
-포셰트 잠옷 노점 옆 라벤더 주민이 기존 외곽을 유지한 채 네 자세로 짧게 왕복합니다. [보행 검수와 마을 캡처](evidence/blender_background_visitor/walk-cycle/godot/README.md)
+포셰트 노점 옆 라벤더 주민의 이전 왕복 시안은 기록으로 남겼습니다. [보행 검수와 마을 캡처](evidence/blender_background_visitor/walk-cycle/godot/README.md)
 
 2026-11-29 [V2 주역 미달 동작 재검수](V2_CAST_MOTION_2026-11-29.md). 라코 제초, 쿠리만쥬 잔 정리, 시사·모몽가 뒤 대각을 보완했습니다. 라코·시사·쿠리만쥬 80점, 모몽가 78점이며 추가 방향·전환 원화가 필요합니다.
 
@@ -29,7 +85,7 @@ V2 마을은 기존 동네 주민 외형과 순찰길을 사용합니다. 민트
 
 토벌 관람은 실제 의뢰 장면도 따라갑니다. 정원 관찰 대기와 토벌 의뢰를 독립적으로 진행하고, 전체 지도에서 동쪽 산책터와 남동 쉼터의 사건 무대 간격 및 방석·간식 바구니의 이동 자리를 복구했습니다. [행동·지도 계약](MODULES.md)
 
-일감 표에 숲 채집·스티커 붙이기·토벌 의뢰를 추가했습니다. 토벌 현장에서 세 가지 조우가 일어나고, 주민은 창구에 돌아와 보고하면 보상을 받습니다. [일감 동선](VILLAGE_CANON_RESEARCH.md)
+일감 표에 숲 채집·스티커 붙이기·토벌 의뢰를 추가했습니다. 현장에서는 세 종류의 생물을 만납니다. [조우별 결과와 귀환 동선](MODULES.md)을 확인할 수 있습니다. [일감 동선](VILLAGE_CANON_RESEARCH.md)
 
 라멘집·포셰트 노점·노동 창구에 방영 장면을 참고한 새 외관을 적용했습니다. 포셰트 갑옷 씨는 노점 천막 아래에 앉아 잠옷을 팝니다. [시설 참고 자료](VILLAGE_CANON_RESEARCH.md)
 
@@ -63,7 +119,7 @@ TV 애니메이션 자료를 우선하는 [마을 고증 스킬](../skills/chiik
 
 독립 패키저와 릴리스 감사 도구가 마을 씬에서 JSON·월드 리소스까지 같은 의존성을 추적합니다. 기존 사건 50개와 확장 13개, 추가 결말 20개에서 빈 연출 정의가 없음을 확인했습니다. 신규 지면 후보의 원본은 감사 목록에서 해시로 찾을 수 있습니다. [릴리스 수용과 승인 상태](RELEASE_1_0_PLAN.md)
 
-강변·숲·토벌 연습터·동쪽 초원·남쪽 들판의 Gemini 지면 5장을 전체 지도에 연결했습니다. 이음새는 기존 풀밭과 혼합하고 물·시설·보행 데이터는 그대로 사용합니다. 동쪽 초원은 원본을 보존하고 렌더링에서 가장자리 종이색을 제외합니다. [지면 계약](ASSET_ARCHITECTURE.md)
+강변·숲·토벌장·동쪽 초원·남쪽 들판의 Gemini 지면 5장을 전체 지도에 연결했습니다. 이음새는 기존 풀밭과 혼합하고 물·시설·보행 데이터는 그대로 사용합니다. 동쪽 초원은 원본을 보존하고 렌더링에서 가장자리 종이색을 제외합니다. [지면 계약](ASSET_ARCHITECTURE.md)
 
 Gemini가 생성한 잔디·흙 지면을 남서 책방 마당 월드에 연결했습니다. 광장 검토 자리를 조정해 통행과 포즈가 겹치던 지점을 정리했고, 지름길과 산책 경유의 수용 기준을 각각 검사합니다. [지면과 후보 데이터 계약](ASSET_ARCHITECTURE.md)
 
@@ -79,7 +135,7 @@ Codex·Claude의 입력 요청과 실행 승인을 분리하고, Claude 도구 �
 
 독립 방치형 앱의 [확정 기능 14개](IDLE_FULL_FUNCTION_BACKLOG_2026-11-13.md)를 점검하고 주민 교행, 지도 축소, 세션 탐색·단절, 복귀 요약을 보완했습니다. Godot 스크립트 125개와 별도 브리지 통합 검사를 통과했고, 로컬 macOS 번들에서도 핵심 검사 7개를 재실행했습니다. [검증 결과](evidence/idle_game_20261119/local_feature_acceptance.json)
 
-동쪽 토벌장에 라코와 주민의 발걸음 연습 동행을 추가했습니다. 원작의 지도 역할을 바탕으로 구성한 마을 생활 사건이며, 장소와 연습 내용은 게임용 각색입니다. [사건 정의](../godot/data/idle_game/expanded_world_events.json)와 [발걸음 연습 검사](../godot/tests/test_idle_rakko_training.gd)를 참고하세요.
+동쪽 토벌장의 나무 표지에서 [라코와 함께 토벌하러](../godot/data/idle_game/expanded_world_events.json)를 따라갑니다. [왕복 검사](../godot/tests/test_idle_training_excursion_world.gd)는 현장에 도착한 두 주민이 각자 원래 자리로 돌아오는지 확인합니다.
 
 헌책방과 풀 뽑기 검정 공부 자리를 주민의 방문·공부 동선에 연결했습니다. [장소 데이터](../godot/data/idle_game/canon_places.json)에는 출처와 게임용 배치를, [지도 시안](../art/canon-village-location-study.png)에는 시설 사이에서 주민이 머무를 공간을 담았습니다.
 

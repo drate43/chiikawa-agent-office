@@ -1,0 +1,22 @@
+{
+	"action_id": "context_hunting",
+	"animation_id": "context_hunting",
+	"behavior": "hunting",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "baea78e1c30c101761c6e7757647f28279626a2904de5ca5ca86aecc4c1ba3ba",
+	"version": 1
+}

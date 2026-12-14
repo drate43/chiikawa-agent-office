@@ -1,0 +1,22 @@
+{
+	"action_id": "waking_up",
+	"animation_id": "waking_up",
+	"behavior": "waking_up",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "a619368e3c59e83dd761625e2bb7575a877d9280ae6351c205fd3f26fe03253b",
+	"version": 1
+}

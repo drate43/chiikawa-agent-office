@@ -1,0 +1,22 @@
+{
+	"action_id": "waking_up",
+	"animation_id": "waking_up",
+	"behavior": "waking_up",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "17fe467fde5e1bac21c27c691690d7b7e342cb4544a4055d1e9442572225a753",
+	"version": 1
+}

@@ -71,10 +71,20 @@ func passing_lane(world: Node, index: int, target: Vector2) -> Vector2:
 	for other in world.resident_states.size():
 		var peer: Node2D = world.resident_nodes[other]
 		var state: Dictionary = world.resident_states[other]
-		if other == index or not peer.visible or state.phase != "travel" or state.has("narrow_shoulder_peer"):
+		if other == index or not peer.visible or state.has("narrow_shoulder_peer"):
 			continue
 		var distance := actor.position.distance_to(peer.position)
 		if distance >= closest:
+			continue
+		if state.has("field_trail"):
+			# A returning forager may be aiming at the same intermediate road node.
+			var side := heading.orthogonal()
+			var offset := side.dot(peer.position - actor.position)
+			if absf(offset) < 62.0:
+				closest = distance
+				lane = side * (-68.0 if offset > 0 else 68.0)
+			continue
+		if state.phase != "travel":
 			continue
 		var peer_heading := road_heading(peer, state)
 		var alignment := heading.dot(peer_heading)

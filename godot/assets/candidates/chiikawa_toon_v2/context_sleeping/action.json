@@ -1,0 +1,22 @@
+{
+	"action_id": "context_sleeping",
+	"animation_id": "context_sleeping",
+	"behavior": "sleeping",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4b21c83744836f7ed1e4061e4899cb0ceb7e2c594f7d6662fd1520fd9899f4fa",
+	"version": 1
+}

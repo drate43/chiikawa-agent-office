@@ -83,7 +83,7 @@ func _check_boundaries() -> Dictionary:
 	state.last_meal_at = village.game_seconds
 	var results := {}
 	for mode: String in ["base", "east", "full"]:
-		village._apply_map_mode(mode)
+		_check(village.set_map_mode(mode), "residents switch to the " + mode + " map")
 		var choices := {}
 		for visits in 12:
 			state.visits = visits
@@ -137,7 +137,7 @@ func _check_temporary_pressure(village: Node, index: int) -> Dictionary:
 	var key := "codex:temporary-autonomy-pressure"
 	var policy := {"slots": {0: {"key": key}}}
 	var records := {key: {"key": key, "provider": "codex", "lifecycle": "running", "currentActivity": "coding"}}
-	view.sync(policy, records, [], ROSTER)
+	view.sync(policy, records, [])
 	_check(view.actors.has(key), "the temporary role reserves an actual entrance route")
 	if not view.actors.has(key):
 		return {}
@@ -163,7 +163,12 @@ func _check_temporary_pressure(village: Node, index: int) -> Dictionary:
 		"a temporary actor still outside the radius contributes its reserved outdoor destination")
 	_check(arrived and role.actor.position.distance_to(destination) <= 1.0 and is_equal_approx(nearby, approaching),
 		"the after-arrival temporary actor contributes once through its physical presence")
-	return {"arrival_start_distance_px": first.distance_to(point), "reserved": approaching, "arrived": nearby}
+	view.sync(policy, records, [], ROSTER)
+	var unstaffed: float = village._outdoor_destination_pressure(index, point)
+	_check(not view.actors.has(key) and view.reserved_destination_ids().is_empty() and is_zero_approx(unstaffed),
+		"when the cast returns to the roster, the session no longer occupies a seat or adds crowd pressure")
+	return {"arrival_start_distance_px": first.distance_to(point), "reserved": approaching, "arrived": nearby,
+		"unstaffed": unstaffed}
 
 
 func _observe_natural(remove_preferences: bool) -> Dictionary:

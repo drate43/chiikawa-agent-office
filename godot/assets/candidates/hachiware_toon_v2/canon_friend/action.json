@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_friend",
+	"animation_id": "canon_friend",
+	"behavior": "idle",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "7ecec96c1e2990f254a4a77d0c3254cc96c9e953f9bc862a2414c4f7eecce88f",
+	"version": 1
+}

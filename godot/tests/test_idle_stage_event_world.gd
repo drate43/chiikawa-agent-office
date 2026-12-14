@@ -90,6 +90,8 @@ func _run() -> void:
 	village.ambient_next_start = 0.0
 	village.world_event_next_attempt = 0.0
 	village._tick_world_events(0.25)
+	_check(village.world_events.snapshot().is_empty(), "the practice beast stays out of everyday village life")
+	village.request_training_observation("V30")
 	_check(village.world_events.snapshot().get("id", "") == "V30", "hamlet residents start battle stage scene")
 	appeared = false
 	for index in range(500):

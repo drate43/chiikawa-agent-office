@@ -18,7 +18,7 @@ func configure(source: Node) -> void:
 	help_panel.custom_minimum_size = Vector2(510, 0)
 	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(help_panel)
-	help_text.text = "조작 안내 · F1으로 닫기\n\nH  관람 모드 / 생활 선택 복원\n주민 클릭  주민과 실제 세션 상세\nAI 세션 버튼  연결 개수와 세션 목록\n휠 / + −  확대·축소\n방향키 / 왼쪽 또는 가운데 버튼 드래그  화면 이동\n0  전체 보기 · 미니맵 클릭  해당 위치 보기\nF  선택 주민 따라가기 / 해제\nT / G  실제 방문 중인 주민 순회 / 함께 보기\n[ / ]  세션 목록에서 이전 / 다음 선택\n생활 선택 버튼  소품 배치·복원·심기·식탁\n집·가게·공부 자리 클릭  장소와 방문 안내\n동쪽 연습 표지 클릭  조건이 맞으면 관찰·따라가기\nF2  실제 수신 상태와 게임 연출 확인"
+	help_text.text = "조작 안내 · F1으로 닫기\n\nH  관람 모드 / 생활 선택 복원\n주민 클릭  주민과 실제 세션 상세\nAI 세션 버튼  연결 개수와 세션 목록\n휠 / + −  확대·축소\n방향키 / 왼쪽 또는 가운데 버튼 드래그  화면 이동\n0  전체 보기 · 미니맵 클릭  해당 위치 보기\nF  선택 주민 따라가기 / 해제\nT / G  실제 방문 중인 주민 순회 / 함께 보기\n[ / ]  세션 목록에서 이전 / 다음 선택\n생활 선택 버튼  소품 배치·복원·심기·식탁\n집·가게·공부 자리 클릭  장소와 방문 안내\n동쪽 토벌장 표지 클릭  조건이 맞으면 관찰·따라가기\nF2  실제 수신 상태와 게임 연출 확인"
 	help_panel.add_child(help_text)
 	help_panel.hide()
 	debug_panel.position = Vector2(20, 110)
@@ -68,7 +68,10 @@ func refresh() -> void:
 	for index in village.resident_nodes.size():
 		var actor = village.resident_nodes[index]
 		var state: Dictionary = game.resident_states[index]
-		lines.append("%s · 행동 %s · 클립 %s" % [actor.character_id, String(state.get("action", "")), String(actor.sprite.animation)])
+		var waiting := float(state.get("traffic_wait_seconds", 0))
+		var delay := " · 통행 대기 %.1f초" % waiting if waiting > 0.1 else ""
+		lines.append("%s · 행동 %s · %s · 클립 %s%s" % [actor.character_id, String(state.get("action", "")),
+			String(state.get("phase", "")), String(actor.sprite.animation), delay])
 	lines.append("최근 생활 기록:")
 	var entries: Array = game.activity_log
 	for entry: Dictionary in entries.slice(maxi(0, entries.size() - 5)):

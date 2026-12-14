@@ -18,7 +18,7 @@
     },
     "labor_collect": {"staff_id": "labor", "messages": {"accepted": "채집 표를 골라요", "completed": "채집한 재료를 확인했어요", "cancelled": "채집 일을 멈췄어요"}},
     "labor_stickers": {"staff_id": "labor", "messages": {"accepted": "스티커 표를 골라요", "completed": "붙인 스티커를 확인했어요", "cancelled": "스티커 일을 멈췄어요"}},
-    "labor_scout": {"staff_id": "labor", "messages": {"accepted": "토벌 표를 골라요", "completed": "토벌 현장 보고를 확인했어요", "cancelled": "정찰 일을 멈췄어요"}},
+    "labor_scout": {"staff_id": "labor", "messages": {"accepted": "토벌 표를 골라요", "completed": "토벌 현장 보고를 확인했어요", "cancelled": "토벌 의뢰를 중단했어요"}},
     "pochette": {
       "staff_id": "pochette",
       "messages": {"accepted": "손수 만든 잠옷을 보러 가요", "completed": "손수 만든 잠옷을 둘러봤어요", "cancelled": "가게 방문을 멈췄어요"}
@@ -35,7 +35,7 @@
   "activities": {
     "labor_collect": {"goal": [2150, 305], "approaches": [2060], "duration": 10, "actor_action": "labor_collect", "cue": "숲에서 채집해요", "material_reward": 1, "full_map_only": true},
     "labor_stickers": {"goal": [410, 685], "approaches": [64, 66], "duration": 9, "actor_action": "labor_stickers", "cue": "작업대에서 스티커를 붙여요", "material_reward": 1},
-    "labor_scout": {"goal": [2400, 278], "approaches": [2031, 2030], "duration": 38, "actor_action": "labor_scout", "cue": "토벌장 주변을 살펴요", "material_reward": 2, "full_map_only": true},
+    "labor_scout": {"goal": [2400, 278], "approaches": [2031, 2030], "duration": 38, "actor_action": "labor_scout", "cue": "토벌 상대를 찾아요", "material_reward": 2, "full_map_only": true},
     "ramen_help": {"goal": [1120, 578], "approaches": [97], "duration": 8, "actor_action": "tidy", "cue": "가게를 정리하고 있어요", "material_reward": 0}
   }
 }

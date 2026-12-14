@@ -1,0 +1,30 @@
+{
+	"character_id": "shisa",
+	"clips": [
+		"shisa_v1_study/action.json",
+		"shisa_v1_field_work/action.json",
+		"shisa_v1_serve/action.json",
+		"shisa_v1_signature_reaction/action.json",
+		"shisa_v1_noodles/action.json",
+		"context_studying/action.json",
+		"context_sleeping/action.json",
+		"waking_up/action.json",
+		"grass_pull/action.json",
+		"grass_pull_hard/action.json",
+		"codex_idle/action.json",
+		"resting/action.json",
+		"gathering/action.json",
+		"surprised/action.json",
+		"receive_reward/action.json",
+		"eating/action.json",
+		"studying/action.json",
+		"qualification_exam/action.json",
+		"hunting/action.json",
+		"waiting/action.json",
+		"sticker_work/action.json",
+		"codex_disappointed/action.json",
+		"codex_surprised/action.json",
+		"celebrating/action.json"
+	],
+	"version": 1
+}

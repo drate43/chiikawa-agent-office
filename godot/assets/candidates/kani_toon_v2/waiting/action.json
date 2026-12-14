@@ -1,0 +1,22 @@
+{
+	"action_id": "waiting",
+	"animation_id": "waiting",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "faedb53bf800e5827c15c6f9634f14cf50ff5925c47e8f4a09dbdbeb4dc54292",
+	"version": 1
+}

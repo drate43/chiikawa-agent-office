@@ -55,11 +55,12 @@ var animation_canons := {} # animation -> manifest canon_status
 var animation_approvals := {} # animation -> release gate result
 
 
-func _init(character_id: String, clip_ids: Array = []) -> void:
+func _init(character_id: String, clip_ids: Array = [], selected_index: String = "") -> void:
 	self.character_id = character_id
 	frames.remove_animation(&"default")
-	for root in roots:
-		var index_path := String(root).path_join("%s_action_clips/index.json" % character_id)
+	var indices := [selected_index] if not selected_index.is_empty() else roots.map(
+		func(root): return String(root).path_join("%s_action_clips/index.json" % character_id))
+	for index_path: String in indices:
 		var index = _read_json(index_path)
 		if index is Dictionary and index.get("clips") is Array:
 			for entry in index.clips:
@@ -188,6 +189,9 @@ func _load_clip(folder: String, entry: String) -> void:
 			var image := sheet.get_region(Rect2i(column * size, row * size, size, size))
 			if mirrored.has(direction):
 				image.flip_x()
+			# Filter individual cells so adjacent poses never bleed into a reduced sprite.
+			if "_toon_v2/" in manifest_path or "/hachiware_hunt_v2/" in manifest_path:
+				image.generate_mipmaps()
 			var duration := 1.0 if frame_times.is_empty() else float(frame_times[column]) * fps / 1000.0
 			frames.add_frame(animation, ImageTexture.create_from_image(image), duration)
 		directions[direction] = animation

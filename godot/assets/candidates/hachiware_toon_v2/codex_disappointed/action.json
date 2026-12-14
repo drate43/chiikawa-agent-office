@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_disappointed",
+	"animation_id": "codex_disappointed",
+	"behavior": "disappointed",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "b02dffaf34e0d19056f9b530807d36e5ffca6713c530e85ceae4722bd551a188",
+	"version": 1
+}

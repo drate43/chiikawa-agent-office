@@ -1,0 +1,22 @@
+{
+	"action_id": "resting",
+	"animation_id": "resting",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "fcbc1c933d5cbe526ec0d0c9e168f6dd4f936d75b2f4492e0bb4deeb07f07660",
+	"version": 1
+}

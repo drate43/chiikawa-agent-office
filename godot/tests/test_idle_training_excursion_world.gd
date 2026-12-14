@@ -73,7 +73,7 @@ func _place_training_pair(village: Node2D) -> Dictionary:
 		state.remaining = 1000.0
 	village.pair_session.clear()
 	village.world_event_last_positions.clear()
-	return {"rakko": _place(village, "rakko", 12), "chiikawa": _place(village, "chiikawa", 10)}
+	return {"rakko": _place(village, "rakko", 12), "hachiware": _place(village, "hachiware", 10)}
 
 
 func _attempt(village: Node2D) -> bool:
@@ -106,9 +106,12 @@ func _check_completion() -> void:
 	var adapter: ExcursionAdapter = village.world_event_adapter
 	var origins := _positions(village, fixture.indices)
 	var previous := origins.duplicate()
-	var distance := {"rakko": 0.0, "chiikawa": 0.0}
+	var distance := {"rakko": 0.0, "hachiware": 0.0}
 	var greatest_jump := 0.0
-	var real_arrivals := {"rakko": [], "chiikawa": []}
+	var closest_return := INF
+	var approach := Rect2(village.path_graph.get_point_position(2001), Vector2.ZERO).expand(
+		village.path_graph.get_point_position(2061)).grow(12.0)
+	var real_arrivals := {"rakko": [], "hachiware": []}
 	var measured_tokens: Dictionary = {}
 	var practice_order: Array[String] = []
 	var early_diary := false
@@ -116,7 +119,19 @@ func _check_completion() -> void:
 	var material: int = village.materials
 	var album: Dictionary = village.discovered_scenes.duplicate(true)
 	var provider: Dictionary = village.live_sessions.snapshot().duplicate(true)
+	var hachiware: Node2D = village.resident_nodes[fixture.indices.hachiware]
+	var normal: SpriteFrames = hachiware.sprite.sprite_frames
+	var rakko: Node2D = village.resident_nodes[fixture.indices.rakko]
+	var teacher_frames: SpriteFrames = rakko.sprite.sprite_frames
 	_check(_attempt(village), "the real selector starts X12 from the village")
+	var caped: SpriteFrames = hachiware.sprite.sprite_frames
+	_check(caped != normal and teacher_frames == rakko.sprite.sprite_frames, "only Hachiware changes outfits")
+	for angle: String in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
+		for action: String in ["walk_", "idle_"]:
+			var pose := action + angle
+			_check(caped.get_frame_count(pose) == normal.get_frame_count(pose)
+				and caped.get_frame_texture(pose, 0) != normal.get_frame_texture(pose, 0),
+				"cape drawn in matching frames for " + pose)
 
 	_check(not village.set_map_mode("base") and not village.set_map_mode("east")
 		and village.map_mode == "full" and traced.snapshot().get("id") == EVENT_ID,
@@ -126,7 +141,11 @@ func _check_completion() -> void:
 		if traced.snapshot().is_empty():
 			break
 		_step(village)
+		if not traced.snapshot().is_empty():
+			_check(hachiware.sprite.sprite_frames == caped, "cape remains through travel, encounter and return")
 		var current := _positions(village, fixture.indices)
+		if practice_order.size() == 2 and approach.has_point(current.rakko) and approach.has_point(current.hachiware):
+			closest_return = minf(closest_return, current.rakko.distance_to(current.hachiware))
 		for id: String in distance:
 			var motion: float = current[id].distance_to(previous[id])
 			distance[id] += motion
@@ -142,15 +161,18 @@ func _check_completion() -> void:
 			measured_tokens[token] = true
 		if not traced.snapshot().is_empty() and not _diary(village).is_empty():
 			early_diary = true
+	_check(hachiware.sprite.sprite_frames == normal, "return restores the regular outfit")
 	_check(not early_diary, "an unfinished observation cannot enter the diary")
 	_check(traced.last_result.get("status") == "completed", "runtime completes X12: " + str(traced.last_result.get("reason", "")))
 	_check(adapter.rejected.is_empty(), "every outgoing/practice/return command is supported: " + str(adapter.rejected))
 	_check(real_arrivals.rakko == [Layout.point(Vector2(2500, 250)), Layout.point(Vector2(2500, 278)), origins.rakko],
 		"lead reaches both marks and returns to his actual starting point: " + str(real_arrivals.rakko))
-	_check(real_arrivals.chiikawa == [Layout.point(Vector2(2400, 250)), Layout.point(Vector2(2400, 278)), origins.chiikawa],
-		"witness follows 28px and returns to its own starting point: " + str(real_arrivals.chiikawa))
-	_check(practice_order == ["rakko", "chiikawa"], "the witness follows after the lead reaches the 28px mark")
-	_check(greatest_jump <= 45.0 and distance.rakko >= 2000.0 and distance.chiikawa >= 2000.0,
+	_check(real_arrivals.hachiware == [Layout.point(Vector2(2400, 250)), Layout.point(Vector2(2400, 278)), origins.hachiware],
+		"witness follows 28px and returns to its own starting point: " + str(real_arrivals.hachiware))
+	_check(practice_order == ["rakko", "hachiware"], "the witness follows after the lead reaches the 28px mark")
+	_check(is_finite(closest_return) and closest_return >= 75.0,
+		"both returning residents stay visible at the notice board (%.2fpx)" % closest_return)
+	_check(greatest_jump <= 45.0 and distance.rakko >= 2000.0 and distance.hachiware >= 2000.0,
 		"both walk a long round-trip continuously without a teleport")
 	_check(traced.issued > 0 and traced.issued == traced.acknowledged.size() and measured_tokens.size() == 6,
 		"every command has a real acknowledgement, including six arrivals")
@@ -186,7 +208,7 @@ func _check_live_interrupt(phase: String) -> void:
 	var village: Node2D = fixture.village
 	var traced: TracedEvents = village.world_events
 	var adapter: ExcursionAdapter = village.world_event_adapter
-	var interrupted := "rakko" if phase == "practice" else "chiikawa"
+	var interrupted := "rakko" if phase == "practice" else "hachiware"
 	_check(_attempt(village), phase + " interruption starts an actual X12")
 	var moving := _wait_for_moving_walk(village, phase, interrupted, fixture.indices[interrupted])
 	_check(moving, phase + " reaches active movement before Provider starts: " + str(traced.last_result.get("reason", "")))
@@ -198,6 +220,8 @@ func _check_live_interrupt(phase: String) -> void:
 		village._tick_resident(index, 0.25)
 		_check(_positions(village, fixture.indices) == before, phase + " ordinary movement cannot run during event control")
 		_dispatch(village, index, "coding", phase)
+		var friend: Node2D = village.resident_nodes[fixture.indices.hachiware]
+		_check(friend.sprite.sprite_frames == friend._everyday_frames, phase + " interruption removes cape")
 		_check(village.character_engine.owner(village, index) == CharacterEngine.Owner.LIVE_SESSION,
 			phase + " character engine hands the resident over to the AI session")
 		_check(traced.snapshot().is_empty() and adapter._held.is_empty() and adapter._jobs.is_empty(),
@@ -286,8 +310,8 @@ func _check_encounter_click() -> void:
 	_check(village.watched_training_event == "V30" and village.training_observe_until > village.game_seconds
 		and village.world_events.snapshot().is_empty(), "the creature sign queues V30 without skipping event gates")
 	village.game_seconds = 600.0
-	_check(village.request_training_observation("V30") == "waiting" and "낮에 나타나요" in village.last_visit_report,
-		"the observation request explains the daylight restriction")
+	_check(village.request_training_observation("V30") == "waiting" and "아침부터 저녁까지" in village.last_visit_report,
+		"the observation request explains morning, daytime and evening encounters")
 	village.free()
 
 

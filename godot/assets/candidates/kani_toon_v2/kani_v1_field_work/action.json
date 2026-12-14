@@ -1,0 +1,22 @@
+{
+	"action_id": "kani_v1_field_work",
+	"animation_id": "kani_v1_field_work",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "d08accf334a6b4c9d62aa31c9906770d45b7cdb50d8f7cd9c6aef5c892acb464",
+	"version": 1
+}

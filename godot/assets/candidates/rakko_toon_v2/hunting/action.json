@@ -1,0 +1,23 @@
+{
+	"action_id": "hunting",
+	"animation_id": "hunting",
+	"behavior": "hunting",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"E",
+		"W"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "7abe60d2258beb23a0af4344af389202112d8da0f2eec998dfa964e1064a3021",
+	"version": 1
+}

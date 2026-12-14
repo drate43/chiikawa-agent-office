@@ -1,0 +1,91 @@
+{
+  "generator": "art/environment/buildings/build.py",
+  "model": "art/environment/buildings/village-buildings.blend",
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "inputs": {
+    "village_facades_v2/home.svg": "95be3255de0c6f2e635c4c338cc44149101b6e5a608560728dc80f7964977468",
+    "village_facades_v2/cave.svg": "0fbeb9ac0535df6571ed3762e932e0bf854d95b53ec32b2f60a9d1e149782bb3",
+    "village_facades_v2/shade.svg": "3a38a888e3c3b738e2168feb752dda168158da85c5e69d53878155ad50194a25",
+    "village_facades_v2/ramen.svg": "c0fcdfcfaa33b0ebe41ea9dbe93b3974e4ffcb37d3c10eb5132186464c4069df",
+    "village_facades_v2/labor.svg": "651b7b122d6db422da3ae1c8b45de0cd504a5a6274059864d187f673c1d87857",
+    "village_facades_v2/pochette.svg": "cd8378783c9a7e6626cd6c1c45adbd823d49778d46f6c8492fc4303a59ec39fd",
+    "village_facades_v2/bookshop_v2.svg": "ca65a6958f0f88ccbbd60902e05fa3c92617932e109b2e783c17dc0a597122df",
+    "village_facades_v2/hunt.svg": "28ed2e96ea8d526b04f0c24e5665cecef710e6ee0c0fc174a44e243e911b03e2",
+    "village_field_details_v2/spot_shisa.svg": "5b6ccb8aeefa0478a08893cfe1f9f4e888cccbe4b683a46c8c0810f89f9c4a99",
+    "village_field_details_v2/spot_kani.svg": "d613335324b72fd3e285a1d0bfa42e9f735a34f5e51a0fbf46ea699be561166e",
+    "village_field_details_v2/spot_rakko.svg": "d24c33767e5f2c526e7bb8b980994e29b1303aeece9d394e04411654860f2277",
+    "village_field_details_v2/spot_kurimanju.svg": "e3dfaea71ca42caa459d9f8e7823dd88f84540cb3408150cd553dfcfe6f4d318",
+    "village_field_details_v2/spot_momonga.svg": "dae08831141850c550d41722c34a3dbebf910f942b292177aa301284a8f953af"
+  },
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_building_models/home.png",
+      "sha256": "23bf23aef1dcc16b81bdd80d42a8621bf28e085a32019c3f505d8c8470312c3f"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/cave.png",
+      "sha256": "962ffb0c0b513b66322e4fda02fed3c28e7f0e8d4e6ffb0c2b1b89ac3a985c50"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/shade.png",
+      "sha256": "dfb910dd14b2020a50d0796f7d0e333143c5614596995f3f93c4a51ce1585136"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/ramen.png",
+      "sha256": "15a3349ceb3f8d20536a69a3e4add78e37ee79697b6b34c4ff3689ec9624c2bf"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/labor.png",
+      "sha256": "64c0d40f4b53c026ca2d673a3169656f845aeee2f19eef51f40b5d5451f5e381"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/pochette.png",
+      "sha256": "67004027e431870499d952fd51f8680d2b6d1a6903ecaeccdb28291f81386385"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/bookshop_v2.png",
+      "sha256": "02c25066211e99db7c27cdefde7a7d36cf04758420ab7b6879f91155a3a3b3d7"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/hunt.png",
+      "sha256": "a5b53dceea2534191cbf5d7eee1c301087ee429dc1efb05fa67f0c3d002b4573"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/spot_shisa.png",
+      "sha256": "7a3fb5df85d2e6e04612218ff1d64d0f3c2d4170bd2b21dde186619e9517d498"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/spot_kani.png",
+      "sha256": "3151fdb7bfb32e209c0692acc14ac621666fb02ae7c8eef4a75d68795d2b898d"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/spot_rakko.png",
+      "sha256": "431c24e99972f1e9a749bf125a3b091f178b1434e26660dda98c3b60e2a9175c"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/spot_kurimanju.png",
+      "sha256": "458cf74500f747cb4c0fec871cc553d0e12cac5964315516fc2a462065e16975"
+    },
+    {
+      "path": "res://assets/candidates/v2_building_models/spot_momonga.png",
+      "sha256": "9a1981a0ae1f2e6589ed4c402a455d72b30a5335b6e4766750967fdb1a971165"
+    }
+  ],
+  "density": 3,
+  "method": "Custom meshes, painted shaders and silhouette ink. Input SVGs guide shapes, colors and door offsets only. No downloaded textures. The cave vase, shop fittings, field props and illustrated hunt requests are V2 staging. The hunt station keeps its original anchor and contains no terrain paths.",
+  "visual_references": {
+    "https://anna-movies.com/chiikawa/assets/images/anime-episode-024-abema-1.webp": "ABEMA still, repost. Pale dome, mint entry and small nameplate.",
+    "https://anna-movies.com/chiikawa/assets/images/anime-episode-018-abema-1.webp": "ABEMA still, repost. Open counter and hand bell.",
+    "https://anna-movies.com/chiikawa/assets/images/anime-episode-041-abema-1.webp": "ABEMA still, repost. Pale blue glass.",
+    "https://www.anime-chiikawa.jp/images/episodes/017.jpg": "Rock, low furniture and bowl.",
+    "https://www.anime-chiikawa.jp/images/episodes/238.jpg": "Grey rock with fine, branching fissures.",
+    "https://www.anime-chiikawa.jp/images/episodes/129.jpg": "Rotor and claw motif only. The signboard is fictional.",
+    "https://www.anime-chiikawa.jp/images/episodes/130.jpg": "Pale trunk and rounded foliage.",
+    "https://www.chiikawaofficial.com/characters": "Secondhand books. Shelf and price slips are V2 staging.",
+    "https://www.anime-chiikawa.jp/images/episodes/064.jpg": "Work bags",
+    "https://www.anime-chiikawa.jp/images/episodes/125.jpg": "Red counter and pale tile",
+    "https://www.anime-chiikawa.jp/images/episodes/127.jpg": "Canvas and poles",
+    "https://www.anime-chiikawa.jp/images/episodes/128.jpg": "Pink round hood ears and pointed blue hood ears. The empty suits, hooks and stall display are V2 staging."
+  }
+}

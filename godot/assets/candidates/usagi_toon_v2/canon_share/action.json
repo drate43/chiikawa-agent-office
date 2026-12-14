@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_share",
+	"animation_id": "canon_share",
+	"behavior": "receive_reward",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "3a0094d0fd0be5eba171d3b8e9c1cbc4cf16857bdc48a59d37cb9f1935f5352b",
+	"version": 1
+}

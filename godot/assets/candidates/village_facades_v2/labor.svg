@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="114" viewBox="0 0 140 114">
+<g stroke="#654538" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 20H130L129 108H10Z" fill="#f5dab0"/>
+  <path d="M15 26H116V75H15Z" fill="#f9efce"/>
+  <path d="M16 27H115V37Q67 34 16 40Z" fill="#dfc19c" stroke="none"/>
+  <path d="M22 35V71M108 34V71" stroke="#c79c70" stroke-width="1.3"/>
+  <path d="M7 21H15V109H7ZM119 20H130V108H119Z" fill="#dfaa77"/>
+  <path d="M11 28V44M124 47V63M125 32V39" stroke="#b87b5a" stroke-width="1.4"/>
+  <!-- A flat, weathered plank canopy. Its front stops above the worker's face. -->
+  <path d="M12 5Q72 3 125 5L137 20L136 27Q69 29 2 27L2 20Z" fill="#bc9f88"/>
+  <path d="M12 5Q72 3 125 5L137 20Q71 22 2 20Z" fill="#fff5de"/>
+  <path d="M31 6L27 19M54 5L53 20M81 5L83 20M103 5L107 19" stroke-width="1.4" stroke="#dac5af"/>
+  <path d="M19 9L15 15M35 13L34 16M74 9L74 15M113 10L116 15" stroke="#ffffff" stroke-width="2.2"/>
+  <path d="M13 75H128V109Q68 112 13 109Z" fill="#e9b07d"/>
+  <path d="M24 79V106M44 80V109M64 78V110M84 80V110M105 79V109" stroke="#a87453" stroke-width="1.35"/>
+  <path d="M18 84V97M40 92V104M60 85V90M59 94V96M77 91V105" stroke="#f8d1a0" stroke-width="1.45"/>
+  <path d="M3 71Q76 69 136 71L137 81Q66 83 3 81Z" fill="#ffd196"/>
+  <path d="M8 75H57M78 75H97M121 76H132" stroke="#fff0c8"/>
+  <!-- Soft folded sacks with sewn-on patches and tied handfuls of grass. -->
+  <path d="M9 55Q2 63 6 76Q11 82 28 79Q36 77 34 65L31 55Z" fill="#dabe98"/>
+  <path d="M7 56Q18 50 32 55L31 59Q18 57 8 60Z" fill="#f1d9b1" stroke-width="1.6"/>
+  <path d="M10 56Q3 45 13 43Q19 40 20 48Q23 39 29 44Q35 44 31 55Q19 53 10 56Z" fill="#c7dc8d" stroke-width="1.5"/>
+  <path d="M10 45Q15 47 15 52M14 43L18 51M25 44Q22 47 22 51M29 46L26 52M9 63L8 67M13 62L12 64" fill="none" stroke-width="1.35"/>
+  <path d="M23 68L30 67L31 73L24 74Z" fill="#9cd0d5" stroke-width="1.25"/>
+  <path d="M98 83Q90 99 99 108Q114 113 132 107Q140 99 132 83Z" fill="#e0c19b"/>
+  <path d="M97 83Q92 75 101 70Q108 67 112 73Q116 64 123 69Q132 65 134 74L132 83Z" fill="#bcd888" stroke-width="1.75"/>
+  <path d="M101 73Q103 72 105 79M106 71L110 79M120 69Q116 72 115 79M124 69L120 77M131 73L126 79" fill="none" stroke-width="1.4"/>
+  <path d="M96 82Q113 78 134 81L132 86Q114 84 97 87Z" fill="#f6deb9" stroke-width="1.7"/>
+  <path d="M101 89L99 95M105 89L104 92M129 90L131 96M111 98L115 100M111 101L115 103" stroke-width="1.25"/>
+  <path d="M119 94L128 93L129 101L120 103Z" fill="#acd6df" stroke-width="1.6"/>
+</g></svg>

@@ -59,10 +59,16 @@ func configure(map_mode: String, zones: Dictionary, graph: AStar2D) -> void:
 	queue_redraw()
 
 
-func avoid_resident_bodies(bodies: Array[Rect2]) -> void:
+func avoid_resident_bodies(bodies: Array[Rect2], training_busy := false, view := Rect2()) -> void:
 	for label: Label in get_children():
 		var text_bounds := Rect2(label.position, label.size).grow(8.0)
-		label.visible = not bodies.any(func(body: Rect2) -> bool: return text_bounds.intersects(body))
+		var line: Dictionary = connectors[String(label.name)]
+		var clipped := view.has_area() and not view.encloses(text_bounds)
+		var covered := clipped or (training_busy and label.name == "battle") or bodies.any(func(body: Rect2) -> bool:
+			return text_bounds.intersects(body) or Layout.segment_intersects_rect(line.start, line.target, body))
+		if label.visible == covered:
+			label.visible = not covered
+			queue_redraw()
 
 
 func _label_position(center: Vector2, size: Vector2, graph: AStar2D, occupied: Array[Rect2], is_stop: bool) -> Vector2:
@@ -95,7 +101,10 @@ func _label_position(center: Vector2, size: Vector2, graph: AStar2D, occupied: A
 
 
 func _draw() -> void:
-	for connector: Dictionary in connectors.values():
+	for label: Label in get_children():
+		if not label.visible:
+			continue
+		var connector: Dictionary = connectors[String(label.name)]
 		var tint := Color(0.40, 0.34, 0.30, 0.22 if connector.stop else 0.35)
 		draw_line(connector.start, connector.target, tint, 1.5, true)
 		draw_circle(connector.target, 2.0 if connector.stop else 3.0, tint)

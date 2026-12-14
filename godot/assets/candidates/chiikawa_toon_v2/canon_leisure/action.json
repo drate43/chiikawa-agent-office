@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_leisure",
+	"animation_id": "canon_leisure",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6bb7dcb817a8f328952d39a08d50d731f44bb7548e1f79342a8a5710d7e251b7",
+	"version": 1
+}

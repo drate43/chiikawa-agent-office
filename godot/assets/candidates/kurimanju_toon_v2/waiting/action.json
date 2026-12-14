@@ -1,0 +1,22 @@
+{
+	"action_id": "waiting",
+	"animation_id": "waiting",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "b942c6973657d196e134a6910b703e48f006294d7df084a0cf2cb3249bbcb2fe",
+	"version": 1
+}

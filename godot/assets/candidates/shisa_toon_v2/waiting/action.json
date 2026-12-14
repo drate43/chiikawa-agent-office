@@ -1,0 +1,22 @@
+{
+	"action_id": "waiting",
+	"animation_id": "waiting",
+	"behavior": "waiting",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "2258590c16c2cb4ecb863512147e96f6944fefb6fbace4b229e723042c35a538",
+	"version": 1
+}

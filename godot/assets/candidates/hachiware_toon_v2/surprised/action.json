@@ -1,0 +1,22 @@
+{
+	"action_id": "surprised",
+	"animation_id": "surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "2f5d2cb8297d8d223de787721e5ac4639b1f18e0d4bb2f0f34a2f69095305b27",
+	"version": 1
+}

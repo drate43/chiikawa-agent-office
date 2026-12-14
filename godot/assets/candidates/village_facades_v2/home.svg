@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="148" viewBox="0 0 152 148">
+<g stroke="#65443b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 136C3 61 23 15 76 14C127 13 151 67 150 136Q85 143 2 136Z" fill="#fffaf0"/>
+  <path d="M4 129Q48 135 135 128Q145 106 143 84Q149 111 148 135Q81 141 4 135Z" fill="#d9ebea" stroke="none"/>
+  <path d="M19 77Q26 41 54 29" stroke="#ffffff" stroke-width="5" fill="none"/>
+  <path d="M35 138L36 95C36 35 110 34 110 96L111 139Z" fill="#b9dbdd"/>
+  <path d="M39 133V94C40 43 105 43 107 93L107 126Q100 135 39 133Z" fill="#e3f2ee" stroke="none"/>
+  <path d="M22 85L20 89M26 86L24 90M29 86L28 89M94 35L95 38M99 35L100 36" stroke-width="1.12" stroke="#927468"/>
+  <!-- A small sprout marks the entrance without adding a character portrait. -->
+  <path d="M114 72L135 71L136 89L115 90Z" fill="#fdf3d9" stroke-width="1.7"/>
+  <path d="M125 85V81M125 82Q116 82 119 76Q125 76 125 82Q125 75 132 76Q132 82 125 82Z" fill="#aeca86" stroke="#799267" stroke-width="1.5"/>
+  <path d="M26 141H41M49 144H58M94 143H107M112 141H120" stroke="#ac8160" stroke-width="1.5"/>
+  <path d="M9 136l-4-7m8 6 1-9m2 10 4-4m111 5-4-6m8 5 1-8m4 6 5-5" stroke="#749263" stroke-width="1.7"/>
+</g></svg>

@@ -1,0 +1,22 @@
+{
+	"action_id": "celebrating",
+	"animation_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4fc7fae81bbf65138cb3be4377045611eb6920b006e37bb0fece9798c9002dba",
+	"version": 1
+}

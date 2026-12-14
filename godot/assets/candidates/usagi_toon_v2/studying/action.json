@@ -1,0 +1,22 @@
+{
+	"action_id": "studying",
+	"animation_id": "studying",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4bde4f450cde633093a888cd44c2c3b33ea80ddaf5321836f07eab2a7e5ac9b8",
+	"version": 1
+}

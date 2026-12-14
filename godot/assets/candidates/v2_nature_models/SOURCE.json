@@ -1,0 +1,90 @@
+{
+  "status": "original_local_candidate",
+  "distribution_allowed": false,
+  "source": "art/environment/nature/nature.blend",
+  "source_sha256": "181af5541defb73f5cad925258c1b5c62d3157882aebf9892a6deb4ede063f27",
+  "generator": "art/environment/nature/nature.py",
+  "generator_sha256": "c0700e6d292a36d0d52aae5715aff2fc8420ae4283b5303622f8047972a1a774",
+  "scope": "V2 로컬 배경 후보입니다. 1·64·128화의 밝은 땅과 연두색 풀무늬, 88화의 둥근 수관과 갈라진 줄기, 18화 재게시 화면의 새순을 참고했습니다. 시냇가의 바위·갈대·꽃과 지면의 굴곡 및 위치는 게임용으로 설계했습니다.",
+  "references": [
+    "https://www.anime-chiikawa.jp/images/episodes/001.jpg",
+    "https://anna-movies.com/chiikawa/assets/images/anime-episode-018-abema-1.webp",
+    "https://www.anime-chiikawa.jp/images/episodes/064.jpg",
+    "https://www.anime-chiikawa.jp/images/episodes/088.jpg",
+    "https://www.anime-chiikawa.jp/images/episodes/128.jpg"
+  ],
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_nature_models/tree.png",
+      "sha256": "c07a412646a83e59016bfc7d5f4c54919155c2f99fadf03ca5520876be4e87b8"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/pear.png",
+      "sha256": "4c9dc8f96cdec455b21d7df353a8ae34440102f24f1bfb2577eac09c2182e6ba"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/elm.png",
+      "sha256": "683937dc82cdeb97d08dc8435079071b1598e583af6949a28803e7939a0b8740"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/bush.png",
+      "sha256": "42890fc263dd731c45ac02f10ee5fe1dee135371c8e2bcccad99103073291bfc"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/flowers.png",
+      "sha256": "bcb94c1e30c4e6627b7e619f4f364879d10892905c9b0666b54dc244cf3f812b"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/bed.png",
+      "sha256": "4c7f8e494b56270e400a0ed357383afd6d02e45c64014d464c8625b5f860647c"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/clover.png",
+      "sha256": "3b34c9aa580eae837ba12883115549593d15752d870e01c5f796bf6ea0ed1215"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/rockrose.png",
+      "sha256": "8eb6f829f72332280a283d9ad3d13847d844f8ae48c4bb2f534cdf2250e7e49e"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/rock.png",
+      "sha256": "500e69231ce09e315c4c538eae83a43e837710dbeec630b3917fb28afbaf560e"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/bank.png",
+      "sha256": "9f5b8d44128c3fe3c40704efb19736de6e2a484a5a600372f6e5f17513dd9679"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/hollow.png",
+      "sha256": "cde77938f0343e80465b4bd1d5b940904b68ed41088f8104b44a0a6b4598f2a5"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/work_weed.png",
+      "sha256": "8d2983e391808af08e598de5f1e88d8e6692736beda57fdd018c9065810cf904"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/tuft.png",
+      "sha256": "039cb956428197e67512d25e70bee06feaddecf063153d6713f439c6a31804b0"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/sprig.png",
+      "sha256": "709ea4cf50a12cfb9c3c6040ec6ce119e2b11cb1858353d661738920b871704a"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/sedge.png",
+      "sha256": "4566a5d30f660cae019f12b107ac1c3c04743469b9435a5c62691099aa7833aa"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/blossom.png",
+      "sha256": "b1a1c9aa7b3134a41a50d3fdbdc727d0618716a69065adfaf494ce1ff81f0526"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/field.png",
+      "sha256": "4b8bff5141b1e8a788a97f7eb895924a2a21900b3c1d0439b1f98583cc3964b8"
+    },
+    {
+      "path": "res://assets/candidates/v2_nature_models/wash.png",
+      "sha256": "950eaba5b72fa569f32d8dd27dc2e16a03b2e9a9c3b64b4f18049d8d58df917f"
+    }
+  ]
+}

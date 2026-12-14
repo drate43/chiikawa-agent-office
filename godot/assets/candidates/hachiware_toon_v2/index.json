@@ -1,0 +1,33 @@
+{
+	"character_id": "hachiware",
+	"clips": [
+		"context_sleeping/action.json",
+		"waking_up/action.json",
+		"grass_pull/action.json",
+		"grass_pull_hard/action.json",
+		"codex_idle/action.json",
+		"resting/action.json",
+		"gathering/action.json",
+		"surprised/action.json",
+		"receive_reward/action.json",
+		"eating/action.json",
+		"studying/action.json",
+		"qualification_exam/action.json",
+		"hunting/action.json",
+		"waiting/action.json",
+		"sticker_work/action.json",
+		"codex_disappointed/action.json",
+		"codex_surprised/action.json",
+		"celebrating/action.json",
+		"shade_seat_local/action.json",
+		"garden_look_local/action.json",
+		"canon_leisure/action.json",
+		"canon_friend/action.json",
+		"canon_share/action.json",
+		"ramen_dining/action.json",
+		"hachiware_unique_01/action.json",
+		"hachiware_unique_02/action.json",
+		"hachiware_unique_03/action.json"
+	],
+	"version": 1
+}

@@ -26,5 +26,12 @@ func _initialize() -> void:
 		history.append({"action": "rest", "resident_ids": ["chiikawa"]})
 	_check(Selection.ordered(definitions, history, 5) == ordered,
 		"ordinary activity entries do not erase the recent event balance")
+	var pause := {"id": "shower", "actor": "chiikawa", "weather": "rain", "require_stationary": true}
+	var ordinary := pause.duplicate()
+	ordinary.erase("weather")
+	_check(Selection._score(pause, {}, {}, "", 2) < Selection._score(ordinary, {}, {}, "", 2),
+		"a first short weather window has priority over a repeatable scene")
+	_check(Selection._score(pause, {"shower": 1}, {}, "", 2) == Selection._score(ordinary, {"shower": 1}, {}, "", 2),
+		"the weather priority expires after discovery")
 	print("IDLE WORLD EVENT SELECTION: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)

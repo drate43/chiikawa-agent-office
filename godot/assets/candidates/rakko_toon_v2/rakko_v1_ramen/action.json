@@ -1,0 +1,22 @@
+{
+	"action_id": "rakko_v1_ramen",
+	"animation_id": "rakko_v1_ramen",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "aeefca56973bd203b3f12ccb96dd724e1c1bcbef7aa628aa95f32756fb516180",
+	"version": 1
+}

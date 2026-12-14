@@ -1,0 +1,32 @@
+{
+	"action_id": "shade_seat_local",
+	"animation_id": "shade_seat_local",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_durations_ms": [
+		480,
+		280,
+		170,
+		195,
+		310,
+		360,
+		180,
+		325
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "a57a126132616aa40828871cd1e0df151fcbcca6d18dcfd1693c792f59bf9f0a",
+	"version": 1
+}

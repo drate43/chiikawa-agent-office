@@ -30,4 +30,4 @@ func _draw() -> void:
 		return
 	var key := "soil" if stage == 0 else "sprout" if stage == 1 else "leaves" if stage == 2 else variant
 	var texture: Texture2D = textures[key]
-	draw_texture(texture, Vector2(-65, -79))
+	draw_texture_rect(texture, Rect2(-65, -79, 130, 80), false)

@@ -1,0 +1,32 @@
+{
+	"action_id": "eating",
+	"animation_id": "eating",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_durations_ms": [
+		260,
+		220,
+		130,
+		180,
+		270,
+		340,
+		300,
+		300
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e1517348e89fae6e1419b47e2fdf0ba8b907fa61943b03770d8dbb3d3c4552e1",
+	"version": 1
+}

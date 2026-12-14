@@ -84,6 +84,7 @@ func _check_place(village: Node, action: String, index: int) -> void:
 	var expected_preview: Texture2D = village.venue_panel.facility_plate(action) if action == "bookshop_visit" else village.canon_places.yard_preview
 	_check(village.venue_image.visible and expected_preview != null and village.venue_image.texture == expected_preview,
 		"place opens its own art preview: " + action)
+	_check(not village.venue_panel.outdoor_guest.visible, "No visitor before arrival: " + action)
 	var origin: Vector2 = village.resident_nodes[index].position
 	var before_materials: int = village.materials
 	var before_album: Dictionary = village.discovered_scenes.duplicate()
@@ -97,7 +98,7 @@ func _check_place(village: Node, action: String, index: int) -> void:
 	_check(routed.phase == "travel" and routed.action == action and routed.goal_id == endpoint \
 		and not village.place_visit_requests.has(resident_id), "scheduler consumes the request and uses the real destination: " + action)
 	var obstacles: Array = village.canon_places.blocking_rects()
-	obstacles.append(Rect2(325, 619, 170, 81))
+	obstacles.append(Rect2(304, 548.46, 170, 81))
 	var route_distance := _walk_clear(village, index, action, obstacles)
 	_check(route_distance > 40.0 and origin.distance_to(village.resident_nodes[index].position) > 40.0,
 		"resident walks from home to the new stop without cutting through book stalls or work furniture: " + action)
@@ -106,6 +107,12 @@ func _check_place(village: Node, action: String, index: int) -> void:
 	_check(village.resident_nodes[index].position.distance_to(village.path_graph.get_point_position(endpoint)) <= 1.0 \
 		and village.resident_nodes[index].current_action == place.actor_action and _entries(village, action) == before_diary,
 		"actual arrival starts the place action before any diary entry: " + action)
+	village._update_venue_staff()
+	var pose: AnimatedSprite2D = village.resident_nodes[index].sprite
+	var guest: Sprite2D = village.venue_panel.outdoor_guest
+	_check(guest.visible and guest.texture.get_height() == 512 and guest.frame == pose.frame
+		and guest.texture.resource_path.ends_with("/%s/%s.png" % [resident_id, pose.animation]),
+		"The open view follows the current reading frame: " + action)
 	var length: float = village.resident_states[index].remaining
 	_tick(village, index, length - STEP)
 	_check(_entries(village, action) == before_diary, "partial place activity is not recorded: " + action)
@@ -115,6 +122,8 @@ func _check_place(village: Node, action: String, index: int) -> void:
 		and village.materials == before_materials and village.discovered_scenes == before_album,
 		"completion records a single life diary entry and grants no rewards: " + action)
 	village._schedule_next_action(index, "home")
+	village._update_venue_staff()
+	_check(not guest.visible, "The reader leaves the open view: " + action)
 	_check(_walk_clear(village, index, "home", obstacles) > 40.0
 		and village.resident_nodes[index].position.distance_to(origin) <= 1.0
 		and _entries(village, action) == after_diary,
@@ -183,6 +192,8 @@ func _check_interruptions() -> void:
 
 func _check_study_and_temporary_arrivals() -> void:
 	var village := _spawn("full")
+	_check(village.remove_resident("momonga") and village.remove_resident("shisa"),
+		"free both temporary cast members for actual arrivals beside the study area")
 	_check(village.request_place_visit(0, "exam_study"), "a normal study request queues")
 	village._schedule_next_action(0)
 	if not _arrive(village, 0, "exam_study"):

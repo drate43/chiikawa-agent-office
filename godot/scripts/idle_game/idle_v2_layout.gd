@@ -8,29 +8,33 @@ const BOUNDS := Rect2(0, 0,
 	CENTRAL_EDGE.x + (SOURCE_BOUNDS.size.x - CENTRAL_EDGE.x) * OUTER_SCALE.x,
 	CENTRAL_EDGE.y + (SOURCE_BOUNDS.size.y - CENTRAL_EDGE.y) * OUTER_SCALE.y)
 const FULL_VILLAGE_NODES := [{"id": 5104, "point": [449, 354]}]
-const FULL_VILLAGE_EDGES := [[5102, 5104], [5104, 43], [85, 5210]]
+const FULL_VILLAGE_EDGES := [[5102, 5104], [5104, 43]]
 
-# Width and color describe worn ground. Each row follows real graph edges.
+# Graph links that share a doorstep with an approach in idle_open_ground meet
+# it at the same node. Keep passing lanes and individual seats off the map.
 const VILLAGE_TRACKS := [
-	[[92, 5101, 5102, 44], 15.0, Color("#e1caac")],
-	[[71, 2301, 2302], 10.0, Color("#e2cdab")],
-	[[5102, 5104, 43], 12.0, Color("#dec9ab")],
-	[[85, 5210], 12.0, Color("#d8c599")],
-	[[44, 43, 8, 10, 11, 70, 77, 42], 16.0, Color("#e6c5a2")],
-	[[39, 38, 37, 57, 36, 35, 34, 33], 21.0, Color("#e4c49b")],
-	[[36, 5230], 15.0, Color("#e9c29c")],
-	[[33, 97], 12.0, Color("#d7c29b")],
-	[[39, 83, 86, 87, 5210, 5211, 5221], 17.0, Color("#d8c599")],
-	[[36, 5227, 5215, 5214, 5213, 5212, 5228], 16.0, Color("#d8c599")],
+	[[3, 92, 5101, 5102, 44], 14.0, Color("#e1caac")],
+	[[71, 5404, 2301, 2302], 14.0, Color("#e2cdab")],
+	[[5404, 5405, 5406, 77], 14.0, Color("#dfbf99")],
+	[[8, 5501], 13.0, Color("#dfc6a8")],
+	[[5402, 5403], 16.0, Color("#e0c29c")],
+	[[5210, 87, 5505, 72], 12.0, Color("#d8c599")],
+	[[5402, 2, 3, 4, 5, 6, 39], 18.0, Color("#e6c5a2")],
+	[[6, 7, 8], 17.0, Color("#e4c49b")],
+	[[15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], 18.0, Color("#d7c29b")],
+	[[39, 38, 37, 57], 18.0, Color("#d8c599")],
+	[[52, 5214], 16.0, Color("#d8c599")],
+	[[36, 5227, 5215], 15.0, Color("#d8c599")],
 ]
-const EAST_TRACK := [[[1002, 1003, 1004], 13.0, Color("#d8c9a1")]]
+const EAST_TRACK := [
+	[[15, 1001, 1002], 17.0, Color("#d8c9a1")],
+	[[1004, 1005, 1006, 1007, 24], 17.0, Color("#dbc7a3")],
+]
 const OUTER_TRACKS := [
-	[[87, 2051, 2052, 2019, 2020, 2021], 12.0, Color("#d7cb9f")],
-	[[1004, 2001, 2002, 2007, 2008, 2009, 2010], 13.0, Color("#d6cba6")],
-	[[2002, 2003, 2004, 2013], 12.0, Color("#d4c39e")],
-	[[2040, 2049], 10.0, Color("#d8c9a1")],
-	[[2044, 2050], 10.0, Color("#d8c9a1")],
-	[[2002, 2025, 2005, 2006], 16.0, Color("#dec2a3")],
+	[[87, 2051, 2052, 2019, 2020, 2021, 2022, 2023, 2011, 2012, 2016,
+		2044, 2043, 2042, 2041, 2040, 2010, 2009, 2008, 2007, 1006], 16.0, Color("#d7cb9f")],
+	[[1004, 2001, 2002, 2025], 18.0, Color("#d6cba6")],
+	[[2002, 2007], 16.0, Color("#d6cba6")],
 ]
 
 

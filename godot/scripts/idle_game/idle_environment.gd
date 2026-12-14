@@ -24,8 +24,8 @@ static func state(elapsed_seconds: float, date: String, second_of_day: float, we
 # Only existing candidate keys are changed, so an unavailable action stays unavailable.
 static func weights(base_weights: Dictionary, environment: Dictionary) -> Dictionary:
 	var result := base_weights.duplicate(true)
-	if environment.get("period") == "night" and result.has("rest"):
-		result.rest = float(result.rest) * 1.5
+	if environment.get("period") == "night" and result.has("home"):
+		result.home = float(result.home) * 1.85
 	if environment.get("period") == "evening" and result.has("eat"):
 		result.eat = float(result.eat) * 1.3
 	if environment.get("period") in ["morning", "day"] and result.has("river_lookout"):

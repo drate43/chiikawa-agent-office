@@ -1,0 +1,22 @@
+{
+	"action_id": "shisa_v1_signature_reaction",
+	"animation_id": "shisa_v1_signature_reaction",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "a34c56daa445b9e6f355a9d06fd547859492fd8ae72d705661b6d504cb909137",
+	"version": 1
+}

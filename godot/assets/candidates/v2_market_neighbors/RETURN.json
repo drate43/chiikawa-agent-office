@@ -1,0 +1,123 @@
+{
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "source": "Original V2 market neighbors. Built-in image_gen output with market_neighbors.png as the only visual reference.",
+  "reference": "market_neighbors.png",
+  "reference_sha256": "d0eda3fc3e9d71b26989614a2cfdd1f9d17e1997a61715537a8d533cfdcda45a",
+  "file": "market_return.png",
+  "size": [
+    1448,
+    1086
+  ],
+  "format": "RGBA8",
+  "sha256": "96587a4348418540d5ac205acc7a211962938df2c7796a7035f1dd8d5ecb6cef",
+  "frames": {
+    "flower": [
+      [
+        60,
+        47,
+        281,
+        296
+      ],
+      [
+        411,
+        47,
+        278,
+        294
+      ],
+      [
+        757,
+        47,
+        278,
+        297
+      ],
+      [
+        1119,
+        47,
+        279,
+        297
+      ]
+    ],
+    "satchel": [
+      [
+        89,
+        404,
+        245,
+        294
+      ],
+      [
+        434,
+        404,
+        238,
+        293
+      ],
+      [
+        779,
+        404,
+        238,
+        295
+      ],
+      [
+        1135,
+        406,
+        240,
+        295
+      ]
+    ],
+    "bakery": [
+      [
+        54,
+        761,
+        285,
+        267
+      ],
+      [
+        400,
+        758,
+        285,
+        267
+      ],
+      [
+        745,
+        761,
+        275,
+        268
+      ],
+      [
+        1110,
+        760,
+        270,
+        267
+      ]
+    ]
+  },
+  "columns": [
+    "front_a",
+    "front_b",
+    "back_a",
+    "back_b"
+  ],
+  "foot_x": {
+    "flower": [
+      120,
+      117,
+      115,
+      114
+    ],
+    "satchel": [
+      98,
+      99,
+      105,
+      102
+    ],
+    "bakery": [
+      132,
+      131,
+      141,
+      139
+    ]
+  },
+  "measurement": "Frames use [x, y, width, height] in original pixels at alpha >= 16/255. Foot pivots use [foot_x, height] relative to each rect. Refer to the center of the torso above the feet, ignoring tail, bag, headscarf and flower.",
+  "review": "All 12 poses are separate full bodies. Both pairs show the screen-left then screen-right foot lifted. Flower, satchel, tail and headscarf match the front and rear poses of the source. Raised feet show larger oval soles than the standing poses; alternate each pair with its standing frame. The front second step slightly overlaps the bottom of the satchel.",
+  "prompt": "Use case: identity-preserve. Image 1 is the source model sheet of three original animals. Draw one companion transparent PNG sprite sheet containing exactly TWELVE poses: three rows, FOUR columns, 4:3 landscape. Keep the same animals in the same three rows. Use ONLY the FIRST and FIFTH columns of the input as reference for the poses of this new sheet. Preserve the exact scale, shape, watercolor texture, dark chocolate outline, dot eyes, blush, feet, ear shapes, original colors, accessory placement and proportions of those original characters. Change only their gentle walking movements. Every sprite is an isolated full figure fully contained in its own invisible square, generous clear transparent margins between all sprites, same baseline and height within each row.\nEXACT FOUR POSES across each row:\n(1) Walking directly toward us, front view, eyes open just like input column one. Screen-LEFT foot steps out and UP toward the viewer, show its round little sole. Screen-right foot down, flat on ground.\n(2) Walking directly toward us, front view, eyes open. OPPOSITE step. Screen-RIGHT foot up and toward viewer, showing a round sole. Screen-left foot down, flat on ground.\n(3) Straight rear view, walking due north away from us exactly like input column five. No face or cheeks at all. Screen-LEFT heel up with little round sole visible, screen-right foot flat.\n(4) Straight rear view walking away, opposite step. Screen-RIGHT heel up with little round sole visible, screen-left foot flat. No face or cheeks.\nImportant: Each pair should be a clearly contrasting left-foot / right-foot stride, NOT duplicates. Keep the little planted foot at the same baseline, the lifted foot distinctly higher, opposite arm swinging slightly. Preserve head, body and props. Tiny cute feet like reference; only two feet per figure. Never mirror the props when switching feet.\nRow one: the identical pale apricot mole with large pink five-petal flower, yellow center and green stem held on SCREEN RIGHT for all FOUR figures as in reference. Row two: same taupe and cream little weasel with rounded ears and curved dark-tipped tail on screen right, same green crossbody bag with gold button on screen right in both front poses, bag on screen left in both rear poses. Row three: same round yellow chick, orange feet, red kerchief with visible red bow on screen right in both front poses, screen left in both rear poses.\nExactly four evenly spaced figures per row: FRONT FRONT BACK BACK. No profiles. No waving, greetings or closed eyes. No scenery, shadow, ground plane, text, labels, grid strokes, sticker edge, motion lines, effects or extra accessories. Genuine transparent alpha background throughout. Opaque bodies."
+}

@@ -3,7 +3,17 @@ extends RefCounted
 # Visual lease only: the actor keeps its original animation, transform and life
 # state. One child overlay temporarily replaces its sprite, never its visibility.
 const Geometry := preload("res://scripts/frame_geometry.gd")
+# Preview identifies the scene. Only the participants speak in its two beats.
+const LINES := {
+	"C": {"chiikawa": ["…", "응…"], "hachiware": ["…", "가만히 있어도 좋네."]},
+	"V22": {"chiikawa": ["와아…!", "응!"], "hachiware": ["여기야~!", "이따 봐!"]},
+	"V23": {"chiikawa": ["후아…", "으음…"]},
+}
 const PREVIEW_SECONDS := 1.0
+const Guest := preload("res://scripts/idle_game/idle_guest_visits.gd")
+var _visitor: Guest
+var _last_pose_time := 0.0
+var _guest_seconds := 0.0
 
 var _participants := {}
 var _event_id := ""
@@ -29,6 +39,9 @@ func apply(event: Dictionary, resident_nodes: Array) -> void:
 				if not is_instance_valid(original):
 					continue
 				var cue: Label = actor.get("cue_label")
+				if event.get("definition", {}).has("guest"):
+					_visitor = Guest.new()
+					_visitor.begin(actor, event.definition)
 				_participants[id] = {"actor": actor, "sprite": original,
 					"sprite_visible": original.visible, "overlay": null, "sheet_fps": 0.0,
 					"cue_text": cue.text if is_instance_valid(cue) else "",
@@ -45,21 +58,32 @@ func apply(event: Dictionary, resident_nodes: Array) -> void:
 			var text := "생활 장면 · " + String(event.get("title", "잠깐의 여유"))
 			if phase == "action":
 				var visual: Dictionary = event.get("visuals", {}).get(id, {})
-				var overlay := _sheet_overlay(visual.get("sheet", {}))
+				var overlay := _visitor.make_pose(participant.actor) if _visitor != null else _sheet_overlay(visual.get("sheet", {}))
 				if overlay == null:
 					overlay = _fallback_overlay(participant.actor, visual)
-				else:
+				elif _visitor == null:
 					participant.sheet_fps = float(visual.sheet.fps)
 				if overlay != null:
 					participant.actor.add_child(overlay)
 					participant.sprite.visible = false
 					participant.overlay = overlay
-				text = "후아…" if event.get("id") == "V23" else "어이~!" if event.get("id") == "V22" else "…"
-			elif phase == "reaction":
-				text = "잠깐 함께 쉬었어요" if _participants.size() > 1 else "잠깐 몸을 폈어요"
+			if phase in ["action", "reaction"] and _visitor == null:
+				var lines: Array = LINES.get(event.get("id"), {}).get(id, ["…", "…"])
+				text = lines[0 if phase == "action" else 1]
+			if _visitor != null:
+				text = event.title if phase == "preview" else event.definition.action_line if phase == "action" else event.definition.reply
 			if participant.actor.has_method("show_cue"):
 				participant.actor.show_cue(text, _phase_seconds(event, phase))
 				participant.owned_cue = text
+	if _visitor != null:
+		var elapsed := maxf(0.0, float(event.elapsed) - PREVIEW_SECONDS)
+		# The previous frame's label layout is authoritative. A hidden bubble
+		# or a skipped action cannot count as having seen a visitor.
+		var bubble: Label = _visitor.get_parent()
+		if phase == "action" and bubble.is_visible_in_tree() and bubble.self_modulate.a > 0.0:
+			_guest_seconds += clampf(elapsed - _last_pose_time, 0.0, 0.25)
+		_last_pose_time = elapsed
+		_visitor.show_beat(phase, elapsed)
 	# Time comes from the scene model, so pause, headless and fixed-fps runs agree.
 	for participant in _participants.values():
 		if is_instance_valid(participant.overlay) and float(participant.sheet_fps) > 0.0:
@@ -68,7 +92,13 @@ func apply(event: Dictionary, resident_nodes: Array) -> void:
 			overlay.frame = int(maxf(0.0, float(event.get("elapsed", PREVIEW_SECONDS)) - PREVIEW_SECONDS) * float(participant.sheet_fps)) % count
 
 
+func guest_observed() -> bool:
+	return _visitor == null or _guest_seconds >= 1.0
+
+
 func clear() -> void:
+	_guest_seconds = 0.0
+	_last_pose_time = 0.0
 	var elapsed := Time.get_ticks_msec() / 1000.0 - _started_at
 	for participant in _participants.values():
 		_remove_overlay(participant)
@@ -81,6 +111,10 @@ func clear() -> void:
 			cue.text = String(participant.cue_text)
 			cue.visible = bool(participant.cue_visible) and remaining > 0.0
 			participant.actor.set("cue_remaining", remaining)
+	if is_instance_valid(_visitor):
+		_visitor.finish()
+		_visitor.free()
+	_visitor = null
 	_participants.clear()
 	_event_id = ""
 	_phase = ""

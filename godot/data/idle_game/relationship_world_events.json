@@ -2,7 +2,7 @@
   "events": [
     {
       "id": "R01",
-      "title": "쉬는 시간의 한 문제",
+      "title": "같이 풀어 보는 한 문제",
       "actor": ["chiikawa", "shisa"],
       "witnesses": ["hachiware", "kurimanju"],
       "relationship_activity": "study",
@@ -16,12 +16,13 @@
       "visuals": {}, "visual_optional": true,
       "canon_scope": "inspired", "staging": "game_reconstruction",
       "source_ref": "res://data/idle_game/resident_relationships.json",
-      "note": "107화의 공부 모임과 336화의 공부 지도가 두 짝의 근거다. 마을에서 쉬다가 한 문제를 다시 보는 장면과 대사는 V2 창작이다.",
+      "note": "107화에서 치이카와와 하치와레는 함께 공부합니다. 249화에서 시사는 술 관련 자격을 공부하고 336화에서 쿠리만쥬에게 배웁니다. 쉬다가 한 문제를 풀어 보는 장면과 대사는 V2에서 구성했습니다.",
       "performance": {
         "steps": [
           {"who": "witness", "do": "face", "target": "lead"},
           {"who": "lead", "do": "clip", "visual": {"behavior": "studying", "variant": ""}, "seconds": 2},
-          {"who": "witness", "do": "say", "text_by_actor": {"hachiware": "이 문제, 같이 볼까?", "kurimanju": "여기부터 다시 보자."}, "seconds": 2},
+          {"who": "lead", "do": "say", "text_by_actor": {"chiikawa": "으음…?", "shisa": "여기 좀 봐 주시겠어요?"}, "seconds": 1.5},
+          {"who": "witness", "do": "say", "text_by_actor": {"hachiware": "여기, 같이 풀어 볼까?", "kurimanju": "흠…"}, "seconds": 2},
           {"who": "lead", "do": "face", "target": "witness"},
           {"who": "lead", "do": "hop", "count": 1}
         ]
@@ -30,7 +31,7 @@
     {
       "id": "R02",
       "title": "아침 산책길의 두 친구",
-      "actor": ["chiikawa", "kani"],
+      "actor": ["chiikawa", "hachiware", "kani"],
       "witnesses": ["hachiware", "usagi", "momonga"],
       "relationship_activity": "walk",
       "require_relationship": true,
@@ -42,8 +43,8 @@
       "duration_seconds": 12, "cooldown_seconds": 1050, "once_per_day": true, "weight": 0.5,
       "visuals": {}, "visual_optional": true,
       "canon_scope": "inspired", "staging": "game_reconstruction",
-      "source_ref": "https://www.chiikawaofficial.com/characters",
-      "note": "공식 캐릭터 소개의 친구 사이를 바탕으로 한 아침 산책이다. 시간, 장소와 걸음 순서는 V2에서 정했다.",
+      "source_ref": "res://data/idle_game/resident_relationships.json",
+      "note": "공식 소개의 친구 관계와 227화에서 약속 장소에 나온 하치와레와 우사기를 참고했습니다. 아침 산책 장소와 걸음 순서는 V2에서 정했습니다.",
       "performance": {
         "steps": [
           {"who": "lead", "do": "face", "target": "witness"},

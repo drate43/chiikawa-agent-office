@@ -1,0 +1,32 @@
+{
+	"action_id": "eating",
+	"animation_id": "eating",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 4,
+	"frame_durations_ms": [
+		350,
+		180,
+		145,
+		210,
+		240,
+		190,
+		260,
+		370
+	],
+	"frame_size": 128.0,
+	"frames_per_direction": 8.0,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "b6b0cb1fec992c6a5f19c300097fbe50405eda6788da0b797c5e22ad6a652bfc",
+	"version": 1.0
+}

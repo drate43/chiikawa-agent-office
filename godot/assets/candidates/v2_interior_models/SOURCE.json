@@ -1,0 +1,125 @@
+{
+  "generator": "tools/asset_pipeline/build_v2_shop_views.mjs",
+  "model": "art/environment/interiors/rooms.blend",
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "inputs": {
+    "village_interiors_20261103b/chiikawa_room.png": "9ce481281b93469e735faf04c0308c7d1e10a2fed3cc5dfb7e4bbbb950caf1d7",
+    "village_interiors_20261103b/hachiware_cave_room.png": "d44afc5f75e846f99846325697e3386e6a14465132cdcd33a6e0fd1adddabb20",
+    "village_interiors_20261103b/hut_room.png": "ce6ddecd65bd8472a4dacae2eaea396642dca6c012422e457e44017e86a59b71",
+    "ramen_counter_room_20261128/room.png": "32eb821c3b132d927c0bfc129a11a83b866ef6967ca4a39e42a510cac2855cd4",
+    "village_facades_v2/rooms/labor.svg": "e6225bf36046ec1599e7e4098f9bd2fbd12cc5b86120f59b8515d3b207941fc1",
+    "village_facades_v2/rooms/pochette.svg": "bfcb7d6fa56195f8476228665991eb6a95ca25219bf9c510181134a8256ea963",
+    "village_facades_v2/rooms/bookshop_visit.svg": "99ca1fe6136cfb72fa9fcb9049e095c324088679a4eb564381c870a8a56d347b",
+    "village_facades_v2/rooms/exam_study.svg": "a939d09cea71f36d54caeefa3246a4ea58d00a2a9fcf5ebecfb32a0875fa992f"
+  },
+  "source_hashes": {
+    "art/environment/buildings/build.py": "3ad6945fdcbdefb84c514730e203ec4c7ad299c81090a6828fb1a182237a0ede",
+    "art/environment/interiors/rooms.py": "ed064dc8c149854deecd8b9a63b197416d0d268e63257812e53a7be2c83233c8",
+    "art/environment/interiors/rooms.blend": "88bfed8fdcb7083b4e5215cd232a08886de79bf938e7a0d63a8740fb05a27ab0"
+  },
+  "density": 4,
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_interior_models/chiikawa_room.png",
+      "sha256": "03b7a29aeeb56f963a94084017db6871e63b78a8e281d036507ee1b8786b0366"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/hachiware_room.png",
+      "sha256": "2fb17599190882cad178bce0a0809714c9df9f59c11375e3046c0a7eb4b826bc"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/usagi_room.png",
+      "sha256": "a690157d0bb38486e3176ffaa591195c3e4085dff69f56d75f87c8fa0a05bee6"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/shisa_room.png",
+      "sha256": "2cb52947898a99ee1f1762b0240523af28162da98fddbc546f08ac65efb1eef9"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/kani_room.png",
+      "sha256": "7a6e34d2cfaab524584aed268259c92327b4bd47edc8817a9cfc2b2be18e749f"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/rakko_room.png",
+      "sha256": "ad317e4ece5d7e17b2b5a9b42fa6217259791816cce809093b8b293c2d26a882"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/kurimanju_room.png",
+      "sha256": "c51025a7c601e41b91fb752f6311b29fed0809ca9e7e0c4c344c2c47c6dc4b7d"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/momonga_room.png",
+      "sha256": "a9fc79d1ca784e83dd7729d19d07897e3d5ae9f097f9c35f740f354164411320"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/ramen.png",
+      "sha256": "7be9dac493d05e18b82532bd428b7f94368d8e6ad9f6585638762dbc409e3833"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/labor.png",
+      "sha256": "739c7b468d11ff8b9e798a62d6bd4c5804d5b24205fdfd5b8e5d4435a94c13b8"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/pochette.png",
+      "sha256": "19714d657bdf1528ef325d4db0452607728924769a3ff13cb4ed28a40acd9497"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/bookshop_visit.png",
+      "sha256": "34140f5f6fead44eef56be50e1e0883d7f318039d59c0a9feb006a7e08763941"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/exam_study.png",
+      "sha256": "6b197bd4d986397a6c0eb55dcca52615929bf3a3147bfe0e70b3a163109af8b3"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/chiikawa_room_night.png",
+      "sha256": "a64c3e9e23b1d4c42430d24eb289b551f2de0d3bce07215ab1e71a5a78d7159b"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/hachiware_room_night.png",
+      "sha256": "ed91e9cdcc3340e953c97f81d4a5c2f145fb1e5c7767e8db6f8fc90911ef5ce0"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/usagi_room_night.png",
+      "sha256": "809acbb0251256fe21b41476b7d6fd46a25cd63da8a07e54206d67b362a1969f"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/shisa_room_night.png",
+      "sha256": "eb8262835a91bb5aa1ee4d5483b9dc949d54e116694795f588adb76019d35c46"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/kani_room_night.png",
+      "sha256": "af79c4d27864b9cdc30020566e19b8cd58735ca1fef2429b4eac6c74e8e41254"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/rakko_room_night.png",
+      "sha256": "189ff0d416eedceca40b90115037a0863c906d901184365e00097645a0f28e21"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/kurimanju_room_night.png",
+      "sha256": "ef25cafd003cf916c8099f5f6fe24509d4f14ed22d40eb9fab399939f1ccb7fa"
+    },
+    {
+      "path": "res://assets/candidates/v2_interior_models/momonga_room_night.png",
+      "sha256": "359e5bcdb909b6626e08366e07a3614977ec1ab43657cad9cf06ef6f3b69d078"
+    }
+  ],
+  "method": "13 settings plus eight nighttime lighting variants in editable orthographic Blender scenes. Existing V2 images inform placement only. Stalls use the outdoor mesh builders. Staff, residents and the clock use live overlays.",
+  "staging": "The domed room and cave use TV and licensed prop references in original layouts. Six further rest areas and the outdoor study desk are invented V2 settings, not established residences. Bedroom lighting at night is a V2 interpretation. No external artwork is embedded.",
+  "visual_references": {
+    "https://www.anime-chiikawa.jp/images/episodes/349.jpg": "Low pink round table, green pencil, two open books and curved floor line indoors.",
+    "https://www.anime-chiikawa.jp/images/episodes/159.jpg": "Pale fractured cave and green cup.",
+    "https://mezamashi.media/articles/-/6724": "Broadcaster synopsis places the ribbon vase in the cave.",
+    "https://www.anime-chiikawa.jp/images/episodes/017.jpg": "Pale rock and fine irregular fissures.",
+    "https://www.anime-chiikawa.jp/images/episodes/057.jpg": "Study book and four-pane window.",
+    "https://www.anime-chiikawa.jp/images/episodes/064.jpg": "Patched drawstring sacks of grass.",
+    "https://www.anime-chiikawa.jp/images/episodes/125.jpg": "Pale tiles behind a red pass.",
+    "https://www.anime-chiikawa.jp/images/episodes/127.jpg": "Light canvas canopy and poles.",
+    "https://www.anime-chiikawa.jp/images/episodes/128.jpg": "Pink and blue hoods with distinct ear shapes.",
+    "https://www.anime-chiikawa.jp/images/episodes/338.jpg": "Dango and tree stump in a clearing, used for the tea stop.",
+    "https://www.segatoys.co.jp/brand/chiikawahouse/chiikawaouchi/": "Licensed product reference for the arched entry, four-pane window, futon, shoulder pouch and key.",
+    "https://www.segatoys.co.jp/brand/chiikawahouse/hachiwareouchi/": "Licensed product reference for guitar, carton, green rush mat, folded quilt, camera, chest and blue vase ribbon.",
+    "https://www.segatoys.co.jp/brand/chiikawahouse/hachiwareouchi/images/mv/goods_pc.webp": "Two pink flowers on the shelf, dark camera on the two-drawer chest. Their positions, light and material details are V2 staging."
+  }
+}

@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_surprised",
+	"animation_id": "codex_surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "5ce3cf74a033ed74d6febc24d73f38124584c6ef0970c43b28c40aa58a9edd03",
+	"version": 1
+}

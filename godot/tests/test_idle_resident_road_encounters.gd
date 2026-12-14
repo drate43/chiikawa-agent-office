@@ -7,10 +7,35 @@ var capture_dir := OS.get_environment("CHIIKAWA_ROAD_CAPTURE")
 func _run() -> void:
 	for scenario: String in ["opposing", "overtake", "narrow_entrance"]:
 		await _encounter(scenario)
+	_passing_animation()
 	_crowded_approach()
 	await _submissions()
 	print("RESIDENT ROAD ENCOUNTERS: %d/%d" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)
+
+
+func _passing_animation() -> void:
+	var village := _spawn()
+	var actor: Node2D = village.resident_nodes.front()
+	for dt: float in [DT, 0.05]:
+		actor.face_walk(Vector2.RIGHT)
+		actor.sprite.set_frame_and_progress(2, 0.3)
+		actor.pause_on_lane("explore_look", Vector2.RIGHT, dt)
+		_check(actor.sprite.animation == &"walk_E" and actor.sprite.speed_scale == 0 and actor.current_action == "explore_look", "brief yield holds foot")
+		actor.face_walk(Vector2.RIGHT)
+		_check(actor.sprite.frame == 2 and actor.sprite.speed_scale > 0, "resume the same walking cycle")
+		var changes := 0
+		for i in 24:
+			var before: StringName = actor.sprite.animation
+			actor.face_walk(Vector2.UP if i % 2 == 0 else Vector2.RIGHT, dt)
+			changes += int(before != actor.sprite.animation)
+		_check(changes <= 2 and actor.sprite.animation == &"walk_NE", "passing uses a stable diagonal")
+		actor.face_walk(Vector2.LEFT)
+		_check(actor.sprite.animation == &"walk_W", "normal corner remains immediate")
+		for i in 10:
+			actor.pause_on_lane("explore_look", Vector2.LEFT, dt)
+		_check(not String(actor.sprite.animation).begins_with("walk_"), "settle after a sustained wait")
+	_dispose(village)
 
 
 func _world(ids: Array, center: Vector2) -> Node:
@@ -53,10 +78,11 @@ func _encounter(scenario: String) -> void:
 	var slow: int
 	match scenario:
 		"overtake":
-			fast = _place(world, ids[0], Vector2(702, 625), PackedVector2Array([
-				Vector2(790, 663), Vector2(900, 681), Vector2(975, 745)]), "work")
-			slow = _place(world, ids[1], Vector2(746, 647), PackedVector2Array([
-				Vector2(790, 663), Vector2(900, 681), Vector2(1000, 684)]), "rest")
+			var graph: AStar2D = world.path_graph
+			var start := graph.get_point_position(38)
+			var ahead := start.move_toward(graph.get_point_position(37), 49.0)
+			fast = _place(world, ids[0], start, graph.get_point_path(37, 5227), "work")
+			slow = _place(world, ids[1], ahead, graph.get_point_path(37, 35), "rest")
 		"narrow_entrance":
 			fast = _place(world, ids[0], Vector2(1128, 660), PackedVector2Array([
 				Vector2(1070, 678), Vector2(1000, 684), Vector2(900, 681)]), "work")

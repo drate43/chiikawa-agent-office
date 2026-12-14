@@ -1,0 +1,17 @@
+{
+  "distribution_allowed": false,
+  "input": {
+    "path": "res://assets/candidates/moss_pebble_encounter/sprite.png",
+    "sha256": "e630c5ccd846f69b892ef9e74ec0f5da26850a62d9030b3bc53175a2c85833d5"
+  },
+  "scope": "마을에서 만든 이끼바위의 등과 네 발, 고사리 잎을 다시 그렸습니다. 기존 후보의 최초 제작자와 권리는 확인되지 않았습니다.",
+  "source": "tools/asset_pipeline/draw_v2_moss_pebble.gd",
+  "sprites": [
+    {
+      "frames": 8,
+      "path": "res://assets/candidates/moss_pebble_v2/sheet.png",
+      "sha256": "affe05c45839b01eba85388a568ba769c9d9bf1a471c35610072df820859b9cf"
+    }
+  ],
+  "status": "local_candidate"
+}

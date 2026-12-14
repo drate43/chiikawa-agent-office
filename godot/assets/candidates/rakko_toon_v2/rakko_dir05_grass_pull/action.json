@@ -1,0 +1,32 @@
+{
+	"action_id": "rakko_dir05_grass_pull",
+	"animation_id": "rakko_dir05_grass_pull",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 6.0,
+	"frame_durations_ms": [
+		720.0,
+		180.0,
+		150.0,
+		1350.0,
+		130.0,
+		120.0,
+		120.0,
+		180.0
+	],
+	"frame_size": 128.0,
+	"frames_per_direction": 8.0,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "1d54c103cb5f3a4d33bca76b13e764b157dacc56dd722934218eb6159f86762e",
+	"version": 1.0
+}

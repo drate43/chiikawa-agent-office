@@ -6,7 +6,7 @@ const DEFAULT_PATH := "user://idle_settings.cfg"
 
 static func defaults() -> Dictionary:
 	return {"camera_zoom": 1.0, "hidden_residents": {}, "audio_enabled": true,
-		"audio_volume": 1.0, "connection_status_visible": true, "weather_mode": "auto"}
+		"audio_volume": 1.0, "connection_status_visible": true, "automatic_observation": true, "resident_qwen": true, "weather_mode": "auto"}
 
 
 static func _validated(values: Dictionary) -> Dictionary:
@@ -23,7 +23,7 @@ static func _validated(values: Dictionary) -> Dictionary:
 				break
 		if valid:
 			result.hidden_residents = hidden.duplicate(true)
-	for key in ["audio_enabled", "connection_status_visible"]:
+	for key in ["audio_enabled", "connection_status_visible", "automatic_observation", "resident_qwen"]:
 		if typeof(values.get(key)) == TYPE_BOOL:
 			result[key] = values[key]
 	if values.get("weather_mode") in ["auto", "clear", "rain"]:
@@ -40,7 +40,8 @@ static func load_settings(path: String = DEFAULT_PATH) -> Dictionary:
 		return defaults()
 	var values := {}
 	for key in defaults():
-		values[key] = config.get_value("settings", key, null)
+		if config.has_section_key("settings", key):
+			values[key] = config.get_value("settings", key)
 	return _validated(values)
 
 

@@ -21,6 +21,7 @@ func _run() -> void:
 	village.live_bridge_enabled = false
 	root.add_child(village)
 	village.set_process(false)
+	_check(village.armor_hub._ramen_window != null, "the owner is visible in the open doorway")
 	_check(village.set_map_mode("east"), "east map with ramen approach opens")
 	village.life_events.configure({"events": []})
 	village.world_event_catalog.events = village.world_event_catalog.events.filter(
@@ -49,6 +50,7 @@ func _run() -> void:
 		"visible east trail resident starts the evening scene")
 	village._update_venue_staff()
 	_check(village.venue_staff_sprites.ramen.modulate.a == 1.0, "staff comes outside for the doorstep event")
+	_check(village.armor_hub._ramen_window == null, "the doorway clears when the owner steps outside")
 	for step in range(200):
 		village.tick_game(0.25)
 		if village.world_events.snapshot().is_empty():
@@ -58,6 +60,9 @@ func _run() -> void:
 		if entry.action == "ambient_V20" and entry.status == "completed":
 			completed = true
 	_check(completed, "partial staff approach and sideways exit finish before journal")
+	village._update_venue_staff()
+	_check(village.armor_hub._ramen_window != null and village.venue_staff_sprites.ramen.modulate.a == 0.0,
+		"one owner returns to the doorway after the event")
 	village.queue_free()
 	await process_frame
 	for suffix in ["", ".tmp", ".bak"]:

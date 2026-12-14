@@ -4,7 +4,7 @@ const V2Layout := preload("res://scripts/idle_game/idle_v2_layout.gd")
 
 # Clearings include their road entry. Buildings, props and other residents clip the actual walkable surface.
 const SOURCE_AREAS := {
-	61: Rect2(650, 440, 235, 185),
+	61: Rect2(620, 426, 294, 203),
 	2015: Rect2(2360, 685, 280, 175),
 	2016: Rect2(2150, 1170, 300, 135),
 	2049: Rect2(2770, 655, 380, 245),

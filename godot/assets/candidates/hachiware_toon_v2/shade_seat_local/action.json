@@ -1,0 +1,32 @@
+{
+	"action_id": "shade_seat_local",
+	"animation_id": "shade_seat_local",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_durations_ms": [
+		380,
+		210,
+		180,
+		360,
+		215,
+		175,
+		160,
+		420
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "11ab8be63cf76e4564134642c5422bb1ef9d14b84aee83f6387b273fa48d858b",
+	"version": 1
+}

@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_surprised",
+	"animation_id": "codex_surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4ea10ae2aa540dfd737da92e6637bd4be180ffb8e4e000c6215d60ef5e366063",
+	"version": 1
+}

@@ -16,7 +16,6 @@ var slots := {}
 var preferences := {}
 var queue: Array[String] = []
 var slot_count := 2
-var _pending_events: Array[Dictionary] = []
 var _next_slot := 0
 var disconnect_grace_seconds := 15.0
 var connected := false
@@ -43,13 +42,14 @@ func on_connection(value: bool) -> void:
 	_snapshot_pending.clear()
 	if value:
 		_new_connection_baseline = true
+		records_changed.emit()
 		return # A socket alone is not evidence that a turn is still running.
 	_grace_remaining = disconnect_grace_seconds
 	for slot in slots.keys():
 		if slots[slot].phase != "releasing":
 			state_changed.emit(slot, slots[slot].key, _confirming(slots[slot].key))
-	_pending_events.clear()
 	_set_queue([])
+	records_changed.emit()
 
 
 # LiveAgentBridge sends the keys first, then each full record synchronously.
@@ -99,28 +99,28 @@ func on_session(record: Dictionary) -> void:
 	if events.size() > HISTORY_LIMIT:
 		events.pop_front()
 	_history[key] = events
-	records_changed.emit()
-	_apply_record(key)
-	if Rules.classify(record).active:
-		var event := record.duplicate(true)
-		var previous_attention_index := -1
-		for index in range(_pending_events.size()):
-			if _pending_events[index].key == key and Rules.classify(_pending_events[index]).status in ["approval", "input"]:
-				previous_attention_index = index
-				break
-		_pending_events = _pending_events.filter(func(pending): return pending.key != key)
-		if Rules.classify(event).status in ["approval", "input"]:
-			var index := 0
-			while index < _pending_events.size() and Rules.classify(_pending_events[index]).status in ["approval", "input"]:
-				index += 1
-			if previous_attention_index >= 0:
-				index = mini(index, previous_attention_index)
-			_pending_events.insert(index, event)
-		else:
-			_pending_events.append(event)
+	# The active resident has already presented this update. Queue only work
+	# that does not have a resident, or a new turn arriving during a release.
+	var state := Rules.classify(record)
+	var presented := _apply_record(key, state, previous)
+	var waiting := queue.duplicate()
+	if presented or not state.active:
+		waiting.erase(key)
 	else:
-		_pending_events = _pending_events.filter(func(event): return event.key != key)
-	_drain_queue()
+		var attention: bool = state.status in ["approval", "input"]
+		var was_attention: bool = Rules.classify(previous).status in ["approval", "input"]
+		# Keep FIFO position within each priority class, even on noisy tool streams.
+		if not waiting.has(key) or attention != was_attention:
+			waiting.erase(key)
+			if attention:
+				var index := 0
+				while index < waiting.size() and Rules.classify(records[waiting[index]]).status in ["approval", "input"]:
+					index += 1
+				waiting.insert(index, key)
+			else:
+				waiting.append(key)
+	_drain_queue(waiting)
+	records_changed.emit()
 
 
 func tick(delta: float) -> void:
@@ -159,6 +159,7 @@ func presentation_finished(slot: int, key: String) -> void:
 		return
 	var state := Rules.classify(records[key])
 	state.gesture = "idle"
+	state.text = "생활로 돌아가요"
 	state.terminal = false
 	_request_release(slot, state)
 
@@ -167,7 +168,7 @@ func actor_released(slot: int, key: String) -> void:
 	if not slots.has(slot) or slots[slot].key != key or slots[slot].phase != "releasing":
 		return
 	slots.erase(slot)
-	_drain_queue()
+	_drain_queue(queue.duplicate())
 
 
 func snapshot() -> Dictionary:
@@ -197,21 +198,24 @@ func _finish_snapshot() -> void:
 			_request_release(slot, state)
 		elif slots[slot].phase != "releasing":
 			state_changed.emit(slot, key, state)
-	_drain_queue()
+	# Snapshots may retire a waiting key without generating a transition.
+	_drain_queue(queue.filter(func(key: String) -> bool: return Rules.classify(records[key]).active))
 
 
-func _apply_record(key: String) -> void:
-	var state := Rules.classify(records[key])
+func _apply_record(key: String, state: Dictionary, previous: Dictionary = {}) -> bool:
 	for slot in slots.keys():
 		if slots[slot].key != key:
 			continue
 		if slots[slot].phase == "releasing":
-			return
+			# An ordinary update of the same turn does not recall a returning resident.
+			return not queue.has(key) and state.status == "working" and Rules.classify(previous).status == "working" \
+				and state.record.get("lastEvent") != "turn_started" and previous.get("turnId") == state.record.get("turnId")
 		if not state.active:
 			_request_release(slot, state)
 		else:
 			state_changed.emit(slot, key, state)
-		return
+		return true
+	return false
 
 
 func _request_release(slot: int, state: Dictionary) -> void:
@@ -240,12 +244,11 @@ func _set_queue(keys: Array[String]) -> void:
 	queue_changed.emit(queue.duplicate())
 
 
-func _drain_queue() -> void:
+func _drain_queue(waiting: Array[String]) -> void:
 	if not connected or awaiting_snapshot:
 		return
-	if slots.is_empty() and slot_count > 0 and not _pending_events.is_empty():
-		var record: Dictionary = _pending_events.pop_front()
-		var key: String = record.key
+	if slots.is_empty() and slot_count > 0 and not waiting.is_empty():
+		var key: String = waiting.pop_front()
 		var available := int(preferences.get(key, -1))
 		if available < 0 or available >= slot_count:
 			available = _next_slot % slot_count
@@ -253,9 +256,6 @@ func _drain_queue() -> void:
 		slots[available] = {"key": key, "phase": "requested"}
 		preferences[key] = available
 		control_requested.emit(available, key, Rules.classify(records[key]))
-	var waiting: Array[String] = []
-	for event in _pending_events:
-		waiting.append(String(event.key))
 	_set_queue(waiting)
 
 
@@ -265,18 +265,19 @@ func on_orca_baseline(record: Dictionary) -> void:
 		return
 	records[key] = record.duplicate(true)
 	records_changed.emit()
-	_apply_record(key)
+	_apply_record(key, Rules.classify(records[key]))
 
 
 func on_orca_absent(keys: Array) -> void:
+	var waiting := queue.duplicate()
 	for key in records.keys():
 		if records[key].get("provider") != "orca" or keys.has(key) or not records[key].get("connected", true):
 			continue
 		records[key]["connected"] = false
 		records[key]["connectionStatus"] = "disconnected"
-		_pending_events = _pending_events.filter(func(event): return event.key != key)
-		_apply_record(key)
+		waiting.erase(key)
+		_apply_record(key, Rules.classify(records[key]))
 		records_changed.emit()
-	_drain_queue()
+	_drain_queue(waiting)
 
 

@@ -32,7 +32,7 @@ func start() -> bool:
 	return true
 
 
-func tick(delta: float) -> void:
+func tick(delta: float, step_allowed := Callable()) -> void:
 	var elapsed := maxf(delta, 0.0)
 	while elapsed > 0.0 and phase in ["arriving", "visiting", "leaving"]:
 		if phase == "visiting":
@@ -49,7 +49,10 @@ func tick(delta: float) -> void:
 		if distance > 0.0:
 			direction = offset.normalized()
 		var travel := minf(distance, speed * elapsed)
-		position += direction * travel
+		var next := position + direction * travel
+		if travel > 0.0 and step_allowed.is_valid() and not step_allowed.call(position, next):
+			return
+		position = next
 		elapsed -= travel / speed
 		if travel < distance:
 			break

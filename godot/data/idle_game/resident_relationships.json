@@ -1,27 +1,57 @@
 {
   "chiikawa+hachiware": {
-    "official": "치이카와와 하치와레는 친한 친구이며 107화에서 함께 공부한다.",
-    "sources": ["https://www.chiikawaofficial.com/characters", "https://fod.fujitv.co.jp/title/5j00/5j00110106"],
-    "v2_activities": ["walk", "visit", "greet", "study"]
+    "official": "하치와레는 치이카와가 겁이 날 때 힘이 되어 주는 친구입니다. 107화에서는 함께 공부하고 169화에서는 하치와레가 두 친구에게 노래를 들려줍니다.",
+    "sources": ["https://www.chiikawaofficial.com/characters", "https://fod.fujitv.co.jp/title/5j00/5j00110106", "https://mezamashi.media/articles/-/5979"],
+    "v2_activities": ["walk", "visit", "greet", "study", "snack_basket", "shared_shade", "shared_meal", "tidy_basket", "garden_flower", "garden_berry"]
   },
   "chiikawa+usagi": {
-    "official": "공식 캐릭터 소개에서 우사기를 치이카와의 친한 친구로 소개한다.",
-    "sources": ["https://www.chiikawaofficial.com/characters"],
-    "v2_activities": ["walk", "visit", "greet"]
+    "official": "우사기는 치이카와의 친한 친구입니다. 260화에서 둘은 커다란 사탕을 발견합니다.",
+    "sources": ["https://www.chiikawaofficial.com/characters", "https://mezamashi.media/articles/-/176977"],
+    "v2_activities": ["walk", "visit", "greet", "snack_basket", "shared_shade", "shared_meal", "tidy_basket", "garden_flower", "garden_berry"]
+  },
+  "hachiware+usagi": {
+    "official": "169화에서 하치와레가 우사기와 치이카와에게 노래를 들려줍니다. 227화에서는 약속 장소에서 우사기에게 놀이를 제안합니다.",
+    "sources": ["https://mezamashi.media/articles/-/5979", "https://mezamashi.media/articles/-/736"],
+    "v2_activities": ["walk", "visit", "greet", "snack_basket", "shared_shade", "shared_meal", "tidy_basket", "garden_flower", "garden_berry"]
   },
   "kani+momonga": {
-    "official": "헌책방 주인과 모몽가는 친구이며 게 머리띠는 모몽가의 선물이다.",
-    "sources": ["https://www.chiikawaofficial.com/characters"],
-    "v2_activities": ["walk", "visit", "greet"]
+    "official": "친구인 모몽가가 카니에게 게 머리띠를 선물했습니다. 337화에서는 카니가 만든 볶음밥을 먹고 367화에서는 자신을 옮겨 달라고 떼를 씁니다.",
+    "sources": ["https://www.chiikawaofficial.com/characters", "https://mezamashi.media/articles/-/286999", "https://mezamashi.media/articles/-/332065"],
+    "v2_activities": ["walk", "visit", "greet", "snack_basket", "shared_shade", "shared_meal"]
   },
   "kurimanju+shisa": {
-    "official": "336화에서 쿠리만쥬가 시사의 공부를 가르친다.",
-    "sources": ["https://mezamashi.media/articles/-/284925"],
-    "v2_activities": ["study", "greet"]
+    "official": "시사는 술 자격시험 수험생이고 쿠리만쥬가 공부를 도와줍니다. 아와모리를 마시던 쿠리만쥬에게 시사가 가져오는 것은 커피입니다.",
+    "sources": ["https://mezamashi.media/articles/-/125505", "https://mezamashi.media/articles/-/182287", "https://mezamashi.media/articles/-/284925"],
+    "v2_activities": ["study", "visit", "greet", "snack_basket", "shared_shade"]
+  },
+  "chiikawa+rakko": {
+    "official": "179화에서는 치이카와가 노래를 부르다가 랏코와 마주칩니다. 277화에서는 치이카와와 하치와레가 랏코를 어떻게 부를지 정합니다.",
+    "sources": ["https://mezamashi.media/articles/-/5053", "https://mezamashi.media/articles/-/198840", "https://www.chiikawaofficial.com/characters"],
+    "v2_activities": ["visit", "greet"]
   },
   "hachiware+rakko": {
-    "official": "249화에서 라코가 하치와레를 찻집에 데려가고 332화에서 함께 훈련한다.",
-    "sources": ["https://mezamashi.media/articles/-/125505", "https://mezamashi.media/articles/-/278785"],
-    "v2_activities": ["visit", "training"]
+    "official": "249화에서 랏코가 하치와레를 찻집에 데려갑니다. 332화에서 둘이 특훈을 시작하고 343화에서 함께 토벌에 나섭니다.",
+    "sources": ["https://mezamashi.media/articles/-/125505", "https://mezamashi.media/articles/-/278785", "https://mezamashi.media/articles/-/311745"],
+    "v2_activities": ["visit", "training", "greet", "snack_basket", "shared_shade"]
+  },
+  "chiikawa+kurimanju": {
+    "official": "쿠리만쥬는 치이카와 일행에게 먹을 것을 나눠 줍니다. 244화에서는 치이카와와 하치와레가 쿠리만쥬의 어묵 먹는 모습을 유심히 봅니다.",
+    "sources": ["https://www.chiikawaofficial.com/characters", "https://mezamashi.media/articles/-/118735", "https://mezamashi.media/articles/-/118734"],
+    "v2_activities": ["snack_basket", "shared_shade"]
+  },
+  "hachiware+kurimanju": {
+    "official": "243화에서 하치와레와 치이카와가 쿠리만쥬와 합석합니다. 술 자격에 관심을 보이고 244화에서 어묵을 먹는 법을 지켜봅니다.",
+    "sources": ["https://www.chiikawaofficial.com/characters", "https://mezamashi.media/articles/-/118735", "https://mezamashi.media/articles/-/118734"],
+    "v2_activities": ["snack_basket", "shared_shade"]
+  },
+  "chiikawa+kani": {
+    "official": "341화에서 치이카와는 카니의 게 인사를 보고 기뻐합니다.",
+    "sources": ["https://mezamashi.media/articles/-/311742"],
+    "v2_activities": ["greet"]
+  },
+  "hachiware+kani": {
+    "official": "341화에서 하치와레는 카니의 게 인사를 보고 기뻐합니다.",
+    "sources": ["https://mezamashi.media/articles/-/311742"],
+    "v2_activities": ["greet"]
   }
 }

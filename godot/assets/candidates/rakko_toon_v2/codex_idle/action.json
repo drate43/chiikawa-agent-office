@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_idle",
+	"animation_id": "codex_idle",
+	"behavior": "idle",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "f2f66e0e5338603e8a0704c88f3cf88c6c60d483a56d29251b86ca14771d6595",
+	"version": 1
+}

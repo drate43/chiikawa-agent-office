@@ -1,0 +1,22 @@
+{
+	"action_id": "qualification_exam",
+	"animation_id": "qualification_exam",
+	"behavior": "qualification_exam",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "a0f8860bef43a29611510deb7ced4b05822370339d3c5aeb0c584918acc2c09b",
+	"version": 1
+}

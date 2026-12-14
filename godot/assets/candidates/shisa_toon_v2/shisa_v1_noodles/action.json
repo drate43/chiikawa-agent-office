@@ -1,0 +1,22 @@
+{
+	"action_id": "shisa_v1_noodles",
+	"animation_id": "shisa_v1_noodles",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e14638834235e1baeb57e2079191d6932f2653b3bdc522ea5af92feb3247fb0f",
+	"version": 1
+}

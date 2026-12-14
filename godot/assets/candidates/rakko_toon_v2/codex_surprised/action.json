@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_surprised",
+	"animation_id": "codex_surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "1a0cbdbf45a3da9194a1e39ee75b4b3a354f80c2dcb05b4a37b15795165a76c0",
+	"version": 1
+}

@@ -1,0 +1,22 @@
+{
+	"action_id": "celebrating",
+	"animation_id": "celebrating",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4a902f1c2c41ff6a4d1759cc3ef2e6fd9b2105b371c044bdeba6603e21d31e7e",
+	"version": 1
+}

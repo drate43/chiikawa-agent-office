@@ -220,7 +220,35 @@ func _check_off_plaza_crowd_escape() -> void:
 	_dispose(village)
 
 
+func _check_field_reentry() -> void:
+	var world := _spawn(61)
+	var walker: Node2D = world.resident_nodes[2]
+	var returning: Node2D = world.resident_nodes[7]
+	for actor in world.resident_nodes:
+		actor.visible = actor == walker or actor == returning
+	walker.position = world.path_graph.get_point_position(38)
+	returning.position = Vector2(791, 677)
+	var state: Dictionary = world.resident_states[2]
+	state.position = walker.position
+	state.route = world.path_graph.get_point_path(38, 36)
+	state.route_index = 1
+	state.goal_id = 36
+	state.phase = "travel"
+	state.action = "work"
+	world.resident_states[7].phase = "field_return"
+	world.resident_states[7].field_trail = PackedVector2Array([world.path_graph.get_point_position(37)])
+	var closest := INF
+	for step in 120:
+		world._tick_resident(2, 1.0 / 30.0)
+		closest = minf(closest, world.CharacterEngine.foot_position(walker).distance_to(returning.position))
+		if walker.position.x >= 852.0:
+			break
+	_check(walker.position.x >= 852.0 and closest > 48.0, "a returning forager leaves room on the work road (%.2fpx)" % closest)
+	_dispose(world)
+
+
 func _run() -> void:
+	_check_field_reentry()
 	var reservation_world := _spawn(61)
 	var seat: int = int(reservation_world.content.activities.eat.approaches[0])
 	reservation_world.resident_states[1].goal_id = seat

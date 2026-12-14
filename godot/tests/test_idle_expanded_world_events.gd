@@ -20,7 +20,9 @@ func _run() -> void:
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EXPANSION))
 	var original: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_events.json"))
 	var relationship_catalog: Dictionary = preload("res://data/idle_game/relationship_world_events.json").data
-	var runtime_count: int = original.events.size() + source.events.size() + relationship_catalog.events.size() - LIFE_IDS.size()
+	var wildlife_catalog: Dictionary = preload("res://data/idle_game/wildlife_world_events.json").data
+	var runtime_count: int = original.events.size() + source.events.size() + relationship_catalog.events.size() \
+		+ wildlife_catalog.events.size() - LIFE_IDS.size()
 	_check(source.events.size() == 30 and original.events.size() == 50, "thirty expansion definitions preserve original fifty")
 	var ids := {}
 	for event: Dictionary in original.events:
@@ -45,7 +47,7 @@ func _run() -> void:
 		village.live_bridge_enabled = false
 		root.add_child(village)
 		village.set_process(false)
-		_check(village.world_event_catalog.events.size() == runtime_count, "runtime merges originals, expansion and relationship scenes except dedicated life pair")
+		_check(village.world_event_catalog.events.size() == runtime_count, "runtime merges originals, expansion, relationship and wildlife scenes except dedicated life pair")
 		_check(village.world_event_catalog.events.any(func(row): return row.id == event.id), "runtime has " + event.id)
 		village.pair_session.clear()
 		village.life_events.configure({"events": []})
@@ -96,6 +98,8 @@ func _run() -> void:
 			var album: Dictionary = village.discovered_scenes.duplicate(true)
 			village.world_event_next_attempt = 0.0
 			village.ambient_next_start = 0.0
+			if event.get("practice_only", false):
+				village.request_training_observation("V30")
 			village._tick_world_events(0.25)
 			_check(traced.snapshot().get("id") == event.id, "root starts selected expansion " + event.id)
 			var started_at: float = village.game_seconds

@@ -26,10 +26,20 @@ if (dependencies.missing.length) {
 }
 for (const [asset, sources] of dependencies.assets) {
   for (const source of sources) add(`res://${asset}`, `godot/${source}`);
+  // Track both the Godot crop and its underlying texture, as the local bundle does.
+  if (asset.endsWith(".tres") && await exists(join(godot, asset))) {
+    const atlas = await readFile(join(godot, asset), "utf8");
+    for (const [, texture] of atlas.matchAll(/path="(res:\/\/assets\/[^"]+)"/g)) add(texture, `godot/${asset}`);
+  }
 }
 
 // Copying an unchanged generated preview into candidates preserves this link.
 const previewRecords = new Map();
+for (const report of ["docs/VILLAGE_CANON_RESEARCH.md", "docs/VILLAGE_CANON_STYLE_PASS.md",
+  "docs/evidence/ramen_counter_room_20261128/REPORT.md"]) {
+  const text = await readFile(join(root, report), "utf8");
+  for (const [hash] of text.matchAll(/\b[a-f0-9]{64}\b/g)) previewRecords.set(hash, report);
+}
 const previews = join(root, "art/previews");
 for (const entry of (await readdir(previews, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
   if (!entry.isDirectory()) continue;
@@ -48,7 +58,7 @@ const baseResidentIds = new Set(village.residents.map(resident => resident.id));
 for (const resident of [...village.residents, ...additions.residents]) {
   const clipIds = [...village.action_clip_ids, ...(resident.action_clip_ids ?? [])];
   const generatedIndex = `res://assets/generated/${resident.id}_action_clips/index.json`;
-  const index = await exists(join(godot, generatedIndex.slice(6))) ? generatedIndex : `res://assets/candidates/${resident.id}_action_clips/index.json`;
+  const index = resident.action_index ?? (await exists(join(godot, generatedIndex.slice(6))) ? generatedIndex : `res://assets/candidates/${resident.id}_action_clips/index.json`);
   const indexFile = join(godot, index.slice(6));
   if (!await exists(indexFile)) throw Error(`Missing action index: ${index}`);
   const clips = JSON.parse(await readFile(indexFile, "utf8")).clips;
@@ -86,9 +96,14 @@ for (const [asset, usedBy] of [...references].sort(([a], [b]) => a.localeCompare
   const sha256 = present ? createHash("sha256").update(await readFile(file)).digest("hex") : "MISSING";
   const folder = dirname(file);
   const evidence = [folder, dirname(folder)].flatMap(dir =>
-    ["REPORT.md", "SOURCE.md", "README.md"].map(name => join(dir, name)));
+    ["REPORT.md", "SOURCE.md", "SOURCE.json", "README.md"].map(name => join(dir, name)));
   const sourceFile = (await Promise.all(evidence.map(exists))).findIndex(Boolean);
   const clipManifest = [...usedBy].find(path => path.endsWith("/action.json"));
+  if (sourceFile >= 0 && evidence[sourceFile].endsWith("SOURCE.json")) {
+    const source = JSON.parse(await readFile(evidence[sourceFile], "utf8"));
+    const sprite = source.sprites?.find(entry => entry.path === asset);
+    if (sprite?.sha256) declaredHashes.set(asset, sprite.sha256);
+  }
   const record = sourceFile >= 0 ? relative(root, evidence[sourceFile]) : previewRecords.get(sha256) ?? clipManifest ?? "없음";
   const status = !present ? "파일 누락" : declaredHashes.has(asset) && declaredHashes.get(asset) !== sha256 ? "manifest 해시 불일치" : asset.startsWith("res://assets/generated/") ? "승인 기록 별도 확인 필요" : "로컬 후보·배포 불가";
   rows.push({ asset, sha256, record, status, usedBy: [...usedBy].sort() });
@@ -112,7 +127,7 @@ const lines = [
   "",
   ...dynamicReferences.map(asset => `- \`${asset}\``),
   "",
-  "새 마을은 `village.json`의 `action_clip_ids`에 있는 행동 클립만 로드합니다. 이 목록의 파일도 아직 후보이며 개별 승인·권한 검수가 필요합니다. 행동 클립의 기술적 릴리스 게이트는 준비됐지만 실제 승인된 클립은 없습니다.",
+  "마을 행동은 `village.json`과 `roster_additions.json`에서 선택합니다. 장소 확대용 그림은 `room_poses.json`으로 추적합니다. 이 목록의 파일도 아직 후보이며 개별 승인·권한 검수가 필요합니다. 행동 클립의 기술적 릴리스 게이트는 준비됐지만 실제 승인된 클립은 없습니다.",
   "",
 ];
 const output = join(root, "docs/evidence/idle_game_20261105/asset_release_audit.md");

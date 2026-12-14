@@ -1,0 +1,22 @@
+{
+	"action_id": "resting",
+	"animation_id": "resting",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6fa30e627e111a0b38967dc109efb0990e00182461cc4c736cdeabd6a508525c",
+	"version": 1
+}

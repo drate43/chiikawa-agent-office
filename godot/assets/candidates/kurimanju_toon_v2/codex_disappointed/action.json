@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_disappointed",
+	"animation_id": "codex_disappointed",
+	"behavior": "disappointed",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "d3a49c9985675ca7318e0e7c5231a3e5a24dbc44da69b5675ee3331bcff32301",
+	"version": 1
+}

@@ -106,11 +106,12 @@ func _check_nearby_and_requested_visits() -> void:
 	_start_at(village, 51)
 	var state: Dictionary = village.resident_states[0]
 	state.last_rest_at = village.game_seconds - 240.0
-	state.recent_goal_ids = [53]
-	_check(village._choose_goal_id(0, "rest", true) == 53,
+	var nearest: int = 2024  # The short branch from 51 via 38 ends at the plaza lawn.
+	state.recent_goal_ids = [nearest]
+	_check(village._choose_goal_id(0, "rest", true) == nearest,
 		"urgent fatigue selects the closest empty rest point even after a recent visit")
-	village.resident_states[1].goal_id = 53
-	_check(village._choose_goal_id(0, "rest", true) != 53, "urgent fatigue still respects reservations")
+	village.resident_states[1].goal_id = nearest
+	_check(village._choose_goal_id(0, "rest", true) != nearest, "urgent fatigue still respects reservations")
 	_start_at(village, 2040)
 	state.visits = 7
 	_check(village._choose_next_action(0) not in ["bookshop_visit", "exam_study"],

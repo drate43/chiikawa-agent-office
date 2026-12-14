@@ -1,0 +1,22 @@
+{
+	"action_id": "rakko_v1_read",
+	"animation_id": "rakko_v1_read",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "8180b744184bbe6424dc05fac2b881fdfe8526822219fb1169e8e9a33a161ff8",
+	"version": 1
+}

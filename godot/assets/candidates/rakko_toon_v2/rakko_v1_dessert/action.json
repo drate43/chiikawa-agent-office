@@ -1,0 +1,22 @@
+{
+	"action_id": "rakko_v1_dessert",
+	"animation_id": "rakko_v1_dessert",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "552fc24247adef9148d7339342da4eb8323c089a2e9a1897c87b352670873634",
+	"version": 1
+}

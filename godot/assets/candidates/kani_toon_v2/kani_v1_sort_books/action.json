@@ -1,0 +1,22 @@
+{
+	"action_id": "kani_v1_sort_books",
+	"animation_id": "kani_v1_sort_books",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "cf285ba1772c52d8243e856490abe62462036f2736ccfa9aa1b4c0e547086489",
+	"version": 1
+}

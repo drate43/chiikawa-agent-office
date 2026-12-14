@@ -1,0 +1,22 @@
+{
+	"action_id": "studying",
+	"animation_id": "studying",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "31757d8b45f200cf50452328f0bccad8ff6c4d3eaacd2d28046be5fa1b4948f9",
+	"version": 1
+}

@@ -1,0 +1,165 @@
+{
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "source": "Original market villagers created for V2 with the built-in image_gen tool. No external art, characters or existing sprites were supplied as inputs.",
+  "file": "market_neighbors.png",
+  "sha256": "d0eda3fc3e9d71b26989614a2cfdd1f9d17e1997a61715537a8d533cfdcda45a",
+  "size": [
+    1774,
+    887
+  ],
+  "format": "RGBA8",
+  "columns": [
+    "front",
+    "right_a",
+    "right_passing",
+    "right_b",
+    "back",
+    "greeting"
+  ],
+  "frames": {
+    "flower": [
+      [
+        53,
+        43,
+        229,
+        234
+      ],
+      [
+        343,
+        43,
+        235,
+        234
+      ],
+      [
+        631,
+        44,
+        234,
+        235
+      ],
+      [
+        915,
+        47,
+        242,
+        231
+      ],
+      [
+        1203,
+        42,
+        251,
+        235
+      ],
+      [
+        1493,
+        43,
+        236,
+        234
+      ]
+    ],
+    "satchel": [
+      [
+        75,
+        337,
+        196,
+        239
+      ],
+      [
+        330,
+        331,
+        224,
+        246
+      ],
+      [
+        620,
+        334,
+        218,
+        242
+      ],
+      [
+        909,
+        335,
+        212,
+        236
+      ],
+      [
+        1235,
+        336,
+        197,
+        240
+      ],
+      [
+        1502,
+        337,
+        218,
+        239
+      ]
+    ],
+    "bakery": [
+      [
+        46,
+        638,
+        226,
+        208
+      ],
+      [
+        334,
+        634,
+        217,
+        214
+      ],
+      [
+        619,
+        637,
+        211,
+        211
+      ],
+      [
+        908,
+        636,
+        211,
+        209
+      ],
+      [
+        1207,
+        637,
+        214,
+        209
+      ],
+      [
+        1490,
+        636,
+        237,
+        211
+      ]
+    ]
+  },
+  "foot_x": {
+    "flower": [
+      98,
+      88,
+      87,
+      97,
+      107,
+      102
+    ],
+    "satchel": [
+      78,
+      123,
+      122,
+      119,
+      84,
+      93
+    ],
+    "bakery": [
+      109,
+      113,
+      112,
+      115,
+      114,
+      114
+    ]
+  },
+  "measurement": "Frames use [x, y, width, height] in original pixels at alpha >= 16/255. Foot pivots use [foot_x, height] relative to each rect. The horizontal anchor tracks the trunk above the feet, excluding the prop and tail.",
+  "review": "All 18 drawings are separate full-body silhouettes. Each row has an open-eyed front, three right-facing steps, a rear view and a raised-paw or raised-wing greeting. The weasel's strap and the chick's headscarf knot are asymmetrical. Only right-facing profiles are drawn.",
+  "prompt": "Use case: illustration-story. Create a production-ready TRANSPARENT PNG game character model sheet for an original cozy village. Wide landscape canvas 2:1 ratio, EXACTLY 3 horizontal rows × 6 equal columns = 18 isolated full-body drawings. Equal invisible square cells. No lines or frames. Each character only 73% of its own square, centered, surrounded on all sides by a generous gutter of absolutely transparent pixels. All feet on one consistent baseline within each row. Leave transparent empty space around the whole outer edge. No clipping or touching between characters. \nThe design language: beautiful spare hand-drawn picture-book animals poised upright on two stubby feet. Compact round almost one-piece bodies, short arms. Extremely simple and adorable at 52 pixels tall. Bold slightly wobbly dark chocolate brown ink contours, dot eyes, tiny little mouth, round coral blush. Large simple shapes, soft pastel solid opaque bodies with a touch of subtle watercolor shading along the lower contours. No fur detail, no realistic rendering, no gradients on background. Design three completely original characters. Every row shows six views of the same individual. Keep scale, body size, face, colors and its one distinctive prop identical within its row. \nTOP ROW only: a plump pale apricot MOLE flower courier, no visible ears, slightly pointed long muzzle with a rosy oval nose, tiny peach digging mittens. Carries one large pink five-petal flower with a golden center and short leafy green stem upright in one paw at their side, easy to see in all six views and never covering the face. \nMIDDLE ROW only: a warm taupe brown little WEASEL, tiny rounded ears with lighter insides, cream-colored muzzle and belly, thick curved short tail with a dark tip. Wears a small leaf-green crossbody market satchel with a single gold button, diagonal brown strap, at their right hip. No flower.\nBOTTOM ROW only: a very round fluffy buttercream yellow baby CHICK, tiny orange beak and little orange feet, wears a soft tomato-red triangular baker's kerchief tied in a small knot at the back of its head. No bag, no flower.\nThe SIX poses MUST follow the same left-to-right sequence in every row:\n1. Front view, standing facing directly toward the viewer, both feet flat, eyes open.\n2. Full profile facing screen RIGHT, walking with the near foot extended forward and the far foot trailing, arms swinging. \n3. Full profile facing screen RIGHT, mid-step with feet passing together under the body and a little lower knee bend.\n4. Full profile facing screen RIGHT, opposite stride, near foot lifted behind and far foot extended in front. Show clearly different foot spacing and arm swing across these three right-facing profiles.\n5. Straight BACK view standing facing away, rear of body, feet and prop visible, absolutely no face.\n6. Front view smiling and lifting one free paw or wing high in friendly greeting, eyes happy curved arcs.\nStrictly six figures per row, three rows. No lettering, no numbers, no guides, no scenery, no shadows cast on the ground, no floating symbols, no motion lines, no frames, no white sticker outline, no glow, no gradients around the figures, no texture in the negative space. Only 18 complete, opaque little characters on an otherwise fully alpha transparent background."
+}

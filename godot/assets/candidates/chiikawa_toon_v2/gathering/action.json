@@ -1,0 +1,22 @@
+{
+	"action_id": "gathering",
+	"animation_id": "gathering",
+	"behavior": "gathering",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "a8a040ed0ae34ab80565bac1787e0f5747388114c790b9dfc4b34ac41eec0a9e",
+	"version": 1
+}

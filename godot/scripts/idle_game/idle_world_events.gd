@@ -81,9 +81,21 @@ func staged_definition(definition: Dictionary, variant_id: String) -> Dictionary
 	return {}
 
 
+func used_today(id: String, date: String) -> bool:
+	return _used.has("%s:date:%s" % [id, date])
+
+
+func on_cooldown(id: String, now: float) -> bool:
+	return now < float(_cooldowns.get(id, 0.0))
+
+
+func waiting_for_slot(now: float) -> bool:
+	return not _active.is_empty() or now < _next_start
+
+
 func start(id: String, residents: Array, context: Dictionary, now: float, observed: bool = true,
 		variant_id: String = Variants.BASE) -> Dictionary:
-	if not _active.is_empty() or now < _next_start:
+	if waiting_for_slot(now):
 		return {"status": "blocked", "id": id, "reason": "active_or_global_cooldown"}
 	for definition in _catalog:
 		if definition.id != id:
@@ -94,7 +106,7 @@ func start(id: String, residents: Array, context: Dictionary, now: float, observ
 		var plan := Rules.assess(staged, residents, _with_usage(context), _capabilities)
 		if plan.status != "eligible":
 			return plan
-		if now < float(_cooldowns.get(id, 0.0)):
+		if on_cooldown(id, now):
 			return {"status": "blocked", "id": id, "reason": "cooldown"}
 		_sequence += 1
 		_positions.clear()

@@ -1,0 +1,22 @@
+{
+	"action_id": "context_sleeping",
+	"animation_id": "context_sleeping",
+	"behavior": "sleeping",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0f89145199037599a9e099dff67a0e3a6be7652ac47317a902e960545a1bc8a3",
+	"version": 1
+}

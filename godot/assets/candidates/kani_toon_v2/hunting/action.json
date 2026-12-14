@@ -1,0 +1,23 @@
+{
+	"action_id": "hunting",
+	"animation_id": "hunting",
+	"behavior": "hunting",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"E",
+		"W"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "8d31d54c4dc4f053a80eef3d1467562c3950e8912b085d0cb4c130d4bd766ca2",
+	"version": 1
+}

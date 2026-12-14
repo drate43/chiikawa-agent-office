@@ -1,0 +1,22 @@
+{
+	"action_id": "rakko_v1_signature_reaction",
+	"animation_id": "rakko_v1_signature_reaction",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "be62ac5017e9b381c2caadbee0658a60757f41feabc2936f2dee36b69601339e",
+	"version": 1
+}

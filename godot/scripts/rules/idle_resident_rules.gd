@@ -21,8 +21,18 @@ static func partner_index(states: Array[Dictionary], index: int, action: String 
 	return -1
 
 
+static func available_for_invitation(state: Dictionary, activities: Dictionary) -> bool:
+	if state.get("phase", "") not in ["act", "dwell"] or state.has("armor_request_id"):
+		return false
+	var action := String(state.get("action", ""))
+	if state.phase == "act" and (state.get("night_mat_sleeping", false) or action in ["work", "cushion"] or action.begins_with("labor_") or action == "ramen_help"):
+		return false
+	return not bool(activities.get(action, {}).get("paired", false))
+
+
 static func available_partner_index(states: Array[Dictionary], index: int, activities: Dictionary,
-		unavailable: Array = [], activity: String = "") -> int:
+		unavailable: Array = [], activity: String = "", preferences: Dictionary = {},
+		preferred_id: String = "") -> int:
 	var best := -1
 	var best_cost := INF
 	var source := states[index]
@@ -31,14 +41,11 @@ static func available_partner_index(states: Array[Dictionary], index: int, activ
 		if candidate == index or candidate in unavailable:
 			continue
 		var state: Dictionary = states[candidate]
-		if state.get("phase", "") not in ["act", "dwell"] or state.has("armor_request_id"):
+		if not available_for_invitation(state, activities):
 			continue
-		var action := String(state.get("action", ""))
-		if state.phase == "act" and (state.get("night_mat_sleeping", false) or action == "work" or action.begins_with("labor_") or action == "ramen_help"):
-			continue
-		if bool(activities.get(action, {}).get("paired", false)):
-			continue
-		var cost := origin.distance_to(state.get("position", origin))
+		if not preferred_id.is_empty() and state.get("id") == preferred_id:
+			return candidate
+		var cost := origin.distance_to(state.get("position", origin)) - float(preferences.get(candidate, 0.0))
 		if not activity.is_empty() and share_activity(source.get("id", ""), state.get("id", ""), activity):
 			cost -= 48.0
 		if (source.has("last_companion") and source.last_companion == state.get("id")) \
@@ -59,17 +66,63 @@ static func can_invite_partner(partner: Dictionary, action: String) -> bool:
 	return partner.get("phase", "") != "wait_partner" and partner.get("action", "") != action
 
 
-static func priority_action(state: Dictionary, props: Array, placed_props: Dictionary, cushion_owner: int,
-		index: int, game_seconds: float, last_friend_time: float, pair_action: String, settings: Dictionary) -> String:
+static func priority_action(state: Dictionary, props: Array, placed_props: Dictionary,
+		game_seconds: float, last_friend_time: float, pair_action: String, settings: Dictionary) -> String:
 	if game_seconds >= float(settings.first_friend_after) and last_friend_time == -INF and pair_action.is_empty():
 		return "friend"
 	var used: Dictionary = state.get("used_props", {})
 	for definition: Dictionary in props:
 		var prop_id: String = definition.id
-		if placed_props.has(prop_id) and not used.has(prop_id):
-			if prop_id != "cushion" or cushion_owner < 0 or cushion_owner == index:
-				return prop_id
+		if prop_id != "cushion" and placed_props.has(prop_id) and not used.has(prop_id):
+			return prop_id
 	return ""
+
+
+# The optional nap is Hachiware's quiet moment after an outing, not a task
+# that every new resident must complete on first seeing a prop.
+static func wants_nap(state: Dictionary, environment: Dictionary, now: float) -> bool:
+	if state.id != "hachiware" or environment.period != "day" or environment.raining:
+		return false
+	var recent: Array = state.get("recent", [])
+	if recent.is_empty() or recent.back() in ["home", "rest", "cushion", "shared_shade"]:
+		return false
+	return need_bonus("rest", state, now) >= 0.15 and need_bonus("eat", state, now) < 2.0
+
+
+# Local follow-ups are V2 choices, never guaranteed scenes or new canon pairings.
+# Only a completed action can seed one. Weather, route cost and needs still apply.
+static func follow_up(state: Dictionary, environment: Dictionary) -> String:
+	var recent: Array = state.get("recent", [])
+	if recent.is_empty() or environment.get("period") not in ["morning", "day", "evening"] or environment.get("raining", false):
+		return ""
+	var last: String = recent.back()
+	var next := ""
+	match state.get("id", ""):
+		"chiikawa":
+			if last in ["work", "labor_stickers"]:
+				next = "exam_study"
+		"hachiware":
+			if last in ["friend", "shared_meal"]:
+				next = "river_lookout"
+		"usagi":
+			if last in ["eat", "rest", "snack_basket"]:
+				next = "field_roam"
+		"shisa":
+			if last == "ramen_help":
+				next = "exam_study"
+		"kani":
+			if last == "bookshop_visit":
+				next = "meadow_rest"
+		"rakko":
+			if last in ["forest_observe", "labor_scout", "event_walk"]:
+				next = "snack_basket"
+		"kurimanju":
+			if last in ["work", "east_walk", "river_lookout"]:
+				next = "southeast_rest"
+		"momonga":
+			if last in ["eat", "rest", "meadow_rest"]:
+				next = "friend"
+	return "" if recent.has(next) else next
 
 
 static func choose_action(state: Dictionary, resident: Dictionary, candidates: Array[String], materials: int,
@@ -78,6 +131,7 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 		destination_pressure: Dictionary = {}) -> String:
 	var best := "work"
 	var best_score := -INF
+	var intent := follow_up(state, environment)
 	var all_reverse := not candidates.is_empty()
 	for candidate in candidates:
 		if int(route_reversals.get(candidate, 0)) == 0:
@@ -86,6 +140,8 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 		var score := 3.2 if candidate == "work" and materials < 2 else 1.2 if candidate == "work" else 1.0
 		if candidate == resident.get("preference", ""):
 			score += 0.8
+		if candidate == "labor_scout":
+			score += 1.4 if resident.get("field_job") == candidate else 0.75
 		if candidate == "field_roam":
 			score += field_roam_interest(state, resident)
 			if materials >= 2 and environment.get("period") in ["morning", "day", "evening"]:
@@ -93,6 +149,8 @@ static func choose_action(state: Dictionary, resident: Dictionary, candidates: A
 		var favorite := int(resident.get("preferred_outings", []).find(candidate))
 		if favorite >= 0 and environment.get("period") in ["morning", "day"]:
 			score += maxf(0.0, 1.05 - favorite * 0.25)
+		if candidate == intent and int(route_reversals.get(candidate, 0)) == 0:
+			score += 1.6 * clampf(1.0 - float(route_lengths.get(candidate, 0.0)) / 1300.0, 0.0, 1.0)
 		score -= float(destination_pressure.get(candidate, 0.0))
 		if state.get("recent", []).has(candidate):
 			score -= 3.0

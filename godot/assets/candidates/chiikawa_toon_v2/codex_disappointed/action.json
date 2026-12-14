@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_disappointed",
+	"animation_id": "codex_disappointed",
+	"behavior": "disappointed",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6ce1595129c46bc027dd12a3b50fac80d2e86186d42fe119513ac2fe7b1f2c26",
+	"version": 1
+}

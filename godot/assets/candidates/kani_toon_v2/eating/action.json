@@ -1,0 +1,22 @@
+{
+	"action_id": "eating",
+	"animation_id": "eating",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "7fb705a43325ed0fd22354ca8dcdf6c2b5ca8cc255bcb892fb6c6e30fec93e3b",
+	"version": 1
+}

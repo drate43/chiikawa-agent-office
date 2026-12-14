@@ -26,7 +26,29 @@ func _run() -> void:
 	for definition: Dictionary in roster.residents:
 		var actor := Resident.new()
 		root.add_child(actor)
-		actor.configure(definition.id, definition.name, definition.walk, [])
+		actor.configure(definition.id, definition.name, definition.walk, [], {}, null, definition.action_index)
+		var frames: SpriteFrames = actor.sprite.sprite_frames
+		_check_profiles(definition.id, frames)
+		for direction in HEADINGS:
+			var animation := StringName("walk_" + direction)
+			var side := &"walk_E" if HEADINGS[direction].x > 0 else &"walk_W"
+			actor.play_action("walk",HEADINGS[direction])
+			_expect(actor.sprite.animation == animation and not actor.sprite.flip_h,
+				"%s uses the authored %s view" % [definition.id,direction])
+			_expect(frames.get_frame_count(animation)==8 and is_equal_approx(_period(frames,animation),_period(frames,side)),
+				"eight-frame walk maintains cadence")
+			for i in 8:
+				var img := frames.get_frame_texture(animation,i).get_image()
+				var bounds := img.get_used_rect()
+				_expect(bounds.position.x >= 2 and bounds.end.x <= img.get_width() - 2 and bounds.position.y >= 2,
+					"%s %s frame %d keeps the silhouette inside the canvas" % [definition.id,direction,i])
+				_expect(bounds.end.y == Geometry.FOOT_PIVOT.y and img.get_data()!=frames.get_frame_texture(side,i).get_image().get_data(),
+					"%s %s frame %d is grounded and distinct from profile" % [definition.id,direction,i])
+		# The separate V1 fixtures still exercise the fallback for reused profile frames.
+		actor.queue_free()
+		actor = Resident.new()
+		root.add_child(actor)
+		actor.configure(definition.id,definition.name,"res://assets/candidates/%s_v1_walk_runtime/walk.res" % definition.id,[])
 		await _check_resident(actor)
 		actor.queue_free()
 	var authored := SpriteFrames.new()
@@ -41,6 +63,46 @@ func _run() -> void:
 		push_error(message)
 	print("IDLE VILLAGE DIAGONAL WALK: ", "PASS" if failures.is_empty() else "FAIL")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_profiles(id: String, frames: SpriteFrames) -> void:
+	for motion in ["idle", "walk"]:
+		for i in frames.get_frame_count(motion + "_N"):
+			if id == "shisa":
+				var back := frames.get_frame_texture(motion + "_N", i).get_image()
+				# Below the mane the only orange area is the curl at the base of the back.
+				var body := back.get_used_rect()
+				var left := back.get_width()
+				var right := -1
+				for y in range(body.position.y + roundi(body.size.y * .72), body.end.y):
+					for x in range(body.position.x, body.end.x):
+						var pixel := back.get_pixel(x, y)
+						if pixel.a > .8 and pixel.r > .83 and pixel.g < .74 and pixel.b < .58:
+							left = mini(left, x)
+							right = maxi(right, x)
+				_expect(right > left and absf((right + left + 1) * .5 - Geometry.FOOT_PIVOT.x) <= body.size.x * .08,
+					"Shisa's rear curl stays near the centre in %s frame %d" % [motion, i])
+			elif id == "momonga":
+				var east := frames.get_frame_texture(motion + "_E", i).get_image()
+				var west := frames.get_frame_texture(motion + "_W", i).get_image()
+				var span := _cheek_width(east)
+				_expect(span > 0 and absi(span - _cheek_width(west)) <= 2,
+					"Momonga's tail leaves both cheeks equally visible in %s frame %d" % [motion, i])
+
+
+func _cheek_width(image: Image) -> int:
+	var body := image.get_used_rect()
+	# Count the white fill, not the span to an isolated bright pixel on a tail hatch.
+	var widest := 0
+	for y in range(body.position.y + roundi(body.size.y * .28), body.position.y + roundi(body.size.y * .66)):
+		var white := 0
+		for x in range(body.position.x, body.end.x):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > .8 and pixel.r > .94 and pixel.g > .94 and pixel.b > .94:
+				white += 1
+		widest = maxi(widest, white)
+	return widest
+
 
 
 func _check_resident(actor: Node2D) -> void:

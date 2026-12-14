@@ -27,6 +27,19 @@ func _initialize() -> void:
 	sessions.on_session(record("d", 2, "approval"))
 	sessions.on_session(record("d", 1))
 	check(sessions.queue == ["codex:d", "codex:b", "codex:c"], "attention priority coalesces the same session")
+	for sequence in range(2, 22):
+		sessions.on_session(record("b", sequence))
+		sessions.on_session(record("a", sequence))
+	check(sessions.queue == ["codex:d", "codex:b", "codex:c"],
+		"arrival order survives chatty tools and the resident in transit does not reserve a second visit")
+	check(sessions.history_for("codex:a").size() == 20 and sessions.records["codex:b"].eventSequence == 21,
+		"presentation coalescing preserves the latest facts and bounded history")
+	sessions.on_session(record("e", 1))
+	sessions.on_snapshot(["codex:a", "codex:b", "codex:c", "codex:d"])
+	for id in ["a", "b", "c", "d"]:
+		sessions.on_session(sessions.records["codex:" + id])
+	check(sessions.queue == ["codex:d", "codex:b", "codex:c"] and not sessions.records["codex:e"].connected,
+		"a missing snapshot key is retired before it can borrow a resident")
 	var before := sessions.records.duplicate(true)
 	var expected_slots := [0, 1, 0, 1]
 	var visit_index := 0
@@ -40,13 +53,16 @@ func _initialize() -> void:
 		check(not releases.back().state.terminal and sessions.records == before, "presentation return preserves Provider facts")
 		sessions.actor_released(slot, expected)
 	check(sessions.slots.is_empty() and sessions.queue.is_empty(), "all events presented exactly once")
-	sessions.on_session(record("a", 2))
-	for sequence in range(2, 102):
+	sessions.on_session(record("a", 22))
+	for sequence in range(22, 122):
 		sessions.on_session(record("b", sequence))
-	check(sessions.queue == ["codex:b"] and sessions.records["codex:b"].eventSequence == 101,
+	check(sessions.queue == ["codex:b"] and sessions.records["codex:b"].eventSequence == 121,
 		"frequent working updates coalesce without changing the latest fact")
 	var current_slot: int = sessions.slots.keys()[0]
 	sessions.presentation_finished(current_slot, "codex:a")
+	sessions.on_session(record("a", 23, "tool_completed"))
+	check(sessions.queue == ["codex:b"] and sessions.records["codex:a"].eventSequence == 23,
+		"tool updates during the return do not immediately call the resident back")
 	sessions.actor_released(current_slot, "codex:a")
 	current_slot = sessions.slots.keys()[0]
 	sessions.presentation_finished(current_slot, "codex:b")
@@ -72,6 +88,13 @@ func _initialize() -> void:
 	sessions.on_session(record("a", 3))
 	sessions.on_session(record("a", 4, "turn_completed", "completed"))
 	check(sessions.slots[slot].phase == "releasing" and releases.back().state.terminal, "real completion remains terminal")
+	sessions.on_session(record("a", 5, "turn_started"))
+	check(sessions.queue == ["codex:a"], "a new turn arriving during terminal reaction is never swallowed")
+	sessions.actor_released(slot, "codex:a")
+	check(sessions.slots.has(slot) and sessions.queue.is_empty(), "the new turn follows its predecessor")
+	sessions.presentation_finished(slot, "codex:a")
+	sessions.on_session(record("a", 6, "input_required"))
+	check(sessions.queue == ["codex:a"], "an actionable request during a return is always queued")
 	sessions.queue_free()
 	print("IDLE LIVE SESSIONS: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)

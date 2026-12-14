@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_disappointed",
+	"animation_id": "codex_disappointed",
+	"behavior": "disappointed",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6963903aeca7d834a088fb2c2390c72e773cd0f3e46c1007c1f6a7d914faf9f7",
+	"version": 1
+}

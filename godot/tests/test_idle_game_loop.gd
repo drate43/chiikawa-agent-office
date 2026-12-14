@@ -2,7 +2,7 @@ extends SceneTree
 
 # The new village must produce a complete game loop without a live AI session.
 const SCENE := preload("res://scenes/idle_village.tscn")
-const USAGI_WALK := preload("res://assets/candidates/usagi_walk_runtime/walk.res")
+const USAGI_WALK := preload("res://assets/candidates/usagi_toon_v2/walk.res")
 var failures := 0
 
 
@@ -91,10 +91,7 @@ func _check_usagi_walk(usagi: Node2D) -> void:
 	}
 	for direction: String in headings:
 		var animation := StringName("walk_" + direction)
-		# The eight-frame pet rows belong to the front diagonals. The cardinal
-		# views use the existing four-frame resource, including the true profiles.
-		var front_diagonal := direction in ["SE", "SW"]
-		var expected_count := 8 if front_diagonal else 4
+		var expected_count := 8
 		if not frames.has_animation(animation):
 			_check(false, "Usagi is missing %s" % animation)
 			continue
@@ -111,7 +108,9 @@ func _check_usagi_walk(usagi: Node2D) -> void:
 		for index in count:
 			var pixels := frames.get_frame_texture(animation, index).get_image().get_data()
 			has_motion = has_motion or pixels != first
-			if not front_diagonal:
-				var expected := USAGI_WALK.get_frame_texture(animation, index).get_image().get_data()
-				_check(pixels == expected, "Usagi %s frame %d uses the registered walk art" % [animation, index])
+			# Compare the full texture, including all generated mip levels.
+			var registered := USAGI_WALK.get_frame_texture(animation, index).get_image()
+			registered.generate_mipmaps()
+			var expected := registered.get_data()
+			_check(pixels == expected, "Usagi %s frame %d uses the registered walk art" % [animation, index])
 		_check(has_motion, "Usagi %s shows distinct walking poses" % animation)

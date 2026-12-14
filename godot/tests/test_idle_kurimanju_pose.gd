@@ -14,6 +14,23 @@ func _run() -> void:
 		village.admit_resident("kurimanju")
 		index = village.resident_states.find_custom(func(state: Dictionary): return state.id == "kurimanju")
 	var actor: Node2D = village.resident_nodes[index]
+	var current: SpriteFrames = actor.sprite.sprite_frames
+	for direction in Poses.STANDING:
+		var name := StringName("idle_"+direction)
+		_check(current.get_frame_count(name)==4, "Blender idle breathes and blinks")
+		for frame in 4:
+			_check(current.get_frame_texture(name,frame).get_image().get_used_rect().end.y==114,"grounded idle")
+		_check(current.get_frame_count("walk_"+direction)==8, "Blender walk has eight steps")
+	_check(current.get_frame_count("clip_kurimanju_v1_sip_S")==8, "cup and exhale use Blender frames")
+	for animation in current.get_animation_names():
+		if not animation.begins_with("clip_") or not animation.ends_with("_S"):
+			continue
+		for frame in current.get_frame_count(animation):
+			var image := current.get_frame_texture(animation, frame).get_image()
+			var after_sip := animation == "clip_kurimanju_v1_sip_S" and frame in [5, 6]
+			_check(_has_exhale(image) == after_sip, "%s[%d] reserves the exhale for the sip" % [animation, frame])
+	# Keep the old fixed-cell checks on the original, still-supported local V1 fixture.
+	actor.configure("kurimanju","쿠리만쥬",WALK,["kurimanju_v1_sip"])
 	var normal: SpriteFrames = actor.sprite.sprite_frames
 	var original := load(WALK) as SpriteFrames
 	var capture := ""
@@ -73,6 +90,16 @@ func _run() -> void:
 	_dispose(village)
 	print("IDLE KURIMANJU POSE: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
 	quit(0 if failures == 0 else 1)
+
+
+func _has_exhale(image: Image) -> bool:
+	# The exhale has a pink tongue in the center of the mouth, away from the cheeks.
+	for y in range(74, 85):
+		for x in range(59, 69):
+			var color := image.get_pixel(x, y)
+			if color.r8 > 220 and color.b8 > color.g8 + 10:
+				return true
+	return false
 
 
 func _test_one_hand_sip(actor: Node2D) -> void:

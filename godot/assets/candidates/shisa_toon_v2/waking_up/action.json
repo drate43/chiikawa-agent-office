@@ -1,0 +1,22 @@
+{
+	"action_id": "waking_up",
+	"animation_id": "waking_up",
+	"behavior": "waking_up",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "63794f408463e32e35440398abb57c17df57faf299842eaac7ddf665dd59289a",
+	"version": 1
+}

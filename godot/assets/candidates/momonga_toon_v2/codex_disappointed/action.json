@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_disappointed",
+	"animation_id": "codex_disappointed",
+	"behavior": "disappointed",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "07cbeb7475f23da3677081175880e8ff9def80c27038e8da3c1802e699fabcce",
+	"version": 1
+}

@@ -6,7 +6,7 @@ const WALK_CLEARANCE := 24.0
 # Screen-plane spacing around a resident's feet. The taller axis protects the visible torso.
 const RESIDENT_PASSING_RADIUS := Vector2(50.0, 73.0)
 # From below, an upright resident's head and ears can still cover a small mob.
-const RESIDENT_FRONT_PASSING_RADIUS := Vector2(50.0, 99.0)
+const RESIDENT_FRONT_PASSING_RADIUS := Vector2(50.0, 110.0)
 const PATROL_WAIT_LIMIT := 2.0
 const ART_PATH := "res://data/ambient_villagers.json"
 

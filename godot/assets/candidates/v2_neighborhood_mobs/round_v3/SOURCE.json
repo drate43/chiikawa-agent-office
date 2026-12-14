@@ -1,0 +1,42 @@
+{
+  "status": "original_local_candidate",
+  "distribution_allowed": false,
+  "source": "tools/asset_pipeline/draw_v2_neighborhood.gd",
+  "references": [
+    "https://www.anime-chiikawa.jp/images/episodes/064.jpg"
+  ],
+  "scope": "둥근 작은 체구와 차분한 색을 참고했습니다. 우편·장보기·독서·물 주기 역할과 동선, 눈과 볼 표현, 모자와 소품 및 측후면은 기존 V2 주민을 다듬은 게임용 창작입니다.",
+  "cell_size": [
+    88,
+    88
+  ],
+  "rows": [
+    "idle",
+    "walk_1",
+    "walk_2",
+    "walk_3",
+    "walk_4",
+    "hold",
+    "handle",
+    "peak",
+    "return"
+  ],
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_neighborhood_mobs/round_v3/acorn_post.png",
+      "sha256": "60b869d4a66ec3f47c07c015dbd9d4a173b34f2302e20d32177dc39dc7238796"
+    },
+    {
+      "path": "res://assets/candidates/v2_neighborhood_mobs/round_v3/folded_book.png",
+      "sha256": "f4d22595b9805fdcac36a0d0a6e67a2c4e1a22bca0a4dc667f488787dcfda6c5"
+    },
+    {
+      "path": "res://assets/candidates/v2_neighborhood_mobs/round_v3/reed_keeper.png",
+      "sha256": "b96370c74a4ebd3940556c40d9d6276b54ddcdd6865a7d605a248550c7fef1f9"
+    },
+    {
+      "path": "res://assets/candidates/v2_neighborhood_mobs/round_v3/shell_tinker.png",
+      "sha256": "39bd5afd0de0bb2656390b69e3f7c44c924a0defa485ad6e61cc77fd44159f7c"
+    }
+  ]
+}

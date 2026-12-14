@@ -61,10 +61,14 @@ func _run() -> void:
 	_check(sprite.sprite_frames.get_frame_count("default") == 4 and sprite.scale == Vector2(2, 2) and sprite.position == Vector2(0, -10), "pool preserves V1 frame count, scale and grounded foot pivot")
 	node.show()
 	node.modulate.a = 0.0
+	_check(pool.label_obstacles().is_empty(), "invisible creatures leave room for labels")
 	_check(not pool.status("creature").visible, "fully transparent appear frame is not claimed as visible")
 	node.modulate.a = 0.5
 	_check(pool.status("creature").visible and Context.build(pool.actor_facts(), {}).context.roles.has("creature"), "only actually revealed node becomes an observable creature role")
+	var before := pool.label_obstacles()
+	_check(before.size() == 1 and before[0].get_center().is_equal_approx(node.position + sprite.position), "labels avoid the rendered body, offset from the ground pivot")
 	node.position = Vector2(150, 70)
+	_check(pool.label_obstacles()[0].get_center().is_equal_approx(node.position + sprite.position), "label blocker follows the moving creature")
 	_check(pool.actor_facts()[0].position == Vector2(150, 70), "role location follows actual current node rather than the original plan")
 	host.hide()
 	_check(not pool.actor_facts()[0].visible, "hidden parent removes actual visible status")

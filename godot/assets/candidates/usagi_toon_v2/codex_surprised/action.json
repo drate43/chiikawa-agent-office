@@ -1,0 +1,22 @@
+{
+	"action_id": "codex_surprised",
+	"animation_id": "codex_surprised",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "85ea4332159f3abe705700cf154d9adedf1ab5715929b55577e9713b0514c364",
+	"version": 1
+}

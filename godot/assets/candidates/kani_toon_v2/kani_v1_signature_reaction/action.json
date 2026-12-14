@@ -1,0 +1,22 @@
+{
+	"action_id": "kani_v1_signature_reaction",
+	"animation_id": "kani_v1_signature_reaction",
+	"behavior": "celebrating",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "c1e77a72e063d1de8b214d213cdaea573810f703b6b22345fb5d49ec2ec209f3",
+	"version": 1
+}

@@ -94,6 +94,26 @@ func _run() -> void:
 	legacy.store_string(JSON.stringify({"materials": 3, "discovered_scenes": {"daily_work": 2},
 		"saved_at": int(Time.get_unix_time_from_system())}))
 	legacy.close()
+	var legacy_text := FileAccess.get_file_as_string(path)
+	var v2_path := path + ".v2"
+	var migrated := _village(v2_path)
+	_check(migrated.DEFAULT_SAVE_PATH != migrated.LEGACY_SAVE_PATH and migrated.materials == 0,
+		"custom saves start independently of the shared default")
+	migrated._load_game(path)
+	_check(migrated.materials == 3, "first V2 load reads prior progress")
+	migrated.materials = 6
+	migrated._save_game()
+	migrated.materials = 8
+	migrated._save_game()
+	migrated._load_game(path)
+	_check(migrated.materials == 8, "new progress takes priority over the old file")
+	DirAccess.remove_absolute(v2_path)
+	migrated._load_game(path)
+	_check(migrated.materials == 6 and FileAccess.get_file_as_string(path) == legacy_text,
+		"V2 recovers its own backup without rewriting the old save")
+	migrated.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(v2_path + ".bak")
 	var previous := _village(path)
 	_check(previous.materials == 3 and previous.album_seen_count == 1,
 		"older saves without new fields remain compatible")

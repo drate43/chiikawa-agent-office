@@ -74,6 +74,7 @@ func _check_narrow_approach() -> void:
 func _place(scenario: Dictionary) -> Dictionary:
 	var town := _spawn()
 	var walker: Node2D = town.resident_nodes[2]
+	preload("res://tests/legacy_neighborhood_fixture.gd").attach(town)
 	var parked: Node2D = town.background_mobs[int(scenario.actor)]
 	for actor: Node2D in town.resident_nodes:
 		actor.visible = actor == walker

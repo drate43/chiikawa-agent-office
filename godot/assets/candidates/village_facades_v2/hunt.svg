@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="117" viewBox="0 0 144 117">
+<!-- Node 2025 is at (88,99). The route comes from the left and turns uphill. -->
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 99Q20 80 64 80Q78 76 82 53Q91 17 114 2Q140 13 128 41Q117 62 119 83Q115 107 91 113Q61 115 45 111Q4 112 3 99Z" fill="#f6deb0" opacity=".44"/>
+  <path d="M7 100Q36 87 64 89Q90 84 91 58Q97 19 114 6Q131 20 115 60Q109 99 90 105Q65 112 7 100Z" fill="#fff1c8" opacity=".71"/>
+  <path d="M24 82l8-2m2 1 7-1M85 56l2-7m-4 3 1-4m36-13 2-5m-8 24-1 6M97 107l8-4m-3 6 6-3M56 113h9" stroke="#b89261" stroke-width="1.25" fill="none"/>
+  <path d="M14 91l9-1m-2 3 7-1M47 102h7m-4 3h7M83 85l5-7m21-45-2 7M109 43l1-4" stroke="#d5ac76" stroke-width="1.45" fill="none"/>
+  <ellipse cx="33" cy="59" rx="31" ry="6" fill="#718849" opacity=".29"/>
+  <g stroke="#694939" stroke-width="1.85">
+    <path d="M9 59L10 9H15L16 59ZM46 58L45 24H50L52 58Z" fill="#d59562"/>
+    <path d="M12 12V4" fill="none" stroke-width="3.2"/>
+    <path d="M13 6Q23 1 32 5L40 7L32 11L38 17Q22 12 13 16Z" fill="#f49266"/>
+    <path d="M18 8L26 7L26 11L18 12Z" fill="#fff3cf" stroke="none"/>
+    <path d="M4 19L54 18L57 45L4 47Z" fill="#f3c787"/>
+    <path d="M4 18Q29 16 55 17L59 22Q35 21 3 24Z" fill="#e3a16b"/>
+    <path d="M8 27L21 26L22 41L9 42ZM24 26H36V41L25 40ZM39 26L51 25L52 40L40 41Z" fill="#fff8dc" stroke-width="1.15"/>
+    <path d="M11 36L14 38L19 32M28 35L31 37L34 31" stroke="#749968" stroke-width="1.8" fill="none"/>
+    <path d="M13 27H16M29 27H32M43 26H46M44 30V34M44 37v.4" fill="none" stroke="#b56247"/>
+    <path d="M30 47L56 46L60 60L33 62Z" fill="#b58051"/>
+    <path d="M33 49L35 43L43 45L46 40L54 45L55 50" fill="#ffe8b4" stroke-width="1.4"/>
+    <path d="M29 51L59 49L60 54L31 56Z" fill="#e9b376" stroke-width="1.6"/>
+    <path d="M18 58Q18 52 23 54L28 57L28 60L18 61Z" fill="#dbbda4" stroke-width="1.35"/>
+  </g>
+  <path d="M5 59L2 54M8 59L7 52M23 52L26 48M63 59L67 53M68 60L71 57M131 82L126 76M135 82L136 75M138 82L141 78" stroke="#7a8951" stroke-width="1.8"/>
+</g></svg>

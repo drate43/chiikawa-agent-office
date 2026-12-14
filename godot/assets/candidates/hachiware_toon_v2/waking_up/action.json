@@ -1,0 +1,22 @@
+{
+	"action_id": "waking_up",
+	"animation_id": "waking_up",
+	"behavior": "waking_up",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "577e70b3340dae223c0d5dd33e02a6e33da7fd6c7183ee4c4e4c220bbb0faec3",
+	"version": 1
+}

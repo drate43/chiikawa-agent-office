@@ -1,0 +1,22 @@
+{
+	"action_id": "eating",
+	"animation_id": "eating",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "519c7402088ccb75c27504b7f8b1fa60a7e8ddab2fa8d7ec31273f0ae23abbfc",
+	"version": 1
+}

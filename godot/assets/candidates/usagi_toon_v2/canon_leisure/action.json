@@ -1,0 +1,22 @@
+{
+	"action_id": "canon_leisure",
+	"animation_id": "canon_leisure",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0c0617abe4c60c1ddbbc6280d18e0249082c968ab825019451bdc3e139d130ac",
+	"version": 1
+}

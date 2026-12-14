@@ -1,0 +1,22 @@
+{
+	"action_id": "shisa_v1_study",
+	"animation_id": "shisa_v1_study",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "014d8051eec447a949f45fb381b1c1d873ef816975bfc6de03d9fe90d5396d28",
+	"version": 1
+}

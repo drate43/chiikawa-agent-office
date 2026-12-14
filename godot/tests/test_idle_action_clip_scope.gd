@@ -17,8 +17,8 @@ func _run() -> void:
 	var expected := {
 		"cushion": "context_sleeping", "work": "grass_pull", "live_work": "codex_idle",
 		"shade": "shade_seat_local", "garden_tend": "garden_look_local",
-		"look": "garden_look_local", "tidy": "gathering", "garden_flower": "surprised",
-		"garden_receive": "receive_reward", "eat": "eating",
+		"leisure": "idle", "share": "canon_share", "friend": "canon_friend", "tidy": "gathering", "garden_flower": "surprised",
+		"garden_receive": "receive_reward", "eat": "ramen_dining", "shared_meal": "eating",
 		"live_coding": "grass_pull", "live_researching": "gathering",
 		"live_planning": "studying", "live_reviewing": "sticker_work",
 		"live_testing": "qualification_exam", "live_debugging": "hunting",
@@ -26,6 +26,7 @@ func _run() -> void:
 			"live_interrupted": "codex_surprised", "live_test_passed": "unique_03",
 			"live_test_failed": "codex_surprised"
 	}
+	var eating_times := []
 	for index in range(village.resident_nodes.size()):
 		var actor: Node2D = village.resident_nodes[index]
 		var declared_ids: Array = village.content.residents[index].get("action_clip_ids", [])
@@ -33,6 +34,16 @@ func _run() -> void:
 		if index < 3:
 			_check(actor.clips.animation_ids.size() == available_ids.size(),
 				"%s loads its available village clips" % actor.character_id)
+			for animation in actor.clips.frames.get_animation_names():
+				var poses := {}
+				var frames: SpriteFrames = actor.sprite.sprite_frames
+				for frame in frames.get_frame_count(animation):
+					var img := frames.get_frame_texture(animation, frame).get_image()
+					poses[hash(img.get_data())] = true
+					_check(img.get_used_rect().has_area() and Rect2i(1,1,126,126).encloses(img.get_used_rect()),
+						"%s %s within bounds" % [actor.character_id, animation])
+				_check(frames.get_frame_count(animation)==8 and poses.size() >= 3,
+					"%s %s animated Blender clip" % [actor.character_id, animation])
 		for clip_id in actor.clips.animation_ids:
 			_check(available_ids.has(clip_id), "%s has no out-of-scope %s clip" % [actor.character_id, clip_id])
 		for clip_id in declared_ids:
@@ -58,21 +69,42 @@ func _run() -> void:
 			for scout_action in ["labor_scout", "live_debugging"]:
 				actor.play_action(scout_action, Vector2.RIGHT)
 				_check(actor.sprite.animation == &"clip_context_hunting_S", "Rakko carries the sword for " + scout_action)
+		actor.play_action("look", Vector2.LEFT)
+		_check(actor.sprite.animation == "idle_W", "observation follows the subject without a garden prop")
+		for result in ["", "passed", "failed"]:
+			actor.play_live_state({"status": "working", "gesture": "idle", "test_result": result})
+			_check(actor.sprite.animation == &"idle_S", actor.character_id + " leaves work without stale reactions")
 		if index >= 3:
+			actor.play_action("work", Vector2.DOWN)
+			actor._process(0.2)
+			_check(is_zero_approx(actor.sprite.rotation), actor.character_id + " moves its hands without tilting the sprite")
 			actor.play_action("walk", Vector2.RIGHT)
-			_check(actor.sprite.animation == "walk_E", "%s keeps its V1 directional walk" % actor.character_id)
+			_check(actor.sprite.animation == "walk_E", "%s uses its Blender directional walk" % actor.character_id)
 			actor.play_action("rest", Vector2.DOWN)
-			_check(actor.sprite.animation == "idle_S", "%s keeps its V1 idle fallback" % actor.character_id)
+			_check(actor.sprite.animation == "idle_S", "%s uses its Blender idle" % actor.character_id)
 			continue
+		var eating := &"clip_eating_S"
+		var poses_ms: Array[int] = []
+		var merged: SpriteFrames = actor.sprite.sprite_frames
+		for frame in merged.get_frame_count(eating):
+			poses_ms.append(roundi(1000.0 * merged.get_frame_duration(eating, frame) / merged.get_animation_speed(eating)))
+		_check(poses_ms.size() == 8 and poses_ms.min() < poses_ms.max(),
+			"%s pauses between bites in the loaded animation" % actor.character_id)
+		_check(not eating_times.has(poses_ms), "%s has an individual eating rhythm" % actor.character_id)
+		eating_times.append(poses_ms)
 		for action in expected:
 			actor.play_action(action, Vector2.RIGHT)
+			if action == "live_work" and actor.character_id == "usagi":
+				_check(actor.sprite.animation == &"idle_E", "generic work pause respects Usagi’s usual pose")
+				actor.play_live_state({"status": "working", "gesture": "work"})
+				_check(actor.sprite.animation == &"idle_S", "no fixed dot-eye face at an unclassified work stop")
+				continue
+			if action == "leisure" or (action == "share" and actor.character_id == "usagi"):
+				_check(actor.sprite.animation == "idle_E", "%s keeps empty hands and facing before a gesture" % actor.character_id)
+				continue
 			var expected_clip: String = expected[action]
 			if action == "live_test_passed":
 				expected_clip = actor.character_id + "_unique_03"
-			if actor.character_id == "usagi" and action == "shade":
-				expected_clip = "resting"
-			elif actor.character_id == "usagi" and action in ["garden_tend", "look"]:
-				expected_clip = "gathering"
 			var expected_direction := "E" if action == "live_debugging" else "S"
 			_check(actor.sprite.animation == "clip_%s_%s" % [expected_clip, expected_direction],
 				"%s %s retains its clip and east-to-front fallback" % [actor.character_id, action])

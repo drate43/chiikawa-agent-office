@@ -1,0 +1,22 @@
+{
+	"action_id": "eating",
+	"animation_id": "eating",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 7,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "d3c234084d954ae532c99e50c4124377f83410e9c04042f1fada9c0711636c32",
+	"version": 1
+}

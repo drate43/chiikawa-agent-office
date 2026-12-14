@@ -5,17 +5,14 @@ const TrafficRoutes := preload("res://scripts/rules/idle_event_traffic_routes.gd
 const Destinations := preload("res://scripts/idle_game/idle_actor_destinations.gd")
 const Resident := preload("res://scripts/idle_game/idle_resident.gd")
 const LiveRules := preload("res://scripts/rules/idle_live_session_rules.gd")
-const FrameGeometry := preload("res://scripts/frame_geometry.gd")
-const HELPER_ART := "res://data/ambient_villagers.json"
 const SPEED := 80.0
 const ENTRANCE_CLEARANCE := 48.0
 const WALK_CLEARANCE := 40.0
 const REPLAN_DELAY := 0.4
 const EXIT_MERGE_CLEARANCE := ENTRANCE_CLEARANCE + WALK_CLEARANCE
-const CHARACTERS := [
-	{"id": "momonga", "name": "모몽가 · 임시 배역", "walk": "res://assets/candidates/momonga_v1_walk_runtime/walk.res"},
-	{"id": "shisa", "name": "시사 · 임시 배역", "walk": "res://assets/candidates/shisa_v1_walk_runtime/walk.res"},
-]
+const CHARACTERS := ["momonga", "shisa"]
+const ROSTER := preload("res://data/idle_game/roster_additions.json")
+var cast := {}
 
 var world: Node2D
 var graph: AStar2D
@@ -24,7 +21,6 @@ var entrance_clearance := ENTRANCE_CLEARANCE
 var destination_ids: Array[int] = []
 var actors := {}
 var clip_ids: Array = []
-var helper_frames: SpriteFrames
 var exit_leader := ""
 
 
@@ -35,6 +31,8 @@ func configure(parent: Node2D, path_graph: AStar2D, entry_id: int, destinations:
 	entrance_clearance = maxf(ENTRANCE_CLEARANCE, spawn_clearance)
 	destination_ids = destinations.duplicate()
 	clip_ids = selected_clips.duplicate()
+	for person: Dictionary in ROSTER.data.residents:
+		cast[person.id] = person
 	set_process(false)
 
 
@@ -48,7 +46,7 @@ func sync(policy: Dictionary, records: Dictionary, resident_keys: Array, occupie
 		requested[key] = int(slot)
 	for key in actors.keys():
 		var item: Dictionary = actors[key]
-		if key in resident_keys:
+		if key in resident_keys or item.actor.character_id in occupied_character_ids:
 			_remove(key)
 		elif not requested.has(key) and item.phase != "leaving":
 			_begin_exit(item)
@@ -59,38 +57,40 @@ func sync(policy: Dictionary, records: Dictionary, resident_keys: Array, occupie
 				item.state = next_state
 				if item.phase == "active":
 					item.actor.play_live_state(next_state)
-					item.actor.show_cue(String(next_state.text), 3600.0)
+	var available := CHARACTERS.duplicate()
+	for id in occupied_character_ids:
+		available.erase(id)
+	for walker: Node2D in walking_actors():
+		available.erase(walker.character_id)
+	# Unstaffed sessions stay in the AI session list without reserving a seat or adding a map marker.
+	if available.is_empty():
+		return
 	var taken := Destinations.occupied([], reserved_destination_ids())
 	taken.merge(occupied_destinations)
 	for key in requested:
-		if actors.has(key) or actors.size() >= 2:
+		if available.is_empty():
+			break
+		if actors.has(key):
 			continue
 		var slot: int = requested[key]
 		if slot >= destination_ids.size() or not graph.has_point(entrance_id):
 			continue
-		var entrance := graph.get_point_position(entrance_id)
-		if not CharacterEngine.entrance_clear(entrance, residents, actors, entrance_clearance):
-			break
 		var destination := Destinations.first_free(graph, destination_ids, taken, slot)
 		if destination < 0:
 			continue
+		var entrance := graph.get_point_position(entrance_id)
+		if not CharacterEngine.entrance_clear(entrance, residents + walking_actors(), {}, entrance_clearance):
+			break
 		var ids := graph.get_id_path(entrance_id, destination)
 		if ids.is_empty():
 			continue
-		var character: Dictionary = CHARACTERS[slot]
+		var id: String = CHARACTERS[slot] if CHARACTERS[slot] in available else available.front()
+		available.erase(id)
+		var character: Dictionary = cast[id]
 		var actor := Resident.new()
 		actor.position = entrance
 		world.add_child(actor)
-		var helper: bool = character.id in occupied_character_ids
-		if helper and helper_frames == null:
-			helper_frames = _load_helper_frames()
-		actor.configure("session_helper_%d" % slot if helper else character.id,
-			"임시 배역" if helper else character.name, character.walk, [] if helper else clip_ids)
-		if helper and helper_frames != null:
-			actor.sprite.sprite_frames = helper_frames
-			actor.sprite.self_modulate = Color("#c5e7ee") if slot == 0 else Color("#ebd8f1")
-			actor.standing_scale = FrameGeometry.fit_scale(helper_frames)
-			actor.play_action("rest", Vector2.DOWN)
+		actor.configure(id, character.name + " · 임시 배역", character.walk, clip_ids, {}, null, character.action_index)
 		actors[key] = {"actor": actor, "phase": "arriving", "ids": ids, "index": 1,
 			"state": LiveRules.classify(records[key]), "destination": destination}
 		actor.set_session_badge(CharacterEngine.session_badge(records, key, false, not hidden_sessions.get(key, false)))
@@ -148,7 +148,6 @@ func tick(delta: float, residents: Array = [], allows_detour := Callable()) -> v
 			else:
 				item.phase = "active"
 				actor.play_live_state(item.state)
-				actor.show_cue(String(item.state.text), 3600.0)
 
 
 # Commit a complete, validated local bypass rather than choosing a new side each
@@ -276,26 +275,3 @@ func _remove(key: String) -> void:
 	actor.visible = false
 	actor.queue_free()
 	actors.erase(key)
-
-
-func _load_helper_frames() -> SpriteFrames:
-	var source: Variant = JSON.parse_string(FileAccess.get_file_as_string(HELPER_ART))
-	if not source is Dictionary or not source.get("art", {}) is Dictionary:
-		return null
-	var animations: Dictionary = source.art.get("animations", {})
-	var frames := SpriteFrames.new()
-	frames.remove_animation(&"default")
-	for direction in ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]:
-		for prefix in ["idle", "walk"]:
-			var name := "%s_%s" % [prefix, direction]
-			var paths: Variant = animations.get(name, [])
-			if not paths is Array or paths.is_empty():
-				return null
-			frames.add_animation(name)
-			frames.set_animation_speed(name, 5.0)
-			for path in paths:
-				var image := Image.load_from_file(ProjectSettings.globalize_path(String(path)))
-				if image == null or image.is_empty():
-					return null
-				frames.add_frame(name, ImageTexture.create_from_image(image))
-	return frames

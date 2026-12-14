@@ -1,0 +1,22 @@
+{
+	"action_id": "resting",
+	"animation_id": "resting",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "1140fe3cd810fa7be012b6047d4b98ba93932f1e41b343e865b50ba7bf322054",
+	"version": 1
+}

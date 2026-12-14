@@ -18,11 +18,11 @@ func _check(value: bool, message: String) -> void:
 
 
 func _residents(distance: float = 120.0) -> Array:
-	return [{"id": "chiikawa", "position": Vector2.ZERO, "zone": "rest",
+	return [{"id": "chiikawa", "position": Vector2.ZERO, "zone": "rest", "visible": true,
 		"available": true, "stationary": true, "ai_busy": false},
-		{"id": "hachiware", "position": Vector2(distance, 0), "zone": "rest",
+		{"id": "hachiware", "position": Vector2(distance, 0), "zone": "rest", "visible": true,
 		"available": true, "stationary": true, "ai_busy": false},
-		{"id": "usagi", "position": Vector2(500, 0), "zone": "rest",
+		{"id": "usagi", "position": Vector2(500, 0), "zone": "rest", "visible": true,
 		"available": true, "stationary": true, "ai_busy": false}]
 
 
@@ -44,6 +44,15 @@ func _run() -> void:
 	_check(Rules.participants(definitions[1], _residents(301), "day").is_empty(), "V22 rejects out of range")
 	_check(Rules.participants(definitions[2], residents, "day").is_empty(), "V23 requires morning")
 	_check(Rules.participants(definitions[2], residents, "morning") == ["chiikawa"], "V23 is a solo chiikawa scene")
+	var hidden := _residents(200)
+	hidden[0].erase("visible")
+	_check(Rules.participants(definitions[2], hidden, "morning").is_empty(), "V23 needs confirmed visibility")
+	hidden[0].visible = false
+	_check(Rules.participants(definitions[1], hidden, "day").is_empty(), "V22 rejects an invisible lead")
+	hidden[0].visible = true
+	hidden[1].visible = false
+	_check(Rules.participants(definitions[1], hidden, "day").is_empty(), "V22 rejects an invisible witness")
+	_check(Rules.participants(definitions[2], hidden, "morning") == ["chiikawa"], "a hidden bystander does not block V23")
 	for change in [{"available": false}, {"stationary": false}, {"ai_busy": true},
 			{"zone": "work"}, {"position": Vector2(INF, 0)}]:
 		var busy := _residents()

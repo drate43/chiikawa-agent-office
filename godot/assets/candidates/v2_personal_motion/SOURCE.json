@@ -1,0 +1,93 @@
+{
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "renderer": "art/characters/turns/render_personal.py",
+  "packer": "art/characters/turns/pack_toon.gd",
+  "frame_size": 256,
+  "foot_pivot": [
+    128,
+    228
+  ],
+  "models": {
+    "art/characters/chiikawa/solo_3d_v2/motions.blend": "ed448b07f1801807beb1998064ecfff24ff03bfd3db0b62c487b4b8b64359752",
+    "art/characters/chiikawa/solo_3d_v2/personal.blend": "b573ce09a0db505d16e5b95666a6b0644f387f176fe8f545d99c314d1d45bd84",
+    "art/characters/hachiware/solo_3d_v2/motions.blend": "81b5f8f265f6e46a043032ecc12a8fe011f80f100a71ec04d0d10ae9fea3c5da",
+    "art/characters/hachiware/solo_3d_v2/personal.blend": "d714ab5c0a54e6f8ddb9af5ac3dcc583645dd63396afb69779be106e26d7c820",
+    "art/characters/usagi/solo_3d_v2/motions.blend": "8dd658dd7812f9fce00c3218d166f1c779665a7a8db8b16f0c2b95b5ef642cd7",
+    "art/characters/usagi/solo_3d_v2/personal.blend": "021e4eca00b79142f1fbc441c0085936e38bd65f773e0b546fda5200abebc416",
+    "art/characters/kani/solo_3d_v2/motions.blend": "8ef001e07b8952a4e6d5bb5f3f4b0332c9ce1c4325c1ab0b14e44049b39609f5",
+    "art/characters/kani/solo_3d_v2/personal.blend": "ab0ad039ea6595a5efba111a6bf0fb3d380e4fbdcc0b4362351ee091eca3a647",
+    "art/characters/shisa/solo_3d_v2/motions.blend": "ba4a84f82d86b05c7dff9ab8ce6583047c0f043195eea6d5bbb2f147ab4f6f28",
+    "art/characters/shisa/solo_3d_v2/personal.blend": "cd30cbbc65b4e75264c7412f5895d292c74c4b23ab5e784a811c2c85a9510491",
+    "art/characters/rakko/solo_3d_v2/motions.blend": "69f421b7d4eb86e922c08b65d7cd87c301a125869f9e43ea8aac0ebebb0a34cb",
+    "art/characters/rakko/solo_3d_v2/personal.blend": "61a6c7280b1ccd03b1c9767f4ea24406e9a9890a2446bd315c1f5726f88f2639",
+    "art/characters/kurimanju/solo_3d_v2/motions.blend": "5b01b88d6f9fbdee748fc360da99d30cdeffa1f0e46b86e99e8fc87f58dbb554",
+    "art/characters/kurimanju/solo_3d_v2/personal.blend": "0302d026210bdacc9495db3d488865ad446d408c18b4b9934dfa5e2ed48d080a",
+    "art/characters/momonga/solo_3d_v2/motions.blend": "b0bfee3f0307823cda09cd037f1c056805159f47ff45d166bee196faf1a8bb91",
+    "art/characters/momonga/solo_3d_v2/personal.blend": "6995127a5ca86b3746d182c9bb87222ed363b4dfbd4a93502be2d75e277ad3ea",
+    "art/characters/kurimanju/solo_3d_v2/stump.blend": "ff7d72ae5cb7143b187d205ef95c7c968ff9b39c68c9d9df50ca3d0419d46b69"
+  },
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_personal_motion/chiikawa.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "a2854d4f5c5ce5303ef0b6706ebdd166edddebff1414e3d6bf243d1a5dae51c9"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/hachiware.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "f23df4388780cb8dbaf99c7e7247635729c75453456eb8a8fbd8364ee75f4792"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/usagi.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "b91da4da4e1ecb1925b9d80bf1376e8aa9bfe4164225b0aa2d8fd75e3f9f6c32"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/kani.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "b06adfb1c472220092285dd369ec01e55f87b536a95e1522bc3b3527882d9c3d"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/shisa.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "78006db89ed46801bff966f920cd38b8feccaac0da7d88cb4c979bcd0829232e"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/rakko.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "6ae18005db05d66369e753e4a6921e2790e6163ac638a9a78668443d6efb4c90"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/kurimanju.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "bad8b7cde9dd3d6e62bdb45f0e06a95803453bdcc881d4fb58248f51214cf07a"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/momonga.png",
+      "frames": 12,
+      "marker": "personal_S",
+      "sha256": "f29dbcaa6633d4935e93024e590c8f1ca717c254a2c4ec1ec2e000b49596d494"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/usagi_dance.png",
+      "frames": 12,
+      "marker": "dance_S",
+      "sha256": "38943a85045bc429a8cd7b4cee2ce5f38c9968a28fd0ec32b777826aaed1a14b"
+    },
+    {
+      "path": "res://assets/candidates/v2_personal_motion/kurimanju_stump.png",
+      "frames": 12,
+      "marker": "kurimanju_stump_S",
+      "renderer": "art/characters/turns/render_stump.py",
+      "sha256": "68963f799fa2581363e0c8788145877ca8aa8e63904afb38a695050e653a0c36"
+    }
+  ]
+}

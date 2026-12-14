@@ -1,0 +1,22 @@
+{
+	"action_id": "garden_look_local",
+	"animation_id": "garden_look_local",
+	"behavior": "gathering",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "753180e359a944ae7df4ea27f989fb2236b32023215a58cb50a6209f18aa63d5",
+	"version": 1
+}

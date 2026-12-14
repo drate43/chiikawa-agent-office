@@ -2,7 +2,7 @@ extends RefCounted
 
 # V1 definitions remain the source for duration, cooldown, place, cast and art.
 # This new scene stages them in place: it never sends an actor off the path.
-const EVENT_IDS := ["C", "V22", "V23"]
+const EVENT_IDS := ["C", "V22", "V23", "G01", "G02", "G03"]
 
 
 static func catalog(source: Dictionary) -> Array[Dictionary]:
@@ -13,7 +13,7 @@ static func catalog(source: Dictionary) -> Array[Dictionary]:
 				var selected := {}
 				for field in ["id", "title", "actor", "witnesses", "zones", "duration_seconds",
 						"cooldown_seconds", "min_distance", "max_distance", "phase", "visuals",
-						"source", "canon_scope", "staging", "asset_status", "reaction_mark"]:
+						"source", "canon_scope", "staging", "asset_status", "reaction_mark", "guest", "motion", "action_line", "reply"]:
 					if definition.has(field):
 						selected[field] = definition[field]
 				result.append(selected.duplicate(true))
@@ -35,9 +35,12 @@ static func participants(definition: Dictionary, residents: Array, phase: String
 		for resident in residents:
 			if resident.get("id") != id:
 				continue
-			if not resident.get("available", false) or resident.get("ai_busy", false) \
+			if not resident.get("visible", false) or not resident.get("available", false) \
+					or resident.get("ai_busy", false) \
 					or not resident.get("stationary", false) or not resident.get("position") is Vector2 \
 					or not definition.get("zones", []).has(resident.get("zone", "")):
+				return []
+			if definition.has("guest") and not resident.get("guest_visible", false):
 				return []
 			if not resident.position.is_finite():
 				return []
@@ -59,6 +62,8 @@ static func choose(definitions: Array[Dictionary], residents: Array, phase: Stri
 		now: float, cooldowns: Dictionary, previous_id: String = "") -> Dictionary:
 	var eligible: Array[Dictionary] = []
 	for definition in definitions:
+		if definition.has("guest") and previous_id == definition.id:
+			continue
 		if now < float(cooldowns.get(definition.id, 0.0)):
 			continue
 		var cast := participants(definition, residents, phase)

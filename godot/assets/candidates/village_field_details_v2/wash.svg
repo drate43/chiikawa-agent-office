@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="304" viewBox="0 0 310 152">
+<g stroke-linejoin="round" stroke-linecap="round">
+
+<defs><radialGradient id="pool"><stop offset="0%" stop-color="#93c577" stop-opacity=".53"/><stop offset="67%" stop-color="#b2da78" stop-opacity=".35"/><stop offset="100%" stop-color="#bed987" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#pool)" d="M10 84Q-2 59 48 41Q31 21 85 26Q96 5 171 14Q249 -1 251 38Q287 25 290 54Q317 62 286 82Q318 112 242 115Q225 149 172 133Q103 163 87 125Q52 134 45 105Q7 108 10 84Z"/><ellipse cx="87" cy="58" rx="63" ry="24" fill="#81be8a" opacity="0.125" stroke="none"/><ellipse cx="127" cy="84" rx="88" ry="24" fill="#a4ca7e" opacity="0.125" stroke="none"/><ellipse cx="220" cy="72" rx="49" ry="21" fill="#81be8a" opacity="0.125" stroke="none"/><ellipse cx="203" cy="96" rx="35" ry="20" fill="#a4ca7e" opacity="0.125" stroke="none"/><ellipse cx="154" cy="42" rx="52" ry="12" fill="#81be8a" opacity="0.125" stroke="none"/><ellipse cx="64" cy="94" rx="22" ry="11" fill="#a4ca7e" opacity="0.125" stroke="none"/><path d="M51 73q14 -3 22 0M77 77h10M101 100h26M226 92l15 -1M151 49l15 -1M194 53h9" fill="none" stroke="#dbe78e" stroke-width="1.55"/>
+</g>
+</svg>

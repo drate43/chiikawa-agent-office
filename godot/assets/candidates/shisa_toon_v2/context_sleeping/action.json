@@ -1,0 +1,22 @@
+{
+	"action_id": "context_sleeping",
+	"animation_id": "context_sleeping",
+	"behavior": "sleeping",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "752ffdb34e9a41a169555c5f7e135fb8f98c5f5c3174e69aa4bdbb6a839c43f6",
+	"version": 1
+}

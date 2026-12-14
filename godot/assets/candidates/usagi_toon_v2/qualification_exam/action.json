@@ -1,0 +1,22 @@
+{
+	"action_id": "qualification_exam",
+	"animation_id": "qualification_exam",
+	"behavior": "qualification_exam",
+	"canon_status": "invented",
+	"character_id": "usagi",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "111b33f9a57edaad6aa1e6b9bf72c7e4b8885445936b159fe82eaf059f5372a8",
+	"version": 1
+}

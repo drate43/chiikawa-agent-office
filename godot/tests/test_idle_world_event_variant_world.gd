@@ -31,7 +31,7 @@ func _run() -> void:
 			village.resident_states[index] = state
 		for id in ["chiikawa", "hachiware"]:
 			var index := 0 if id == "chiikawa" else 1
-			var node := 53 if id == "chiikawa" else 38
+			var node := 53 if id == "chiikawa" else 56
 			var state: Dictionary = village.resident_states[index]
 			state.action = "rest"
 			state.phase = "act"

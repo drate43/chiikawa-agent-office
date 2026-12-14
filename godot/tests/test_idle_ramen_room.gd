@@ -46,6 +46,7 @@ func _run() -> void:
 	_check(is_instance_valid(helper_sprite) and is_instance_valid(guest_sprite), "both residents drawn")
 	if is_instance_valid(helper_sprite) and is_instance_valid(guest_sprite):
 		_check(helper_sprite.animation == Room.SERVE, "original bowl service clip")
+		_check(guest_sprite.animation == &"clip_ramen_dining_S", "Chiikawa has noodles at the counter")
 		_check(guest_sprite.position == Room.seat_center(0), "assigned guest stool")
 		var panel: PanelContainer = world.venue_panel
 		for dimensions: Vector2i in [Vector2i(800, 500), Vector2i(1440, 810)]:

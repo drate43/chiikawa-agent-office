@@ -1,0 +1,143 @@
+{
+  "status": "original_local_candidate",
+  "distribution_allowed": false,
+  "source": "art/characters/armor_staff/build.py",
+  "references": [
+    "https://www.chiikawaofficial.com/characters",
+    "https://www.anime-chiikawa.jp/images/episodes/064.jpg",
+    "https://www.anime-chiikawa.jp/images/episodes/125.jpg",
+    "https://www.anime-chiikawa.jp/images/episodes/127.jpg",
+    "https://www.anime-chiikawa.jp/images/episodes/128.jpg"
+  ],
+  "scope": "V2의 기존 갑옷 직원 세 명을 바탕으로 투구, 턱 가리개, 어깨, 장갑과 소품을 다시 모델링했습니다. 14개 자세의 정면 캔버스와 발 위치, 잠옷을 쥐는 두 지점을 유지했습니다. 가려진 부분의 깊이와 옷 주름은 게임용으로 구성했습니다.",
+  "seated_size": [
+    768,
+    624
+  ],
+  "cell_size": [
+    768,
+    768
+  ],
+  "rows": [
+    "single"
+  ],
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_labor_desk/idle.png",
+      "sha256": "388c33dc58d0d3fae7c095d3fd0dda1c6a1d5dd9e265caa08b40ad5118b820e7",
+      "triangles": 98340,
+      "outline_triangles": 50132,
+      "scene": "labor · idle"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/paper.png",
+      "sha256": "76cbf80b1b6adf86b96673e154c02b614025662d730cd5dc01f0f0cd4643a12b",
+      "triangles": 100980,
+      "outline_triangles": 50132,
+      "scene": "labor · paper"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/point.png",
+      "sha256": "2109b7ef4e82c3b745eed77fc90e60bde7322cb8e57ef94511487e5f2cb8b20d",
+      "triangles": 101392,
+      "outline_triangles": 51812,
+      "scene": "labor · point"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/reward.png",
+      "sha256": "8fe9dd0ab502b8dd91e6da989f8dd7af263d4564729fae779bb626dd7905a994",
+      "triangles": 109808,
+      "outline_triangles": 57968,
+      "scene": "labor · reward"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/ticket.png",
+      "sha256": "ac64d4c2c2ae3d8cd7943c03fa7b91d9380954bcc40189b08b5498be93a74efe",
+      "triangles": 99216,
+      "outline_triangles": 50132,
+      "scene": "labor · ticket"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/pochette/idle.png",
+      "sha256": "87dd0e0d4064011d3e47439ab37c41610c57b2c6253f9e76c95724e65cca4462",
+      "triangles": 115924,
+      "outline_triangles": 55172,
+      "scene": "pochette · idle"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/pochette/welcome.png",
+      "sha256": "dd5df24d7c4371a9a7549cbce121934fe731b9afc69375d97d0fe56a907f7380",
+      "triangles": 121460,
+      "outline_triangles": 60212,
+      "scene": "pochette · welcome"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/pochette/work.png",
+      "sha256": "12eb19eded8d6d7ea2fc942e909dabdf29e8b0b268511c0bbce5a0f7868dd077",
+      "triangles": 133040,
+      "outline_triangles": 68824,
+      "scene": "pochette · work"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/ramen/idle.png",
+      "sha256": "f82911ac15008cc3cd3676bc7c0331521c634dc483fa7f706df1b9c471a0a639",
+      "triangles": 105648,
+      "outline_triangles": 58416,
+      "scene": "ramen · idle"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/ramen/welcome.png",
+      "sha256": "067496bb451989ca0ada9afa09f0b8f2b1590eb7ef08dbf78ee6ae9ccc002fb0",
+      "triangles": 111184,
+      "outline_triangles": 63456,
+      "scene": "ramen · welcome"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/ramen/work.png",
+      "sha256": "1c03da0d96f3d76e3b79faa06d77e8e0adde7edb91c4a1f793fbebc327d02cfd",
+      "triangles": 122568,
+      "outline_triangles": 70844,
+      "scene": "ramen · work"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/seated/idle.png",
+      "sha256": "cb02e739c5719d8e4790ff53be7da75371e9752c8dd034dc3d6c4a074028acab",
+      "triangles": 115244,
+      "outline_triangles": 56428,
+      "scene": "seated · idle"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/seated/welcome.png",
+      "sha256": "512dd072ce1fb1b6c924a258fc22c1abefaca7266b272157043bb4391ea029fe",
+      "triangles": 120780,
+      "outline_triangles": 61468,
+      "scene": "seated · welcome"
+    },
+    {
+      "path": "res://assets/candidates/v2_labor_desk/seated/work.png",
+      "sha256": "3f24cf413a891656844e3cb2c9d54d71dc2bbc707704c53abeb6679d58d79a42",
+      "triangles": 132360,
+      "outline_triangles": 70080,
+      "scene": "seated · work"
+    }
+  ],
+  "generation_sha256": "7c435372f8c45871399911aaebaa1b951339532f178d54abcad3fc62d22940e2",
+  "base_generator_sha256": "defec86191f3f1f1fe6cde2ab176c2ba0551c04c547c86e0926fe3183e2440fd",
+  "local_reference_poses": [
+    {
+      "path": "godot/assets/candidates/pochette_armor_poses_20261103/idle.png",
+      "sha256": "b612e1eb005a175f2ae2c899dc0b9ad8035cc6a347171a4ead9ffb7c630ce14d"
+    },
+    {
+      "path": "godot/assets/candidates/ramen_armor_gold_20261127/idle.png",
+      "sha256": "3c0901889b8d106a2a68d405dfe9ef74a3adbe286a3ba76a22d8552c3ec064eb"
+    },
+    {
+      "path": "godot/assets/candidates/labor_armor_actions_gpt_v1/idle.png",
+      "sha256": "d06ee32002dd4be27cf28da95b8a39306b362961a9ed2203f980a9e81efceca9"
+    }
+  ],
+  "model": "art/characters/armor_staff/staff.blend",
+  "model_sha256": "1da4214adbe6ab0e6157024eeb4a2115562f919317a42595f0e40817f114f763",
+  "base_generator": "tools/asset_pipeline/draw_v2_neighborhood.gd"
+}

@@ -1,0 +1,22 @@
+{
+	"action_id": "momonga_v1_signature_reaction",
+	"animation_id": "momonga_v1_signature_reaction",
+	"behavior": "surprised",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0a6a53486b886b2dfac754df67913c95b0c61192e4e9e769b2045e0fe6bd8a41",
+	"version": 1
+}

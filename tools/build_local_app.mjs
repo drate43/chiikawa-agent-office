@@ -11,7 +11,8 @@ if (args.some(arg => arg !== "--idle-mvp")) {
   throw Error("Local PoC usage: node tools/build_local_app.mjs [--idle-mvp]. For release checks use tools/build_standalone_app.mjs --idle-mvp --check.");
 }
 const idleMvp = args.includes("--idle-mvp");
-const appName = `Chiikawa Agent Office ${idleMvp ? "MVP" : "Dev"}`;
+const appName = `Chiikawa Agent Office ${idleMvp ? "V2" : "Dev"}`;
+const bundleNode = idleMvp && process.env.CHIIKAWA_BUNDLE_NODE === "1";
 const app = resolve(root, `dist/${appName}.app`);
 const zip = resolve(root, `dist/${appName}.zip`);
 const contents = resolve(app, "Contents");
@@ -142,8 +143,23 @@ if (idleMvp) {
   for (const rel of runtime.assets.keys()) {
     // CastArt formats its direction filenames at runtime. Momonga uses the
     // generated names below; the other cast members load embedded walk.res.
-    if (!rel.includes("%") && /\.(png|jpg|webp|res|tres)$/.test(rel)) importedFiles.add(rel);
+    if (!rel.includes("%") && /\.(png|jpg|webp|svg|res|tres)$/.test(rel)) importedFiles.add(rel);
   }
+  // Runtime paths assembled from a model ID or outfit folder have no literal file reference.
+  for (const folder of ["v2_gray_passers", "v2_ticket_flight"]) {
+    const rel = join("assets/candidates", folder);
+    for (const name of await readdir(resolve(godotDir, rel))) {
+      if (name.endsWith(".png")) importedFiles.add(join(rel, name));
+    }
+  }
+  for (const resident of [...village.residents, ...rosterAdditions.residents]) {
+    importedFiles.add(`assets/candidates/v2_interior_models/${resident.id}_room.png`);
+  }
+  const hunt = "assets/candidates/hachiware_hunt_v2";
+  importedFiles.add(join(hunt, "walk.res"));
+  rawOnlyFiles.add(join(hunt, "index.json"));
+  rawOnlyFiles.add(join(hunt, "hunting/action.json"));
+  importedFiles.add(join(hunt, "hunting/sheet.png"));
   // Text resources can point to an atlas outside the scene's own dependencies.
   for (const rel of importedFiles) {
     if (!rel.endsWith(".tres")) continue;
@@ -167,7 +183,7 @@ if (idleMvp) {
   for (const resident of [...village.residents, ...rosterAdditions.residents]) {
     const generatedIndex = `assets/generated/${resident.id}_action_clips/index.json`;
     const candidateIndex = `assets/candidates/${resident.id}_action_clips/index.json`;
-    const indexRel = await isFile(resolve(godotDir, generatedIndex)) ? generatedIndex : candidateIndex;
+    const indexRel = resident.action_index?.slice(6) ?? (await isFile(resolve(godotDir, generatedIndex)) ? generatedIndex : candidateIndex);
     const index = JSON.parse(await readFile(resolve(godotDir, indexRel), "utf8"));
     rawOnlyFiles.add(indexRel);
     const selected = new Set([...village.action_clip_ids, ...(resident.action_clip_ids ?? [])]);
@@ -316,8 +332,23 @@ for (const file of await readdir(resolve(root, "bridge"))) {
 await cp(resolve(root, "bridge/node_modules/ws"), resolve(resources, "bridge/node_modules/ws"), { recursive: true });
 
 await mkdir(resolve(resources, "tools"), { recursive: true });
-for (const file of ["launch_local.mjs", "forward_codex_logs.ts", "forward_claude_logs.ts"]) {
+const launcherFiles = ["launch_local.mjs", "forward_codex_logs.ts", "forward_claude_logs.ts"];
+if (idleMvp) launcherFiles.push("resident_qwen.py", "resident_choices.npz");
+for (const file of launcherFiles) {
   await cp(resolve(root, "tools", file), resolve(resources, "tools", file));
+}
+
+// Use a standalone Node distribution. Homebrew binaries depend on the build machine's dylibs.
+if (bundleNode) {
+  const node = process.execPath;
+  const libraries = spawnSync("otool", ["-L", node], { encoding: "utf8" });
+  const dependencies = libraries.stdout?.trim().split("\n").slice(1) ?? [];
+  if (Number(process.versions.node.split(".")[0]) < 24 || libraries.status !== 0 ||
+      dependencies.some(line => !/^\s+\/(System|usr\/lib)\//.test(line))) {
+    throw Error("Run the bundler with standalone Node.js 24+ for macOS.");
+  }
+  await cp(resolve(dirname(node), "../LICENSE"), resolve(resources, "Node-LICENSE.txt"));
+  await cp(node, resolve(macOS, "node"));
 }
 
 // Finder/Launchpad icon (art/app_icon/AppIcon.icns) and the picture the game sets as its Dock icon at run time.
@@ -328,11 +359,12 @@ await writeFile(resolve(contents, "Info.plist"), `<?xml version="1.0" encoding="
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleIdentifier</key><string>local.chiikawa-agent-office.${idleMvp ? "mvp" : "dev"}</string>
-  <key>CFBundleName</key><string>Chiikawa ${idleMvp ? "MVP" : "Dev"}</string>
+  <key>CFBundleName</key><string>Chiikawa ${idleMvp ? "V2" : "Dev"}</string>
   <key>CFBundleDisplayName</key><string>${appName}</string>
   <key>CFBundleExecutable</key><string>${appName}</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  ${idleMvp ? "<key>CFBundleShortVersionString</key><string>0.1.0</string>" : ""}
   <key>CFBundleVersion</key><string>1</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
@@ -342,7 +374,8 @@ await writeFile(executable, `#!/bin/sh
 set -eu
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$HOME/.asdf/shims:$PATH"
 app_contents=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-repo_dir=$(CDPATH= cd -- "$app_contents/../.." 2>/dev/null && pwd -P || true)
+repo_dir=""
+${idleMvp ? '' : 'repo_dir=$(CDPATH= cd -- "$app_contents/../.." 2>/dev/null && pwd -P || true)'}
 if [ -n "$repo_dir" ] && [ -f "$repo_dir/tools/launch_local.mjs" ] && [ -f "$repo_dir/godot/project.godot" ]; then
   project_dir="$repo_dir"
 else
@@ -352,6 +385,8 @@ else
   export CHIIKAWA_BRIDGE_TOKEN_PATH="\${CHIIKAWA_BRIDGE_TOKEN_PATH:-$support_dir/bridge.token}"
   export CHIIKAWA_ORCA_HISTORY_PATH="\${CHIIKAWA_ORCA_HISTORY_PATH:-$support_dir/orca_history.json}"
 fi
+${idleMvp ? 'export CHIIKAWA_RESIDENT_QWEN="${CHIIKAWA_RESIDENT_QWEN:-1}"' : ""}
+${bundleNode ? 'export CHIIKAWA_NODE_BIN="$app_contents/MacOS/node"' : ""}
 if [ -z "\${CHIIKAWA_GODOT_BIN:-}" ]; then
   if [ -x "$app_contents/Resources/Godot.app/Contents/MacOS/Godot" ]; then CHIIKAWA_GODOT_BIN="$app_contents/Resources/Godot.app/Contents/MacOS/Godot"; else CHIIKAWA_GODOT_BIN="godot"; fi
 fi
@@ -371,6 +406,13 @@ else
 fi
 `);
 await chmod(executable, 0o755);
+if (idleMvp) {
+  for (const args of [["--force", "--sign", "-"], ["--verify", "--deep", "--strict"]]) {
+    if (spawnSync("codesign", [...args, app], { stdio: "inherit" }).status !== 0) {
+      throw Error("Failed to sign or verify the local V2 app.");
+    }
+  }
+}
 const now = new Date();
 await utimes(app, now, now);
 const archive = spawnSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], { stdio: "inherit" });

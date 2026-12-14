@@ -74,5 +74,9 @@ static func _score(definition: Dictionary, event_counts: Dictionary, cast_counts
 	var hashed: int = absi(("%s:%d" % [definition.id, attempt]).hash()) % 10000
 	var random_priority := -log((float(hashed) + 1.0) / 10001.0) / weight
 	var fresh_cast_bonus := 2.0 * float(unobserved_roles) / maxf(1.0, float(ids.size())) if not cast_counts.is_empty() else 0.0
-	return float(event_counts.get(definition.id, 0)) * 2.0 + cast_pressure * 0.8 - fresh_cast_bonus \
+	# A personal pause may be the only eligible moment before a shower or a time of day ends.
+	var brief_window: bool = definition.get("require_stationary", false) and not definition.has("creature") \
+		and (definition.has("phase") or definition.get("weather") == "rain")
+	var opportunity := 2.0 if brief_window and not event_counts.has(definition.id) else 0.0
+	return float(event_counts.get(definition.id, 0)) * 2.0 + cast_pressure * 0.8 - fresh_cast_bonus - opportunity \
 		+ (3.0 if definition.id == last_id else 0.0) + random_priority

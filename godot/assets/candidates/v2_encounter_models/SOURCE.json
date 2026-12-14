@@ -1,0 +1,146 @@
+{
+  "status": "unapproved_temporary_candidate",
+  "distribution_allowed": false,
+  "source": "art/creatures/build.py",
+  "source_sha256": "b6ceeff28de76e7b73964afc2c38a70837df13977454bb34887cf2364cf68da1",
+  "dependencies": {
+    "art/creatures/forms.py": "cf95bd3860aa53e0bf020e056046183e1911b1e1025ea35bf6a492dddbffce04",
+    "art/creatures/anoko.py": "e40325c75769e35a05e722185395708940acd6f4e6b2c0863281b3d749c1f34c",
+    "art/creatures/forest.py": "4fd196c8e06ee55b1ab02ead53f63a8bc50580e8b440cf6899f5c582ac55c66e",
+    "art/creatures/meadow.py": "9d607ff3fdc6a983c34e74d93fcfdea22d92429cfb3682ed088c048e9d4ce1b0",
+    "art/creatures/visitors.py": "8200cc4cc12f73fdbf931efb67f107218be61fde00ee49aa0ab1d4138283f566",
+    "art/creatures/kendama.py": "ea6c931481cf93fff548e1f3d3c80152013cc6f82f7ada64cf181d40da7ffad5",
+    "art/creatures/yamanba.py": "f5bfd62021d20a90fcb95e624455ea274e056d770c410cf7ff26af16b49fe2b5",
+    "art/characters/armor_staff/build.py": "7c435372f8c45871399911aaebaa1b951339532f178d54abcad3fc62d22940e2"
+  },
+  "scope": "V2 조우 후보에 보이는 특징을 바탕으로 입체 조형을 제작했습니다. 가려진 부분과 몸짓은 마을용으로 구성했습니다.",
+  "columns": 8,
+  "cell_size": [
+    320,
+    320
+  ],
+  "foot_pivot": [
+    160,
+    304
+  ],
+  "fps": 6,
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_encounter_models/anoko.png",
+      "sha256": "e6d431abdf9f529cf6e4711df576afcde1c5d5dc684ccfaef0747e8e1f081258",
+      "model": "art/creatures/anoko.blend",
+      "model_sha256": "814778d0c1c0971acdd79392daa41634a1bad4f264189b6194e2a14b8d231fac",
+      "generator": "art/creatures/anoko.py",
+      "reference": "godot/assets/candidates/tv_encounter_anoko_v2/sprite.png",
+      "reference_sha256": "847df3e4487f0cc24b72827733b57049371efeed694b897b1fba2b2d1867e78d"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/dekatsuyo.png",
+      "sha256": "3cacfa7bca930dc0d9821a378fdf4180b91042d23670f279bde8b9356a8bceba",
+      "model": "art/creatures/dekatsuyo.blend",
+      "model_sha256": "6656106b7bafcce936f5634540e2a9b493c05579b1ee85968b27b6a1f7ded42b",
+      "generator": "art/creatures/forest.py",
+      "reference": "godot/assets/candidates/tv_encounter_dekatsuyo_v2/sprite.png",
+      "reference_sha256": "ac8c2d21e8fa8ae396f17a0824118f60e59bde7252915d3ed6f4665046f525f1"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/mask.png",
+      "sha256": "411eae77181eec8cf583e946c9b5acc0b173f155abcd42e848f83f1ef35fcd9a",
+      "model": "art/creatures/mask.blend",
+      "model_sha256": "4226d10550c52ba2d01e466b7688f959d140845a12aad47c441362557b95112d",
+      "generator": "art/creatures/forest.py",
+      "reference": "godot/assets/candidates/tv_encounter_mask_v2/sprite.png",
+      "reference_sha256": "7227e36135d5b0073b2997792e56a9792f638f648301996983224b4cdcb919b9"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/ode.png",
+      "sha256": "ea073aaba855fe662dc95fc77cabc9a20fac3c85a4234ed9c48d9684e7b5ba54",
+      "model": "art/creatures/ode.blend",
+      "model_sha256": "b349b51b2a134c15df365a793809b12ba8c422e2f6375f3b0b1dddd6dfe6377b",
+      "generator": "art/creatures/forest.py",
+      "reference": "godot/assets/candidates/tv_encounter_ode_v2/sprite.png",
+      "reference_sha256": "9d4783d57cf30e3f0fea5f89ae4438d02c61dc2cf831de2330383838bac96498"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/goblin.png",
+      "sha256": "a1992694a6867cd9cae1d99132521da52f69c4e72f1e4e397e52e6942934656b",
+      "model": "art/creatures/goblin.blend",
+      "model_sha256": "91b91c1b1761963fd93e764c1324c994fb2c6c1c320a777d8c6a0ed2503e62b0",
+      "generator": "art/creatures/forest.py",
+      "reference": "godot/assets/candidates/tv_encounter_goblin_v2/sprite.png",
+      "reference_sha256": "545c601971528b779bc4e63775e5ab5cc00a09734f063b96e9b155c3dc7a3c6c"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/moss_pebble.png",
+      "sha256": "7e32ce23ae880ca55814b4b95f7551017b05039ed7117b4c864ed307d2ded1ff",
+      "model": "art/creatures/moss_pebble.blend",
+      "model_sha256": "2ad14935e70161b4caf64f03c32288c4b7991bb1373a7efc7bc056097f997a14",
+      "generator": "art/creatures/meadow.py",
+      "reference": "godot/assets/candidates/moss_pebble_v2/sheet.png",
+      "reference_sha256": "affe05c45839b01eba85388a568ba769c9d9bf1a471c35610072df820859b9cf"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/wild_beast.png",
+      "sha256": "d191ab61c41e4825a140bde6e94b3e89e81a714134eb835eb039ca4315d7ec91",
+      "model": "art/creatures/wild_beast.blend",
+      "model_sha256": "4b5457cffad035243318731f3ef7cadea38e812eae1855e22b474b3623a4f7f9",
+      "generator": "art/creatures/meadow.py",
+      "reference": "godot/assets/candidates/event_creature_20261103/sheet.png",
+      "reference_sha256": "ca1f0efe1b159ea72b94ef7087498746956960c5e5f4169c6891d55eb6179617"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/bug.png",
+      "sha256": "25cf998344537d48c40f9ceab7eb6d1ddb4547307679ede6bf463f722f29848f",
+      "model": "art/creatures/bug.blend",
+      "model_sha256": "9abdedba8b8bdf68a7380bd3b2eaac52f0b8097cd1c9bcb531287cdedadd5681",
+      "generator": "art/creatures/meadow.py",
+      "reference": "godot/assets/candidates/tv_encounter_bug_v2/sprite.png",
+      "reference_sha256": "cd2781079262d151b36a806b79ed7c6e59c9b5ee20f5df1313789f5e5279ff0a"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/kabuto.png",
+      "sha256": "900b8743fe8a52fe079c63cabac524affb4db6c95f9f2ba65e623fd950ceca70",
+      "model": "art/creatures/kabuto.blend",
+      "model_sha256": "3db7ad0292faad043eb56ba3d68b36eced5c017a4a73c6a44dcc509944adf290",
+      "generator": "art/creatures/meadow.py",
+      "reference": "godot/assets/candidates/tv_encounter_kabuto_v2/sprite.png",
+      "reference_sha256": "02ed511ba1dca4dd4f8a939f5fe87b54553789972b5889976f5934a62f9ee21b"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/star_trio.png",
+      "sha256": "6662660bc21b0a27fa717b3cdb18b58f579b2c837252d0a5f27f9bdeb614fe67",
+      "model": "art/creatures/star_trio.blend",
+      "model_sha256": "8496bb122dabd4b6e8c4213d66f10fbb8555557e79c2ac8b47b2e6493bf0693e",
+      "generator": "art/creatures/visitors.py",
+      "reference": "godot/assets/candidates/tv_encounter_star_trio_v2/sprite.png",
+      "reference_sha256": "39c0136bb3b1eb16bb8cab20d59c814a90b620f3ab180ffaad9283e3e1a3141c"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/elephant.png",
+      "sha256": "097eb6eb25966a9776bf04d60ee5a504327a609dcc3bd238472cbdc15d42e966",
+      "model": "art/creatures/elephant.blend",
+      "model_sha256": "51f253a727258bd63da95afa66aead6132d81c269ac684d24792b9151afea637",
+      "generator": "art/creatures/visitors.py",
+      "reference": "godot/assets/candidates/tv_encounter_elephant_v2/sprite.png",
+      "reference_sha256": "c7645d22a0e65889b1838572962cb213b90d48be54fc7493775f118ac1f760f6"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/kendama.png",
+      "sha256": "33dedc59b603066f3d47e34feb8ddba306a6525701442aae7898304113f10f01",
+      "model": "art/creatures/kendama.blend",
+      "model_sha256": "41dccbe02a870f318079b5df4c99b73af30a9ffe396da58916d52ad816f3a928",
+      "generator": "art/creatures/kendama.py",
+      "reference": "godot/assets/candidates/tv_encounter_kendama_v2/sprite.png",
+      "reference_sha256": "b92004631da463cdd74bbba1c3881746b919d8c5d2adfa04ac758cc55a5dafd4"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/yamanba.png",
+      "sha256": "89ace1ea46135f50c20377fd6a7159954d362143fe46aecf35273cfec3ca6167",
+      "model": "art/creatures/yamanba.blend",
+      "model_sha256": "a2c32cb03f4381fe0b2129d248b5034d5fa514ef2a28995989d65701ba6ff16e",
+      "generator": "art/creatures/yamanba.py",
+      "reference": "godot/assets/candidates/tv_encounter_yamanba_v2/sprite.png",
+      "reference_sha256": "8f359580ec50898de5f49873554673025f537d08e2da0aeeae4a8ca289a184ad"
+    }
+  ]
+}

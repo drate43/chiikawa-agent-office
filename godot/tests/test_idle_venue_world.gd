@@ -48,9 +48,14 @@ func _run() -> void:
 	_check(village.resident_nodes[1].visible, "leaving the house restores the outdoor resident")
 	village._open_venue_panel()
 	_check("치이카와" in village.venue_caption.text and village.venue_image.texture != null,
-		"V1 ramen room shows the real occupant")
-	_check(village.venue_actors.size() == 1 and village.venue_actors[0].sprite_frames != null,
-		"the occupied room renders the resident using an existing action clip")
+		"Ramen room shows the real occupant")
+	_check(village.venue_actors.size() == 1 and village.venue_actors[0].sprite_frames != null and
+		village.venue_actors[0].sprite_frames.get_frame_texture(village.venue_actors[0].animation, 0).get_height() == 512,
+		"the occupied room renders the resident using a detailed action clip")
+	village.venue_actors[0].set_frame_and_progress(3, 0.35)
+	village._refresh_venue_panel()
+	_check(village.venue_actors[0].frame == 3 and is_equal_approx(village.venue_actors[0].frame_progress, 0.35),
+		"refreshing a visit preserves the current bite")
 	village._update_venue_staff()
 	_check(village.ramen_counter_staff.get_meta("asset", "").ends_with("welcome.png"),
 		"an arrived guest sees a brief welcome at the indoor counter")
@@ -104,6 +109,19 @@ func _run() -> void:
 	village._refresh_venue_panel()
 	_check(village.pochette_request_row.visible and village.pochette_request_row.get_child_count() == 8,
 		"the shop panel can request a visit from any current resident")
+	var customer: Node2D = village.resident_nodes[1]
+	customer.position = village.path_graph.get_point_position(village.content.activities.pochette_visit.approaches[0])
+	customer.play_action("look", village._action_facing(customer.position, "pochette_visit"))
+	_check(village.venue_visits.reserve("hachiware", "pochette", "pochette_main", 1) == 0
+		and village.venue_visits.arrive("hachiware"), "Shopper reaches the stall")
+	village._refresh_venue_panel()
+	var booth: Rect2 = village.armor_hub.booth_rect("pochette")
+	var zoomed: AnimatedSprite2D = village.venue_actors[0]
+	_check(zoomed.animation == customer.sprite.animation and zoomed.flip_h == customer.sprite.flip_h
+		and is_equal_approx(zoomed.position.x - 252.0, 2.0 * (customer.position.x - booth.get_center().x)),
+		"The same customer faces the same garments from the same side at both scales")
+	village.venue_visits.cancel("hachiware")
+	village._refresh_venue_panel()
 	village.pochette_request_row.get_child(0).pressed.emit()
 	_check(village.armor_requests.current("chiikawa").get("staff_id") == "pochette", "the shop button accepts a tracked visit request")
 	village.queue_free()

@@ -1,0 +1,22 @@
+{
+	"action_id": "kani_v1_ramen",
+	"animation_id": "kani_v1_ramen",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "248505b1e8086e39ad550e71bbcc60ce82b6d361ebbf17c2f9d0cdaadcb4fc80",
+	"version": 1
+}

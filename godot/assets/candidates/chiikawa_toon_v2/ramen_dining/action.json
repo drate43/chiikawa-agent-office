@@ -1,0 +1,32 @@
+{
+	"action_id": "ramen_dining",
+	"animation_id": "ramen_dining",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 4,
+	"frame_durations_ms": [
+		360,
+		180,
+		160,
+		150,
+		245,
+		210,
+		140,
+		355
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e9c542684abdc0db90ab3c63862f56ac3c8653e51703e08685a0f1daee81c765",
+	"version": 1
+}

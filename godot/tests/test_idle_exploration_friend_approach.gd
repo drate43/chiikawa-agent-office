@@ -146,15 +146,15 @@ func _run() -> void:
 	_dispose(village)
 
 	village = _spawn(2015)
-	var removable := -1
-	for index in village.resident_states.size():
-		if village.resident_states[index].id == "shisa":
-			removable = index
+	# Furuhonya and Chiikawa can greet in passing without a standing invitation.
+	var removable: int = village.resident_states.find_custom(func(state): return state.id == "kani")
+	_check(removable >= 0 and village.relationships.can_invite("chiikawa", "kani", "greet")
+		and not village.relationships.can_invite("chiikawa", "kani", "friend"), "departure fixture uses a greeting-only pair")
 	_dispose(village)
 	village = _approaching(2015, removable)
 	before = _wealth(village)
 	var survivor: Vector2 = village.resident_nodes[0].position
-	_check(village.remove_resident("shisa"), "approaching optional resident can leave through roster control")
+	_check(village.remove_resident("kani"), "approaching optional resident can leave through roster control")
 	_check(_free(village) and village.resident_nodes[0].position == survivor and \
 		village.resident_states[0].phase == "explore_pause", "departure frees waiting friend at their current position")
 	_check(_wealth(village) == before, "departure does not invent a completed encounter or reward")

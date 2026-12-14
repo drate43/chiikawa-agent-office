@@ -1,0 +1,54 @@
+{
+  "status": "local_candidate",
+  "distribution_allowed": false,
+  "generator": "art/characters/gray_passers/render.py",
+  "packer": "art/characters/gray_passers/pack.gd",
+  "reference": "docs/VILLAGE_CANON_RESEARCH.md",
+  "source": {
+    "art/characters/gray_passers/render.py": "8a782f646d0607fca13719e6f4275ff05aca7c1987bdec915ae44a3d4c0b145f",
+    "art/characters/gray_passers/pack.gd": "4e73511a7a5beefa784a1e32235a3547f8ee5f773598fa8d1e6caf5af1d69a52",
+    "art/characters/turns/gait.py": "827a8f693ce60dca148d47aa9113eef6f3cdc9bfe1ac9c53f8782e48db79cc48",
+    "art/characters/turns/pack_toon.gd": "5c98a7a041ae5322ce3f3ae5b5564bca7a90cdc0f694dd1778f5a8af4ea69f3d",
+    "art/characters/gray_passers/round.blend": "97ac94006e341afb40adee7307d276337df584892e4c41a954ed443be23cc567",
+    "art/characters/gray_passers/point.blend": "2ecc4593d633a8a61b268e45f8e31ca74adb79aa8810f4242801afa988b11793",
+    "art/characters/gray_passers/long.blend": "0d7911a7c5ab850bac9df4a410a26611fc81c0899df5e41d5150f2d3a737c977"
+  },
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_gray_passers/round.png",
+      "model": "art/characters/gray_passers/round.blend",
+      "frames": 64,
+      "sha256": "4cf66cf4232c5220e4f2349fb43393bb0511daf3470744811b1e11559c1b29d2"
+    },
+    {
+      "path": "res://assets/candidates/v2_gray_passers/round_idle.png",
+      "model": "art/characters/gray_passers/round.blend",
+      "frames": 8,
+      "sha256": "a32cad403686ec570f3a5068be14af34ec224e114f931c169a5fdbf2edf97cf5"
+    },
+    {
+      "path": "res://assets/candidates/v2_gray_passers/point.png",
+      "model": "art/characters/gray_passers/point.blend",
+      "frames": 64,
+      "sha256": "73dba2becf1416bc929da6ec05535187cc3c3e3e0a08741dbb7cc583428410ac"
+    },
+    {
+      "path": "res://assets/candidates/v2_gray_passers/point_idle.png",
+      "model": "art/characters/gray_passers/point.blend",
+      "frames": 8,
+      "sha256": "2f841938f386a391ff0214f38570a0354b4020126acf110274ea0d0c9977b7ae"
+    },
+    {
+      "path": "res://assets/candidates/v2_gray_passers/long.png",
+      "model": "art/characters/gray_passers/long.blend",
+      "frames": 64,
+      "sha256": "c2be67a74905798c69f8c9c88229f575659d9ccccedeb569f535324923564285"
+    },
+    {
+      "path": "res://assets/candidates/v2_gray_passers/long_idle.png",
+      "model": "art/characters/gray_passers/long.blend",
+      "frames": 8,
+      "sha256": "82977c9c1de2d51088389aae7cc531788b28bb1d020206729fb70f3d07171efb"
+    }
+  ]
+}

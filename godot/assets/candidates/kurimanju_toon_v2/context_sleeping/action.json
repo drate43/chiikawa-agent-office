@@ -1,0 +1,22 @@
+{
+	"action_id": "context_sleeping",
+	"animation_id": "context_sleeping",
+	"behavior": "sleeping",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "dc2bb592e66c97f1faeb94a7a78a1c7799e87f01c96cd20da6ccc24457b43efe",
+	"version": 1
+}

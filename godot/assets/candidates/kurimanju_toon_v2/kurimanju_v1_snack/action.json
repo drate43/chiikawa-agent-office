@@ -1,0 +1,32 @@
+{
+	"action_id": "kurimanju_v1_snack",
+	"animation_id": "kurimanju_v1_snack",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64.0,
+		114.0
+	],
+	"fps": 6,
+	"frame_durations_ms": [
+		200,
+		140,
+		170,
+		250,
+		260,
+		200,
+		190,
+		270
+	],
+	"frame_size": 128.0,
+	"frames_per_direction": 8.0,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0f5c274861d585867fb0ee883fd2d64f00118b75550ae1fbc4de9ae48fa3dbac",
+	"version": 1.0
+}

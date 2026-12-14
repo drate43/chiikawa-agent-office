@@ -28,7 +28,7 @@ const NODE_ROWS := [
 	{"id": 2021, "point": [1170, 1340]},
 	{"id": 2022, "point": [1500, 1195]},
 	{"id": 2023, "point": [1800, 1120]},
-	{"id": 2024, "point": [616, 695]},
+	{"id": 2024, "point": [657, 457]},
 	{"id": 2025, "point": [2330, 420]},
 	{"id": 2026, "point": [1950, 620]},
 	{"id": 2027, "point": [2150, 620]},
@@ -50,13 +50,17 @@ const NODE_ROWS := [
 	{"id": 2051, "point": [280, 1030]},
 	{"id": 2052, "point": [310, 1190]},
 	{"id": 2060, "point": [2150, 305]},
+	# Both companions pass the notice board on one trail, then spread out on the clearing.
+	{"id": 2061, "point": [2405, 320]},
+	# A companion can watch the quartet without standing on the lead's feet.
+	{"id": 2062, "point": [1940, 250]},
 ]
 # The outer walking loop enters from the west, outside the workfield and its report queue.
-const SOUTH_EDGES := [[38, 2024], [2017, 2018], [2018, 2019], [87, 2051], [2051, 2052], [2052, 2019],
+const SOUTH_EDGES := [[74, 2024], [2017, 2018], [2018, 2019], [87, 2051], [2051, 2052], [2052, 2019],
 	[2019, 2020], [2020, 2021],
 	[2021, 2022], [2022, 2023], [2023, 2011]]
-const CONNECTOR_EDGES := [[1006, 2007], [2012, 2010], [2004, 2013], [2013, 2008], [2008, 2014], [2010, 2015], [2012, 2016], [2007, 2026], [2008, 2027], [2009, 2028], [2010, 2029]]
-const EDGES := [[1004, 2001], [2001, 2002], [2002, 2003], [2003, 2004], [2002, 2025], [2025, 2005], [2005, 2006],
+const CONNECTOR_EDGES := [[1006, 2007], [2012, 2010], [2002, 2013], [2004, 2013], [2013, 2008], [2008, 2014], [2010, 2015], [2012, 2016], [2007, 2026], [2008, 2027], [2009, 2028], [2010, 2029]]
+const EDGES := [[1004, 2001], [2001, 2002], [2002, 2003], [2003, 2004], [2003, 2062], [2002, 2025], [2025, 2061], [2061, 2005], [2061, 2006], [2005, 2006],
 	[2002, 2007], [2007, 2008], [2008, 2009], [2009, 2010], [2008, 2011], [2011, 2012],
 	[2006, 2030], [2005, 2031], [2010, 2040], [2040, 2041], [2041, 2042],
 	[2042, 2043], [2043, 2044], [2044, 2016], [2041, 2045], [2041, 2046],
@@ -101,9 +105,12 @@ static func build(content: Dictionary) -> Dictionary:
 		if ids.has(int(node.id)):
 			return {"ok": false, "reason": "node_conflict"}
 	copy.paths.nodes.append_array(added_nodes.duplicate(true))
+	# Base paths already use world coordinates, including the south study yard.
+	var projected := {}
+	for node: Dictionary in MapModes.EAST_NODES + added_nodes:
+		projected[int(node.id)] = true
 	for node: Dictionary in copy.paths.nodes:
-		# Expanded central workfield coordinates already belong to the base map.
-		if int(node.id) >= 5200 and int(node.id) <= 5229:
+		if not projected.has(int(node.id)):
 			continue
 		var position := V2Layout.point(Vector2(node.point[0], node.point[1]))
 		node.point = [position.x, position.y]

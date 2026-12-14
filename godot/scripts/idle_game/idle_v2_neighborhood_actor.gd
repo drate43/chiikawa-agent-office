@@ -1,12 +1,13 @@
 extends "res://scripts/idle_game/idle_background_mob.gd"
 
+const WALK_FPS := 7.0
 const ATLAS_SIZE := Vector2i(88, 88)
 const NEIGHBOR_RESIDENT_CLEARANCE := Vector2(48.0, 64.0)
 const ATLAS_PATHS := {
-	"acorn_post": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/acorn_post.png",
-	"shell_tinker": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/shell_tinker.png",
-	"folded_book": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/folded_book.png",
-	"reed_keeper": "res://assets/candidates/v2_neighborhood_mobs/daily_life_v2/reed_keeper.png",
+	"acorn_post": "res://assets/candidates/v2_neighborhood_mobs/round_v3/acorn_post.png",
+	"shell_tinker": "res://assets/candidates/v2_neighborhood_mobs/round_v3/shell_tinker.png",
+	"folded_book": "res://assets/candidates/v2_neighborhood_mobs/round_v3/folded_book.png",
+	"reed_keeper": "res://assets/candidates/v2_neighborhood_mobs/round_v3/reed_keeper.png",
 }
 
 # The two event roles retain their original anchors and event ownership.
@@ -19,22 +20,22 @@ const ROAD_ROLES := [
 		{"point": Vector2(510, 600), "pause": 5.5, "look": Vector2(531, 604), "pose": "look"},
 	]},
 	# North of the market, away from the 78–80 access shared by work and visits.
-	{"art": "shell_tinker", "start": 62, "origin": Vector2(1192, 177), "delay": 12.0, "speed": 38.0, "stops": [
-		{"point": Vector2(1186, 184), "pause": 8.5, "look": Vector2(1172, 200), "pose": "inspect"},
-		{"point": Vector2(1216, 187), "pause": 6.0, "look": Vector2(1232, 203), "pose": "look"},
-		{"point": Vector2(1204, 158), "pause": 5.0, "look": Vector2(1220, 168), "pose": "inspect"},
+	{"art": "shell_tinker", "start": 62, "origin": Vector2(1248, 169), "delay": 12.0, "speed": 38.0, "stops": [
+		{"point": Vector2(1237, 190), "pause": 8.5, "look": Vector2(1172, 200), "pose": "inspect"},
+		{"point": Vector2(1258, 173), "pause": 6.0, "look": Vector2(1232, 203), "pose": "look"},
+		{"point": Vector2(1222, 144), "pause": 5.0, "look": Vector2(1220, 168), "pose": "inspect"},
 	]},
 ]
 const WALKS := [
 	{"art": "folded_book", "delay": 2.0, "speed": 26.0, "stops": [
 		{"point": Vector2(636, 232), "pause": 3.0, "look": Vector2(626, 256), "pose": "read"},
-		{"point": Vector2(656, 243), "pause": 6.0, "look": Vector2(674, 251), "pose": "read"},
-		{"point": Vector2(634, 251), "pause": 4.0, "look": Vector2(603, 267), "pose": "look"},
+		{"point": Vector2(676, 280), "pause": 4.5, "look": Vector2(691, 289), "pose": "read"},
+		{"point": Vector2(718, 208), "pause": 2.5, "look": Vector2(893, 215), "pose": "look"},
 	]},
 	{"art": "reed_keeper", "delay": 4.0, "speed": 29.0, "stops": [
-		{"point": Vector2(252, 717), "pause": 4.0, "look": Vector2(234, 733), "pose": "inspect"},
-		{"point": Vector2(266, 769), "pause": 5.5, "look": Vector2(259, 789), "pose": "inspect"},
-		{"point": Vector2(305, 765), "pause": 3.0, "look": Vector2(331, 789), "pose": "look"},
+		{"point": Vector2(64, 707), "pause": 4.0, "look": Vector2(96, 672), "pose": "inspect"},
+		{"point": Vector2(91, 763), "pause": 5.5, "look": Vector2(139, 763), "pose": "inspect"},
+		{"point": Vector2(45, 782), "pause": 3.0, "look": Vector2(63, 744), "pose": "look"},
 	]},
 ]
 
@@ -59,6 +60,8 @@ func begin(path_graph: AStar2D, definition: Dictionary) -> bool:
 	var image := Image.new()
 	if image.load_png_from_buffer(FileAccess.get_file_as_bytes(ATLAS_PATHS[role.art])) != OK:
 		return false
+	if image.get_size() != ATLAS_SIZE * Vector2i(DIRECTIONS.size(),9):
+		return false
 	var atlas := ImageTexture.create_from_image(image)
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
@@ -66,10 +69,16 @@ func begin(path_graph: AStar2D, definition: Dictionary) -> bool:
 		var direction: String = DIRECTIONS[column]
 		frames.add_animation("idle_" + direction)
 		frames.add_animation("walk_" + direction)
-		frames.set_animation_speed("walk_" + direction, 7.0)
+		frames.set_animation_speed("walk_" + direction, WALK_FPS)
 		frames.add_frame("idle_" + direction, _cell(atlas, column, 0))
 		for row in range(1, 5):
 			frames.add_frame("walk_" + direction, _cell(atlas, column, row))
+		if direction in ["E","SE","S","SW","W"]:
+			var activity := "routine_" + direction
+			frames.add_animation(activity)
+			frames.set_animation_speed(activity, 4.0)
+			for row in range(5,9):
+				frames.add_frame(activity, _cell(atlas, column, row), 4.0 if row==5 else 1.0)
 	configure_art({"frames": frames, "foot_pivot": [44, 82], "status": "original_local_candidate"})
 	position = role.get("origin", position)
 	if not stops.is_empty():
@@ -184,15 +193,17 @@ func tick_routine(delta: float, path_graph: AStar2D, walkers: Array, allowed: Ca
 
 
 func update_visual() -> void:
+	# Let the inherited player choose once so an inspection isn't restarted every tick.
+	var previous := pose_animation
+	if previous.is_empty() and not claimed and not interacting and route.is_empty() \
+			and routine_pose in ["read","inspect"] and sprite.sprite_frames.has_animation("routine_" + facing):
+		pose_animation = "routine_" + facing
+	var last_animation := sprite.animation
+	var phase := sprite.frame + sprite.frame_progress
 	super.update_visual()
-	if claimed or interacting or routine_pose.is_empty() or not route.is_empty():
-		return
-	var tilt := 0.055 if routine_pose == "read" else 0.09 if routine_pose == "inspect" else -0.035
-	if facing in ["W", "SW", "NW"]:
-		tilt = -tilt
-	sprite.rotation = tilt
-	# Rotate around the feet so a stationary inspection never slides.
-	sprite.position = sprite_base_position.rotated(tilt)
+	if last_animation != sprite.animation and String(last_animation).begins_with("walk_") and String(sprite.animation).begins_with("walk_"):
+		sprite.set_frame_and_progress(floori(phase), fposmod(phase, 1.0))
+	pose_animation = previous
 
 
 func _draw() -> void:

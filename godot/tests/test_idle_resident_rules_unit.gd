@@ -15,6 +15,17 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _run() -> void:
+	var daylight := {"period": "day"}
+	for example in [["chiikawa", "work", "exam_study"], ["hachiware", "friend", "river_lookout"],
+			["usagi", "eat", "field_roam"], ["shisa", "ramen_help", "exam_study"],
+			["kani", "bookshop_visit", "meadow_rest"], ["rakko", "forest_observe", "snack_basket"],
+			["kurimanju", "work", "southeast_rest"], ["momonga", "eat", "friend"]]:
+		var routine := {"id": example[0], "recent": [example[1]]}
+		_check(Rules.follow_up(routine, daylight) == example[2], example[0] + " continues a personal activity")
+		_check(Rules.follow_up(routine, {"period": "night"}).is_empty()
+			and Rules.follow_up(routine, {"period": "day", "raining": true}).is_empty(), "weather and sleep take priority")
+		routine.recent.push_front(example[2])
+		_check(Rules.follow_up(routine, daylight).is_empty(), "do not bounce between two places")
 	var hungry := {"last_meal_at": 0.0, "last_rest_at": 300.0, "need_rhythm": 1.0}
 	var tired := {"last_meal_at": 300.0, "last_rest_at": 0.0, "need_rhythm": 1.0}
 	_check(Rules.choose_action(hungry, {}, ["eat", "rest"], 5, 300.0, 60.0) == "eat",

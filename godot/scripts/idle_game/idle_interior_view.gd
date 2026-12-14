@@ -2,16 +2,31 @@ extends PanelContainer
 
 # Keep furniture, residents and counter occlusion in one room coordinate system.
 const ROOM_SIZE := Vector2(504, 300)
+const RoomPoses := preload("res://scripts/idle_game/idle_room_poses.gd")
 var stage := Control.new()
 var details := ScrollContainer.new()
 var details_button := Button.new()
 var close_button := Button.new()
 const MAX_ZOOM := 3.0
 const ZOOM_LEVELS := [1.0, 1.5, 2.25, MAX_ZOOM]
+const BOOTH_CENTER := Vector2(252, 122)
+const BOOTH_SCALE := 2.0
 const FACILITY_PLATES := {
-	"bookshop_visit": preload("res://assets/candidates/facility_details_20261129/bookshop_visit_facade_match.png"),
-	"labor": preload("res://assets/candidates/facility_details_20261129/labor_facade_match.png"),
-	"pochette": preload("res://assets/candidates/facility_details_20261129/pochette_facade_match.png"),
+	"bookshop_visit": preload("res://assets/candidates/v2_interior_models/bookshop_visit.png"),
+	"labor": preload("res://assets/candidates/v2_interior_models/labor.png"),
+	"pochette": preload("res://assets/candidates/v2_interior_models/pochette.png"),
+}
+# Align the visible sleeping pose with its bedding after scaling and mirroring.
+const BED_SCALE := 0.88
+const NIGHT_ROOMS := {
+	"chiikawa": {"plate": preload("res://assets/candidates/v2_interior_models/chiikawa_room_night.png"), "sleep_origin": Vector2(175, 233)},
+	"hachiware": {"plate": preload("res://assets/candidates/v2_interior_models/hachiware_room_night.png"), "sleep_origin": Vector2(322, 192)},
+	"usagi": {"plate": preload("res://assets/candidates/v2_interior_models/usagi_room_night.png"), "sleep_origin": Vector2(233, 209)},
+	"shisa": {"plate": preload("res://assets/candidates/v2_interior_models/shisa_room_night.png"), "sleep_origin": Vector2(207.5, 209)},
+	"kani": {"plate": preload("res://assets/candidates/v2_interior_models/kani_room_night.png"), "sleep_origin": Vector2(374, 226.5)},
+	"rakko": {"plate": preload("res://assets/candidates/v2_interior_models/rakko_room_night.png"), "sleep_origin": Vector2(302, 235)},
+	"kurimanju": {"plate": preload("res://assets/candidates/v2_interior_models/kurimanju_room_night.png"), "sleep_origin": Vector2(185, 222)},
+	"momonga": {"plate": preload("res://assets/candidates/v2_interior_models/momonga_room_night.png"), "sleep_origin": Vector2(255.5, 229)},
 }
 const MESSAGE_RESOLUTION := 3.0
 const MESSAGE_FONT_SIZE := 36
@@ -22,10 +37,96 @@ var village_work := Label.new()
 var zoom := 1.0
 var room_center := ROOM_SIZE * 0.5
 var image: TextureRect
+var clerk_clip := Control.new()
+var clerk := Sprite2D.new()
+var outdoor_guest := Sprite2D.new()
+var guest_shadow := Polygon2D.new()
+var bookseller := Sprite2D.new()
+var seller_shadow := Polygon2D.new()
+var sale_book := Sprite2D.new()
 
 
 func facility_plate(id: String) -> Texture2D:
 	return FACILITY_PLATES.get(id)
+
+
+# The two staffed stalls are drawn at twice their world size by build_v2_shop_views.mjs.
+# Keep the live pose, the counter mask and the absence of an outdoor actor in sync.
+func sync_desk(hub: RefCounted, window: Control, worker: Node2D, seated: Sprite2D) -> void:
+	var shop = FACILITY_PLATES.find_key(image.texture)
+	clerk_clip.visible = (shop == "labor" and window.visible and worker.sprite != null
+		or shop == "pochette" and seated.visible)
+	if not clerk_clip.visible:
+		return
+	var booth: Rect2 = hub.booth_rect(shop)
+	var mask := booth
+	if shop == "labor":
+		mask = window.get_rect()
+		clerk.texture = worker.sprite.sprite_frames.get_frame_texture("idle_S", 0)
+		clerk.transform = worker.transform * worker.sprite.transform
+	else:
+		clerk.texture = seated.texture
+		clerk.transform = seated.transform
+		clerk.position -= booth.position
+	clerk_clip.position = BOOTH_CENTER + (mask.position - booth.get_center()) * BOOTH_SCALE
+	clerk_clip.size = mask.size
+
+
+# Keep the shopper on the same side of the display, in front of the folded clothes.
+func place_shopper(view: AnimatedSprite2D, source: Node2D, booth: Rect2) -> void:
+	var offset_x: float = source.position.x - booth.get_center().x
+	view.position = Vector2(BOOTH_CENTER.x + offset_x * BOOTH_SCALE, 238)
+	view.scale = Vector2.ONE * 0.89
+	view.animation = source.sprite.animation
+	view.flip_h = source.sprite.flip_h
+
+
+# Mirror the current visitor's frame and foot pivot at the outdoor service point.
+func sync_outdoor_guest(activity: String, residents: Array, actors: Array, stall: Sprite2D) -> void:
+	bookseller.hide()
+	seller_shadow.hide()
+	sale_book.hide()
+	if activity == stall.SHOP:
+		var left := Vector2(204, 265)
+		var right := Vector2(299, 245)
+		if stall.seller != null:
+			_mirror_visitor(bookseller, seller_shadow, stall.seller, right)
+		if stall.customer != null:
+			_mirror_visitor(outdoor_guest, guest_shadow, stall.customer, left)
+		else:
+			outdoor_guest.hide()
+			guest_shadow.hide()
+		if stall.visible:
+			sale_book.texture = stall.texture
+			sale_book.scale = stall.scale * 1.2
+			sale_book.position = stall.handoff_point(right, left, 1.2)
+			sale_book.show()
+		return
+	var desk := image.texture == FACILITY_PLATES.labor
+	if desk or not activity.is_empty():
+		for index in residents.size():
+			var state: Dictionary = residents[index]
+			if desk:
+				if state.phase not in ["labor_receipt", "labor_handoff"]:
+					continue
+			elif state.phase != "act" or state.action != activity:
+				continue
+			var actor: Node2D = actors[index]
+			var point := Vector2(307, 267) if desk else Vector2(337, 271)
+			if activity == "exam_study":
+				point = Vector2(179, 253)
+			_mirror_visitor(outdoor_guest, guest_shadow, actor, point)
+			return
+	guest_shadow.hide()
+	outdoor_guest.hide()
+
+
+func _mirror_visitor(view: Sprite2D, shadow: Polygon2D, actor: Node2D, point: Vector2) -> void:
+	var placement := Transform2D(0, Vector2.ONE * 1.2, 0, point)
+	RoomPoses.mirror(view, actor, placement * actor.sprite.transform)
+	shadow.position = point
+	shadow.show()
+	view.show()
 
 
 func _step_zoom(direction: int, anchor: Vector2) -> void:
@@ -39,11 +140,11 @@ func _zoom_in_from_toolbar() -> void:
 	if from_full:
 		match FACILITY_PLATES.find_key(image.texture):
 			"pochette":
-				room_center = Vector2(248, 187)
+				room_center = Vector2(252, 155)
 			"labor":
-				room_center = Vector2(154, 151)
+				room_center = Vector2(244, 109)
 			"bookshop_visit":
-				room_center = Vector2(249, 116)
+				room_center = Vector2(252, 139)
 		_fit_room()
 
 
@@ -99,6 +200,26 @@ func configure(selector: OptionButton, caption: Label, room: TextureRect, status
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image.size = ROOM_SIZE
 	stage.add_child(image)
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	clerk_clip.clip_contents = true
+	clerk_clip.scale = Vector2.ONE * BOOTH_SCALE
+	clerk_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clerk_clip.hide()
+	image.add_child(clerk_clip)
+	clerk_clip.add_child(clerk)
+	clerk.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var ground := PackedVector2Array()
+	for i in 32:
+		ground.append(Vector2.from_angle(TAU * i / 32) * Vector2(29, 5))
+	for shadow: Polygon2D in [guest_shadow, seller_shadow]:
+		shadow.polygon = ground
+		shadow.color = Color("#7c60302e")
+		shadow.hide()
+		image.add_child(shadow)
+	for visitor: Sprite2D in [outdoor_guest, bookseller, sale_book]:
+		image.add_child(visitor)
+		visitor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		visitor.hide()
 	stage.resized.connect(_fit_room)
 	show_full_room()
 	details.custom_minimum_size.y = 125

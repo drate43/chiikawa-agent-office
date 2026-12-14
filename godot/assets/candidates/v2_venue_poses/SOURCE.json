@@ -1,0 +1,550 @@
+{
+  "distribution_allowed": false,
+  "status": "local_candidate",
+  "renderer": "art/characters/turns/render_room_poses.py",
+  "packer": "art/characters/turns/pack_toon.gd",
+  "frame_size": 512,
+  "foot_pivot": [
+    256,
+    456
+  ],
+  "models": {
+    "art/characters/chiikawa/solo_3d_v2/motions.blend": "ed448b07f1801807beb1998064ecfff24ff03bfd3db0b62c487b4b8b64359752",
+    "art/characters/hachiware/solo_3d_v2/motions.blend": "81b5f8f265f6e46a043032ecc12a8fe011f80f100a71ec04d0d10ae9fea3c5da",
+    "art/characters/usagi/solo_3d_v2/motions.blend": "8dd658dd7812f9fce00c3218d166f1c779665a7a8db8b16f0c2b95b5ef642cd7",
+    "art/characters/shisa/solo_3d_v2/motions.blend": "ba4a84f82d86b05c7dff9ab8ce6583047c0f043195eea6d5bbb2f147ab4f6f28",
+    "art/characters/kani/solo_3d_v2/motions.blend": "8ef001e07b8952a4e6d5bb5f3f4b0332c9ce1c4325c1ab0b14e44049b39609f5",
+    "art/characters/kani/solo_3d_v2/ramen.blend": "80f7fc677ff0c7c792fe32162543dbf9feed59ee8c86aec1a6e266d3d21c1308",
+    "art/characters/rakko/solo_3d_v2/motions.blend": "69f421b7d4eb86e922c08b65d7cd87c301a125869f9e43ea8aac0ebebb0a34cb",
+    "art/characters/kurimanju/solo_3d_v2/motions.blend": "5b01b88d6f9fbdee748fc360da99d30cdeffa1f0e46b86e99e8fc87f58dbb554",
+    "art/characters/kurimanju/solo_3d_v2/ramen.blend": "85197bf9a3c263a8d8840fdaa2b746e4d1fe106b50adf9c70a8cfeb02839ec52",
+    "art/characters/momonga/solo_3d_v2/motions.blend": "b0bfee3f0307823cda09cd037f1c056805159f47ff45d166bee196faf1a8bb91"
+  },
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "6dbd368c052c5f6f7808851ba6ba3fb584acf30484cda2dc7361d7fe35b454f3"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/clip_ramen_dining_S.png",
+      "frames": 8,
+      "sha256": "ffd7c91a3fd7bbaa2b0989c07159757c905e4f0bf31b0a675b0b4656b52c9855"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "e7ec1a6bed3fb03123d41ba81cb11132b264fec2f430c503ae30b4f82de7d273"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_E.png",
+      "frames": 4,
+      "sha256": "a48ac6f6b46b736d686f81d0f2c78a2c452cfbe84f57647ccc80b1c09d0b014f"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_N.png",
+      "frames": 4,
+      "sha256": "8c106e6c7212c1dd286626bf924d420d6345febdec813a4e9d2290cbf9b58c20"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_NE.png",
+      "frames": 4,
+      "sha256": "c5d2fa265e9b5fac97898dd09c8601bb76cd8acab27615fb13a520ee8fd835e5"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_NW.png",
+      "frames": 4,
+      "sha256": "e007f3098a488478b8155fce467ffbabcb5c91512eb5d58e18bb0ecaf670dc20"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_S.png",
+      "frames": 4,
+      "sha256": "34c27b5fc08f0c3130008afad12191d6d96862deb30162085887b0f902492241"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_SE.png",
+      "frames": 4,
+      "sha256": "e8a6513b5fe50343770b29fe40c92b2a9d9d4e2e4d35d9b90cf42d70e8efee18"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_SW.png",
+      "frames": 4,
+      "sha256": "7f9c71caaf983075eb7456ee86227de29378950fad5f47eeeb72f0663890a715"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/chiikawa/idle_W.png",
+      "frames": 4,
+      "sha256": "f8c1fd00dc3d261c5a4ca5b9844d8bcf34b6db6c893782a54adb38785e7c7242"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "610ac3d429437c1d35ba5b51a56422c319645f0371cdd517915b52f72eeb6a80"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/clip_ramen_dining_S.png",
+      "frames": 8,
+      "sha256": "e4fa88897b5dfc91a8c244608e321fb581ff384e30bb5f2e827a956b08e9662c"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "232f5d4f6101d02a22b2103fb4a6181bedb06547577fcda5c731656f80f671c3"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_E.png",
+      "frames": 4,
+      "sha256": "1933d3ad3f9d7295439f951a025297d4ae8eb1bf886a0e9886f4544b5e456ce3"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_N.png",
+      "frames": 4,
+      "sha256": "7eed1486489eb5024318000208551ff2c66af6b84ba74d2742291ae3749c90e7"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_NE.png",
+      "frames": 4,
+      "sha256": "a31bdb6ec2e3c80bf3fd619d77987d6a30d55577e457d8faeabfb8be164e95bc"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_NW.png",
+      "frames": 4,
+      "sha256": "b5130736cd8a5378e44464106cfc43015b1dd4d8d54cbc3a90432df89e2cf2e6"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_S.png",
+      "frames": 4,
+      "sha256": "cef8d58e29a61f9bcfe7988f2c1a9fed2b7b875776d3fcba9a74c54ed21f6a76"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_SE.png",
+      "frames": 4,
+      "sha256": "1fca21655e910b03fa871174b6bfc2dd107d1d9e8505c79e8153cece55245af7"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_SW.png",
+      "frames": 4,
+      "sha256": "e363a6a91501fd52819900dd355fb73b988f482e98f23dc78f28ea66b7cb23c2"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/hachiware/idle_W.png",
+      "frames": 4,
+      "sha256": "feb5ce46d58830d04d43b7ce5534dfa429845d978de83d4f3fd5f8baef1c0834"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "7339071e6a44d93c0a31ea55b410b2b62b1f568970dc700ef1912913034a00ff"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/clip_ramen_dining_S.png",
+      "frames": 8,
+      "sha256": "b19c8aac9978f805c57bddc2c6dbd1c176332ce9f41c485ff59c5f65a97a4210"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "e3a9a94a65ff2f296f381b336eac2ac345510f2ad913f0f0fd3d8bf76e7dba64"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_E.png",
+      "frames": 4,
+      "sha256": "49009403ab87a7dc96d73c01d99581cd76f4c91d0bc48115588bb70d4fcb98cf"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_N.png",
+      "frames": 4,
+      "sha256": "86a8fa33dd121038f053c4d89f49a96d0d26303d23f0503b50f9dd6793f42f1e"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_NE.png",
+      "frames": 4,
+      "sha256": "9f6f03718ff5f2b4c7b1216ee3f9504ffeffe00c5dbac5a4ccf0f5815eb22727"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_NW.png",
+      "frames": 4,
+      "sha256": "f9169bbb501ccb8640386c5a1034aab46550587cc2e987b91181b2dfbc16a060"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_S.png",
+      "frames": 4,
+      "sha256": "fb412a665399c93ef8d9140f04c269ec81fce203335d3d41038bde7a4acbbc62"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_SE.png",
+      "frames": 4,
+      "sha256": "226ab58576e521d19bc490ae6f9081c24930dde2f75cc02ea4c1733fdb78bfed"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_SW.png",
+      "frames": 4,
+      "sha256": "2eb328eb1113a55bb74d90651f9d4619cc4792f1dbe82548af37e96ce180af75"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/usagi/idle_W.png",
+      "frames": 4,
+      "sha256": "ebe2bd36d9ee380d3326c6538956be9e8fd1a00ea040728ba8f006abe1586e08"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "8e50cc6c549de06c0ca72e94f5d9347327ff0a8fd536591dc92815e800bebf12"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/clip_shisa_v1_noodles_S.png",
+      "frames": 8,
+      "sha256": "55eb26638d238b56400089bce0aa91ba4e5b61eb9d8234998368ccc505f6a33f"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/clip_shisa_v1_serve_S.png",
+      "frames": 8,
+      "sha256": "f55b659177e9724a528fa9e190d5fdddea3489d4f2b1fe7fa923b07a1b2781a8"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/clip_shisa_v1_study_S.png",
+      "frames": 8,
+      "sha256": "dce3542230daf1128c5050b8af2222b9638750f3040778d9b11d1be491984770"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "7825cbf3725fb14c383e144b5dd80d868d6f0405218c2a666698283663e7d6cf"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_E.png",
+      "frames": 4,
+      "sha256": "25f27799728b72b340cb9a4b300637ba77b6221098e3ea53dce12ff1079db43e"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_N.png",
+      "frames": 4,
+      "sha256": "7d2938dc5182f26689920c49ba8c76db2680aa79fae5c19d269224d1a7b30393"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_NE.png",
+      "frames": 4,
+      "sha256": "379c315a43068f1d64de8bd1b8618edabb223931a3d5693abe9d8c6810492e94"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_NW.png",
+      "frames": 4,
+      "sha256": "d6296ebb7c1c2c584eea781ed62164807ed857c5eb850add79e98ec27ef85da1"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_S.png",
+      "frames": 4,
+      "sha256": "a22e986ea98a9a8ae5c4b8674c4d13ea5eceb9870ad76f409ed8214c418cac97"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_SE.png",
+      "frames": 4,
+      "sha256": "a084d7a2d9cd2164ac1c1a6ed8649623aa4b29eb8a3866a78879d655e421bcdd"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_SW.png",
+      "frames": 4,
+      "sha256": "7a44a1e095203f3c253dc2699edb805021f41297a5d21ddbaf7f3571e3d13604"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/shisa/idle_W.png",
+      "frames": 4,
+      "sha256": "194a3864c5d8b5c30b31e3a2ad28e7f34a1fac2fd76e6e1b0e337d98b1dd59f9"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "45a61f731adad631d75c16f7e801ae4112d1c002d3e68ea8bee4ef1241df7ac9"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_eating_S.png",
+      "frames": 8,
+      "sha256": "3b71ae5464c6f8224c3ec501e08b774a517a36fd3237ad59a9445d7b54692bb6"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_kani_v1_book_S.png",
+      "frames": 8,
+      "sha256": "ecbc2dfde886ba6aebe55c1f2771094ff1eab0ce0eabfacbddb53c51ba3df588"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_kani_v1_offer_S.png",
+      "frames": 8,
+      "sha256": "ef16ead7c90c39f2f40b95373aa1e35f41599bf625231391282a4b3221420c4a"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_kani_v1_ramen_S.png",
+      "frames": 8,
+      "sha256": "227183b77289e988cf3da7e515f514ad4e67be8bdac7ea1465ac9187693f2f91"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_kani_v1_sort_books_S.png",
+      "frames": 8,
+      "sha256": "b83cfdc23f73e53c63f247bb7ea7f241614bb4181da620644e36bd6e38c8d23d"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "ecbc2dfde886ba6aebe55c1f2771094ff1eab0ce0eabfacbddb53c51ba3df588"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_E.png",
+      "frames": 4,
+      "sha256": "5ca09a7a546b2f667af713459a072934e9acf12d6f29e54f0b00f80b062ab0d0"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_N.png",
+      "frames": 4,
+      "sha256": "4c2ce47d681d967fd89c55556dcee3373daac74f8b9deb069e961f1b3e984894"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_NE.png",
+      "frames": 4,
+      "sha256": "ac3e7ceabdaf1dd2db3bb678d53cd72aa3df18df8a778be979c7164a5714798a"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_NW.png",
+      "frames": 4,
+      "sha256": "a2a0389b0630782e70c0319059e203e9b9487c46ec71c277199c07acb9623719"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_S.png",
+      "frames": 4,
+      "sha256": "0593a7062667157a08504571bc3d441a6d5b1004484d0a0dc4058f81db397bd7"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_SE.png",
+      "frames": 4,
+      "sha256": "66d5c3157ff2b2507e5eeff381c45a17be3589eb3ebcd5290b65e1819cfa6d56"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_SW.png",
+      "frames": 4,
+      "sha256": "0720ba22d85cc1613c163e03d218b628ae149bfa6e7a443624e95383fc81537b"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kani/idle_W.png",
+      "frames": 4,
+      "sha256": "c780105ee708b9cbd2beac21a8859d4ac04106be17b8b7397d5bd5eb72ba3339"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "d32940712b36416ba160c4a7a44bee7fdf1976a333b9d35d8cbca111ad4d02ec"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/clip_rakko_v1_dessert_S.png",
+      "frames": 8,
+      "sha256": "fa1be716eab87e4d38d3fa7dd9205cd87e14c20e08fe5daad3786dd4f9615c3b"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/clip_rakko_v1_mentor_S.png",
+      "frames": 8,
+      "sha256": "1619b71649eff4d035578d4e2caab4d5835b51e9cc2ea262cf43d335d349d8e2"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/clip_rakko_v1_ramen_S.png",
+      "frames": 8,
+      "sha256": "ba839f9fa3b9b71ecb5755791f50c559c0dd672866e9877d559fa7a227192d39"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/clip_rakko_v1_read_S.png",
+      "frames": 8,
+      "sha256": "48d536e8bea1fccedc6ae93dd50e7835c6dc58bec92d3aef28ba07165f87ce2e"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "addcde90c1222ea78eea129a4b6aada5f788c19c711c4d86f7be3cfe1189f11d"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_E.png",
+      "frames": 4,
+      "sha256": "f5e8294ba85f054c2ba9bae5277da27f1d9d82b74bc522a3a90a0d19238a7dc8"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_N.png",
+      "frames": 4,
+      "sha256": "82740d0378cff9830df38170cff1397193d34bfb6d5d5528b88df9685b530665"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_NE.png",
+      "frames": 4,
+      "sha256": "8223412c2545bbe0a23fc1fa3dd6ba5f050a24b95b39df07dae8412ca3f655f8"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_NW.png",
+      "frames": 4,
+      "sha256": "5980445b2f7da5c8daf84e417fa7c80004e15571a43737c441e3241afffa7bd7"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_S.png",
+      "frames": 4,
+      "sha256": "72a1841ec98c26219ce47bd7a5c10223f0ac1b6793a42c971d2260ae88450c9c"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_SE.png",
+      "frames": 4,
+      "sha256": "ade23faaa7d9124bca905250e03c144b2636791579580b3f21a600571e92e5f3"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_SW.png",
+      "frames": 4,
+      "sha256": "6dc286c8818cd1b01759044fd6327fd5173b91f748d0311a9194625f70831341"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/rakko/idle_W.png",
+      "frames": 4,
+      "sha256": "fd98c9d5dcecdf5b3a366d1afa096d3b72afb97e86158facbf8cdece28776f6e"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "1a0c14b896b5d410dc5125236e978c9943a93909dd6a2a7492874ece54e2119e"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_eating_S.png",
+      "frames": 8,
+      "sha256": "26c9d045dc7f2ffc7fde110618aa4effe43b232e35f7e8a73146f5d5deab222c"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_ramen_S.png",
+      "frames": 8,
+      "sha256": "0ec660d94333396de20a2f86cead708a19b77d4a03ef22dfcefbd5644db26f66"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_shell_S.png",
+      "frames": 8,
+      "sha256": "fc5c03b92e4b201b1171332039a9d0bf1e7b59aa852e97c6053974cd26fb2a41"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_sip_S.png",
+      "frames": 8,
+      "sha256": "a7fe43d5fef19ffabf4e55c11d22f1615e3c99b5e0bb5bfb149c88a948b14932"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_snack_S.png",
+      "frames": 8,
+      "sha256": "2a2cc1cf46f6e299077c545f562cf3d57a14572dc743f7cf807ed8ae08fd65d9"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "7a2d6a45bee3fd86210b6be92f6b86399b6b6d8a826726b2f4e6e59472bece50"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_E.png",
+      "frames": 4,
+      "sha256": "47c4b5282ab21c918253aad189472900913c902982959bebdca761e54817b199"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_N.png",
+      "frames": 4,
+      "sha256": "3defd840dea2dad02758c8f5b7fe67a78a76f94844c7bae3495bc4408b51f85a"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_NE.png",
+      "frames": 4,
+      "sha256": "cb7505901cc35aba9370ff7bd27c05906925de0e61799615adab8a76c75fda93"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_NW.png",
+      "frames": 4,
+      "sha256": "71988162686f74423693873748236eb51441f88e334107a7a1a59720c6fa45d4"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_S.png",
+      "frames": 4,
+      "sha256": "35110bcdd171365006731a9ab79cecb78f46c1d3b6534f5813c52550bae34c7d"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_SE.png",
+      "frames": 4,
+      "sha256": "4ba1dabb6dd19e8ebfce0ee439a1bd10d97a2799fea11d456dd1a4563e75a085"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_SW.png",
+      "frames": 4,
+      "sha256": "a0bccaec44576dca22f0691db177902e2285726e496c1d5d24911576c10970dd"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_W.png",
+      "frames": 4,
+      "sha256": "abf8d3beddc57f451f35856711ebc7b19fffa8210936de775224988a79fafa69"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_context_sleeping_S.png",
+      "frames": 8,
+      "sha256": "70cfd436bc865bb7f3596d5833a70db0a8c0d1e69a713d05abd4f1e8f9fc0f4d"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_context_studying_S.png",
+      "frames": 8,
+      "sha256": "8db2fcdd0be7dc31421c84f704fd67921ab7c97ac16799bb53b8d92b10f30740"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_momonga_v1_cute_pose_S.png",
+      "frames": 8,
+      "sha256": "b0ea5b59178c597da871dbcf8a008e11058983d0d804a32ee0f9384185d71a09"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_momonga_v1_ramen_S.png",
+      "frames": 8,
+      "sha256": "3b9eeb46aa3e63f964bc8b978853a8337ee0039a46d38b0c3b09b47a6cc94953"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_momonga_v1_signature_reaction_S.png",
+      "frames": 8,
+      "sha256": "62deb27c97ffe9759705fd93100d0e79a3c8ff0fb0e272be5fcee461f9263bb8"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_momonga_v1_tail_S.png",
+      "frames": 8,
+      "sha256": "2cd05e0b13bb948d82f6354a7d1222d098b13cad5d3eaa1c596f66cc4d4ab637"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/clip_studying_S.png",
+      "frames": 8,
+      "sha256": "8db2fcdd0be7dc31421c84f704fd67921ab7c97ac16799bb53b8d92b10f30740"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_E.png",
+      "frames": 4,
+      "sha256": "92f90413e3e89b62471ff6d8be587c9b2ad23cbc8a8ee99e092bddfd8da3f087"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_N.png",
+      "frames": 4,
+      "sha256": "08c8f6a023dad83a222ef404797eba0d0a6bb12306df1f231edd97a1cf809b21"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_NE.png",
+      "frames": 4,
+      "sha256": "e57a778cc5a791178273826b16d9e5f9745c391130a1bef8f2e2ddea6494b6d1"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_NW.png",
+      "frames": 4,
+      "sha256": "e7489f6837bd96ea52f53555ae69b71670ee73f4321f55f67df9654ca356253c"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_S.png",
+      "frames": 4,
+      "sha256": "af559bc653f392dfa6dff4da74064b6257590559a2e16903eda88cee036025d7"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_SE.png",
+      "frames": 4,
+      "sha256": "8566c6945b84d1a49259820409e1f70fef2fded76d71338e89c0f40a7a6e6748"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_SW.png",
+      "frames": 4,
+      "sha256": "d55fc38c2465fe0f0634aac9487678d5dd7de91c91b37feda68a01da2d53715a"
+    },
+    {
+      "path": "res://assets/candidates/v2_venue_poses/momonga/idle_W.png",
+      "frames": 4,
+      "sha256": "015567754536973ddbd7227e19dd7cdd64533df8678668b6cccc13a39ba543d5"
+    }
+  ]
+}

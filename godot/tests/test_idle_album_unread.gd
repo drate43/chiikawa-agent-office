@@ -34,6 +34,17 @@ func _run() -> void:
 	village.album_button.pressed.emit()
 	_check(village.album_panel.visible and village.album_seen_count == discovered_count and village.album_button.text == "앨범 보기",
 		"opening the album marks current scenes as read")
+	var before: Dictionary = village.world_events.snapshot()
+	var stock: int = village.materials
+	for page in [1, 2, 3, 0]:
+		village.guide.select(page)
+		_check(village.album_contents.visible == (page == 0) and village.guide.ticket.visible == (page == 2),
+			"only the creature guide can request a hunt")
+		if page != 0:
+			_check(village.guide._entries.get_child_count() >= 8, "guide chapter lists the village cast")
+	_check(village.world_event_creatures.portrait("X27") != null and village.world_event_creatures.portrait("missing") == null,
+		"the field guide uses only existing pictures")
+	_check(before.get("id") == village.world_events.snapshot().get("id") and stock == village.materials, "reading does not create an event or a reward")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	_check(int(saved.get("album_seen_count", -1)) == discovered_count, "read count is saved immediately")
 	village.queue_free()

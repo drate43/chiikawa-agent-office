@@ -1,0 +1,83 @@
+{
+  "status": "unapproved_temporary_candidate",
+  "distribution_allowed": false,
+  "canon_status": "user_supplied_reference",
+  "scope": "사용자가 올린 행진, 네 마리, 치킨을 든 한 마리 그림을 보고 Blender로 새로 그렸습니다. 숲길과 강변에서는 네 마리가 이동하며 치킨은 앨범에서만 보입니다. 프레임 사이의 동작과 대사는 V2에서 구성했습니다.",
+  "user_reference_sha256": {
+    "march": "154849a5996b5df2b40250f0fb0ccecac117dbf4d9371ca0c3c85225598a068e",
+    "quartet": "de54d80f36b8b59ad7e0545102a49bdd36cbcf13802d1075cb2ea4b1ffe321f5",
+    "closeup": "819951cdbe01ac9cc482e13f79e1c5028c71e94007c8fd2474609e8822a8e351"
+  },
+  "member_scale": 0.95,
+  "member_rows": [
+    "top_left",
+    "top_right",
+    "bottom_left",
+    "bottom_right"
+  ],
+  "member_gestures": [
+    "옆으로 기울어 소곤거리기",
+    "주위를 둘러보기",
+    "앞쪽 내려다보기",
+    "옆 친구를 보며 끄덕이기"
+  ],
+  "forest_prop": {
+    "file": "goblin_mushroom.png",
+    "sha256": "b016538014793f53894f3174ee60899467e704feffe27b6f2487f904ee98580e",
+    "frame": 25
+  },
+  "source": "art/creatures/goblin_group/build.py",
+  "source_sha256": "be4643acfc224f5ccfa275adb8f8fe9d22a41d2dc4537a30ffbfaf96d0164f8f",
+  "columns": 8,
+  "cell_size": [
+    320,
+    320
+  ],
+  "foot_pivot": [
+    160,
+    304
+  ],
+  "fps": 6,
+  "sprites": [
+    {
+      "path": "res://assets/candidates/v2_encounter_models/goblin_group.png",
+      "sha256": "ee5ab4e73a231c2a4b22fa5a84f5a11278b3d6cbe9e125ca1de03cce0d004db4",
+      "first_frame": 1,
+      "model": "art/creatures/goblin_group/goblin_group.blend",
+      "model_sha256": "85eecc6a1f6b5607ce87f924a36b00318fbb05fd7671e7a948ddd574b74a29dd",
+      "generator": "art/creatures/goblin_group/build.py"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/goblin_group_walk.png",
+      "sha256": "90de6349d819e0ab8f8a53e1495d0067931d1bf938f3069b81af60ea2177d5ad",
+      "first_frame": 9,
+      "model": "art/creatures/goblin_group/goblin_group.blend",
+      "model_sha256": "85eecc6a1f6b5607ce87f924a36b00318fbb05fd7671e7a948ddd574b74a29dd",
+      "generator": "art/creatures/goblin_group/build.py"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/goblin_chicken.png",
+      "sha256": "7fe07f44d13383fa008cc75bb2cb739bb9193eee3a62a8168ed9a034f73c68ec",
+      "first_frame": 17,
+      "model": "art/creatures/goblin_group/goblin_group.blend",
+      "model_sha256": "85eecc6a1f6b5607ce87f924a36b00318fbb05fd7671e7a948ddd574b74a29dd",
+      "generator": "art/creatures/goblin_group/build.py"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/goblin_members.png",
+      "sha256": "3809c0f010af22a750e560139f9c8aab691a36216065b75cb65142755988ef71",
+      "first_frame": 26,
+      "model": "art/creatures/goblin_group/goblin_group.blend",
+      "model_sha256": "85eecc6a1f6b5607ce87f924a36b00318fbb05fd7671e7a948ddd574b74a29dd",
+      "generator": "art/creatures/goblin_group/build.py"
+    },
+    {
+      "path": "res://assets/candidates/v2_encounter_models/goblin_members_walk.png",
+      "sha256": "4d1f2ba002c359e30a31448785de394ebbf6321919aeb5d2a3e504d255017dff",
+      "first_frame": 58,
+      "model": "art/creatures/goblin_group/goblin_group.blend",
+      "model_sha256": "85eecc6a1f6b5607ce87f924a36b00318fbb05fd7671e7a948ddd574b74a29dd",
+      "generator": "art/creatures/goblin_group/build.py"
+    }
+  ]
+}

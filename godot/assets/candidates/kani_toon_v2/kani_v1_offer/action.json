@@ -1,0 +1,32 @@
+{
+	"action_id": "kani_v1_offer",
+	"animation_id": "kani_v1_offer",
+	"behavior": "studying",
+	"canon_status": "invented",
+	"character_id": "kani",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_durations_ms": [
+		225,
+		225,
+		225,
+		225,
+		225,
+		225,
+		225,
+		225
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "581301531c521d13fcd82c304ee1b102012fb9917e807a488197604c072d13bc",
+	"version": 1
+}

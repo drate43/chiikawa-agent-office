@@ -1,0 +1,22 @@
+{
+	"action_id": "chiikawa_unique_02",
+	"animation_id": "chiikawa_unique_02",
+	"behavior": "chiikawa_unique_02",
+	"canon_status": "invented",
+	"character_id": "chiikawa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 8,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "once",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "4226f8b44fd5d9dacd284dfe091899ee66f16b22e57a70681256de7b722f57d4",
+	"version": 1
+}

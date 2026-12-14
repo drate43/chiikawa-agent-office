@@ -2,15 +2,19 @@ extends RefCounted
 
 # Scene-owned visual/path leases. Caller suspends participant life movement and
 # synchronizes reached positions back into life state. No economy or save writes.
+const RoomPoses := preload("res://scripts/idle_game/idle_room_poses.gd")
+const GoblinGroup := preload("res://scripts/idle_game/idle_goblin_group.gd")
+const CreatureRules := preload("res://scripts/rules/idle_creature_rules.gd")
+var creature_choice := preload("res://scripts/idle_game/idle_creature_choice.gd").new()
 const Geometry := preload("res://scripts/frame_geometry.gd")
+const RecallLift := preload("res://scripts/idle_game/idle_recall_lift.gd")
 const Stages := preload("res://scripts/idle_game/idle_event_stages.gd")
 const AgentArt := preload("res://scripts/agent_art.gd")
 const ActorPoses := preload("res://scripts/rules/actor_pose_rules.gd")
-const TICKET_CAST := ["chiikawa", "hachiware", "usagi", "rakko"]
-const RAKKO_TICKET_SHEET := {"path": "res://assets/candidates/rakko_hunt_context_v1/hunt_S_0.png",
-	"columns": 1, "cell_size": 128, "fps": 1, "scale": 0.993164, "foot_pivot": [64, 114]}
+const TicketAccent := preload("res://scripts/idle_game/idle_ticket_accent.gd")
 const TICKET_FORK_COLORS := {"chiikawa": Color("#e8a6bc"), "hachiware": Color("#86b6db")}
 const BASE_STEPS := ["face", "say", "clip", "wait", "hop", "shake"]
+const MAX_TICK_SECONDS := 0.25
 const WALK_TIMEOUT_MARGIN_SECONDS := 0.5
 
 var _actors := {}
@@ -56,6 +60,7 @@ func spawned_actor(id: String) -> Node2D:
 # Re-submitting a token does not replay or overwrite its in-flight command.
 func submit(commands: Array, event: Dictionary) -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
+	var homeward := {}
 	var id := String(event.get("event_id", ""))
 	if id.is_empty():
 		return [{"status": "unsupported", "reason": "event_id_missing"}]
@@ -82,13 +87,24 @@ func submit(commands: Array, event: Dictionary) -> Array[Dictionary]:
 			var started := {"status": "started", "token": token}
 			if command.do == "walk_to":
 				started.timeout_seconds = float(_jobs[token].seconds)
+				if command.get("return_origin", false) and _jobs[token].ids.size() == 1:
+					homeward[_jobs[token].ids[0]] = _jobs[token]
 			results.append(started)
 	# A concurrently submitted walking group can yield to its longest real route.
 	# Fix this budget once at submission; never renew older jobs or blocked ticks.
 	var walking_group_seconds := 0.0
+	var walkers := {}
 	for result in results:
 		if result.get("status") == "started" and result.has("timeout_seconds"):
 			walking_group_seconds = maxf(walking_group_seconds, float(result.timeout_seconds))
+			walkers.merge(_jobs[result.token].paths)
+	# At a merge the second walker may need to stop even when both routes are clear at submission.
+	if walkers.size() > 1:
+		walking_group_seconds += _merge_allowance(walkers, homeward)
+	# When a pair yields on the way home, the last arrival can fall between
+	# simulation steps. Round the deadline once, never while blocked.
+	if not homeward.is_empty() and walkers.size() > 1:
+		walking_group_seconds = ceilf(walking_group_seconds / MAX_TICK_SECONDS) * MAX_TICK_SECONDS
 	for result in results:
 		if result.get("status") == "started" and result.has("timeout_seconds"):
 			_jobs[result.token].seconds = walking_group_seconds
@@ -96,9 +112,49 @@ func submit(commands: Array, event: Dictionary) -> Array[Dictionary]:
 	return results
 
 
+func _merge_allowance(paths: Dictionary, homeward: Dictionary) -> float:
+	var approaches := {}
+	for id in paths:
+		if _props.has(id):
+			continue
+		var previous: Vector2 = _node(id).position
+		var points: PackedVector2Array = paths[id]
+		var distance := 0.0
+		for index in range(points.size() - 1):
+			var point := points[index]
+			distance += previous.distance_to(point)
+			if approaches.has(point) and approaches[point].id != id and approaches[point].previous != previous:
+				var peer: Dictionary = approaches[point]
+				if paths.size() == 2 and homeward.size() == 2 and peer.next == points[index + 1]:
+					return WALK_TIMEOUT_MARGIN_SECONDS + _space_return_pair(homeward, id, distance, peer)
+				return WALK_TIMEOUT_MARGIN_SECONDS
+			approaches[point] = {"id": id, "previous": previous, "next": points[index + 1], "distance": distance}
+			previous = point
+	return 0.0
+
+
+# Equal-speed companions carry their arrival gap all the way down a shared
+# trail. Let the closer one leave first so neither sprite covers the other.
+func _space_return_pair(jobs: Dictionary, id: String, distance: float, peer: Dictionary) -> float:
+	var speed: float = jobs[id].speed
+	if not is_equal_approx(speed, jobs[peer.id].speed):
+		return 0.0
+	var gap := absf(distance - float(peer.distance))
+	# Leave a quarter-body margin because a turn shortens the on-screen gap.
+	var wait := (Geometry.TARGET_BODY_HEIGHT * 1.25 - gap) / speed
+	if wait <= 0.0:
+		return 0.0
+	var follower: String = id if distance >= peer.distance else peer.id
+	var leader: String = peer.id if follower == id else id
+	jobs[follower].start_delay = wait
+	_set_facing(_sprite(follower), _node(leader).position - _node(follower).position)
+	return wait
+
+
 func tick(delta: float) -> Dictionary:
 	if not is_finite(delta) or delta <= 0.0:
 		return {}
+	creature_choice.poll()
 	for token in _jobs.keys():
 		var job: Dictionary = _jobs[token]
 		job.elapsed = float(job.elapsed) + delta
@@ -116,12 +172,19 @@ func tick(delta: float) -> Dictionary:
 			match String(job.kind):
 				"walk_to":
 					var points: PackedVector2Array = job.paths[id]
+					var before: Vector2 = actor.position
 					# An arrived participant still needs ownership validation while peers wait.
 					var guarded_points := points if not points.is_empty() else PackedVector2Array([actor.position])
 					if not bool(_route_guard.call(String(id), guarded_points)):
 						failed = true
 						break
-					var budget: float = float(job.speed) * delta
+					# A delayed return still checks scene ownership and the original deadline.
+					var walking_time := clampf(float(job.elapsed) - float(job.get("start_delay", 0.0)), 0.0, delta)
+					var budget: float = float(job.speed) * walking_time
+					if job.has("creature_motion"):
+						budget = CreatureRules.travel_budget(job.creature_motion, job.elapsed, delta)
+						if is_instance_valid(sprite):
+							sprite.speed_scale = clampf(budget / (float(job.speed) * delta), 0.0, 1.6)
 					while not points.is_empty() and budget > 0.0:
 						var distance: float = actor.position.distance_to(points[0])
 						var direction: Vector2 = points[0] - actor.position
@@ -140,6 +203,15 @@ func tick(delta: float) -> Dictionary:
 							actor.position = next_position
 							budget = 0.0
 						_set_facing(sprite, direction, true)
+					if actor is GoblinGroup:
+						actor.step_from(before, points.is_empty())
+					elif _props.has(id) and is_instance_valid(sprite) and sprite.sprite_frames.has_animation(&"walk"):
+						# Waits and AI pauses return to the conversation, never frozen mid-step.
+						if actor.position == before or points.is_empty():
+							sprite.speed_scale = 1.0
+							sprite.play(&"default")
+						else:
+							sprite.play(&"walk")
 					job.paths[id] = points
 					complete = complete and points.is_empty()
 				"clip":
@@ -162,7 +234,9 @@ func tick(delta: float) -> Dictionary:
 					if not is_instance_valid(sprite):
 						failed = true
 						break
-					sprite.rotation = float(job.bases[id]) + sin(float(job.elapsed) * 40.0) * 0.06
+					# Preserve the reaction beat without rocking a resident off its feet.
+					if _props.has(id):
+						sprite.rotation = float(job.bases[id]) + sin(float(job.elapsed) * 40.0) * 0.06
 				"say":
 					var label: Label = _held[id].label
 					if not is_instance_valid(label) or not label.is_visible_in_tree() or label.text != job.text:
@@ -172,6 +246,8 @@ func tick(delta: float) -> Dictionary:
 				"face", "wait":
 					if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
 						failed = true
+					elif _held[id].ticket_prop is RecallLift:
+						_held[id].ticket_prop.advance(float(job.elapsed) / float(job.seconds))
 					elif job.ticket_poses.has(id):
 						_tick_ticket_pose(sprite, job.ticket_poses[id], float(job.elapsed))
 		if not failed and job.kind != "walk_to":
@@ -189,6 +265,7 @@ func tick(delta: float) -> Dictionary:
 
 
 func clear() -> void:
+	creature_choice.clear()
 	_jobs.clear()
 	_acks.clear()
 	_seen.clear()
@@ -225,17 +302,27 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 	var ids: Variant = command.get("actor_ids")
 	if not ids is Array or ids.is_empty():
 		return "actor_ids_missing"
+	if kind == "say" and ids.size() == 1 and command.has("reactions"):
+		command = command.duplicate()
+		command.text = command.reactions.get(ids[0], command.text)
 	if kind == "appear":
 		if command.get("who") != "creature" or ids.size() != 1:
 			return "appear_requires_creature"
 		if _props.has(ids[0]):
 			return "prop_already_owned"
-		var prop := _sheet(event.get("definition", {}).get("creature", {}).get("sheet", {}))
-		if prop == null:
-			return "prop_sheet_unavailable"
-		var root := Node2D.new()
+		var sheet: Dictionary = event.get("definition", {}).get("creature", {}).get("sheet", {})
+		var root: Node2D
+		if sheet.get("path", "") == GoblinGroup.GROUP_PATH:
+			var quartet := GoblinGroup.new()
+			quartet.setup(float(sheet.scale), Geometry.AGENT_GROUND_SINK)
+			root = quartet
+		else:
+			var prop := _sheet(sheet)
+			if prop == null:
+				return "prop_sheet_unavailable"
+			root = Node2D.new()
+			root.add_child(prop)
 		root.name = "IdleWorldEventProp"
-		root.add_child(prop)
 		_prop_parent.add_child(root)
 		root.position = command.get("target_position", Vector2.ZERO)
 		root.position += _offset(command)
@@ -262,6 +349,8 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 					return "clip_unavailable:" + String(id)
 				if is_instance_valid(_held[id].overlay):
 					_held[id].overlay.free()
+				if not visual.has("sheet"):
+					RoomPoses.apply(overlay, String(id))
 				actor.add_child(overlay)
 				_held[id].overlay = overlay
 				if is_instance_valid(_held[id].sprite):
@@ -369,13 +458,24 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 						return "walk_animation_unavailable:" + String(id)
 				paths[id] = points
 			"hop", "shake", "wait":
-				if kind == "wait" and command.get("ticket_pose") == "toy_reaction" \
-						and event.get("id") in ["X25", "X26"] and command.get("who") == "lead" and id in TICKET_CAST:
+				if kind == "wait" and command.get("ticket_pose") == "recall" and event.get("id") == "X27" and command.get("who") == "lead":
+					if _graph == null or not _graph.has_point(RecallLift.GATE):
+						return "recall_entry_missing"
+					sprite = _effect_sprite(String(id))
+					if not _set_facing(sprite, Vector2.DOWN):
+						return "recall_pose_missing"
+					var lift := RecallLift.new()
+					actor.add_child(lift)
+					_held[id].ticket_prop = lift
+					lift.begin(actor, sprite, _graph.get_point_position(RecallLift.GATE))
+				elif kind == "wait" and command.get("ticket_pose") == "toy_reaction" \
+						and command.get("who") == "lead" and TicketAccent.COLOR.has(id):
 					var pose := _begin_ticket_pose(id, actor)
 					if not pose.is_empty():
 						ticket_poses[id] = pose
 						sprite = _sprite(id)
-				if kind != "wait":
+				# The event already owns a creature's sprite. Only resident art needs a copy.
+				if kind != "wait" and not _props.has(id):
 					sprite = _effect_sprite(String(id))
 				if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
 					return "visible_sprite_missing:" + String(id)
@@ -407,6 +507,13 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 	_jobs[command.token] = {"kind": kind, "ids": ids.duplicate(), "elapsed": 0.0,
 		"seconds": seconds, "bases": bases, "paths": paths, "text": command.get("text", ""),
 		"speed": speed, "ticket_poses": ticket_poses}
+	if kind == "walk_to" and ids.size() == 1 and _props.has(ids[0]) and command.get("who") == "creature":
+		var visitor := _node(ids[0])
+		if visitor is GoblinGroup:
+			visitor.begin_crossing(paths[ids[0]][-1])
+		var motion := creature_choice.begin_walk(_event_id, _node(ids[0]).position, paths[ids[0]], speed, seconds)
+		if not motion.is_empty():
+			_jobs[command.token].creature_motion = motion
 	return ""
 
 
@@ -429,6 +536,8 @@ func _planned_path(id: String, from: Vector2, remaining: PackedVector2Array) -> 
 func _finish(job: Dictionary, token: String) -> void:
 	for id in job.ids:
 		var sprite := _sprite(id)
+		if job.has("creature_motion") and is_instance_valid(sprite):
+			sprite.speed_scale = 1.0
 		if job.ticket_poses.has(id):
 			_held[id].overlay.free()
 			_held[id].overlay = null
@@ -436,6 +545,9 @@ func _finish(job: Dictionary, token: String) -> void:
 				_held[id].ticket_prop.free()
 				_held[id].ticket_prop = null
 			_held[id].sprite.show()
+		elif job.kind == "wait" and _held[id].ticket_prop is RecallLift:
+			_held[id].ticket_prop.free()
+			_held[id].ticket_prop = null
 		elif job.kind == "hop" and is_instance_valid(sprite):
 			sprite.position = job.bases[id]
 		elif job.kind == "shake" and is_instance_valid(sprite):
@@ -545,7 +657,7 @@ func _begin_ticket_pose(id: String, actor: Node2D) -> Dictionary:
 	if not is_instance_valid(creature):
 		return {}
 	var side := ActorPoses.side_toward(creature.position.x - actor.position.x)
-	var overlay := _sheet(RAKKO_TICKET_SHEET) if id == "rakko" else _clip(actor, {"variant": "hunting"}, "E")
+	var overlay := _clip(actor, {"variant": "hunting"}, "E")
 	if overlay == null:
 		return {}
 	overlay.name = "IdleTicketPose"
@@ -556,45 +668,42 @@ func _begin_ticket_pose(id: String, actor: Node2D) -> Dictionary:
 	actor.add_child(overlay)
 	_held[id].overlay = overlay
 	_held[id].sprite.hide()
-	var pose := {"origin": overlay.position, "side": side, "fork": {}, "prop": null}
+	var prop := Node2D.new()
+	prop.name = "IdleTicketProp"
+	prop.z_index = 1
+	actor.add_child(prop)
+	_held[id].ticket_prop = prop
+	var accent := TicketAccent.new()
+	accent.name = "IdleTicketAccent"
+	accent.resident = id
+	prop.add_child(accent)
+	var pose := {"origin": overlay.position, "side": side, "fork": {}, "prop": prop, "accent": accent}
 	if TICKET_FORK_COLORS.has(id):
-		var prop := Node2D.new()
-		prop.name = "IdleTicketProp"
-		prop.z_index = 1
-		prop.draw.connect(func() -> void: AgentArt.draw_weapon(prop, pose.fork))
-		actor.add_child(prop)
-		_held[id].ticket_prop = prop
-		pose.prop = prop
 		pose.color = TICKET_FORK_COLORS[id]
-	elif id == "usagi":
-		var prop := Node2D.new()
-		prop.name = "IdleTicketProp"
-		prop.z_index = 2
-		prop.draw.connect(func() -> void: _draw_ticket_sparks(prop, pose))
-		actor.add_child(prop)
-		_held[id].ticket_prop = prop
-		pose.spark = prop
+		prop.draw.connect(func() -> void:
+			AgentArt.draw_weapon(prop, pose.fork)
+			prop.draw_circle(Vector2.ZERO, 4.2, Color("#583c38"), true, -1.0, true)
+			prop.draw_circle(Vector2.ZERO, 3.1, Color("#fffdfa"), true, -1.0, true))
 	_tick_ticket_pose(overlay, pose, 0.0)
 	return pose
 
 
 func _tick_ticket_pose(overlay: AnimatedSprite2D, pose: Dictionary, elapsed: float) -> void:
-	# One stylized beat at the anchor. The target only supplies the left/right facing.
 	var phase := 0 if elapsed < 0.55 else 1 if elapsed < 1.05 else 2
 	var side: float = pose.side
-	var angle: float = [-0.12, 0.15, 0.0][phase] * side
-	if pose.has("spark"):
-		angle = [-0.09, -0.20, 0.0][phase] * side
+	var prop: Node2D = pose.prop
+	var accent: TicketAccent = pose.accent
+	accent.elapsed = elapsed
+	var angle := accent.tilt() * side
 	overlay.set_meta("ticket_phase", phase)
-	overlay.frame = mini(1 if phase == 1 else 0, overlay.sprite_frames.get_frame_count(overlay.animation) - 1)
+	var frames := overlay.sprite_frames.get_frame_count(overlay.animation)
+	overlay.frame = mini(int(elapsed * frames / 1.65), frames - 1)
 	overlay.rotation = angle
 	overlay.position = Vector2(pose.origin).rotated(angle)
-	if is_instance_valid(pose.prop):
-		var prop: Node2D = pose.prop
+	if pose.has("color"):
 		var direction: Vector2 = [Vector2(24, -31), Vector2(40, 3), Vector2(16, 20)][phase]
-		# The two front hunting cels put the wrist beside the lower cheek.
-		# Anchor the shaft there instead of extending its rear through the face.
-		var hand: Vector2 = [Vector2(29, -29), Vector2(31, -22), Vector2(29, -29)][phase]
+		# The side-view paw sits inside the outline of the 128 px cel.
+		var hand := Vector2(14.0, -25.0).rotated(angle * side)
 		var fork := ActorPoses.weapon_pose(ActorPoses.WEAPON_HAND + direction, 0.0, true, pose.color)
 		fork.start = Vector2.ZERO
 		fork.end -= ActorPoses.WEAPON_HAND
@@ -604,39 +713,11 @@ func _tick_ticket_pose(overlay: AnimatedSprite2D, pose: Dictionary, elapsed: flo
 		prop.position = Vector2(hand.x * side, hand.y)
 		prop.scale.x = side
 		prop.queue_redraw()
-	if pose.has("spark"):
-		# Ends on the existing two weapon-in-art frames, in the 128px source canvas.
-		var ends := [Vector2(64, 96), Vector2(116, 83)] if phase == 1 else [Vector2(18, 81), Vector2(101, 104)]
-		pose.ends = []
-		for end: Vector2 in ends:
-			var tip := (end - Geometry.FOOT_PIVOT) * overlay.scale
-			tip.x *= side
-			pose.ends.append(Vector2(0, Geometry.AGENT_GROUND_SINK).rotated(angle) + tip.rotated(angle))
-		pose.phase = phase
-		pose.elapsed = elapsed
-		var spark_stage := "prepare" if elapsed < 0.20 else ["charge", "release", "recover"][phase] as String
-		pose.spark.set_meta("ticket_stage", spark_stage)
-		pose.spark.queue_redraw()
-
-
-func _draw_ticket_sparks(canvas: Node2D, pose: Dictionary) -> void:
-	if float(pose.get("elapsed", 0.0)) < 0.20 or pose.get("phase", 2) == 2:
-		return
-	for index: int in [0, 1]:
-		var tip: Vector2 = pose.ends[index]
-		if pose.phase == 0:
-			var charge := clampf((float(pose.elapsed) - 0.20) / 0.35, 0.0, 1.0)
-			canvas.draw_circle(tip, 3.0 + charge * 4.0, Color("#ffdf8b"), true, -1.0, true)
-			canvas.draw_circle(tip, 2.0 + charge * 2.0, Color("#fff8cb"), true, -1.0, true)
-			continue
-		var progress := clampf((float(pose.elapsed) - 0.55) / 0.50, 0.0, 1.0)
-		var outward: Vector2 = (tip - Vector2(pose.ends[1 - index])).normalized()
-		var cross := outward.orthogonal()
-		for ray: int in [-1, 0, 1]:
-			var mote := tip + (outward * 26.0 + cross * 11.0 * ray) * progress
-			var alpha := 1.0 - progress * 0.9
-			canvas.draw_circle(mote, (4.5 if ray == 0 else 3.0) * (1.0 - progress * 0.55),
-				Color(1.0, 0.79, 0.35, alpha), true, -1.0, true)
+	if accent.resident == "usagi":
+		var stage := "prepare" if elapsed < 0.20 else ["charge", "release", "recover"][phase] as String
+		prop.set_meta("ticket_stage", stage)
+	accent.transform = prop.transform.affine_inverse() * Transform2D(angle, Vector2.ZERO).scaled_local(Vector2(side, 1))
+	accent.queue_redraw()
 
 
 func _clip(actor: Node2D, visual: Dictionary, direction: String = "S") -> AnimatedSprite2D:
@@ -676,16 +757,20 @@ func _clip(actor: Node2D, visual: Dictionary, direction: String = "S") -> Animat
 	return overlay
 
 
+func _sheet_texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if FileAccess.file_exists(path):
+		var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if image != null and not image.is_empty():
+			return ImageTexture.create_from_image(image)
+	return null
+
+
 func _sheet(sheet: Variant) -> AnimatedSprite2D:
 	if not sheet is Dictionary or not sheet.get("path") is String:
 		return null
-	var texture: Texture2D = null
-	if ResourceLoader.exists(sheet.path):
-		texture = load(sheet.path) as Texture2D
-	elif FileAccess.file_exists(sheet.path):
-		var image := Image.load_from_file(ProjectSettings.globalize_path(sheet.path))
-		if image != null and not image.is_empty():
-			texture = ImageTexture.create_from_image(image)
+	var texture := _sheet_texture(sheet.path)
 	if texture == null:
 		return null
 	var cell: Variant = sheet.get("cell_size", 0)
@@ -698,15 +783,25 @@ func _sheet(sheet: Variant) -> AnimatedSprite2D:
 			or not is_finite(fps) or fps <= 0 or not is_finite(factor) or factor <= 0 or not pivot is Array or pivot.size() != 2:
 		return null
 	var frames := SpriteFrames.new()
-	frames.set_animation_speed("default", fps)
-	for index in range(columns):
-		var frame := AtlasTexture.new()
-		frame.atlas = texture
-		frame.region = Rect2(Vector2(index * size.x, 0), size)
-		frames.add_frame("default", frame)
+	var animations := {&"default": texture}
+	if sheet.has("walk_path"):
+		var walk := _sheet_texture(sheet.walk_path)
+		if walk == null or walk.get_size() != texture.get_size():
+			return null
+		animations[&"walk"] = walk
+		frames.add_animation(&"walk")
+	for key: StringName in animations:
+		frames.set_animation_speed(key, fps)
+		for index in range(columns):
+			var frame := AtlasTexture.new()
+			frame.atlas = animations[key]
+			frame.region = Rect2(Vector2(index * size.x, 0), size)
+			frames.add_frame(key, frame)
 	var overlay := AnimatedSprite2D.new()
 	overlay.name = "IdleWorldEventVisual"
 	overlay.sprite_frames = frames
+	if columns == 1 and factor < 0.5:
+		overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	overlay.scale = Vector2.ONE * factor
 	overlay.position = (size * 0.5 - Vector2(float(pivot[0]), float(pivot[1]))) * factor + Vector2(0, Geometry.AGENT_GROUND_SINK)
 	overlay.play("default")

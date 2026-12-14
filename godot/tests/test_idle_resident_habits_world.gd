@@ -50,19 +50,21 @@ func _run() -> void:
 				_check(actor.sprite.visible and actor.sprite.self_modulate.a == 0.0 and active.pose.visible,
 					"only the habit pose is drawn while event views still read the base visibility")
 				_check(_registered(active.pose, Geometry.FOOT_PIVOT, 128), "pose uses the fixed 128 canvas and foot pivot")
-				var pose_texture: AtlasTexture = active.pose.texture as AtlasTexture
-				_check(pose_texture != null and pose_texture.atlas.resource_path == KurimanjuPoses.SIP_SHEET \
-					and int(pose_texture.region.position.x) == beat * 128 and not active.cue.visible,
-					"each beat uses the correct one-hand pose without a speech cue")
+				var pose_texture: Texture2D = active.pose.texture
+				var sample: int = Catalog.HABITS.kurimanju.beats[beat][1]
+				var sip: Texture2D = actor.sprite.sprite_frames.get_frame_texture("clip_kurimanju_v1_sip_S",sample)
+				_check(pose_texture == sip, "each beat uses the Blender drinking pose")
+				_check(active.cue.visible == (sample in [5, 6]) and (not active.cue.visible or active.cue.text == "캬아~"),
+					"the exhale cue appears only after lowering the can")
 		if not capture.is_empty():
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var viewport_image := root.get_texture().get_image()
 			var center := viewport_image.get_size() / 2
 			frames.append(viewport_image.get_region(Rect2i(center - Vector2i(165, 240), Vector2i(330, 480))))
-	_check(seen == [0, 1, 2, 3, 4, 5], "one lower-cup, sip, swallow, grimace, exhale, settle sequence")
+	_check(seen == range(8), "one lower-cup, sip, swallow, grimace, exhale, settle sequence")
 	_check(habits._active.is_empty() and actor.sprite.visible and actor.sprite.self_modulate.a == 1.0 \
-		and actor.current_action == "rest",
+		and actor.current_action == "leisure",
 		"the usual rest pose is visible again")
 	_check(prior == [village.materials, village.discovered_scenes, village.activity_log.size(),
 		village.journal.entry_count(), village.resident_states[kuri].last_meal_at, village.resident_states[kuri].last_rest_at],
@@ -75,7 +77,20 @@ func _run() -> void:
 	_dispose(village)
 	await process_frame
 	village = _habit_world()
-	await _test_cast(village, capture, rest_position)
+	await _test_cast(village, capture)
+	_dispose(village)
+	await process_frame
+	village = _habit_world()
+	_test_location_rotation(village)
+	_test_mismatched_resident(village)
+	_dispose(village)
+	await process_frame
+	village = _habit_world()
+	_test_roadside(village)
+	_dispose(village)
+	await process_frame
+	village = _habit_world()
+	await _test_helper_refresh(village)
 	_dispose(village)
 	OS.set_environment("CHIIKAWA_WEATHER", old_weather)
 	print("IDLE RESIDENT HABITS WORLD: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
@@ -107,6 +122,167 @@ func _test_rules() -> void:
 	_check(not Rules.can_start(state, 50.0, 0.0, true), "a short stay cannot start an incomplete habit")
 
 
+# Synthetic tests still use actual approach nodes and the activity's normal pose.
+func _place_for_habit(village: Node, index: int, action: String, side := 0) -> void:
+	var actor: Node2D = village.resident_nodes[index]
+	var state: Dictionary = village.resident_states[index]
+	state.action = action
+	state.goal_id = int(village.content.activities[action].approaches[side])
+	state.goal = village.path_graph.get_point_position(state.goal_id)
+	actor.position = state.goal
+	state.position = actor.position
+	state.phase = "act"
+	if action == "explore_walk":
+		state.phase = "explore_pause"
+		state.exploration_entry = state.goal_id
+		actor.play_action("explore_look", Vector2.DOWN)
+	else:
+		actor.play_action(village._actor_action(action), Vector2.DOWN)
+
+
+func _test_mismatched_resident(village: Node) -> void:
+	var index := _index(village, "momonga")
+	var actor: Node2D = village.resident_nodes[index]
+	var state: Dictionary = village.resident_states[index]
+	var habits: RefCounted = village.resident_habits
+	_place_for_habit(village, index, "rest")
+	state.remaining = 10.0
+	_check(habits._view(village, index, true) == actor.sprite, "rest at the authored mat is valid")
+	var desk := int(village.content.activities.exam_study.approaches[0])
+	actor.position = village.path_graph.get_point_position(desk)
+	_check(habits._view(village, index, true) == null, "a rest label cannot start an act at a study desk")
+	state.goal_id = desk
+	_check(habits._view(village, index, true) == null, "a desk cannot become a mat by changing the target")
+	_place_for_habit(village, index, "rest")
+	actor.play_action("work", Vector2.DOWN)
+	_check(habits._view(village, index, true) == null, "an incompatible work pose blocks a rest gesture")
+	actor.play_action(village._actor_action("rest"), Vector2.DOWN)
+	state.id = "hachiware"
+	_check(habits._view(village, index, true) == null, "resident and on-screen actor must match")
+	state.id = "momonga"
+	_check(not habits._start(actor, state, Catalog.by_resident.hachiware.back(), village.game_seconds),
+		"one resident cannot perform another profile's personal sheet")
+	habits.cancel(state.id)
+	_place_for_habit(village, index, "explore_walk")
+	_check(habits._view(village, index, true) == actor.sprite, "an actual exploration pause can play")
+	actor.position = Vector2(-200, -200)
+	_check(habits._view(village, index, true) == null, "the actor must be in the current clearing")
+
+
+func _test_location_rotation(village: Node) -> void:
+	var index := _index(village, "hachiware")
+	var state: Dictionary = village.resident_states[index]
+	var actor: Node2D = village.resident_nodes[index]
+	var habits: RefCounted = village.resident_habits
+	for other: Node2D in village.resident_nodes:
+		other.visible = other == actor
+	actor.show_cue("", 0.0)
+	state.remaining = 12.0
+	# The riverside's next choice would repeat the one available on the walk.
+	for visit: Array in [["river_lookout", "guitar"], ["east_walk", "thinking"],
+			["river_lookout", "guitar"], ["river_lookout", "thinking"]]:
+		_place_for_habit(village, index, visit[0])
+		village.game_seconds += float(Catalog.HABITS.hachiware.cooldown) + 1.0
+		habits.tick(village)
+		village.game_seconds += Rules.MIN_IDLE_SECONDS + 0.01
+		habits.tick(village)
+		var playing: Dictionary = habits._active
+		_check(not playing.is_empty() and playing.habit.key == visit[1],
+			"cross-location rotation chooses %s at %s" % [visit[1], visit[0]])
+		if not playing.is_empty():
+			village.game_seconds += Rules.duration(playing.habit) + 0.01
+			habits.tick(village)
+	state.phase = "recover"
+	state.remaining = 1000.0
+	for other: Node2D in village.resident_nodes:
+		other.show()
+
+
+func _test_roadside(village: Node) -> void:
+	var index := _index(village, "kurimanju")
+	var state: Dictionary = village.resident_states[index]
+	var actor: Node2D = village.resident_nodes[index]
+	var habits: RefCounted = village.resident_habits
+	var sip: Dictionary = Catalog.by_resident.kurimanju.back()
+	for action in ["east_walk", "event_walk", "explore_walk", "river_lookout"]:
+		var pause := {"id": state.id, "action": action, "phase": "act", "remaining": 8.0}
+		if action == "explore_walk":
+			pause.phase = "explore_pause"
+		_check(Rules.choices(pause, 0, 0, false).has(sip), action + " can offer a roadside snack")
+		pause.remaining = Rules.duration(sip) + Rules.FINISH_MARGIN - 0.01
+		_check(not Rules.choices(pause, 0, 0, false).has(sip), action + " avoids an unfinished bite")
+		pause.phase = "travel"
+		_check(not Rules.eligible(pause, true, true), action + " cannot start eating or drinking while walking")
+	village._schedule_next_action(index, "east_walk")
+	_check(_arrive(village, index, "east_walk"), "Kurimanju walks to a real roadside stop")
+	actor.show_cue("", 0.0)
+	habits.tick(village)
+	village.game_seconds += Rules.MIN_IDLE_SECONDS + 0.01
+	habits.tick(village)
+	var active: Dictionary = habits._active
+	var expected := "sausage_sip" if ResourceLoader.exists(sip.sheet) else "deep_breath"
+	_check(active.get("id") == state.id and active.habit.key == expected, "the roadside starts " + expected)
+	if active.is_empty() or active.habit != sip:
+		return
+	var position: Vector2 = actor.position
+	var meal: float = state.last_meal_at
+	var ready: float = habits.ready_at.kurimanju
+	village.game_seconds += _beat_time(sip, 8)
+	habits.tick(village)
+	_check(active.beat == 8 and active.cue.visible and active.cue.text == "캬아~" and actor.position == position,
+		"the bite and sip reach the exhale without shifting the feet")
+	village.live_sessions.on_connection(true)
+	village.live_sessions.on_snapshot([])
+	village.live_sessions.preferences["codex:" + SESSION] = index
+	_session(village, false)
+	_check(habits._active.is_empty() and not _visible_pose(actor) and actor.sprite.self_modulate.a == 1.0
+		and String(state.phase).begins_with("live_") and state.last_meal_at == meal and habits.ready_at.kurimanju == ready,
+		"session input immediately replaces the roadside pose without recording a meal or retry")
+	_session(village, true)
+
+
+func _test_helper_refresh(village: Node) -> void:
+	var index := _index(village, "shisa")
+	var state: Dictionary = village.resident_states[index]
+	var actor: Node2D = village.resident_nodes[index]
+	state.goal_id = 33
+	actor.position = village.path_graph.get_point_position(33)
+	state.position = actor.position
+	_check(village.request_armor_visit(index, "ramen_help"), "Shisa accepts the counter shift")
+	village._schedule_next_action(index)
+	_check(_arrive(village, index, "ramen_help"), "Shisa reaches the serving counter")
+	actor.show_cue("", 0.0)
+	var habits: RefCounted = village.resident_habits
+	village.venue_selector.select(0)
+	village._open_venue_panel()
+	habits.tick(village)
+	village.game_seconds += Rules.MIN_IDLE_SECONDS + 0.01
+	habits.tick(village)
+	_check(habits._active.get("id") == "shisa", "the room begins showing a helper gesture")
+	if habits._active.is_empty():
+		return
+	var started: float = habits._active.started
+	var ready: float = habits.ready_at.shisa
+	var habit: Dictionary = habits._active.habit
+	village.game_seconds += 0.65
+	habits.tick(village)
+	var beat: int = habits._active.beat
+	for deferred in [true, false]:
+		village._refresh_venue_panel()
+		if deferred:
+			await process_frame
+		habits.tick(village)
+		var current: Dictionary = habits._active
+		_check(current.get("habit") == habit and current.started == started and current.beat == beat
+			and current.pose.texture == current.frames[beat].texture and current.pose.get_parent() == village.venue_actors.front()
+			and current.view.self_modulate.a == 0.0 and habits.ready_at.shisa == ready,
+			"refreshing the same counter keeps the pose and clock without restarting the cooldown")
+	state.ramen_greet_until = village.game_seconds + 0.85
+	habits.tick(village)
+	_check(habits._active.is_empty() and village.venue_actors.front().self_modulate.a == 1.0,
+		"an actual greeting still takes priority after a counter refresh")
+
+
 func _test_snack_and_preemption(village: Node, habits: RefCounted, kuri: int) -> void:
 	var state: Dictionary = village.resident_states[kuri]
 	var actor: Node2D = village.resident_nodes[kuri]
@@ -117,8 +293,11 @@ func _test_snack_and_preemption(village: Node, habits: RefCounted, kuri: int) ->
 	village.game_seconds = float(habits.ready_at.kurimanju) + 0.1
 	village.placed_props["snack_basket"] = true
 	var peer := _index(village, "hachiware")
-	state.action = "snack_basket"
-	village.resident_states[peer].action = "snack_basket"
+	# Hachiware can now offer an apple at the basket. Keep the focus on
+	# interrupting Kurimanju's own sip in this test.
+	habits.ready_at.hachiware = village.game_seconds + 15.0
+	_place_for_habit(village, kuri, "snack_basket", 0)
+	_place_for_habit(village, peer, "snack_basket", 1)
 	village.pair_session = {"indices": [kuri, peer], "action": "snack_basket"}
 	village._start_pair(kuri, peer)
 	for member: int in [kuri, peer]:
@@ -153,22 +332,28 @@ func _test_snack_and_preemption(village: Node, habits: RefCounted, kuri: int) ->
 		"real release returns to routine without replaying the interrupted habit")
 
 
-func _test_cast(village: Node, capture: String, view_point: Vector2) -> void:
+func _test_cast(village: Node, capture: String) -> void:
 	var habits: RefCounted = village.resident_habits
+	var clips := {}
 	for id: String in Catalog.HABITS:
+		var beats: Array = Catalog.HABITS[id].beats
+		var animation: String = beats[0][0]
+		_check(not clips.has(animation) and not Catalog.HABITS[id].note.is_empty(), id + " has a distinct habit")
+		clips[animation] = true
+		_check(beats.map(func(beat: Array): return beat[1]) == range(8), id + " finishes all eight poses")
+		if id == "usagi":
+			_check(animation == "clip_usagi_unique_03_S", "Usagi jumps on a walk without pulling weeds")
 		var index := _index(village, id)
 		var state: Dictionary = village.resident_states[index]
 		var actor: Node2D = village.resident_nodes[index]
-		state.action = Catalog.HABITS[id].actions[0]
-		state.phase = "act"
+		var first: String = Catalog.HABITS[id].actions[0]
+		_place_for_habit(village, index, first)
 		state.remaining = 10.0
-		actor.play_action("rest", Vector2.DOWN)
 		actor.show_cue("", 0.0)
+		for other: Node2D in village.resident_nodes:
+			other.visible = other == actor
 		if not capture.is_empty():
-			actor.position = view_point
-			for other: Node2D in village.resident_nodes:
-				other.visible = other == actor
-			_frame_resident(village, view_point)
+			_frame_resident(village, actor.position)
 		village.game_seconds += 6.0
 		if id == "momonga":
 			var peer: Node2D = village.resident_nodes[_index(village, "chiikawa")]
@@ -182,8 +367,8 @@ func _test_cast(village: Node, capture: String, view_point: Vector2) -> void:
 		var active: Dictionary = habits._active
 		_check(active.get("id") == id and _visible_pose(actor), id + " loads the specific existing pose")
 		if active.get("id") == id:
-			var size := 160 if id in ["hachiware", "rakko"] else 128
-			var pivot := Geometry.RUNTIME_FOOT_PIVOT if size == 160 else Geometry.FOOT_PIVOT
+			var size := 128
+			var pivot := Geometry.FOOT_PIVOT
 			_check(_registered(active.pose, pivot, size), id + " uses its fixed canvas")
 			_check(not Rules.can_start(state, village.game_seconds, habits.ready_at[id], true),
 				id + " has a repeat limit")

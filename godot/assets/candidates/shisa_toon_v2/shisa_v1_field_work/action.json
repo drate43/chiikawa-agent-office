@@ -1,0 +1,22 @@
+{
+	"action_id": "shisa_v1_field_work",
+	"animation_id": "shisa_v1_field_work",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "shisa",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "0456de37ac2707f68e9a249bc14fa46976eb4e1c136dbfaa44bcb80ee1271a0e",
+	"version": 1
+}

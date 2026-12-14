@@ -23,7 +23,11 @@ func _run() -> void:
 		var village := SCENE.instantiate()
 		village.save_path = path
 		village.live_bridge_enabled = false
-		root.add_child(village)
+		# Guest visits depend on camera visibility. Give each village its own camera view.
+		var viewport := SubViewport.new()
+		viewport.size = root.size
+		root.add_child(viewport)
+		viewport.add_child(village)
 		village.set_process(false)
 		villages.append(village)
 	villages[0].content.settings.stocked_work_penalty = 0.0
@@ -95,7 +99,7 @@ func _run() -> void:
 		"PASS" if failures == 0 else "%d FAIL" % failures, JSON.stringify(baseline), JSON.stringify(tuned),
 		stocked_materials, prepared_meals, JSON.stringify(tuned_village.garden_state), work_after_spending])
 	for village in villages:
-		village.queue_free()
+		village.get_viewport().queue_free()
 	await process_frame
 	for path in save_paths:
 		DirAccess.remove_absolute(path)

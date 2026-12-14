@@ -1,6 +1,6 @@
 {
   "yard_ground_asset": "res://assets/candidates/bookyard_ground_gemini_v1/ground.jpg",
-  "yard_preview_asset": "res://assets/candidates/bookyard_gemini_v2/yard.jpg",
+  "yard_preview_asset": "res://assets/candidates/v2_interior_models/exam_study.png",
   "places": {
     "chiikawa_home": {
       "title": "치이카와의 집",
@@ -15,7 +15,7 @@
     "hachiware_cave": {
       "title": "하치와레의 집",
       "description": "갑옷 씨 일행이 비를 피한 하치와레의 집입니다.",
-      "game_note": "게임에서는 기존 후보 그림을 사용해 동굴 형태의 쉼터로 구성했습니다.",
+      "game_note": "동굴 안의 기타와 상자 탁자, 집 앞 숲길은 게임에서 배치했습니다.",
       "source_scope": "방송사 159화 줄거리",
       "existing_activity": "home",
       "resident_id": "hachiware",
@@ -24,12 +24,12 @@
       "staging": "game_reconstruction"
     },
     "resident_home": {
-      "title": "마을 주민의 쉼터",
-      "description": "우사기와 추가 주민이 잠시 머무는 게임용 쉼터입니다.",
+      "title": "주민이 쉬는 곳",
+      "description": "우사기는 동쪽 풀밭에서 쉬고, 다른 주민도 각자 자주 찾는 곳에서 잠시 머물러요.",
       "source_scope": "공식 캐릭터 소개와 게임 재구성",
       "existing_activity": "home",
       "canon_note": "공식 캐릭터 소개는 우사기의 거처가 알려져 있지 않다고 설명합니다.",
-      "game_note": "우사기와 추가 주민의 쉼터 위치와 외형은 게임용 배치입니다.",
+      "game_note": "주민이 쉬는 위치는 게임에서 정했습니다. 우사기의 집은 표시하지 않습니다.",
       "source_refs": ["https://www.chiikawaofficial.com/characters"],
       "staging": "game_reconstruction"
     },
@@ -44,21 +44,23 @@
     },
     "bookshop": {
       "title": "헌책방",
-      "description": "후루혼야가 중고 책을 사고파는 일을 마을의 작은 노점으로 옮겼습니다. 주민은 책을 둘러볼 수 있어요.",
-      "source_scope": "공식 캐릭터 소개와 TV 애니메이션 57화 줄거리",
+      "description": "카니가 헌책을 정리하고 손님을 맞아요. 카니를 고르면 가게를 열고, 다른 주민을 고르면 책을 보러 와요.",
+      "source_scope": "공식 캐릭터 소개와 TV 애니메이션 57·338화 줄거리",
       "allowed_residents": [],
       "preferred_residents": ["kani", "hachiware"],
       "activity": "bookshop_visit",
-      "canon_note": "후루혼야는 중고 책을 사고팝니다. TV 애니메이션 57화에서 하치와레가 헌책방에서 책을 삽니다.",
+      "canon_note": "카니는 중고 책을 사고팝니다. TV 애니메이션 57화에서는 하치와레가 헌책방에서 책을 사고, 338화에서는 카니가 헌책을 감정합니다.",
       "source_refs": [
         "https://www.chiikawaofficial.com/characters",
+        "https://mezamashi.media/articles/-/287705",
         "https://tv.apple.com/jp/episode/%E8%8D%89%E3%82%80%E3%81%97%E3%82%8A%E6%A4%9C%E5%AE%9A%E5%8F%A4%E6%9C%AC/umc.cmc.29knjxn9lolk3hb5gprzmmph9?showId=umc.cmc.1k421gwoasltbn5w9wxmkno4f"
       ],
-      "game_note": "중앙 장터 노점의 외형·위치와 책 구경은 게임에서 구성했습니다.",
+      "game_note": "장터 노점의 외형과 위치, 영업 시간, 손님이 책을 고르고 건네받는 연출은 게임에서 구성했습니다.",
       "staging": "game_reconstruction",
-      "footprint": [865, 132, 94, 70],
-      "connection": 71,
-      "spur": [{"id": 2301, "point": [825, 217]}, {"id": 2302, "point": [893, 215]}],
+      "footprint": [881, 104, 94, 70],
+      "connection": 5404,
+      "counter": {"connection": 5405, "node": {"id": 2305, "point": [967, 190]}},
+      "spur": [{"id": 2301, "point": [865, 232]}, {"id": 2302, "point": [888, 207]}],
       "duration": 10,
       "actor_action": "bookbrowse",
       "cue": "헌책방에서 책을 둘러봐요"

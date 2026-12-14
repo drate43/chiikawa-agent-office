@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="131" viewBox="0 0 154 131">
+<g stroke="#65423a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.15">
+  <!-- The yellow fascia is lettered by the Korean game UI. -->
+  <path d="M6 12L148 10L147 128Q80 130 7 128Z" fill="#fff3d6"/>
+  <path d="M7 39H147V58L7 48Z" fill="#d7af89" stroke="none"/>
+  <path d="M2 6L6 2Q72 1 148 2L152 6V40Q77 42 2 40Z" fill="#ffc939"/>
+  <path d="M4 7Q75 6 150 7L150 34Q69 37 4 34Z" fill="#ffdc58" stroke="none"/>
+  <path d="M5 7Q78 5 149 7" fill="none" stroke="#fff5ad" stroke-width="3.1"/>
+  <path d="M9 33L24 33M130 33H145" stroke="#ffe99f"/>
+  <path d="M12 45H142V127H12Z" fill="#c2ded8"/>
+  <path d="M14 46H140V55Q92 51 14 57Z" fill="#93b5b3" stroke="none"/>
+  <path d="M18 68H138M19 89H139M37 48V88M61 49V88M88 48V88M112 49V90" stroke-width="1.3" stroke="#8ca6a3"/>
+  <path d="M15 107H139V126H15Z" fill="#eac5a2" stroke="none"/>
+  <path d="M39 113H118M63 109L58 123M89 111L96 123" stroke="#c39770" stroke-width="1.4"/>
+  <path d="M16 85H137V109L16 110Z" fill="#9b5b45"/>
+  <path d="M15 84Q79 85 137 84V92Q76 94 15 92Z" fill="#e28d82" stroke-width="1.55"/>
+  <path d="M16 46H48V124H16ZM106 46H138V124H106Z" fill="#d6e8e5"/>
+  <path d="M20 50H44V116H20ZM110 50H134V116H110Z" fill="#7ac2e4" fill-opacity=".55" stroke-width="1.5"/>
+  <path d="M111 84H133V94H111Z" fill="#c77f78" stroke="none"/>
+  <path d="M112 76Q115 68 120 70Q123 65 127 71L131 75Z" fill="#f2cd83" stroke-width="1.25"/>
+  <path d="M111 75Q120 76 132 74Q130 86 121 85Q113 85 111 75Z" fill="#fffdf0" stroke-width="1.65"/>
+  <path d="M117 65Q114 61 118 56M124 61Q126 57 123 54" fill="none" stroke="#fffcdf" stroke-width="2.45"/>
+  <path d="M21 69L38 51H43L21 77ZM111 104L133 83V89L111 110ZM116 113L133 96V99L119 113Z" fill="#ecffff" opacity=".83" stroke="none"/>
+  <path d="M21 63L37 62L38 79L22 80ZM26 82L41 83L40 101L25 100Z" fill="#fffbed" stroke-width="1.3"/>
+  <path d="M25 67H34M25 71H33M29 87H38M29 92H35M29 96H36" stroke-width="1.4"/>
+  <path d="M46 80V94M108 80V94" stroke-width="3.7"/>
+  <path d="M10 124Q83 125 142 124L145 129H8Z" fill="#efdbc0" stroke-width="1.8"/>
+  <path d="M15 127H138" stroke="#bda896" stroke-width="1"/>
+</g></svg>

@@ -1,0 +1,37 @@
+{
+  "generator": "tools/asset_pipeline/build_v2_shop_views.mjs",
+  "approval": "local_candidate",
+  "distribution_allowed": false,
+  "inputs": {
+    "woodland_v2/tree.svg": "03ae7ae32ec7ebdecbd499a7f00ad5a1190667f7132bab905e985f0ff663880c",
+    "woodland_v2/bush.svg": "8b1160c34cbb0d86a40ecdca4cc3e9c33c3841b68c99d64d441b98f298273694",
+    "woodland_v2/flower.svg": "b4f09e38a1faaa6fb243dc4054f932541f757317086cdf87a768a23a26a96320",
+    "village_field_details_v2/clover.svg": "1431799bf3664318293ce87ba857b781fd5d7858539ab1b60f39c1effc148220",
+    "village_field_details_v2/rockrose.svg": "c4582a3ca1c7d52f32faee4b0d1d776be5bc157fdca7806130d1b1ff09a8ae76",
+    "village_facades_v2/home.svg": "95be3255de0c6f2e635c4c338cc44149101b6e5a608560728dc80f7964977468",
+    "village_field_details_v2/garden.svg": "7826ec5904a095f189ebe8d24ffbdc092ca01c4b480ee3562589dbf827ad58c6",
+    "village_facades_v2/labor.svg": "651b7b122d6db422da3ae1c8b45de0cd504a5a6274059864d187f673c1d87857",
+    "village_field_details_v2/bundle.svg": "b4b2fed7c5f31db70b70270b9d214857f53a42ed81fc04c06aa137d1d6802d82",
+    "village_facades_v2/pochette.svg": "cd8378783c9a7e6626cd6c1c45adbd823d49778d46f6c8492fc4303a59ec39fd",
+    "village_facades_v2/bookshop_v2.svg": "ca65a6958f0f88ccbbd60902e05fa3c92617932e109b2e783c17dc0a597122df",
+    "village_field_details_v2/spot_kani.svg": "d613335324b72fd3e285a1d0bfa42e9f735a34f5e51a0fbf46ea699be561166e"
+  },
+  "sprites": [
+    {
+      "path": "res://assets/candidates/village_facades_v2/rooms/exam_study.svg",
+      "sha256": "a939d09cea71f36d54caeefa3246a4ea58d00a2a9fcf5ebecfb32a0875fa992f"
+    },
+    {
+      "path": "res://assets/candidates/village_facades_v2/rooms/labor.svg",
+      "sha256": "e6225bf36046ec1599e7e4098f9bd2fbd12cc5b86120f59b8515d3b207941fc1"
+    },
+    {
+      "path": "res://assets/candidates/village_facades_v2/rooms/pochette.svg",
+      "sha256": "bfcb7d6fa56195f8476228665991eb6a95ca25219bf9c510181134a8256ea963"
+    },
+    {
+      "path": "res://assets/candidates/village_facades_v2/rooms/bookshop_visit.svg",
+      "sha256": "99ca1fe6136cfb72fa9fcb9049e095c324088679a4eb564381c870a8a56d347b"
+    }
+  ]
+}

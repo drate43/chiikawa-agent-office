@@ -15,7 +15,7 @@
   "events": [
     {
       "id": "A",
-      "title": "모몽가의 주목끌기",
+      "title": "귀여움을 뽐내는 모몽가",
       "actor": "momonga",
       "witnesses": [],
       "zones": [
@@ -35,10 +35,10 @@
       "witness_any": true,
       "mob_observer": "fallback",
       "asset_status": "existing_candidate",
-      "source": "https://mezamashi.media/articles/-/17818",
-      "canon_scope": "official_synopsis_only",
+      "source": "https://www.chiikawaofficial.com/characters",
+      "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "공식 소개에 나온 모몽가의 성격을 바탕으로 했습니다. 주민 앞에서 뽐내는 동작과 대사는 게임용입니다.",
       "performance": {
         "steps": [
           {
@@ -50,7 +50,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "봐봐!",
+            "text": "자, 나만 봐!",
             "seconds": 1.2
           },
           {
@@ -77,7 +77,16 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "?",
+            "text_by_actor": {
+              "chiikawa": "와…?",
+              "hachiware": "우와, 또 해 줄래?",
+              "usagi": "하아?",
+              "kurimanju": "…?",
+              "rakko": "흠.",
+              "shisa": "어머, 귀여워요!",
+              "kani": "…귀여워.",
+              "mob": "?"
+            },
             "seconds": 1.2
           },
           {
@@ -96,7 +105,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "흥!",
+            "text": "한 번 더 봐!",
             "seconds": 1.2
           }
         ]
@@ -104,7 +113,7 @@
     },
     {
       "id": "B",
-      "title": "하치와레의 기존 낮잠 관람",
+      "title": "낮잠에 빠진 하치와레",
       "actor": "hachiware",
       "witnesses": [],
       "zones": [
@@ -122,7 +131,7 @@
       "source": "https://mezamashi.media/articles/-/237895",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "이미 잠든 하치와레 위에 말풍선만 얹고 몸은 움직이지 않습니다. 근처 모브가 있으면 돌아보고 조용히 지켜봅니다.",
+      "note": "304화에서 하치와레가 차가운 벽에 기대어 더위를 식히다 졸기 시작합니다. 마을에서 이미 낮잠을 자는 동안 이웃이 지켜보는 장면은 게임용입니다.",
       "reaction_mark": "z",
       "mob_observer": "optional",
       "performance": {
@@ -130,7 +139,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "z…",
+            "text": "으음…",
             "seconds": 1.5
           },
           {
@@ -148,7 +157,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "음냐…",
+            "text": "조금만 더…",
             "seconds": 1.5
           },
           {
@@ -160,7 +169,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "z",
+            "text": "쿨…",
             "seconds": 1.0
           }
         ]
@@ -168,7 +177,7 @@
     },
     {
       "id": "C",
-      "title": "둘이 함께 멍하니 있기",
+      "title": "둘이 나란히 멍하니",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -195,7 +204,7 @@
       "source": "https://mezamashi.media/articles/-/7040",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "156화에서 치이카와와 하치와레가 들판에 멍하니 앉아 있습니다. 두 친구의 대사와 결말은 게임에서 각색했습니다.",
       "reaction_mark": "…",
       "performance": {
         "steps": [
@@ -228,7 +237,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "…",
+            "text": "있잖아…",
             "seconds": 1.2
           },
           {
@@ -261,7 +270,7 @@
               {
                 "who": "witness",
                 "do": "say",
-                "text": "무슨 생각해?",
+                "text": "무슨 생각 해?",
                 "seconds": 1.4
               },
               {
@@ -273,7 +282,7 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "…?",
+                "text": "응…?",
                 "seconds": 1.2
               },
               {
@@ -310,7 +319,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "!",
+                "text": "아!",
                 "seconds": 1.0
               }
             ]
@@ -320,7 +329,7 @@
     },
     {
       "id": "D",
-      "title": "혼잣노래를 들킨 치이카와",
+      "title": "랏코에게 노래를 들킨 치이카와",
       "actor": "chiikawa",
       "witnesses": [
         "rakko"
@@ -403,13 +412,13 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "!!",
+            "text": "앗…!",
             "seconds": 1.5
           },
           {
             "who": "witness",
             "do": "say",
-            "text": "더 들려주겠나.",
+            "text": "한 소절 더, 어때?",
             "seconds": 1.2
           },
           {
@@ -441,7 +450,7 @@
                 "who": "witness",
                 "do": "say",
                 "with_previous": true,
-                "text": "짝짝짝.",
+                "text": "잘 들었다.",
                 "seconds": 1.2
               },
               {
@@ -455,7 +464,7 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "…헤헤.",
+                "text": "으응…",
                 "seconds": 1.0
               }
             ]
@@ -468,7 +477,7 @@
               {
                 "who": "witness",
                 "do": "say",
-                "text": "흠~ 흠흠~",
+                "text": "흠, 흐흠…",
                 "seconds": 1.3
               },
               {
@@ -486,7 +495,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "!?",
+                "text": "와…?!",
                 "seconds": 1.0
               },
               {
@@ -504,7 +513,7 @@
     },
     {
       "id": "E",
-      "title": "시사의 공부를 본 쿠리만쥬",
+      "title": "공부하는 시사를 발견한 쿠리만쥬",
       "actor": "shisa",
       "witnesses": [
         "kurimanju"
@@ -527,7 +536,7 @@
       "source": "https://mezamashi.media/articles/-/125505",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "249화에서 쿠리만쥬가 술 자격증 공부를 하는 시사를 발견합니다. 둘이 놀라는 반응과 말풍선은 게임용입니다.",
       "reaction_mark": "?",
       "performance": {
         "steps": [
@@ -565,7 +574,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "?",
+            "text": "음?",
             "seconds": 1.2
           },
           {
@@ -583,7 +592,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "아, 오셨어요?",
             "seconds": 1.2
           },
           {
@@ -609,7 +618,7 @@
     },
     {
       "id": "F",
-      "title": "우사기의 닫힌 묶음",
+      "title": "우사기가 든 건 꽃다발일까?",
       "actor": "usagi",
       "witnesses": [
         "chiikawa",
@@ -647,7 +656,7 @@
       "source": "https://mezamashi.media/articles/-/251222",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "내용물·받는 이·결말 미확인. 하체가 짧고 발 교대가 약한 후보입니다. 정면 후보이므로 실제 이동 벡터가 S·SE·SW일 때만 재생하며, 다른 방향이나 정지로 바뀌면 경로를 보존하고 사건만 중단합니다.",
+      "note": "313화의 소개문은 우사기가 든 물건이 꽃다발인지 묻습니다. 포장 안의 물건과 받을 사람은 단정하지 않았습니다. 하체가 짧고 발 교대가 약한 후보입니다. 정면 후보이므로 실제 이동 벡터가 S·SE·SW일 때만 재생하며, 다른 방향이나 정지로 바뀌면 경로를 보존하고 사건만 중단합니다.",
       "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "performance": {
         "steps": [
@@ -660,7 +669,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "?",
+            "text_by_actor": {
+              "chiikawa": "응?",
+              "hachiware": "뭘 들었지?"
+            },
             "seconds": 1.0
           },
           {
@@ -672,7 +684,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "뭐가 들었을까…",
+            "text_by_actor": {
+              "chiikawa": "와…?",
+              "hachiware": "혹시 꽃다발이야?"
+            },
             "seconds": 1.4
           },
           {
@@ -684,7 +699,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "…",
+            "text_by_actor": {
+              "chiikawa": "아…",
+              "hachiware": "어라?"
+            },
             "seconds": 0.6
           }
         ]
@@ -692,7 +710,7 @@
     },
     {
       "id": "G",
-      "title": "하치와레의 무음 귀기울임",
+      "title": "아침 체조 음악에 귀를 기울이는 하치와레",
       "actor": "hachiware",
       "witnesses": [],
       "zones": [
@@ -723,7 +741,7 @@
       "source": "https://mezamashi.media/articles/-/251222",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "313화에서 잠에서 깬 하치와레가 아침 체조 음악을 처음 듣습니다. 음악은 재생하지 않고, 귀를 기울이는 동작과 게임용 말풍선으로 나타냅니다.",
       "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "performance": {
         "steps": [
@@ -748,7 +766,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…?",
+            "text": "이 소리…?",
             "seconds": 1.2
           },
           {
@@ -772,7 +790,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "기분 탓인가…",
+            "text": "아, 체조 음악이구나!",
             "seconds": 1.5
           }
         ]
@@ -811,7 +829,7 @@
       "source": "https://mezamashi.media/articles/-/5053",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "179화의 비엔나커피를 참고했습니다. 한 모금씩 마시는 순서와 반응은 게임용입니다.",
       "asset_review": "미승인 로컬 후보이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "performance": {
         "steps": [
@@ -836,7 +854,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…",
+            "text": "후…",
             "seconds": 1.2
           },
           {
@@ -867,7 +885,7 @@
     },
     {
       "id": "V01",
-      "title": "치이카와 노래에 귀 기울이는 하치와레",
+      "title": "치이카와의 노래를 듣는 하치와레",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -913,7 +931,7 @@
       "source": "https://mezamashi.media/articles/-/5053",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "D(179화)와 G(313화)를 섞은 재구성입니다.",
+      "note": "179화에서 치이카와의 노래를 듣는 사람은 랏코입니다. 하치와레가 듣는 배역과 두 친구의 대사는 게임에서 각색했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "reaction_mark": "♪",
@@ -1001,7 +1019,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "앗!",
             "seconds": 1.5
           },
           {
@@ -1013,7 +1031,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "♪",
+            "text": "같이 불러도 돼?",
             "seconds": 1.5
           }
         ],
@@ -1026,7 +1044,7 @@
               {
                 "who": "witness",
                 "do": "say",
-                "text": "좋은 노래네!",
+                "text": "이 노래 좋다!",
                 "seconds": 1.4
               },
               {
@@ -1041,7 +1059,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "…헤헤.",
+                "text": "으응…",
                 "seconds": 1.2
               }
             ]
@@ -1073,7 +1091,7 @@
                 "who": "witness",
                 "do": "say",
                 "with_previous": true,
-                "text": "더 해줘!",
+                "text": "한 번 더 불러 줄래?",
                 "seconds": 1.5
               },
               {
@@ -1085,7 +1103,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "와아…",
+                "text": "응!",
                 "seconds": 1.2
               }
             ]
@@ -1095,7 +1113,7 @@
     },
     {
       "id": "V02",
-      "title": "주먹밥 피크닉",
+      "title": "우사기와 치이카와의 소풍",
       "actor": "chiikawa",
       "witnesses": [
         "usagi"
@@ -1121,9 +1139,9 @@
       "phase": "day",
       "asset_status": "existing_candidate",
       "source": "https://mezamashi.media/articles/-/5980",
-      "canon_scope": "official_synopsis_only",
+      "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "168화 피크닉 출발. 음식 종류는 inspired입니다.",
+      "note": "168화에서 세 친구가 소풍을 떠납니다. 두 명이 함께 쉬는 장면과 말풍선은 게임에서 구성했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -1168,7 +1186,6 @@
             "do": "say",
             "with_previous": true,
             "text": "야하!",
-            "canon": "verified",
             "seconds": 1.5
           },
           {
@@ -1195,8 +1212,7 @@
               {
                 "who": "witness",
                 "do": "say",
-                "text": "…흐응.",
-                "canon": "verified",
+                "text": "우나…",
                 "seconds": 1.4
               },
               {
@@ -1208,7 +1224,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "와아…",
+                "text": "와아!",
                 "seconds": 1.4
               },
               {
@@ -1233,7 +1249,6 @@
                 "do": "say",
                 "with_previous": true,
                 "text": "우라!",
-                "canon": "verified",
                 "seconds": 1.4
               },
               {
@@ -1245,7 +1260,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "…!",
+                "text": "앗!",
                 "seconds": 1.2
               }
             ]
@@ -1302,7 +1317,6 @@
             "who": "lead",
             "do": "say",
             "text": "야하!",
-            "canon": "verified",
             "seconds": 1.2
           },
           {
@@ -1349,7 +1363,6 @@
                 "do": "say",
                 "with_previous": true,
                 "text": "우라!",
-                "canon": "verified",
                 "seconds": 1.3
               },
               {
@@ -1380,8 +1393,7 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "…흐응.",
-                "canon": "verified",
+                "text": "우나…?",
                 "seconds": 1.5
               },
               {
@@ -1412,7 +1424,7 @@
     },
     {
       "id": "V04",
-      "title": "노을을 나란히 보기",
+      "title": "나란히 바라본 노을",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -1441,7 +1453,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "정지 포즈뿐이라 화면에서 읽기 어려울 수 있습니다(C 선례의 waiting).",
+      "note": "두 친구가 함께 노을을 보는 장면과 말풍선은 게임에서 구성했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 0.3,
       "reaction_mark": "…",
@@ -1472,7 +1484,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "예쁘다…",
+            "text": "해가 꼭 귤 같지?",
             "seconds": 1.5
           },
           {
@@ -1517,25 +1529,25 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "z…",
+            "text": "후우…",
             "seconds": 1.5
           },
           {
             "who": "witness",
             "do": "say",
-            "text": "음냐…",
+            "text": "으음…",
             "seconds": 1.5
           },
           {
             "who": "lead",
             "do": "say",
-            "text": "…헤헤",
+            "text": "헤헤…",
             "seconds": 1.2
           },
           {
             "who": "both",
             "do": "say",
-            "text": "z",
+            "text": "쿨…",
             "seconds": 1.2
           }
         ]
@@ -1543,7 +1555,7 @@
     },
     {
       "id": "V06",
-      "title": "서서 먹는 랏코",
+      "title": "서서 면을 먹는 랏코",
       "actor": "rakko",
       "witnesses": [
         "chiikawa",
@@ -1573,9 +1585,9 @@
       },
       "asset_status": "existing_candidate",
       "source": "https://mezamashi.media/articles/-/2066",
-      "canon_scope": "official_synopsis_only",
+      "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "213화 소바를 라멘 그림으로 대체합니다. 라멘 가게 입구 옆 카운터 앞 자리(stage)로 걸어가 먹고, 목격자는 그 자리 왼쪽 아래 100px(동쪽에서 오면 오른쪽 아래)에 서고, 설 곳이 없으면 미룹니다. 서쪽 자리는 목격자 설 곳이 없어 V06에는 넣지 않습니다. 손님이 입구로 걷는 중이거나 자리 96px 안에 누가 있으면 미룹니다.",
+      "note": "213화에서 랏코가 서서 소바를 먹습니다. 게임에서는 라멘 가게와 기존 라멘 그림을 사용하고 동행자의 반응과 대사를 각색했습니다. 라멘 가게 입구 옆 카운터 앞 자리(stage)로 걸어가 먹고, 목격자는 그 자리 왼쪽 아래 100px(동쪽에서 오면 오른쪽 아래)에 서고, 설 곳이 없으면 미룹니다. 서쪽 자리는 목격자 설 곳이 없어 V06에는 넣지 않습니다. 손님이 입구로 걷는 중이거나 자리 96px 안에 누가 있으면 미룹니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -1615,7 +1627,10 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "꼬르륵…",
+            "text_by_actor": {
+              "chiikawa": "와아…",
+              "hachiware": "맛있겠다…"
+            },
             "seconds": 1.2
           },
           {
@@ -1627,7 +1642,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…",
+            "text": "배가 고픈가?",
             "seconds": 1.0
           },
           {
@@ -1649,7 +1664,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "…",
+            "text_by_actor": {
+              "chiikawa": "으응…",
+              "hachiware": "저도 먹고 싶어요!"
+            },
             "seconds": 1.2
           }
         ]
@@ -1657,7 +1675,7 @@
     },
     {
       "id": "V07",
-      "title": "더위 속 쿠리만쥬의 한잔",
+      "title": "더운 날 쿠리만쥬의 한 잔",
       "actor": "kurimanju",
       "witnesses": [
         "chiikawa",
@@ -1722,7 +1740,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "…",
+            "text_by_actor": {
+              "chiikawa": "아…",
+              "hachiware": "시원하겠다…"
+            },
             "seconds": 1.2
           },
           {
@@ -1734,8 +1755,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "하아…",
-            "canon": "verified",
+            "text": "벌컥, 벌컥…",
             "seconds": 1.5
           },
           {
@@ -1747,7 +1767,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "꿀꺽",
+            "text_by_actor": {
+              "chiikawa": "와…!",
+              "hachiware": "나도 목말라…"
+            },
             "seconds": 1.2
           }
         ]
@@ -1755,7 +1778,7 @@
     },
     {
       "id": "V08",
-      "title": "쿠리만쥬 간식",
+      "title": "쿠리만쥬의 간식",
       "actor": "kurimanju",
       "witnesses": [],
       "zones": [
@@ -1773,10 +1796,10 @@
         }
       },
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "공식 소개에 나온 쿠리만쥬의 안주 취향을 참고했습니다. 간식의 모양과 반응은 게임용입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -1799,8 +1822,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "하아…",
-            "canon": "verified",
+            "text": "우물우물…",
             "seconds": 1.5
           },
           {
@@ -1836,10 +1858,10 @@
       },
       "mob_observer": "optional",
       "asset_status": "existing_candidate",
-      "source": "https://www.anime-chiikawa.jp/info.html?k=entry%2F0323",
+      "source": "https://www.chiikawaofficial.com/characters",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "단것을 좋아한다는 설정만 공식 인터뷰 기준입니다. 모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "note": "공식 소개에서 랏코는 단것을 좋아합니다. 디저트를 먹는 순서와 주변 주민의 반응은 게임용입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -1868,7 +1890,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "달다…!",
             "seconds": 1.0
           },
           {
@@ -1891,7 +1913,7 @@
     },
     {
       "id": "V10",
-      "title": "랏코 커피를 본 쿠리만쥬",
+      "title": "랏코의 커피를 바라보는 쿠리만쥬",
       "actor": "rakko",
       "witnesses": [
         "kurimanju"
@@ -1921,10 +1943,10 @@
       },
       "forbid_food_visible": true,
       "asset_status": "local_candidate_connected",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/5053",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "H의 구경꾼 변형입니다. H와 같은 시트라 H처럼 음식이 보이는 자리에서는 시작하지 않습니다.",
+      "note": "179화의 랏코와 커피를 참고했습니다. 쿠리만쥬가 지켜보는 장면은 게임용입니다. H와 같은 시트라 H처럼 음식이 보이는 자리에서는 시작하지 않습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -1986,7 +2008,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "…",
+            "text": "…음?",
             "seconds": 1.2
           },
           {
@@ -1998,7 +2020,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "?",
+            "text": "자네도 한 잔?",
             "seconds": 1.0
           },
           {
@@ -2024,7 +2046,7 @@
     },
     {
       "id": "V11",
-      "title": "모몽가 꼬리 손질",
+      "title": "꼬리를 다듬는 모몽가",
       "actor": "momonga",
       "witnesses": [],
       "zones": [
@@ -2043,10 +2065,10 @@
       },
       "mob_observer": "optional",
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "모브 구경꾼은 근처에 있을 때만 붙습니다.",
+      "note": "공식 소개에 나온 모몽가의 풍성한 꼬리와 귀여움을 뽐내는 성격을 참고했습니다. 꼬리를 다듬는 장면과 대사는 게임용입니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -2075,8 +2097,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "봐봐!",
-            "canon": "verified",
+            "text": "여기 봐, 여기!",
             "seconds": 1.2
           },
           {
@@ -2094,7 +2115,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "더 봐!",
+            "text": "꼬리도 칭찬해 줘!",
             "seconds": 1.2
           }
         ]
@@ -2102,7 +2123,7 @@
     },
     {
       "id": "V12",
-      "title": "책에 흥미를 보이는 모몽가",
+      "title": "책에 푹 빠진 모몽가",
       "actor": "momonga",
       "witnesses": [
         "chiikawa"
@@ -2182,15 +2203,13 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "봐봐!",
-            "canon": "verified",
+            "text": "이거 좀 읽어 봐!",
             "seconds": 1.2
           },
           {
             "who": "witness",
             "do": "say",
-            "text": "와아…",
-            "canon": "verified",
+            "text": "와아!",
             "seconds": 1.2
           },
           {
@@ -2212,7 +2231,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "?",
+            "text": "응…?",
             "seconds": 1.0
           }
         ]
@@ -2240,7 +2259,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "",
+      "note": "카니가 주먹밥을 먹는 장면과 반응은 게임에서 구성했습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -2263,7 +2282,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "…맛있다.",
             "seconds": 1.0
           },
           {
@@ -2280,7 +2299,7 @@
     },
     {
       "id": "V14",
-      "title": "시사의 면 한 그릇",
+      "title": "시사의 라멘 한 그릇",
       "actor": "shisa",
       "witnesses": [],
       "zones": [
@@ -2311,7 +2330,7 @@
       },
       "mob_observer": "optional",
       "asset_status": "existing_candidate",
-      "source": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.chiikawaofficial.com/characters",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
       "note": "라멘집 조수 설정만 공식 소개 기준입니다. 출입구 회피는 공통 장소 조건(68px)을 따릅니다. 모브 구경꾼은 근처에 있을 때만 붙습니다. 라멘 가게 입구(venues.json ramen) 옆 카운터 앞 자리(stage)로 걸어가 먹습니다. 입구에서 96px 이상 떨어진 자리 2곳 중 비어 있는 첫 자리를 쓰고, 손님이 입구로 걷는 중이거나 자리 96px 안에 누가 있으면 미룹니다.",
@@ -2349,8 +2368,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "우레시사…!",
-            "canon": "verified",
+            "text": "국물도 맛있어요!",
             "seconds": 1.5
           },
           {
@@ -2373,7 +2391,7 @@
     },
     {
       "id": "V15",
-      "title": "노래를 엿듣는 모브",
+      "title": "치이카와의 노래를 들은 이웃",
       "actor": "chiikawa",
       "witnesses": [],
       "zones": [
@@ -2449,7 +2467,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "아…!",
             "seconds": 1.2
           },
           {
@@ -2477,7 +2495,7 @@
     },
     {
       "id": "V16",
-      "title": "꽃 앞 모브를 보는 하치와레",
+      "title": "꽃을 구경하는 이웃과 하치와레",
       "actor": "hachiware",
       "witnesses": [],
       "zones": [
@@ -2515,13 +2533,13 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…",
+            "text": "뭐 보나 했더니…",
             "seconds": 1.2
           },
           {
             "who": "lead",
             "do": "say",
-            "text": "꽃이다…",
+            "text": "여기도 꽃이 폈네!",
             "seconds": 1.2
           }
         ]
@@ -2529,7 +2547,7 @@
     },
     {
       "id": "V17",
-      "title": "벤치에서 쉬는 모브 둘",
+      "title": "벤치에서 쉬는 이웃들",
       "actor": "mob",
       "witnesses": [],
       "zones": [
@@ -2579,7 +2597,7 @@
     },
     {
       "id": "V18",
-      "title": "일하는 쪽을 돌아보기",
+      "title": "일하는 친구를 돌아보며",
       "actor": [
         "chiikawa",
         "hachiware",
@@ -2606,7 +2624,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "시선만 보내고 다가가거나 감정을 표현하지 않습니다. 작업자 상태가 바뀌면 중단합니다. 화면 안 판정은 캐릭터 표시 여부로 대신합니다.",
+      "note": "일하는 친구를 돌아보며 응원하는 장면과 말풍선은 게임용입니다. 작업자에게 다가가지만 실제 작업에는 개입하지 않습니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -2632,11 +2650,10 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "!!",
             "text_by_actor": {
+              "chiikawa": "후!",
               "hachiware": "힘내!",
-              "usagi": "야하!",
-              "chiikawa": "후!"
+              "usagi": "야하!"
             },
             "seconds": 1.5
           }
@@ -2645,7 +2662,7 @@
     },
     {
       "id": "V19",
-      "title": "포셰트 가게 앞 구경",
+      "title": "포셰트 가게를 구경하는 치이카와",
       "actor": "chiikawa",
       "witnesses": [],
       "zones": [
@@ -2668,7 +2685,7 @@
         280
       ],
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
       "note": "치이카와 혼자 포셰트 가게 앞을 구경합니다. 하치와레 목격자를 두면 두 사람이 hamlet의 두 생활 공터에 동시에 서야 해서 1800초 관찰 7회 모두 0회였기 때문에 혼자로 바꿨습니다. 포셰트 갑옷 직원 위치에서 96~280px 안에서만 시작합니다(96px은 생활 공터의 직원 회피 거리, 280px은 가장 가까운 hamlet 생활 공터 267px을 포함하는 값). 가게 진열은 재게시 자료 대조입니다.",
@@ -2704,7 +2721,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "?",
+            "text": "응…?",
             "seconds": 1.2
           },
           {
@@ -2736,7 +2753,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "와아…",
+                "text": "와아…!",
                 "seconds": 1.4
               },
               {
@@ -2754,7 +2771,7 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "…!",
+                "text": "아…",
                 "seconds": 1.1
               },
               {
@@ -2771,7 +2788,7 @@
     },
     {
       "id": "V20",
-      "title": "라멘 가게 앞 서성임",
+      "title": "라멘 가게 앞에서",
       "actor": [
         "chiikawa",
         "usagi"
@@ -2795,7 +2812,7 @@
       ],
       "look_at": "staff",
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://www.chiikawaofficial.com/characters",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
       "note": "라멘 갑옷 직원 쪽으로 한 방향으로 다가가 한 번 콩 뛰고 옆으로 천천히 걸어 나갑니다(제자리 좌우 왕복 없음, 부스 그림 앞에서 멈춤). 직원 위치에서 96~240px 안에서만 시작합니다. 모브 구경꾼은 근처에 있으면 붙습니다.",
@@ -2830,7 +2847,10 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "!",
+            "text_by_actor": {
+              "chiikawa": "와…!",
+              "usagi": "우나!"
+            },
             "seconds": 1.2
           },
           {
@@ -2914,7 +2934,7 @@
           {
             "who": "witness",
             "do": "say",
-            "text": "졸리다…",
+            "text": "졸려지네…",
             "seconds": 1.2
           },
           {
@@ -2945,7 +2965,7 @@
               {
                 "who": "witness",
                 "do": "say",
-                "text": "시원하네…",
+                "text": "바람, 시원하지?",
                 "seconds": 1.4
               },
               {
@@ -2962,7 +2982,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "와아…",
+                "text": "응!",
                 "seconds": 1.2
               }
             ]
@@ -2975,7 +2995,7 @@
               {
                 "who": "lead",
                 "do": "say",
-                "text": "…",
+                "text": "으응…",
                 "seconds": 1.2
               },
               {
@@ -2987,7 +3007,7 @@
                 "who": "witness",
                 "do": "say",
                 "with_previous": true,
-                "text": "가자!",
+                "text": "같이 갈까?",
                 "seconds": 1.2
               },
               {
@@ -3109,7 +3129,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "어이—!",
+            "text": "여기야, 보여?",
             "seconds": 1.2
           },
           {
@@ -3141,7 +3161,7 @@
     },
     {
       "id": "V23",
-      "title": "치이카와 하품·기지개",
+      "title": "하품하고 기지개를 켜는 치이카와",
       "actor": "chiikawa",
       "witnesses": [],
       "zones": [
@@ -3199,7 +3219,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "후아…",
+            "text": "후아암…",
             "seconds": 1.2
           },
           {
@@ -3380,7 +3400,6 @@
                 "who": "witness",
                 "do": "say",
                 "text": "야하!",
-                "canon": "verified",
                 "seconds": 1.2
               },
               {
@@ -3414,14 +3433,13 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "와아…",
+                "text": "와아…?",
                 "seconds": 1.2
               },
               {
                 "who": "witness",
                 "do": "say",
-                "text": "우라!",
-                "canon": "verified",
+                "text": "우나?",
                 "seconds": 0.8
               }
             ]
@@ -3457,10 +3475,6 @@
               130
             ]
           }
-        },
-        "kurimanju": {
-          "behavior": "eating",
-          "variant": "kurimanju_v1_sip"
         }
       },
       "phase": "evening",
@@ -3512,36 +3526,25 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "!",
+            "text": "응?",
             "seconds": 1.2
           },
           {
             "who": "witness",
-            "do": "clip",
-            "visual": {
-              "behavior": "eating",
-              "variant": "kurimanju_v1_sip"
-            },
-            "seconds": 3.0
+            "do": "face",
+            "target": "lead"
           },
           {
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "어때요?",
+            "text": "입에 맞으세요?",
             "seconds": 1.2
           },
           {
             "who": "witness",
-            "do": "shake",
-            "seconds": 0.3
-          },
-          {
-            "who": "witness",
             "do": "say",
-            "with_previous": true,
-            "text": "하아…",
-            "canon": "verified",
+            "text": "음.",
             "seconds": 1.5
           }
         ]
@@ -3549,10 +3552,10 @@
     },
     {
       "id": "V26",
-      "title": "모몽가의 심부름 명령",
+      "title": "카니에게 떼를 쓰는 모몽가",
       "actor": "momonga",
       "witnesses": [
-        "chiikawa"
+        "kani"
       ],
       "zones": [
         "central",
@@ -3581,7 +3584,7 @@
       "source": "https://mezamashi.media/articles/-/332065",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "367화 모몽가가 고서점으로 옮기라고 명령. 가리키는 쪽 원작 장면은 확인하지 못했습니다.",
+      "note": "367화에서 모몽가가 카니에게 자신을 옮겨 달라고 요구합니다. 가리키는 동작과 카니의 반응, 대사와 결말은 게임용입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1,
       "performance": {
@@ -3612,8 +3615,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "옮겨!",
-            "canon": "verified",
+            "text": "나 좀 옮겨 줘!",
             "seconds": 1.2
           },
           {
@@ -3631,7 +3633,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "힉!",
+            "text": "…내가?",
             "seconds": 1.2
           },
           {
@@ -3645,7 +3647,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "빨리!",
+            "text": "어디 가! 나도!",
             "seconds": 1.2
           }
         ],
@@ -3664,7 +3666,7 @@
                 "who": "witness",
                 "do": "say",
                 "with_previous": true,
-                "text": "시, 싫어…",
+                "text": "으…",
                 "seconds": 1.2
               },
               {
@@ -3676,7 +3678,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "흥!",
+                "text": "왜 가만있어!",
                 "seconds": 1.2
               },
               {
@@ -3707,7 +3709,7 @@
               {
                 "who": "witness",
                 "do": "say",
-                "text": "…!",
+                "text": "…미안!",
                 "seconds": 1.2
               },
               {
@@ -3733,7 +3735,7 @@
                 "who": "lead",
                 "do": "say",
                 "with_previous": true,
-                "text": "흐흥.",
+                "text": "야, 두고 가지 마!",
                 "seconds": 1.2
               }
             ]
@@ -3743,7 +3745,7 @@
     },
     {
       "id": "V28",
-      "title": "하치와레의 노래(ひとりごつ)",
+      "title": "친구에게 노래를 들려주는 하치와레",
       "actor": "hachiware",
       "witnesses": [
         "chiikawa",
@@ -3776,7 +3778,7 @@
       "source": "https://mezamashi.media/articles/-/5979",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "169화 「ひとりごつ」(원작은 셋이 함께 부르는 장면이고, 혼자 부르다 들키는 흐름은 게임 재구성입니다). 노래 내용은 확인하지 못했고 입 모양·몸짓은 재구성입니다.",
+      "note": "169화에서는 하치와레가 치이카와와 우사기에게 노래를 들려줍니다. 게임에서는 친구 한 명이 듣고, 가사나 음원 없이 몸짓과 말풍선으로 나타냅니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 0.3,
       "reaction_mark": "♪",
@@ -3820,22 +3822,25 @@
             "target": "witness"
           },
           {
-            "who": "lead",
-            "do": "shake",
-            "with_previous": true,
-            "seconds": 0.6
+            "who": "witness",
+            "do": "face",
+            "target": "lead",
+            "with_previous": true
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "앗!",
+            "text_by_actor": {
+              "chiikawa": "와아♪",
+              "usagi": "야하♪"
+            },
             "seconds": 1.5
           },
           {
             "who": "lead",
             "do": "say",
-            "text": "헤헤…",
+            "text": "어때? 괜찮았어?",
             "seconds": 1.5
           }
         ]
@@ -3843,7 +3848,7 @@
     },
     {
       "id": "V29",
-      "title": "밤에 공부하다 고개를 드는 치이카와",
+      "title": "풀뽑기 검정 공부를 하다 들린 노래",
       "actor": "chiikawa",
       "witnesses": [],
       "zones": [
@@ -3902,7 +3907,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…?",
+            "text": "응…?",
             "seconds": 1.2
           },
           {
@@ -3926,8 +3931,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "와아…",
-            "canon": "verified",
+            "text": "와…♪",
             "seconds": 1.2
           }
         ]
@@ -3935,7 +3939,8 @@
     },
     {
       "id": "V30",
-      "title": "토벌 숲 가장자리의 들짐승",
+      "title": "게임 전용 연습 · 토벌터에서 만난 들짐승",
+      "practice_only": true,
       "actor": [
         "usagi",
         "chiikawa",
@@ -3973,26 +3978,23 @@
       "zone_quiet": "battle",
       "creature": {
         "sheet": {
-          "path": "res://assets/candidates/event_creature_20261103/sheet.png",
-          "columns": 4,
-          "cell_size": 160,
-          "fps": 5,
-          "scale": 0.7,
-          "foot_pivot": [
-            80,
-            130
-          ]
+          "path": "res://assets/candidates/v2_encounter_models/wild_beast.png",
+          "columns": 8,
+          "cell_size": [320, 320],
+          "fps": 6,
+          "scale": 0.27,
+          "foot_pivot": [160, 304]
         }
       },
       "mob_observer": "optional",
       "once_per_day": true,
       "phase": "day",
       "asset_status": "existing_candidate",
-      "source": "https://animeanime.jp/article/2026/08/09/101886.html",
+      "source": "https://mezamashi.media/articles/-/311745",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "가상 연출입니다. 주인공 후보는 목록 순서로 고르므로 우사기를 앞에 두어, 우사기가 쉬고 있으면 우사기가 이끌고 1/3 확률로 혼자 돌진 결말(usagi_rush, 우사기 리드 전용)이 나옵니다. 실제 디버깅 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않습니다. 치이카와들이 풀 뽑기·토벌로 생활한다는 설정(소개 기사)만 근거이고, 토벌 숲 모양·괴물 모양·의뢰 흐름·부상·보수는 넣지 않았습니다. 무대는 토벌 숲 북쪽 띠(stage.zone battle, 작업 자리 68px 밖)이며, 토벌 숲에 예약된 작업 자리가 있거나 누구든 디버깅 중·디버깅 예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet). 훈련 표적·작업 자리·게시판·보수 창구와 hunting·celebrating·surprised·disappointed 클립은 쓰지 않습니다. 짐승(creature)은 사건이 만든 소품이며 Gemini 웹으로 새로 그린 창작 들짐승 4칸 시트(event_creature_20261103/sheet.png, 미승인 로컬 임시 후보, 원작 생물 아님)를 씁니다. 엔진이 4칸을 반복 재생하고 서쪽을 기준으로 좌우만 뒤집으므로 모든 칸이 서쪽을 보며 서 있음·으르렁·달리기 2칸 순서입니다(0.7배 약 60px 높이, 교체 지점: creature.sheet.path). 새 대사(앗…!·같이 가자!·휴우…·♪·…!·?)는 원작 확인 없는 자리표시입니다. cooldown 1800·weight 0.5·once_per_day는 근거 없는 임시값입니다. 낮(phase day)에만 시작해 저녁·밤 희귀 장면(V04·V05)의 짧은 창과 겹치지 않게 했습니다(시드 40개 모의에서 phase 없이 V04 출현일 201→170, day 한정 201→192).",
-      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 창작 들짐승(늑대·너구리류, inspired) 시트이며 원작 생물·기존 모브 그림이 아닙니다(근거·해시는 assets/candidates/event_creature_20261103/manifest.json).",
+      "note": "343화에서 랏코와 하치와레가 함께 토벌에 나서는 일상을 참고했습니다. 들짐승과 동행 조합, 대사와 결말은 게임에서 구성했습니다. 미승인 로컬 후보 그림은 creature.sheet.path에 지정했습니다. 실제 작업자가 토벌 구역을 사용하면 시작하지 않고 진행 중이면 중단합니다. 토벌 결과나 보상을 기록하지 않습니다.",
+      "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 들짐승을 바탕으로 만든 V2 토벌 연습용 입체 모델입니다. 원본과 렌더 해시는 v2_encounter_models/SOURCE.json에 있습니다.",
       "weight": 0.5,
       "performance": {
         "steps": [
@@ -4028,13 +4030,21 @@
             "do": "say",
             "with_previous": true,
             "text": "앗…!",
+            "reactions": {
+              "hachiware": "앗, 저기 봐!",
+              "usagi": "우나?!"
+            },
             "seconds": 1.0
           },
           {
-            "who": "lead",
+            "who": "witness",
             "do": "say",
-            "text": "같이 가자!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "응!",
+              "hachiware": "같이 가자!",
+              "usagi": "우라!"
+            }
           },
           {
             "who": "lead",
@@ -4170,6 +4180,10 @@
                 "who": "lead",
                 "do": "say",
                 "text": "휴우…",
+                "reactions": {
+                  "hachiware": "후, 갔네.",
+                  "usagi": "하아…"
+                },
                 "seconds": 0.8
               }
             ]
@@ -4184,7 +4198,6 @@
                 "who": "lead",
                 "do": "say",
                 "text": "야하!",
-                "canon": "verified",
                 "seconds": 0.8
               },
               {
@@ -4229,6 +4242,9 @@
                 "do": "say",
                 "with_previous": true,
                 "text": "…!",
+                "reactions": {
+                  "hachiware": "어, 잠깐!"
+                },
                 "seconds": 0.8
               }
             ]
@@ -4238,7 +4254,7 @@
     },
     {
       "id": "V35",
-      "title": "노래하며 줄지어 걷기",
+      "title": "노래하며 걷는 두 친구",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -4319,7 +4335,7 @@
     },
     {
       "id": "V36",
-      "title": "토벌하는 동료 응원",
+      "title": "토벌에 나선 친구를 응원하며",
       "actor": [
         "chiikawa",
         "hachiware",
@@ -4339,10 +4355,10 @@
       "look_at": "worker",
       "visual_optional": true,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/311745",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "실제 디버깅(토벌 구역 활동) 중인 동료가 있을 때만 시작하는 V18 변주입니다. 쉬는 캐릭터가 토벌하는 쪽을 돌아보고 다가가 콩 뛰기 후 응원합니다. 가상 연출이라 실제 성공·실패·생산성으로 저장하거나 표시하지 않으며 작업자는 건드리지 않습니다(작업자가 바뀌면 worker_changed로 중단). 작업자가 없을 때 시작하는 V30(들짐승)과 서로 겹치지 않습니다.",
+      "note": "343화에서 하치와레가 랏코와 토벌에 나섭니다. 토벌 구역의 작업자를 응원하는 동작과 말풍선은 게임용입니다. 해당 작업자가 바뀌면 중단합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1.2,
       "performance": {
@@ -4368,11 +4384,10 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "힘내!",
             "text_by_actor": {
-              "chiikawa": "힘내…!",
-              "hachiware": "힘내!",
-              "usagi": "야하!"
+              "chiikawa": "후…!",
+              "hachiware": "조심해서 다녀와!",
+              "usagi": "우라!"
             },
             "seconds": 1.5
           }
@@ -4382,7 +4397,7 @@
     },
     {
       "id": "V27",
-      "title": "카니 인사",
+      "title": "카니와 나눈 인사",
       "actor": "kani",
       "witnesses": [
         "chiikawa",
@@ -4402,7 +4417,7 @@
       "source": "https://mezamashi.media/articles/-/311742",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "고증 보류 항목을 inspired로 넣었습니다: 341화에서 둘이 \"카니 인사\"에 기뻐한다는 소개만 있고 인사하는 쪽이 게임의 카니와 같은 인물인지 확인하지 못했습니다. 카니(보조 캐스트)가 쉬는 치이카와·하치와레 중 한 명에게 다가가 콩 뛰기로 인사하고 상대가 기뻐합니다. 카니는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다. 새 그림 없이 기존 걷기 그림·콩 뛰기·말풍선만 씁니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "341화에서 카니가 귀 부분을 움직이고 치이카와와 하치와레가 게 인사에 기뻐합니다. 게임에서는 카니가 두 친구 중 한 명을 만나 뛰며 인사합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다. 새 그림 없이 기존 걷기 그림과 말풍선만 씁니다.",
       "weight": 0.8,
       "performance": {
@@ -4436,7 +4451,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "!",
+            "text": "…안녕.",
             "seconds": 0.8
           },
           {
@@ -4448,7 +4463,10 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "♪",
+            "text_by_actor": {
+              "chiikawa": "와아!",
+              "hachiware": "나도 게 인사!"
+            },
             "seconds": 1.0
           }
         ]
@@ -4456,7 +4474,7 @@
     },
     {
       "id": "V31",
-      "title": "떨어지는 곤약 받기",
+      "title": "떨어지는 곤약을 받은 우사기",
       "actor": "usagi",
       "witnesses": [],
       "zones": [
@@ -4489,7 +4507,7 @@
       "source": "https://mezamashi.media/articles/-/287705",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "338화 우사기가 떨어지는 玉こんにゃく(곤약 구슬)를 받음. 곤약은 사건 소유 소품(creature)이며 우사기 머리 위 110px에 나타나 손 높이(44px 위)로 떨어지는 것을 walk_to offset으로 표현합니다. 곤약 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/konjac.png, 0.5배 약 29px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "338화 우사기가 떨어지는 玉こんにゃく(곤약 구슬)를 받음. 곤약은 사건 소유 소품(creature)이며 우사기 머리 위 110px에 나타나 손 높이(44px 위)로 떨어지는 것을 walk_to offset으로 표현합니다. 곤약 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/konjac.png, 0.5배 약 29px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 말풍선은 게임에서 구성했습니다. 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 곤약 구슬 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
@@ -4514,7 +4532,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "!",
+            "text": "우나?!",
             "seconds": 0.8
           },
           {
@@ -4543,7 +4561,6 @@
             "do": "say",
             "with_previous": true,
             "text": "야하!",
-            "canon": "verified",
             "seconds": 1.2
           },
           {
@@ -4556,7 +4573,7 @@
     },
     {
       "id": "V32",
-      "title": "특제 아이스에 신난 치이카와",
+      "title": "하치와레의 특별한 아이스크림",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -4591,7 +4608,7 @@
       "source": "https://mezamashi.media/articles/-/6917",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "158화 하치와레의 특제 아이스에 치이카와가 크게 흥분. 하치와레가 아이스(사건 소유 소품)를 들고 다가오면 치이카와가 떨며 콩 뛰기로 기뻐합니다. 아이스 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/ice.png, 콘 아이스, 0.5배 약 22×41px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "158화 하치와레의 특제 아이스에 치이카와가 크게 흥분. 하치와레가 아이스(사건 소유 소품)를 들고 다가오면 치이카와가 떨며 콩 뛰기로 기뻐합니다. 아이스 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/ice.png, 콘 아이스, 0.5배 약 22×41px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 말풍선은 게임에서 구성했습니다. 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특제 아이스 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
@@ -4716,7 +4733,7 @@
       "source": "https://mezamashi.media/articles/-/334627",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "369화 광장에서 영화를 봄. 계획서는 3인이지만 참여 상한(max_participants 2)을 바꾸지 않고 치이카와·하치와레 둘과 근처 모브 1명(선택)으로 합니다. 계획서 15초를 기존 연출 상한 14초에 맞췄습니다. 스크린은 사건 소유 소품(creature)이며 치이카와 북쪽 120px에 고정되고, 게시판·보수 창구 96px 안에는 나타나지 않습니다(사람도 _place_allowed로 같은 거리). 스크린 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/screen.png, 나무 틀·다리의 흰 스크린, 글자 없음, 0.5배 약 120×111px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "369화 광장에서 영화를 봄. 계획서는 3인이지만 참여 상한(max_participants 2)을 바꾸지 않고 치이카와·하치와레 둘과 근처 모브 1명(선택)으로 합니다. 계획서 15초를 기존 연출 상한 14초에 맞췄습니다. 스크린은 사건 소유 소품(creature)이며 치이카와 북쪽 120px에 고정되고, 게시판·보수 창구 96px 안에는 나타나지 않습니다(사람도 _place_allowed로 같은 거리). 스크린 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/screen.png, 나무 틀·다리의 흰 스크린, 글자 없음, 0.5배 약 120×111px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 말풍선은 게임에서 구성했습니다. 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 야외 영화 스크린 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
@@ -4779,13 +4796,13 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "앗…!",
             "seconds": 1.0
           },
           {
             "who": "witness",
             "do": "say",
-            "text": "♪",
+            "text": "다음엔 뭘까?",
             "seconds": 1.0
           },
           {
@@ -4864,7 +4881,7 @@
       "source": "https://mezamashi.media/articles/-/334911",
       "canon_scope": "official_synopsis_only",
       "staging": "game_reconstruction",
-      "note": "370화 모몽가가 떠내려오는 수박을 발견하자 우사기가 나타남. 계획서 번호는 V30이지만 그 ID는 들짐승 사건이 써서 V37로 했습니다. 모몽가는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다(V25·V26과 같음). 무대는 강변 물터 남쪽 물가(stage.zone riverside, 기본·확장 지도 모두 내비·작업칸·입구 조건을 지나는 점)이고 수박은 사건 소유 소품(creature)으로 무대 남쪽 물 위(+50px)를 서→동으로 떠내려오는 것을 walk_to offset으로 표현합니다. 물 그림 위치와 수박 경로가 화면에서 맞는지는 눈으로 확인하지 않았습니다. 수박 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/watermelon.png, 0.5배 약 53×51px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "370화 모몽가가 떠내려오는 수박을 발견하자 우사기가 나타남. 계획서 번호는 V30이지만 그 ID는 들짐승 사건이 써서 V37로 했습니다. 모몽가는 보조 캐스트라 기본 화면에서는 방문 중일 때만 시작합니다(V25·V26과 같음). 무대는 강변 물터 남쪽 물가(stage.zone riverside, 기본·확장 지도 모두 내비·작업칸·입구 조건을 지나는 점)이고 수박은 사건 소유 소품(creature)으로 무대 남쪽 물 위(+50px)를 서→동으로 떠내려오는 것을 walk_to offset으로 표현합니다. 물 그림 위치와 수박 경로가 화면에서 맞는지는 눈으로 확인하지 않았습니다. 수박 그림은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/watermelon.png, 0.5배 약 53×51px)이며 교체 지점은 creature.sheet.path입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 말풍선은 게임에서 구성했습니다. 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 수박 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 1,
       "performance": {
@@ -4889,7 +4906,7 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "…!",
+            "text": "저 수박, 내 거!",
             "seconds": 1.0
           },
           {
@@ -4936,8 +4953,7 @@
             "who": "witness",
             "do": "say",
             "with_previous": true,
-            "text": "야하!",
-            "canon": "verified",
+            "text": "우나!",
             "seconds": 1.0
           },
           {
@@ -4978,7 +4994,7 @@
     },
     {
       "id": "V38",
-      "title": "특별 업무: 숲 채집",
+      "title": "특별 의뢰 · 숲에서 마롱글라세 찾기",
       "actor": [
         "usagi",
         "chiikawa",
@@ -5032,10 +5048,10 @@
       "once_per_day": true,
       "phase": "day",
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/240825",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 채집 숲 동쪽 가장자리(stage.zone forest, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 연결된 마롱글라세 숲길에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature)은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/request_scroll.png, 끈 묶은 두루마리, 글자 없음, 0.5배 약 24×37px)입니다(교체 지점: creature.sheet.path). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "306화에서 세 친구가 숲에서 마롱글라세를 채집합니다. 두 주민이 숲길에서 의뢰서를 발견하는 장면과 대사는 게임용입니다. 의뢰서 그림은 creature.sheet.path에 지정했습니다. 실제 작업 중인 구역은 사용하지 않으며 보상도 지급하지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {
@@ -5043,8 +5059,12 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "특별 의뢰!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "응!",
+              "hachiware": "숲에 가 볼까?",
+              "usagi": "우나!"
+            }
           },
           {
             "who": "witness",
@@ -5097,8 +5117,12 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "숲이다…!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "와아!",
+              "hachiware": "마롱글라세래!",
+              "usagi": "야하!"
+            }
           },
           {
             "who": "creature",
@@ -5122,7 +5146,7 @@
     },
     {
       "id": "V39",
-      "title": "특별 업무: 초원 풀뽑기",
+      "title": "특별 의뢰 · 들판에서 풀 뽑기",
       "actor": [
         "usagi",
         "chiikawa",
@@ -5183,7 +5207,7 @@
       "source": "",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가서 진행, 평소 많이 하는 채집·풀뽑기와 다른 특별 업무를 받으러 감)으로 넣은 inspired 사건입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 풀뽑기 초원 북쪽 띠(stage.zone meadow, 작업 자리 68px 밖) 무대로 걸어가 소품 앞에서 콩 뛰기만 합니다. 의뢰 게시판·보수 창구·작업 자리·채집 덤불/풀 노드를 쓰지 않고, 끝난 뒤 보상·성과 표시가 없으며, 그 구역에 작업 자리 예약이 있거나 누구든 그 구역 활동을 하는 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업 우선). 의뢰 소품(creature)은 Gemini 웹으로 새로 그린 미승인 로컬 임시 후보(event_props_20261103/request_scroll.png, 끈 묶은 두루마리, 글자 없음, 0.5배 약 24×37px)입니다(교체 지점: creature.sheet.path). 가끔 나가도록 weight 0.5·once_per_day·쿨다운 3600입니다. 가상 연출이라 실제 성공·실패·생산성·Provider 이벤트로 저장하거나 표시하지 않으며 일기에는 제목만 남습니다. 새 대사는 원작 확인 없는 자리표시입니다(\"야하!\"만 기존 사건과 같이 canon verified). 수치(쿨다운·weight)는 근거 없는 임시값입니다.",
+      "note": "두 주민이 풀밭에서 풀 뽑기 의뢰서를 발견하는 장면과 대사는 게임용입니다. 의뢰서 그림은 creature.sheet.path에 지정했습니다. 실제 작업 중인 구역은 사용하지 않으며 보상도 지급하지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {
@@ -5191,8 +5215,12 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "특별 의뢰!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "후!",
+              "hachiware": "같이 풀 뽑을래?",
+              "usagi": "야하!"
+            }
           },
           {
             "who": "witness",
@@ -5245,8 +5273,12 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "풀이 잔뜩…!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "아…!",
+              "hachiware": "어디부터 뽑을까?",
+              "usagi": "우라!"
+            }
           },
           {
             "who": "creature",
@@ -5270,7 +5302,7 @@
     },
     {
       "id": "V33",
-      "title": "비 오는 날 우비 권유",
+      "title": "새 우비를 권하는 포셰트 갑옷 씨",
       "actor": "chiikawa",
       "witnesses": [],
       "zones": [
@@ -5356,7 +5388,7 @@
     },
     {
       "id": "V40",
-      "title": "특별 업무: 토벌",
+      "title": "특별 의뢰 · 토벌하러 가는 길",
       "actor": [
         "usagi",
         "chiikawa",
@@ -5410,10 +5442,10 @@
       "once_per_day": true,
       "phase": "day",
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/311745",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "사용자 요청(2026-11-03: 돌발 이벤트가 가끔 다른 구역으로 나가 특별 업무를 받으러 감)으로 넣은 inspired 사건이며 V38(숲 채집)·V39(초원 풀뽑기)의 토벌판입니다. 광장에서 쉬는 둘이 \"특별 의뢰!\"를 말하고 토벌 숲 북쪽 띠(V30과 같은 무대 점, 작업 자리 68px 밖)로 걸어가 의뢰서 소품 앞에서 콩 뛰기만 합니다. 훈련 표적·의뢰 게시판·보수 창구·작업 자리와 hunting·celebrating·surprised·disappointed 클립은 쓰지 않고 보상·성과 표시도 없습니다(실제 작업의 요청→완료→보상 고리 전용 원칙). 토벌 구역에 예약된 작업 자리가 있거나 누구든 디버깅 중·예정이면 시작하지 않고 진행 중이면 zone_work로 중단합니다(zone_quiet, 실제 작업이 항상 우선). 소품은 새로 그린 의뢰서 그림(교체 지점: creature.sheet.path 한 곳)입니다. 쿨다운 3600·weight 0.5·once_per_day와 대사는 근거 없는 임시값입니다.",
+      "note": "343화의 토벌 출발을 참고했습니다. 두 주민이 토벌터에서 의뢰서를 발견하는 장면과 대사는 게임용입니다. 의뢰서 그림은 creature.sheet.path에 지정했습니다. 실제 작업 중인 구역은 사용하지 않으며 보상도 지급하지 않습니다.",
       "asset_review": "미승인 로컬 후보(Gemini 웹 생성)의 새로 그린 임시 후보(unapproved_temporary_candidate, distribution_allowed false)이며 공식 자료·릴리스 승인 에셋이 아닙니다. Gemini 웹(Pro)으로 2026-11-03 새로 그린 특별 의뢰서(끈 묶은 두루마리, 글자 없음) 그림입니다(교체 지점: creature.sheet.path 한 곳, 근거·해시는 assets/candidates/event_props_20261103/manifest.json).",
       "weight": 0.5,
       "performance": {
@@ -5421,8 +5453,12 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "특별 의뢰!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "으응…!",
+              "hachiware": "같이 갈 거지?",
+              "usagi": "우라!"
+            }
           },
           {
             "who": "witness",
@@ -5475,8 +5511,12 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "토벌이다…!",
-            "seconds": 1.0
+            "seconds": 1.0,
+            "text_by_actor": {
+              "chiikawa": "와…!",
+              "hachiware": "토벌 의뢰야!",
+              "usagi": "우나!"
+            }
           },
           {
             "who": "creature",
@@ -5500,7 +5540,7 @@
     },
     {
       "id": "V41",
-      "title": "완성된 쉼터의 등불",
+      "title": "쉼터에 켜진 등불",
       "actor": "chiikawa",
       "witnesses": [
         "hachiware"
@@ -5527,7 +5567,7 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "…!",
+            "text": "아!",
             "seconds": 1.0
           },
           {
@@ -5545,13 +5585,13 @@
           {
             "who": "lead",
             "do": "say",
-            "text": "등불이다…",
+            "text": "와아…!",
             "seconds": 1.4
           },
           {
             "who": "witness",
             "do": "say",
-            "text": "예쁘다…",
+            "text": "불 켜니까 좋다…",
             "seconds": 1.4
           },
           {
@@ -5574,7 +5614,7 @@
     },
     {
       "id": "V42",
-      "title": "채집하는 동료 응원",
+      "title": "숲에서 일하는 친구를 응원하며",
       "actor": [
         "chiikawa",
         "hachiware",
@@ -5594,10 +5634,10 @@
       "look_at": "worker",
       "visual_optional": true,
       "asset_status": "existing_candidate",
-      "source": "",
+      "source": "https://mezamashi.media/articles/-/240825",
       "canon_scope": "inspired",
       "staging": "game_reconstruction",
-      "note": "실제 리서치(채집 숲 활동) 중인 동료가 있을 때만 시작하는 V36(토벌 응원)의 채집판입니다. 쉬는 캐릭터가 숲 쪽을 돌아보고 다가가 콩 뛰기 후 응원합니다. 가상 연출이라 실제 성공·실패·생산성으로 저장하거나 표시하지 않으며 작업자는 건드리지 않습니다(작업자가 바뀌면 worker_changed로 중단). 새 그림 없음. 쿨다운 900·weight 1.2와 대사는 근거 없는 임시값입니다.",
+      "note": "306화의 숲 채집을 참고했습니다. 숲에서 일하는 친구를 응원하는 동작과 말풍선은 게임용입니다. 해당 작업자가 바뀌면 중단합니다.",
       "asset_review": "미승인 로컬 후보 재사용이며 공식 자료·릴리스 승인 에셋이 아닙니다.",
       "weight": 1.2,
       "performance": {
@@ -5623,11 +5663,10 @@
             "who": "lead",
             "do": "say",
             "with_previous": true,
-            "text": "힘내!",
             "text_by_actor": {
-              "chiikawa": "맛있겠다…!",
-              "hachiware": "힘내!",
-              "usagi": "야하!"
+              "chiikawa": "와아…!",
+              "hachiware": "어, 저기에도 있어!",
+              "usagi": "우나!"
             },
             "seconds": 1.5
           }

@@ -128,8 +128,11 @@ func _blocked_travel(event: String, lifecycle: String, cue: String) -> void:
 	_dispose(village)
 
 
-func _check_plaza_reentry() -> void:
+func _check_plaza_reentry(boundary_turn: bool) -> void:
 	var village := _spawn()
+	if boundary_turn:
+		# Reproduce the original north-edge detour as well as the current, deeper bend.
+		village.path_graph.set_point_position(village.MARKET_BEND, Vector2(900, 352))
 	var fixture := _setup_blocked_travel(village)
 	_check(not fixture.is_empty(), "plaza boundary fixture starts a real AI travel route")
 	if fixture.is_empty():
@@ -147,6 +150,7 @@ func _check_plaza_reentry() -> void:
 	var left := false
 	var reentered := false
 	var reentry_at := -1.0
+	var destination: Vector2 = village.resident_states[0].route[-1]
 	for frame in range(24):
 		var previous := foot
 		_tick(village, 0)
@@ -155,11 +159,16 @@ func _check_plaza_reentry() -> void:
 		minimum = minf(minimum, nearest.distance_to(occupied))
 		left = left or not area.has_point(foot)
 		if reentry_at < 0.0 and left and not area.has_point(previous) and area.has_point(foot):
-			reentered = true
+			reentered = village.resident_states[0].phase == "live_travel"
 			reentry_at = (frame + 1) * STEP
-	_check(left and reentered and village.resident_states[0].phase == "live_travel"
-		and village.CharacterEngine.foot_position(blocker) == occupied,
-		"the live walker leaves and reenters the plaza with the waypoint still occupied")
+	_check(village.CharacterEngine.foot_position(blocker) == occupied,
+		"the waiting resident remains at the blocked market turn")
+	if boundary_turn:
+		_check(left and reentered, "the live walker leaves and reenters the plaza with the waypoint still occupied")
+	else:
+		_check(not left, "the bookshop bend now leaves enough room to pass within the plaza")
+	_check(village.resident_states[0].phase == "live_act" and actor.position.is_equal_approx(destination),
+		"the live walker has reached the real station by the end of the six-second window")
 	_check(minimum >= 15.99, "every actual swept walking segment keeps a 16px foot gap (minimum %.2fpx)" % minimum)
 	print("IDLE LIVE PLAZA REENTRY: initial=%.2fpx minimum=%.2fpx reentry=%.2fs" % [initial_gap, minimum, reentry_at])
 	_dispose(village)
@@ -188,7 +197,8 @@ func _run() -> void:
 	_blocked_travel("turn_completed", "completed", "응답을 마쳤어요")
 	_blocked_travel("turn_failed", "failed", "실제 턴 실패")
 	_check_idle_completed_detail()
-	_check_plaza_reentry()
+	_check_plaza_reentry(true)
+	_check_plaza_reentry(false)
 	OS.set_environment("CHIIKAWA_WEATHER", previous_weather)
 	print("IDLE LIVE TERMINAL BOUNDARIES: %d/%d PASS" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)

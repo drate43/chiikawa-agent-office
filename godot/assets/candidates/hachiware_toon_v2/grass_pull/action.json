@@ -1,0 +1,32 @@
+{
+	"action_id": "grass_pull",
+	"animation_id": "grass_pull",
+	"behavior": "grass_pull",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_durations_ms": [
+		190,
+		135,
+		175,
+		190,
+		110,
+		105,
+		340,
+		205
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "6c5ea1ffd0a3b2f7ee48cd7bad607b8b4bde061bd15cd412a58ff00100109a0b",
+	"version": 1
+}

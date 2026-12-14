@@ -1,0 +1,22 @@
+{
+	"action_id": "momonga_v1_ramen",
+	"animation_id": "momonga_v1_ramen",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "momonga",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "d6df90831c19780b6ef705b937839a524e6af8631b102077a26af0e1c1e244da",
+	"version": 1
+}

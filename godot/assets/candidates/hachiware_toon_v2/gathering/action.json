@@ -1,0 +1,22 @@
+{
+	"action_id": "gathering",
+	"animation_id": "gathering",
+	"behavior": "gathering",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "92bfa1de1358b17cc1700770c53b755fa6d3c19e0aaadfadd3d9dcf40dd9b1d7",
+	"version": 1
+}

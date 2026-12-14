@@ -1,0 +1,22 @@
+{
+	"action_id": "qualification_exam",
+	"animation_id": "qualification_exam",
+	"behavior": "qualification_exam",
+	"canon_status": "invented",
+	"character_id": "kurimanju",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 6,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "3aa868900b10509de82f49be98c000e36960c1cc53a05cde5731259dcb858cae",
+	"version": 1
+}

@@ -1,0 +1,22 @@
+{
+	"action_id": "resting",
+	"animation_id": "resting",
+	"behavior": "resting",
+	"canon_status": "invented",
+	"character_id": "rakko",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 3,
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "e470ad6415b424c6412ff75a14d8391b28b3bbc2fef2aff8272f579312b375e8",
+	"version": 1
+}

@@ -1,0 +1,32 @@
+{
+	"action_id": "eating",
+	"animation_id": "eating",
+	"behavior": "eating",
+	"canon_status": "invented",
+	"character_id": "hachiware",
+	"directions": [
+		"S"
+	],
+	"distribution_allowed": false,
+	"foot_pivot": [
+		64,
+		114
+	],
+	"fps": 5,
+	"frame_durations_ms": [
+		285,
+		160,
+		130,
+		135,
+		180,
+		270,
+		240,
+		200
+	],
+	"frame_size": 128,
+	"frames_per_direction": 8,
+	"loop_policy": "loop",
+	"sheet_path": "sheet.png",
+	"sheet_sha256": "83a51fa2fb73dc96ce225b844a921ea182fe67c1706e7d4d450d8bf52c2fbc82",
+	"version": 1
+}

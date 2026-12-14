@@ -185,6 +185,7 @@ func _check_background_mob_traffic(legacy_unguarded := false) -> void:
 	for resident: Node2D in village.resident_nodes:
 		resident.hide()
 	var shisa := _resident_index(village, "shisa")
+	preload("res://tests/legacy_neighborhood_fixture.gd").attach(village)
 	var mob: Node2D = village.background_mobs[0]
 	village.background_mobs[1].hide()
 	for passer: Node2D in village.neighborhood_passers:
@@ -234,15 +235,17 @@ func _run() -> void:
 	root.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"),
 		ProjectSettings.get_setting("display/window/size/viewport_height"))
 	var village := _spawn()
+	_check(village.remove_resident("momonga") and village.remove_resident("shisa"),
+		"both real temporary cast members are available for the walking fixture")
 	var view: Node = village.temporary_role_view
 	var graph: AStar2D = village.path_graph
 	var hachiware := _resident_index(village, "hachiware")
-	var shisa := _resident_index(village, "shisa")
+	var chiikawa := _resident_index(village, "chiikawa")
 	var obstacle := _resident_index(village, "usagi")
 	for actor: Node2D in village.resident_nodes:
 		actor.hide()
 	_put(village, hachiware, graph.get_point_position(65))
-	_put(village, shisa, graph.get_point_position(63))
+	_put(village, chiikawa, graph.get_point_position(63))
 	# This fixture advances only the temporary roles, so independent street walkers must not freeze at the gate.
 	for passer: Node2D in village.neighborhood_passers:
 		passer.hide()
@@ -266,7 +269,7 @@ func _run() -> void:
 	var held_obstacle_frames := 0
 	var moving_overlap_frames := 0
 	var pair_history := {}
-	var crowd_indices: Array[int] = [shisa, hachiware, obstacle]
+	var crowd_indices: Array[int] = [chiikawa, hachiware, obstacle]
 	for frame in range(450):
 		var first := _alive(village, INPUT)
 		var second := _alive(village, APPROVAL)
@@ -317,15 +320,15 @@ func _run() -> void:
 	village.live_sessions.preferences[PARENT] = hachiware
 	village.live_sessions.on_session(_record(PARENT, 1, "turn_started", "running"))
 	village._refresh_live_status()
-	village.resident_nodes[shisa].show_cue("잠깐 쉬어요", 30.0)
+	village.resident_nodes[chiikawa].show_cue("잠깐 쉬어요", 30.0)
 	var click := InputEventMouseButton.new()
-	click.position = village.get_viewport().get_canvas_transform() * village.resident_nodes[shisa].sprite_bounds().get_center()
+	click.position = village.get_viewport().get_canvas_transform() * village.resident_nodes[chiikawa].sprite_bounds().get_center()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	village._unhandled_input(click)
 	click.pressed = false
 	village._unhandled_input(click)
-	var actors: Array = [village.resident_nodes[shisa], village.resident_nodes[hachiware],
+	var actors: Array = [village.resident_nodes[chiikawa], village.resident_nodes[hachiware],
 		_alive(village, APPROVAL).actor, _alive(village, INPUT).actor]
 	if "--compact-control" in OS.get_cmdline_user_args():
 		_compact_geometry_control(actors)
@@ -367,8 +370,8 @@ func _run() -> void:
 	_check(visible_lines.any(func(box): return "승인" in box.text)
 		and visible_lines.any(func(box): return "입력" in box.text),
 		"both approval and input remain visibly identified despite crowding")
-	_check(village.live_detail_resident == shisa and (_visible_label(village.resident_nodes[shisa].name_label)
-		or "시사" in village.live_detail_contents.text),
+	_check(village.live_detail_resident == chiikawa and (_visible_label(village.resident_nodes[chiikawa].name_label)
+		or "치이카와" in village.live_detail_contents.text),
 		"the selected resident remains identifiable")
 
 	village.live_sessions.on_session(_record(INPUT, 2, "turn_completed", "completed", "parent"))
