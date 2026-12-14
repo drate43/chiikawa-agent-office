@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "hachiware"
-	personality = "치이카와와 우사기에게 기타를 치며 노래를 들려줘요. 친구 사진을 찍거나 사과를 건네기도 해요."
+	personality = "치이카와와 우사기에게 먼저 말을 걸어요. 함께 쉬면 기타로 노래를 들려주고, 경치가 좋으면 친구 사진을 찍어요."
 	outing_style = "치이카와와 우사기 둘 다 가까운 친구예요. 만나서 함께 노는 걸 좋아해요. 혼자일 때는 강변이나 가까운 산책길에서 구경할 거리를 찾아요."
 	traffic_style = "상대가 걷기 편하게 먼저 옆으로 비켜요. 여럿이 몰릴 때는 지나갈 차례를 기다려요."
 	cooldown = 145.0

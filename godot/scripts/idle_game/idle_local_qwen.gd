@@ -9,6 +9,7 @@ const VALID_MS := 3500
 var ready := false
 var accepted := 0
 var traffic_accepted := 0
+var drive_accepted := 0
 var encounter_accepted := 0
 var habit_accepted := 0
 var pose_accepted := 0

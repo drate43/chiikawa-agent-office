@@ -9,8 +9,8 @@
 	],
 	"distribution_allowed": false,
 	"foot_pivot": [
-		64.0,
-		114.0
+		64,
+		114
 	],
 	"fps": 4,
 	"frame_durations_ms": [
@@ -23,10 +23,10 @@
 		260,
 		370
 	],
-	"frame_size": 128.0,
-	"frames_per_direction": 8.0,
+	"frame_size": 128,
+	"frames_per_direction": 8,
 	"loop_policy": "loop",
 	"sheet_path": "sheet.png",
-	"sheet_sha256": "b6b0cb1fec992c6a5f19c300097fbe50405eda6788da0b797c5e22ad6a652bfc",
-	"version": 1.0
+	"sheet_sha256": "e06447ad079ed932745a578eb16415d335cd95d4c8a469178a651d057dc1d25d",
+	"version": 1
 }

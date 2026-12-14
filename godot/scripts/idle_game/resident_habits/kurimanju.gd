@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "kurimanju"
-	personality = "길가에 멈춰 안주를 한입 먹고 한 모금 마신 뒤 길게 숨을 내쉬어요."
+	personality = "한적한 곳에 자리를 잡고 안주를 한입 먹고 한 모금 마셔요. 마신 직후에만 길게 숨을 내쉬고 시사의 질문에는 귀를 기울여요."
 	outing_style = "안주와 술을 챙겨 한적한 강변이나 풀밭으로 가요. 숙취가 있으면 재첩국으로 속을 풀어요. 충분히 쉬었다면 느긋하게 걸어요."
 	traffic_style = "걷던 주민이 지나가도록 느긋하게 기다려요. 상대가 서 있다면 여유 있게 돌아가요."
 	cooldown = 105.0
@@ -37,7 +37,7 @@ func _init() -> void:
 			"그루터기에서 한잔", "남동쪽 풀밭에서 쉴 때",
 			"그루터기에 앉아 빨간 포장을 벗긴 안주를 베어 물고, 반대쪽 손의 은색 캔을 기울여요.",
 			"res://assets/candidates/v2_personal_motion/kurimanju_stump.png",
-			[420, 200, 260, 260, 530, 270, 430, 200, 440, 520, 240, 450],
+			[420, 200, 260, 310, 590, 270, 500, 270, 300, 340, 290, 470],
 			{8: "캬아~", 9: "캬아~"}),
 		Motion.new("sausage_sip", Motion.Kind.ROADSIDE_SNACK,
 			["meadow_rest", "snack_basket", "rest", "east_walk", "event_walk", "explore_walk", "river_lookout"],

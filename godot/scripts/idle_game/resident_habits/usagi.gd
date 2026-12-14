@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "usagi"
-	personality = "산책길에서 힘껏 뛰고 춤을 추다가 간식 앞에서는 푸딩을 크게 떠요."
+	personality = "호기심이 많고 힘이 넘쳐요. 탁 트인 길에서는 뛰고, 신나는 모임에서는 춤을 춰요. 푸딩이 보이면 크게 떠먹어요."
 	outing_style = "기운이 넘치면 들판을 뛰어다니거나 아직 안 가 본 바깥길을 탐험해요. 방금 걸어 본 곳은 피하고 싶어요."
 	traffic_style = "빈 길이 보이면 기세 좋게 옆으로 빠져나가요. 좁은 틈으로는 끼어들지 않아요."
 	cooldown = 150.0

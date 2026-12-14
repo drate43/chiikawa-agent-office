@@ -21,11 +21,11 @@
     "art/characters/shisa/solo_3d_v2/personal.blend": "cd30cbbc65b4e75264c7412f5895d292c74c4b23ab5e784a811c2c85a9510491",
     "art/characters/rakko/solo_3d_v2/motions.blend": "69f421b7d4eb86e922c08b65d7cd87c301a125869f9e43ea8aac0ebebb0a34cb",
     "art/characters/rakko/solo_3d_v2/personal.blend": "61a6c7280b1ccd03b1c9767f4ea24406e9a9890a2446bd315c1f5726f88f2639",
-    "art/characters/kurimanju/solo_3d_v2/motions.blend": "5b01b88d6f9fbdee748fc360da99d30cdeffa1f0e46b86e99e8fc87f58dbb554",
-    "art/characters/kurimanju/solo_3d_v2/personal.blend": "0302d026210bdacc9495db3d488865ad446d408c18b4b9934dfa5e2ed48d080a",
+    "art/characters/kurimanju/solo_3d_v2/motions.blend": "b1002b6b45aabb9b9fbece6c0ef2b005489f2314a2ffaed531c2c8f0feabf12c",
+    "art/characters/kurimanju/solo_3d_v2/personal.blend": "bd77213d2e487b8d5ea5f9f01743d149eabae988fa93b3709b090afbee2c712e",
     "art/characters/momonga/solo_3d_v2/motions.blend": "b0bfee3f0307823cda09cd037f1c056805159f47ff45d166bee196faf1a8bb91",
     "art/characters/momonga/solo_3d_v2/personal.blend": "6995127a5ca86b3746d182c9bb87222ed363b4dfbd4a93502be2d75e277ad3ea",
-    "art/characters/kurimanju/solo_3d_v2/stump.blend": "ff7d72ae5cb7143b187d205ef95c7c968ff9b39c68c9d9df50ca3d0419d46b69"
+    "art/characters/kurimanju/solo_3d_v2/stump.blend": "8c2b10e2e195b4a550ed43d26cb47f17e7995ebd7cac476e70e192ff2e7ac7ab"
   },
   "sprites": [
     {
@@ -68,7 +68,7 @@
       "path": "res://assets/candidates/v2_personal_motion/kurimanju.png",
       "frames": 12,
       "marker": "personal_S",
-      "sha256": "bad8b7cde9dd3d6e62bdb45f0e06a95803453bdcc881d4fb58248f51214cf07a"
+      "sha256": "ca29e36fb3e19d2c1aa0b32bf5aff577052ec1057f36ecc02f1e28cf4130e3d4"
     },
     {
       "path": "res://assets/candidates/v2_personal_motion/momonga.png",
@@ -87,7 +87,7 @@
       "frames": 12,
       "marker": "kurimanju_stump_S",
       "renderer": "art/characters/turns/render_stump.py",
-      "sha256": "68963f799fa2581363e0c8788145877ca8aa8e63904afb38a695050e653a0c36"
+      "sha256": "5decf223ec86e42a84d07c6d374483529534f9932983b528b7719d8943363400"
     }
   ]
 }

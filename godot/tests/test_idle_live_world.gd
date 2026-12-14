@@ -68,10 +68,10 @@ func _run() -> void:
 		"actual work is shown above the resident")
 	_check(village.resident_nodes[0].sprite.animation == "clip_grass_pull_S",
 		"coding uses its temporary V1 activity clip")
-	village.tick_game(3.0)
+	village.tick_game(12.0)
 	_check(village.resident_nodes[0].sprite.animation == "clip_grass_pull_S"
 		and village.resident_states[0].phase == "live_act",
-		"the activity clip remains visible throughout the short visit")
+		"the active work clip remains beyond the former visit timer")
 	var sequence := 2
 	for result in ["passed", "failed"]:
 		var test_record := _record(sequence, "tool_completed" if result == "passed" else "tool_failed", "running")
@@ -99,7 +99,19 @@ func _run() -> void:
 	_check(village.resident_nodes[0].sprite.animation == "clip_codex_idle_S",
 		"unknown activity returns to the neutral clip")
 	sequence += 1
-	village.live_sessions.on_session(_record(sequence, "approval", "running"))
+	var ongoing := _record(sequence, "tool_started", "running")
+	ongoing.currentActivity = "researching"
+	village.live_sessions.on_session(ongoing)
+	for step in range(400):
+		village.tick_game(0.25)
+		if village.resident_states[0].phase == "live_act" and village._at_live_activity_station(0, "researching"):
+			break
+	_check(village._at_live_activity_station(0, "researching") and village.live_sessions.slots[0].key == "codex:world-fixture"
+		and village.resident_nodes[0].sprite.animation == "clip_gathering_S"
+		and village.manager_seen.get("codex:world-fixture", "") == "coding",
+		"a sustained activity change moves the same resident to the new task without repeating intake")
+	sequence += 1
+	village.live_sessions.on_session(_record(sequence, "approval", "waiting"))
 	_check("승인" in village.resident_nodes[0].cue_label.text,
 		"approval wait replaces the work message")
 	var approval_color: Color = badge.get_theme_stylebox("normal").bg_color
@@ -108,7 +120,7 @@ func _run() -> void:
 	_check(village.resident_nodes[0].sprite.animation == "clip_waiting_S",
 		"approval wait has a visible waiting clip")
 	sequence += 1
-	village.live_sessions.on_session(_record(sequence, "input_required", "running"))
+	village.live_sessions.on_session(_record(sequence, "input_required", "waiting"))
 	_check("입력" in village.resident_nodes[0].cue_label.text
 		and village.resident_nodes[0].sprite.animation == "clip_waiting_S",
 		"input wait keeps the factual cue and waiting clip")
@@ -121,7 +133,7 @@ func _run() -> void:
 	village.resident_states[0].last_meal_at = village.game_seconds
 	village.live_sessions.on_session(_record(sequence, "turn_completed", "completed"))
 	_check(village.resident_states[0].phase == "live_react", "turn completion starts a short factual reaction")
-	_check(not badge.visible, "the active AI badge clears when the lease begins release")
+	_check(not badge.visible, "the AI badge clears as the terminal reaction begins")
 	village.tick_game(2.25)
 	_check(not village.live_sessions.snapshot().slots.has(0), "slot is returned after the reaction")
 	_check(village.resident_states[0].action == "home", "rain during work sends released resident home while shelter is locked")

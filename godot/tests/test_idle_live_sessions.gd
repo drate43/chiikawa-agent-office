@@ -17,84 +17,129 @@ func _initialize() -> void:
 	var sessions := Sessions.new()
 	root.add_child(sessions)
 	sessions.configure(2)
+	var requests: Array[Dictionary] = []
+	sessions.control_requested.connect(func(slot, key, state): requests.append({"slot": slot, "key": key, "state": state}))
 	sessions.release_requested.connect(func(slot, key, state): releases.append({"slot": slot, "key": key, "state": state}))
 	sessions.on_connection(true)
 	sessions.on_snapshot([])
-	for id in ["a", "b", "c", "d"]:
+	for id in ["a", "b", "c", "d", "e"]:
 		sessions.on_session(record(id, 1))
-	check(sessions.slots.size() == 1 and sessions.queue == ["codex:b", "codex:c", "codex:d"], "one lease and ordered queue")
-	sessions.on_session(record("d", 2, "approval"))
-	sessions.on_session(record("d", 2, "approval"))
-	sessions.on_session(record("d", 1))
-	check(sessions.queue == ["codex:d", "codex:b", "codex:c"], "attention priority coalesces the same session")
-	for sequence in range(2, 22):
-		sessions.on_session(record("b", sequence))
-		sessions.on_session(record("a", sequence))
-	check(sessions.queue == ["codex:d", "codex:b", "codex:c"],
-		"arrival order survives chatty tools and the resident in transit does not reserve a second visit")
-	check(sessions.history_for("codex:a").size() == 20 and sessions.records["codex:b"].eventSequence == 21,
-		"presentation coalescing preserves the latest facts and bounded history")
+	check(sessions.slots.size() == 2 and sessions.queue == ["codex:c", "codex:d", "codex:e"],
+		"every free resident is assigned before overflow waits")
+	sessions.on_session(record("e", 2, "approval", "waiting"))
+	sessions.on_session(record("e", 2, "approval", "waiting"))
 	sessions.on_session(record("e", 1))
+	sessions.on_session(record("d", 2, "input_required", "waiting"))
+	check(sessions.queue == ["codex:e", "codex:d", "codex:c"], "attention requests coalesce in arrival order")
+	sessions.actor_ready(0, "codex:a")
+	for sequence in range(2, 122):
+		sessions.on_session(record("a", sequence))
+		sessions.on_session(record("c", sequence))
+	sessions.on_session(record("b", 2, "approval", "waiting"))
+	sessions.on_session(record("b", 3, "input_required", "waiting"))
+	sessions.tick(90.0)
+	check(sessions.slots.get(0, {}).get("phase") == "ready" and sessions.slots.get(1, {}).get("key") == "codex:b"
+		and requests.size() == 2 and releases.is_empty(), "tools and changing requests retain both assigned residents")
+	check(sessions.queue == ["codex:e", "codex:d", "codex:c"] and sessions.history_for("codex:a").size() == 20
+		and sessions.records["codex:c"].eventSequence == 121, "updates keep queue order, latest facts and bounded history")
+	sessions.on_session(record("e", 3))
+	check(sessions.queue == ["codex:d", "codex:c", "codex:e"], "a resolved request rejoins the working queue at the back")
 	sessions.on_snapshot(["codex:a", "codex:b", "codex:c", "codex:d"])
 	for id in ["a", "b", "c", "d"]:
 		sessions.on_session(sessions.records["codex:" + id])
-	check(sessions.queue == ["codex:d", "codex:b", "codex:c"] and not sessions.records["codex:e"].connected,
-		"a missing snapshot key is retired before it can borrow a resident")
-	var before := sessions.records.duplicate(true)
-	var expected_slots := [0, 1, 0, 1]
-	var visit_index := 0
-	for expected in ["codex:a", "codex:d", "codex:b", "codex:c"]:
-		var slot: int = sessions.slots.keys()[0]
-		check(slot == expected_slots[visit_index], "new keys alternate, returning keys retain affinity")
-		visit_index += 1
-		check(sessions.slots[slot].key == expected, "visit order " + expected)
-		sessions.actor_ready(slot, expected)
-		sessions.presentation_finished(slot, expected)
-		check(not releases.back().state.terminal and sessions.records == before, "presentation return preserves Provider facts")
-		sessions.actor_released(slot, expected)
-	check(sessions.slots.is_empty() and sessions.queue.is_empty(), "all events presented exactly once")
-	sessions.on_session(record("a", 22))
-	for sequence in range(22, 122):
-		sessions.on_session(record("b", sequence))
-	check(sessions.queue == ["codex:b"] and sessions.records["codex:b"].eventSequence == 121,
-		"frequent working updates coalesce without changing the latest fact")
-	var current_slot: int = sessions.slots.keys()[0]
-	sessions.presentation_finished(current_slot, "codex:a")
-	sessions.on_session(record("a", 23, "tool_completed"))
-	check(sessions.queue == ["codex:b"] and sessions.records["codex:a"].eventSequence == 23,
-		"tool updates during the return do not immediately call the resident back")
-	sessions.actor_released(current_slot, "codex:a")
-	current_slot = sessions.slots.keys()[0]
-	sessions.presentation_finished(current_slot, "codex:b")
-	sessions.actor_released(current_slot, "codex:b")
+	check(sessions.queue == ["codex:d", "codex:c"] and not sessions.records["codex:e"].connected,
+		"a missing snapshot key is retired before assignment")
+	sessions.on_session(record("a", 122, "turn_completed", "completed"))
+	check(not releases.is_empty() and releases.back().state.terminal, "actual completion remains terminal")
+	sessions.actor_released(0, "codex:a")
+	check(sessions.slots.get(0, {}).get("key") == "codex:d" and sessions.queue == ["codex:c"],
+		"the first free resident takes the pending input request")
+	sessions.on_session(record("b", 4, "session_idle", "waiting"))
+	sessions.actor_released(1, "codex:b")
+	check(sessions.slots.get(1, {}).get("key") == "codex:c" and sessions.queue.is_empty(), "idle releases the next resident")
+	sessions.on_session(record("a", 123, "turn_started"))
+	sessions.configure(3)
+	check(sessions.slots.get(2, {}).get("key") == "codex:a" and sessions.slots.get(0, {}).get("key") == "codex:d",
+		"a newly available resident handles overflow without displacing the preferred resident's task")
+	sessions.on_session(record("d", 3, "session_end", "disconnected"))
+	sessions.actor_released(0, "codex:d")
+	sessions.on_session(record("a", 124, "turn_completed", "completed"))
+	sessions.on_session(record("a", 125, "turn_started"))
+	sessions.on_session(record("a", 126, "input_required", "waiting"))
+	check(sessions.queue == ["codex:a"] and not sessions.slots.has(0),
+		"an outstanding release prevents duplicate owners even with another free resident")
+	sessions.on_session(record("f", 1))
+	check(sessions.slots.get(0, {}).get("key") == "codex:f", "a returning key does not block unrelated work")
+	sessions.actor_released(2, "codex:a")
+	check(sessions.slots.get(2, {}).get("key") == "codex:a" and sessions.queue.is_empty()
+		and requests.back().state.status == "input", "the same resident takes the latest pending request after the reaction")
+	sessions.queue_free()
+
+	sessions = Sessions.new()
+	root.add_child(sessions)
+	sessions.configure(2)
+	requests.clear()
+	sessions.control_requested.connect(func(slot, key, state): requests.append({"slot": slot, "key": key, "state": state}))
+	sessions.release_requested.connect(func(slot, key, state): releases.append({"slot": slot, "key": key, "state": state}))
+	sessions.on_connection(true)
+	sessions.on_snapshot(["codex:a", "codex:b", "codex:done", "codex:child", "codex:c"])
+	sessions.on_session(record("a", 40))
+	sessions.on_session(record("b", 50))
+	sessions.on_session(record("done", 1, "turn_failed", "failed"))
+	var child := record("child", 1)
+	child.parentAgentId = "a"
+	child.agentId = "child"
+	sessions.on_session(child)
+	check(sessions.slots.is_empty(), "a partial snapshot cannot assign residents")
+	sessions.on_session(record("c", 1, "approval", "waiting"))
+	check(requests.size() == 2 and requests[0].key == "codex:c" and requests[1].key == "codex:a"
+		and requests[1].state.get("snapshot", false) and sessions.queue == ["codex:b"]
+		and sessions.history_for("codex:a").is_empty(), "initial snapshot assigns active parents with priority and no replay")
+	child.eventSequence = 2
+	sessions.on_session(child)
+	check(not sessions.queue.has("codex:child"), "temporary child roles never enter the resident queue")
 	sessions.on_connection(false)
+	sessions.tick(14.9)
+	check(sessions.slots.get(1, {}).get("phase") == "requested" and sessions.queue.is_empty(), "disconnect grace preserves owners only")
+	sessions.actor_ready(1, "codex:a")
+	sessions.on_connection(true)
+	sessions.on_snapshot(["codex:a", "codex:c"])
+	sessions.on_session(record("a", 1))
+	sessions.on_session(record("c", 2, "turn_failed", "failed"))
+	check(sessions.records["codex:a"].eventSequence == 1 and requests.size() == 2
+		and sessions.slots.get(1, {}).get("phase") == "ready" and releases.back().state.gesture == "idle",
+		"restarted Bridge retains an owner who arrived during grace and does not replay a past failure")
+	sessions.actor_released(0, "codex:c")
+	sessions.on_connection(false)
+	sessions.tick(15.0)
+	check(sessions.slots.get(1, {}).get("phase") == "releasing" and releases.back().state.status == "disconnected",
+		"a prolonged disconnect returns the resident")
+	sessions.actor_released(1, "codex:a")
 	sessions.on_connection(true)
 	sessions.on_snapshot(["codex:a"])
 	sessions.on_session(record("a", 1))
-	check(sessions.slots.is_empty(), "snapshot does not replay")
-	sessions.on_session(record("a", 2))
-	check(sessions.slots.size() == 1, "new transition after snapshot visits")
-	var slot: int = sessions.slots.keys()[0]
-	sessions.on_connection(false)
-	sessions.tick(14.9)
-	check(sessions.slots[slot].phase != "releasing", "disconnect grace preserved")
-	sessions.tick(0.1)
-	check(sessions.slots[slot].phase == "releasing" and releases.back().state.status == "disconnected", "disconnect releases after grace")
-	sessions.actor_released(slot, "codex:a")
-	sessions.on_connection(true)
-	sessions.on_snapshot(["codex:a"])
-	sessions.on_session(record("a", 2))
-	check(sessions.slots.is_empty(), "reconnect snapshot does not replay")
-	sessions.on_session(record("a", 3))
-	sessions.on_session(record("a", 4, "turn_completed", "completed"))
-	check(sessions.slots[slot].phase == "releasing" and releases.back().state.terminal, "real completion remains terminal")
-	sessions.on_session(record("a", 5, "turn_started"))
-	check(sessions.queue == ["codex:a"], "a new turn arriving during terminal reaction is never swallowed")
-	sessions.actor_released(slot, "codex:a")
-	check(sessions.slots.has(slot) and sessions.queue.is_empty(), "the new turn follows its predecessor")
-	sessions.presentation_finished(slot, "codex:a")
-	sessions.on_session(record("a", 6, "input_required"))
-	check(sessions.queue == ["codex:a"], "an actionable request during a return is always queued")
+	check(requests.size() == 3 and sessions.slots.get(1, {}).get("key") == "codex:a",
+		"an authoritative snapshot restores the same running session after grace")
+	sessions.on_snapshot([])
+	check(sessions.slots.get(1, {}).get("phase") == "releasing" and not sessions.records["codex:a"].connected,
+		"an absent active session cannot reserve a resident forever")
+	sessions.actor_released(1, "codex:a")
+	sessions.on_session(record("a", 1))
+	check(sessions.slots.is_empty(), "an old duplicate cannot revive a session missing from the snapshot")
+	var updated := record("updated", 1)
+	updated.agentId = "updated"
+	updated.parentAgentId = null
+	sessions.on_session(updated)
+	updated.eventSequence = 2
+	updated.parentAgentId = "updated"
+	sessions.on_session(updated)
+	check(sessions.slots.size() == 1 and requests.size() == 4,
+		"a null or self parent does not classify a main session as a child")
+	updated.eventSequence = 3
+	updated.parentAgentId = "confirmed-parent"
+	sessions.on_session(updated)
+	check(sessions.slots.get(requests.back().slot, {}).get("phase") == "releasing" and sessions.queue.is_empty(),
+		"late confirmation of a parent retires the resident before a temporary role can take over")
 	sessions.queue_free()
 	print("IDLE LIVE SESSIONS: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)

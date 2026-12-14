@@ -11,8 +11,8 @@ def sculpt(head):
     bottom=min(v.co.z for v in source.vertices)
     crown=max(v.co.z for v in source.vertices)
     control=[
-        (0,.0,.0),(.032,.336,.292),(.087,.518,.466),(.154,.611,.53),
-        (.214,.646,.571),(.283,.651,.597),(.327,.636,.616),
+        (0,.0,.0),(.028,.294,.294),(.075,.456,.451),(.143,.567,.56),
+        (.207,.621,.607),(.263,.639,.621),(.302,.64,.619),(.327,.633,.616),
         (.371,.712,.672),(.431,.798,.752),(.508,.852,.797),
         (.573,.854,.797),(.637,.849,.791),(.705,.809,.768),(.775,.735,.714),
         (.838,.633,.634),(.902,.509,.510),(.95,.387,.381),(.985,.211,.198),(1,.0,.0)]
@@ -38,7 +38,10 @@ def sculpt(head):
         a=Vector((x,y-.034*(1-t)))
         if a.length>1.e-5:
             a.normalize()
-        v.co=(a.x*size(t,1),a.y*size(t,2)+.038*(1-t),.089+1.868*t)
+        # The rear arc belongs to the torso, so the rump keeps its volume
+        # when the camera passes through the diagonal views.
+        rear=.019*max(0,a.y)**2*exp(-((t-.173)/.109)**2)
+        v.co=(a.x*size(t,1),a.y*size(t,2)+.038*(1-t)+rear,.089+1.868*t)
     source.update()
 
 

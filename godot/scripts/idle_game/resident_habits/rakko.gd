@@ -1,5 +1,7 @@
 extends "res://scripts/idle_game/resident_habits/profile.gd"
 
+const DRIVE_STYLE := "긴 길이나 비 오는 날에는 차를 천천히 몰며 체력을 아껴요. 가까이 친구가 있거나 길가의 흔적을 살필 때는 걸으며 주위를 둘러봐요."
+
 
 func _init() -> void:
 	id = "rakko"

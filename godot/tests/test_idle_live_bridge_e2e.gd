@@ -20,6 +20,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(save_path)
 	var village := SCENE.instantiate()
 	village.save_path = save_path
+	village.settings_path = save_path + ".cfg"
 	root.add_child(village)
 	village.set_process(false)
 	for attempt in range(40):
@@ -36,94 +37,66 @@ func _run() -> void:
 		and "private fixture prompt" not in village.orca_history_view.output.text,
 		"stored Orca worker history reaches the app through the isolated WebSocket")
 	_check(village.live_sessions.snapshot().records.is_empty() and village.live_sessions.snapshot().slots.is_empty(),
-		"historical Orca workers do not become active visits")
-	var presentations: Array[String] = []
+		"historical Orca workers do not become active assignments")
+	var assignments: Array[String] = []
 	village.live_sessions.control_requested.connect(func(_slot: int, key: String, _state: Dictionary):
-		presentations.append(key))
+		assignments.append(key))
 	for id in ["one", "two", "three", "four"]:
 		var key: String = "codex:idle-e2e-" + id
 		sent_keys.append(key)
-		await _send("idle-e2e-" + id, "tool_started", "fileChange")
-	for attempt in range(40):
-		if village.live_sessions.snapshot().queue.size() == 3:
-			break
-		await create_timer(0.05).timeout
-	_check(village.live_sessions.snapshot().records.size() == 4
-		and village.live_sessions.snapshot().slots.size() == 1
-		and village.live_sessions.snapshot().queue.size() == 3,
-		"four real Bridge events create one visit and three presentation waits")
-	_check("4개 진행" in village.live_queue_label.text and "3건" in village.live_queue_label.text,
-		"the visible count separates live sessions from screen visits")
-	await _send("idle-e2e-four", "approval", "")
-	await _send("idle-e2e-three", "input_required", "")
-	await _send("idle-e2e-four", "approval", "")
-	for attempt in range(40):
-		if "승인 필요 1건" in village.live_queue_label.text and "입력 필요 1건" in village.live_queue_label.text:
-			break
-		await create_timer(0.05).timeout
-	_check("승인 필요 1건" in village.live_queue_label.text
-		and "입력 필요 1건" in village.live_queue_label.text
-		and village.live_sessions.snapshot().queue == [sent_keys[3], sent_keys[2], sent_keys[1]],
-		"a queued session's approval and input are immediately visible and prioritized once per key")
+		await _send(village, "idle-e2e-" + id, "tool_started", "fileChange")
+	var live: Node = village.live_sessions
+	_check(live.records.size() == 4 and live.slots.size() == 4 and live.queue.is_empty()
+		and assignments == sent_keys, "four Bridge sessions are immediately assigned to four residents")
+	_check("4개 진행" in village.live_queue_label.text and "배정 대기" not in village.live_queue_label.text,
+		"the HUD shows running sessions without a spurious waiting count")
 	if failures > 0:
 		await _finish(village, save_path)
 		return
-	var first_slot: int = int(village.live_sessions.snapshot().slots.keys()[0])
-	var badge: Label = village.resident_nodes[first_slot].session_badge_label
-	_check(badge.visible and badge.text.begins_with("AI · Codex"),
-		"the assigned resident shows the AI badge on receipt of the Bridge event")
-	var other_slot := 1 - first_slot
+	var owners: Dictionary = live.slots.duplicate(true)
+	for slot in owners:
+		var badge: Label = village.resident_nodes[slot].session_badge_label
+		_check(badge.visible and badge.text.begins_with("AI · Codex"), "every assigned resident has a Bridge badge")
+	await _send(village, "idle-e2e-four", "approval", "")
+	await _send(village, "idle-e2e-three", "input_required", "")
+	await _send(village, "idle-e2e-four", "approval", "")
+	_check("승인 필요 1건" in village.live_queue_label.text and "입력 필요 1건" in village.live_queue_label.text
+		and live.queue.is_empty() and _has_badge(village, sent_keys[3], "승인 대기")
+		and _has_badge(village, sent_keys[2], "입력 대기"), "approval and input replace the original badges immediately")
 	var saw_manager := false
-	var saw_work := false
-	var other_lived := false
-	var resolved_approval := false
-	var resolved_input := false
 	var attention_visited_manager := false
-	for step in range(1600):
-		var phase: String = String(village.resident_states[first_slot].phase)
-		if phase == "live_manager":
-			saw_manager = true
-		if phase == "live_act":
-			saw_work = true
-		if int(village.resident_states[other_slot].visits) > 0:
-			other_lived = true
-		for live_slot in village.live_requests.keys():
-			if String(village.live_requests[live_slot].key) in [sent_keys[2], sent_keys[3]] \
-					and String(village.resident_states[live_slot].phase).begins_with("live_manager"):
-				attention_visited_manager = true
+	var other_slot: int = village.resident_nodes.size() - 1
+	var other_start: Vector2 = village.resident_nodes[other_slot].position
+	for step in range(800):
 		village.tick_game(0.25)
-		if not resolved_approval and _presenting(village, sent_keys[3]):
-			_check(_has_badge(village, sent_keys[3], "승인 대기"), "Bridge approval appears on the assigned resident")
-			await _send("idle-e2e-four", "session_idle", "")
-			resolved_approval = true
-			_check(not "승인 필요" in village.live_queue_label.text or "승인 필요 0건" in village.live_queue_label.text,
-				"resolved approval clears from the live HUD")
-		if not resolved_input and _presenting(village, sent_keys[2]):
-			_check(_has_badge(village, sent_keys[2], "입력 대기"), "Bridge input wait appears on the assigned resident")
-			await _send("idle-e2e-three", "session_idle", "")
-			resolved_input = true
-			_check(not "입력 필요" in village.live_queue_label.text or "입력 필요 0건" in village.live_queue_label.text,
-				"resolved input clears from the live HUD")
-		if presentations.size() == 4 and village.live_sessions.snapshot().slots.is_empty():
+		for slot in owners:
+			if village.resident_states[slot].phase == "live_manager":
+				if owners[slot].key in [sent_keys[2], sent_keys[3]]:
+					attention_visited_manager = true
+				else:
+					saw_manager = true
+		if sent_keys.all(func(key): return _presenting(village, key)):
 			break
-	_check(saw_manager and saw_work, "the first confirmed work visits labor armor before the workstation")
-	_check(other_lived, "the other resident continues its independent idle life")
-	_check(presentations == [sent_keys[0], sent_keys[3], sent_keys[2], sent_keys[1]],
-		"Bridge transitions receive four short visits without skipped or duplicate presentations")
-	_check(resolved_approval and resolved_input, "both actionable states were resolved after their safe visits")
-	_check(not attention_visited_manager, "approval and input visits do not invent labor assignments")
-	_check(village.live_sessions.snapshot().records.size() == 4
-		and village.live_sessions.snapshot().slots.is_empty()
-		and village.live_sessions.snapshot().queue.is_empty(),
-		"residents return to life while actual Provider records remain running")
-	_check(village.resident_nodes.all(func(actor: Node2D) -> bool: return not actor.session_badge_label.visible),
-		"AI badges clear when Bridge presentation leases are returned")
-	var provider_reward := false
-	for entry in village.activity_log:
-		if String(entry.get("action", "")) == "live":
-			provider_reward = true
-	_check(not provider_reward, "Bridge transitions create no virtual reward entry")
-	var shown_before_reconnect := presentations.size()
+	_check(saw_manager and sent_keys.all(func(key): return _presenting(village, key)),
+		"the labor intake and four simultaneous assignments reach their actual stations")
+	_check(not attention_visited_manager, "pending requests do not invent labor assignments")
+	village.tick_game(12.0)
+	_check(village.resident_nodes[other_slot].position != other_start or int(village.resident_states[other_slot].visits) > 0,
+		"an unassigned resident continues autonomous life")
+	_check(assignments == sent_keys and live.slots.size() == 4 and live.queue.is_empty(),
+		"elapsed time and repeated requests never rotate or duplicate the owners")
+	for slot in owners:
+		_check(live.slots.get(slot, {}).get("key") == owners[slot].key,
+			"each session keeps its own resident across tool and request changes")
+	await _send(village, "idle-e2e-four", "session_idle", "")
+	await _send(village, "idle-e2e-three", "session_idle", "")
+	_check("승인 필요" not in village.live_queue_label.text and "입력 필요" not in village.live_queue_label.text,
+		"idle notifications clear both action requests")
+	village.tick_game(2.25)
+	_check(live.slots.size() == 2 and _presenting(village, sent_keys[0]) and _presenting(village, sent_keys[1])
+		and not _has_badge(village, sent_keys[2], "AI") and not _has_badge(village, sent_keys[3], "AI"),
+		"only residents whose sessions returned to idle are released")
+	var before_reconnect: Dictionary = live.slots.duplicate(true)
 	village.live_bridge.socket.close()
 	var saw_closed := false
 	for attempt in range(60):
@@ -134,11 +107,10 @@ func _run() -> void:
 		await create_timer(0.1).timeout
 	_check(saw_closed and village.live_bridge.was_open and not village.live_sessions.awaiting_snapshot,
 		"Bridge reconnect restores an authoritative snapshot")
-	_check(presentations.size() == shown_before_reconnect
-		and village.live_sessions.snapshot().queue.is_empty(),
-		"reconnect snapshot does not replay old work visits")
+	_check(assignments == sent_keys and live.slots == before_reconnect and live.queue.is_empty(),
+		"reconnect preserves the two running assignments without replaying idle sessions")
 	for id in ["one", "two", "three", "four"]:
-		await _send("idle-e2e-" + id, "session_end", "")
+		await _send(village, "idle-e2e-" + id, "session_end", "")
 	for attempt in range(40):
 		village.tick_game(0.25)
 		if village.live_sessions.snapshot().slots.is_empty() and "실제 세션 0개" in village.live_queue_label.text:
@@ -147,6 +119,10 @@ func _run() -> void:
 	_check(village.live_sessions.snapshot().slots.is_empty() and village.live_queue_label.visible
 		and "실제 세션 0개" in village.live_queue_label.text,
 		"session end clears live roles and shows the authoritative zero state")
+	_check(village.resident_nodes.all(func(actor: Node2D) -> bool: return not actor.session_badge_label.visible),
+		"all session badges clear after the last Bridge assignment ends")
+	_check(not village.activity_log.any(func(entry): return entry.get("action") == "live"),
+		"Bridge transitions create no virtual reward entry")
 	var fixture_marker := OS.get_environment("CHIIKAWA_BRIDGE_TOKEN_PATH").get_base_dir().path_join("activate-orca")
 	var marker := FileAccess.open(fixture_marker, FileAccess.WRITE)
 	_check(marker != null, "the isolated Orca fixture can be activated")
@@ -167,7 +143,9 @@ func _run() -> void:
 	await _finish(village, save_path)
 
 
-func _send(id: String, kind: String, tool: String) -> void:
+func _send(village: Node, id: String, kind: String, tool: String) -> void:
+	var key := "codex:" + id
+	var before: int = int(village.live_sessions.records.get(key, {}).get("eventSequence", 0))
 	var request := HTTPRequest.new()
 	root.add_child(request)
 	var token_path := OS.get_environment("CHIIKAWA_BRIDGE_TOKEN_PATH")
@@ -181,6 +159,13 @@ func _send(id: String, kind: String, tool: String) -> void:
 	if code == OK:
 		var response: Array = await request.request_completed
 		_check(int(response[1]) == 204, "the Bridge accepts the synthetic event")
+		# HTTP acceptance and WebSocket delivery can occur in different frames.
+		for attempt in range(40):
+			if int(village.live_sessions.records.get(key, {}).get("eventSequence", 0)) > before:
+				break
+			await create_timer(0.05).timeout
+		_check(int(village.live_sessions.records.get(key, {}).get("eventSequence", 0)) > before
+			and village.live_sessions.records[key].lastEvent == kind, "Bridge delivers " + kind + " for " + id)
 	request.queue_free()
 
 
@@ -206,6 +191,7 @@ func village_endpoint() -> String:
 func _finish(village: Node, save_path: String) -> void:
 	village.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(save_path)
+	for suffix in ["", ".tmp", ".bak", ".cfg"]:
+		DirAccess.remove_absolute(save_path + suffix)
 	print("IDLE LIVE BRIDGE E2E: %s" % ("PASS" if failures == 0 else "%d FAIL" % failures))
 	quit(0 if failures == 0 else 1)

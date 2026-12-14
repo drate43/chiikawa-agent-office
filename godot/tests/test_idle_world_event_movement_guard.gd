@@ -258,6 +258,25 @@ func _run() -> void:
 	adapter.submit([away], event)
 	_check(adapter.tick(0.2).get(away.token) == "arrived" and actors.hachiware.position.is_equal_approx(Vector2(30, 10)),
 		"explicit aside retains its ninety-degree lead-relative direction")
+	_reset(adapter)
+	var far := Vector2(2132, 0)
+	graph.add_point(40, far)
+	graph.connect_points(3, 40)
+	var long_walk := _command("walk_to", 40, {"target_position": far, "timeout": 1.0})
+	var budget := adapter.submit([long_walk], event)
+	_check(budget[0].status == "started" and budget[0].timeout_seconds <= 30.5,
+		"crossing time is bounded at departure even on a 26-second walk")
+	denied_id = "chiikawa"
+	adapter.tick(3.5)
+	denied_id = ""
+	_check(adapter.tick(26.0).get(long_walk.token) == "arrived" and actors.chiikawa.position == far,
+		"after yielding to passing traffic a resident can still reach the distant event")
+	_reset(adapter)
+	adapter.submit([long_walk], event)
+	denied_id = "chiikawa"
+	adapter.tick(25.0)
+	_check(adapter.tick(6.0).get(long_walk.token) == "failed" and actors.chiikawa.position == Vector2.ZERO,
+		"permanent obstruction cannot refresh the long walk deadline")
 	adapter.clear()
 	for actor in actors.values():
 		actor.free()

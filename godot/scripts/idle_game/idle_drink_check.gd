@@ -10,7 +10,7 @@ const COOLDOWN := 600.0
 const CHECK_SECONDS := 3.8
 const REQUEST := "술 자격증 보여 주세요."
 const CONFIRM := "확인했습니다."
-const PROMPT := "You are an armor patrol officer. Kurimanju is having a drink outdoors, alone. No recent permit check. Choose one: A. Ask to see his alcohol permit, check it and leave. B. Pass by quietly."
+const Catalog := preload("res://scripts/idle_game/idle_resident_habit_catalog.gd")
 var ready_at := 0.0
 var _client: RefCounted
 var _visitor: Node2D
@@ -52,7 +52,14 @@ func tick(world: Node, active: Dictionary, beat: int) -> bool:
 		var client: RefCounted = world.resident_qwen
 		if _client == null and world.settings.resident_qwen and client.available(ROLE):
 			var options: Array[String] = ["check", "pass"]
-			client.submit(ROLE, [active.started, active.goal_id], options, "kurimanju", PROMPT)
+			var sky: Dictionary = world._environment_state()
+			var prompt := " ".join([
+				"You are an armor patrol officer. Kurimanju: " + Catalog.profiles.kurimanju.personality,
+				"Outdoors at %s, %s, %s. Kurimanju is finishing %s. No recent permit check." % [
+					active.action, sky.period, "rain" if sky.raining else "clear", habit.key],
+				"Choose one: A. Check his alcohol permit after the sip and leave. B. Pass by quietly."
+			])
+			client.submit(ROLE, [active.started, active.goal_id], options, "kurimanju", prompt)
 			_client = client
 		return false
 	active.check_skipped = true

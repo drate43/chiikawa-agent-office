@@ -114,13 +114,16 @@ func _run() -> void:
 	village.live_sessions.tick(village.live_sessions.disconnect_grace_seconds)
 	_released_here(village, "disconnect_expired")
 	_unchanged(village, progress, "disconnect and grace expiry preserve rewards")
-	# A socket and repeated baseline of the same running turn do not create a new visit.
+	_safe_return(village, "disconnect_expired")
+	# A fresh running snapshot restores the role once even after the resident was released.
+	var restored: Array[String] = []
+	village.live_sessions.control_requested.connect(func(_slot, key, _state): restored.append(key))
 	village.live_sessions.on_connection(true)
 	for duplicate in 2:
 		village.live_sessions.on_snapshot([SESSION_KEY])
 		village.live_sessions.on_session(_record(1, "running"))
-	_check(village.live_sessions.slots.is_empty() and village.live_requests.is_empty(), "post-expiry same-turn snapshots do not replay a presentation lease")
-	_safe_return(village, "disconnect_expired")
+	_check(restored == [SESSION_KEY] and village.live_requests.get(0, {}).get("key") == SESSION_KEY
+		and not village.live_requests[0].manager_visit, "post-expiry duplicate snapshots restore the active owner without replaying the intake")
 	_dispose(village)
 
 	village = _blocked()
@@ -146,7 +149,11 @@ func _run() -> void:
 		_step(village)
 		jump = jump or previous.distance_to(village.resident_nodes[0].position) > float(village.content.residents[0].speed) * 0.1 + 0.01
 		entry_seen = entry_seen or village.resident_nodes[0].position.distance_to(village.path_graph.get_point_position(61)) <= 1.0
-		work_seen = work_seen or village.resident_states[0].phase == "live_act"
+		if not work_seen and village.resident_states[0].phase == "live_act":
+			work_seen = true
+			_step(village, 0, 80)
+			_check(village.resident_states[0].phase == "live_act" and signals.releases == 0, "reconnected work continues until a terminal event")
+			village.live_sessions.on_session(_terminal_record("completed"))
 		if not village.live_requests.has(0):
 			break
 	_check(entry_seen and work_seen and not jump and village.live_requests.is_empty(), "authoritative running snapshot resumes through designated exit, one real visit, and return")
@@ -155,7 +162,7 @@ func _run() -> void:
 	var return_position: Vector2 = village.resident_nodes[0].position
 	var return_visits: int = village.resident_states[0].visits
 	village.live_sessions.on_snapshot([SESSION_KEY])
-	village.live_sessions.on_session(_record(1, "running"))
+	village.live_sessions.on_session(_terminal_record("completed"))
 	_check(village.live_requests.is_empty() and village.live_sessions.queue.is_empty() and village.resident_states[0].visits == return_visits and village.resident_nodes[0].position == return_position, "duplicate snapshot after return changes neither visit count nor coordinates")
 	observations.append({"case": "reconnect_before_expiry", "entry_seen": entry_seen, "work_seen": work_seen, "additional_controls": signals.controls, "releases": signals.releases})
 	_dispose(village)

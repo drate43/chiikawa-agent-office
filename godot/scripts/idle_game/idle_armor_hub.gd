@@ -29,6 +29,7 @@ var _pochette_floor := Rect2()
 var _noodle_table: Texture2D
 var tabletop_center := Vector2.ZERO
 var _noodle_table_rect := Rect2()
+var _ramen_counter: Vector2
 var _job_board := Rect2()
 var _ramen_window_asset: String = VenueStaff.ASSETS.ramen.idle
 var _ramen_window: Texture2D = VenueStaff.pose_texture(_ramen_window_asset)
@@ -66,6 +67,7 @@ func configure(activities: Dictionary, path_graph: AStar2D, noodle_table: Textur
 				bounds = display.merge(Rect2(staff_top, Vector2(62, EventStaff.BODY_HEIGHT)))
 			"ramen":
 				# The shopkeeper stands between the table and the facade, east of the meeting spot.
+				_ramen_counter = center
 				staff = center + Vector2(1, -66)
 				_booth_rects[venue] = FacilityExteriors.visual_rect(venue, center + Vector2(0, -86))
 				_label_rects[venue] = Rect2(center + Vector2(-67, -202), Vector2(134, 22))
@@ -142,12 +144,17 @@ func reaction_rect(staff_id: String) -> Rect2:
 func hit_test(point: Vector2) -> String:
 	if board_with_posts().has_point(point):
 		return "labor"
-	for venue: String in _label_rects:
-		if _label_rects[venue].has_point(point):
-			return venue
+	if anchors.has("ramen") and (_noodle_table_rect.has_point(point) or point.distance_to(_ramen_counter) <= 12.0):
+		return "ramen"
 	for venue: String in anchors:
+		if venue not in hidden_signs and _label_rects[venue].has_point(point):
+			return venue
+		# The space between the facade, shopkeeper and entrance is a public path.
 		var anchor: Dictionary = anchors[venue]
-		if anchor.bounds.has_point(point) or point.distance_squared_to(anchor.entrance) <= 18.0 * 18.0:
+		if _booth_rects[venue].has_point(point) or point.distance_to(anchor.entrance) <= 18.0:
+			return venue
+		var staff_top: Vector2 = anchor.staff + Vector2(-31, EventStaff.FOOT_OFFSET_Y - EventStaff.BODY_HEIGHT)
+		if Rect2(staff_top, Vector2(62, EventStaff.BODY_HEIGHT + 1.0)).has_point(point):
 			return venue
 	return ""
 

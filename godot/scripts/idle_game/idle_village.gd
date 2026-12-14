@@ -1,4 +1,6 @@
 extends Node2D
+const VillageUI := preload("res://scripts/idle_game/idle_ui_theme.gd")
+const VillageHeader := preload("res://scripts/idle_game/idle_village_header.gd")
 const Voice := preload("res://scripts/rules/idle_resident_voice.gd")
 const RoomPoses := preload("res://scripts/idle_game/idle_room_poses.gd")
 const RamenRoom := preload("res://scripts/idle_game/idle_ramen_room.gd")
@@ -197,7 +199,7 @@ const CONTENT_PATH := "res://data/idle_game/village.json"
 const SAVE_SCHEMA_VERSION := 2
 const DEFAULT_SAVE_PATH := "user://idle_village_v2.json"
 const LEGACY_SAVE_PATH := "user://idle_village.json"
-const LIVE_VISIT_SECONDS := 6.0
+const LIVE_STATION_RETRY_SECONDS := 2.0
 const LIVE_MANAGER_SECONDS := 1.5
 const LIVE_UNIQUE_02_START_SECONDS := 1.0
 const LIVE_UNIQUE_02_END_SECONDS := 2.5
@@ -237,11 +239,13 @@ const DESKTOP_HUD_SIZE := Vector2(1440, 810)
 const COMPACT_HUD_SIZE := Vector2(720, 850)
 const HUD_EDGE_MARGIN := 12.0
 var hud := Control.new()
+var village_header := VillageHeader.new()
+var zoom_value := Label.new()
+var volume_value := Label.new()
 var compact_hud := false
 var lower_hud_controls := []
 var hud_panel_origins := {}
 var material_label := Label.new()
-var album_label := Label.new()
 var album_button := Button.new()
 var album_panel := PanelContainer.new()
 var album_scroll := ScrollContainer.new()
@@ -707,6 +711,14 @@ var map_dragging := false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			var controls := hud.get_children()
+			controls.reverse()
+			for control in controls:
+				if hud_panel_origins.has(control) and control.visible:
+					control.hide()
+					get_viewport().set_input_as_handled()
+					return
 		if live_detail_panel.visible and event.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 			if not get_viewport().gui_get_focus_owner() is LineEdit:
 				_step_live_selection(-1 if event.keycode == KEY_BRACKETLEFT else 1)
@@ -769,8 +781,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	for index in range(resident_nodes.size() - 1, -1, -1):
 		if not resident_nodes[index].visible:
 			continue
-		var world_point: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * event.position
-		if resident_nodes[index].sprite_bounds().grow(12.0).has_point(world_point):
+		if resident_nodes[index].sprite_bounds().grow(12.0).has_point(world_click):
 			live_detail_resident = index
 			last_selected_resident = index
 			selected_session_key = ""
@@ -782,7 +793,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	for key in temporary_role_view.snapshot():
 		var actor: Node2D = temporary_role_view.snapshot()[key].actor
-		if actor.sprite_bounds().grow(12.0).has_point(world_click):
+		if actor.visible and actor.sprite_bounds().grow(12.0).has_point(world_click):
 			selected_session_key = String(key)
 			live_detail_resident = -1
 			live_detail_panel.visible = true
@@ -791,7 +802,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	for index in range(content.residents.size()):
-		if world_click.distance_to(_point(content.residents[index].home)) <= 55.0:
+		if _home_contains(content.residents[index], world_click):
 			venue_selector.select(index + 1)
 			_open_venue_panel()
 			get_viewport().set_input_as_handled()
@@ -813,16 +824,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_venue_panel()
 		get_viewport().set_input_as_handled()
 		return
-	if world_click.distance_to(_point(content.activities.eat.goal)) <= 90.0:
-		venue_selector.select(0)
-		_open_venue_panel()
-		get_viewport().set_input_as_handled()
-		return
-	if world_click.distance_to(_point(content.activities.pochette_visit.goal)) <= 70.0:
-		venue_selector.select(content.residents.size() + 1)
-		_open_venue_panel()
-		get_viewport().set_input_as_handled()
-		return
+
+
+func _home_contains(resident: Dictionary, point: Vector2) -> bool:
+	var visual: Dictionary = resident.get("home_visual", {})
+	var texture: Texture2D = visual_textures.get(visual.get("asset", ""))
+	if texture == null:
+		return false
+	var home := _point(resident.home)
+	var destination := Rect2(home - _point(visual.pivot), _point(visual.size))
+	if not destination.has_point(point):
+		return false
+	# Keep the threshold usable where the doorway itself is transparent.
+	if point.distance_to(home) <= 12.0:
+		return true
+	var source := Rect2(Vector2.ZERO, texture.get_size())
+	if visual.has("region"):
+		var crop: Array = visual.region
+		source = Rect2(crop[0], crop[1], crop[2], crop[3])
+	var pixel := source.position + (point - destination.position) / destination.size * source.size
+	return texture.is_pixel_opaque(int(pixel.x), int(pixel.y))
 
 
 func tick_game(delta: float) -> void:
@@ -981,11 +1002,19 @@ func _layout_resident_labels() -> void:
 		if float(armor_reactions[staff_id].until) > game_seconds:
 			obstacles.append(armor_hub.reaction_rect(staff_id))
 	var shown_cues := {}
+	var pointer := get_global_mouse_position()
 	for actor: Node2D in urgent + live + routine:
 		var index := resident_nodes.find(actor)
 		var resting_under_shade: bool = index >= 0 and pair_action == "shared_shade" \
 			and resident_states[index].action == "shared_shade" and resident_states[index].phase == "act"
 		if not view.intersects(actor.sprite_bounds()):
+			actor.set_label_density(true, true)
+			continue
+		# In observation mode keep the map quiet until someone speaks, works,
+		# is followed, or the pointer comes to rest over them.
+		if observation_mode and actor in routine and not actor.cue_label.visible \
+				and not actor.sprite_bounds().grow(5).has_point(pointer) \
+				and (index < 0 or camera_controller.follow_index != index):
 			actor.set_label_density(true, true)
 			continue
 		var label_area := map_bounds.intersection(view)
@@ -2381,7 +2410,7 @@ func _on_live_control(slot: int, key: String, state: Dictionary) -> void:
 	if venue_visits.cancel(String(content.residents[slot].id)):
 		_refresh_presentation_visibility()
 		_refresh_venue_panel()
-	var manager_visit: bool = state.status == "working" and state.activity in MANAGER_ACTIVITIES \
+	var manager_visit: bool = not state.get("snapshot", false) and state.status == "working" and state.activity in MANAGER_ACTIVITIES \
 		and manager_seen.get(key, "") != state.activity
 	var resident: Dictionary = resident_states[slot]
 	var unfinished := IdleLifeIntentRules.capture(String(resident.action), String(resident.phase))
@@ -2478,50 +2507,50 @@ func _refresh_live_status() -> void:
 	_refresh_resident_session_badges(current)
 	venue_panel.update_work_badges(resident_nodes)
 	live_sessions_button.visible = not current.records.is_empty() or not orca_history_view.entries.is_empty()
-	var linked_count := 0
-	if current.connected and not current.awaiting_snapshot:
-		for record: Dictionary in current.records.values():
-			if bool(record.get("connected", true)):
-				linked_count += 1
-	live_sessions_button.text = "●  AI 세션 %d개 연결됨" % linked_count if linked_count > 0 else "AI 세션 목록"
-	if linked_count > 0:
-		for color_key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			live_sessions_button.add_theme_color_override(color_key, Color("#285f46"))
-	else:
-		for color_key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			live_sessions_button.remove_theme_color_override(color_key)
+	live_sessions_button.text = "AI 세션"
+	live_sessions_button.tooltip_text = "세션별 담당 주민과 작업 기록 보기"
 	if not current.connected or current.awaiting_snapshot:
 		_set_attention_visible(false)
 	if not bool(current.connected):
-		live_queue_label.text = "실제 세션 미연결" if current.records.is_empty() else "실제 세션 연결 끊김 · 재확인 중"
+		live_queue_label.text = "세션 미연결" if current.records.is_empty() else "세션 연결 끊김 · 재확인 중"
 		live_queue_label.visible = bool(settings.get("connection_status_visible", true)) or not current.records.is_empty()
+		village_header.layout_status(live_queue_label)
 		return
 	if bool(current.awaiting_snapshot):
-		live_queue_label.text = "실제 세션 연결됨 · 목록 확인 중"
+		live_queue_label.text = "세션 확인 중"
 		live_queue_label.visible = bool(settings.get("connection_status_visible", true))
+		village_header.layout_status(live_queue_label)
 		return
 	var active_count := 0
+	var children := 0
 	var approval_count := 0
 	var input_count := 0
 	for record in current.records.values():
 		var state: Dictionary = IdleLiveSessionRules.classify(record)
 		if state.active:
-			active_count += 1
+			if IdleLiveSessionRules.parent_agent_id(record).is_empty():
+				active_count += 1
+			else:
+				children += 1
 		if state.status == "approval":
 			approval_count += 1
 		elif state.status == "input":
 			input_count += 1
 	var waiting_count: int = current.queue.size()
-	var temporary_count: int = temporary_roles.slots.size() if temporary_roles != null else 0
-	var status_line := "실제 세션 %d개 진행 · 하위 %d건 · 방문 대기 %d건" % [active_count, temporary_count, waiting_count]
+	var status_line := "실제 세션 %d개 진행" % active_count
+	if children > 0:
+		status_line += " · 하위 %d건" % children
+	if waiting_count > 0:
+		status_line += " · 배정 대기 %d건" % waiting_count
 	var attention: Array[String] = []
 	if approval_count > 0:
 		attention.append("승인 필요 %d건" % approval_count)
 	if input_count > 0:
 		attention.append("입력 필요 %d건" % input_count)
 	_set_attention_visible(not attention.is_empty())
-	live_queue_label.text = " · ".join(attention) + "   열기 ›\n" + status_line if not attention.is_empty() else status_line
+	live_queue_label.text = " · ".join(attention) + "  ›\n" + status_line if not attention.is_empty() else status_line
 	live_queue_label.visible = bool(settings.get("connection_status_visible", true)) or not attention.is_empty()
+	village_header.layout_status(live_queue_label)
 
 
 func _release_rest(index: int) -> void:
@@ -2646,7 +2675,16 @@ func _live_target_id(index: int) -> int:
 	var goal := ActorDestinations.first_free(path_graph, station.approaches, taken, index)
 	if goal >= 0:
 		return goal
-	return ActorDestinations.first_free(path_graph, content.live_workstation.approaches, taken, index)
+	goal = ActorDestinations.first_free(path_graph, content.live_workstation.approaches, taken, index)
+	if goal >= 0:
+		return goal
+	# Several sessions can share a tool or activity. Borrow a free work spot
+	# without playing a location-specific animation at the wrong station.
+	for other: Dictionary in content.live_activity_stations.values():
+		goal = ActorDestinations.first_free(path_graph, other.approaches, taken, index)
+		if goal >= 0:
+			return goal
+	return -1
 
 
 func _live_station_key(index: int) -> String:
@@ -2735,12 +2773,16 @@ func _start_live_reaction(index: int) -> void:
 func _start_live_act(index: int) -> void:
 	var state: Dictionary = resident_states[index]
 	state.phase = "live_act"
-	state.remaining = LIVE_VISIT_SECONDS
+	state.remaining = LIVE_STATION_RETRY_SECONDS
 	state.live_elapsed = 0.0
 	state.unique_02_phase = 0
 	state.live_pose_started = false
 	resident_states[index] = state
-	live_sessions.actor_ready(index, String(live_requests[index].key))
+	var request: Dictionary = live_requests[index]
+	if live_sessions.slots.get(index, {}).get("phase") == "ready":
+		_on_live_state(index, request.key, request.state)
+	else:
+		live_sessions.actor_ready(index, String(request.key))
 
 
 func _tick_live_travel(index: int, delta: float) -> void:
@@ -2851,8 +2893,18 @@ func _tick_resident(index: int, delta: float) -> void:
 				actor.play_live_state(observed, true)
 				state.unique_02_phase = 2
 		resident_states[index] = state
+		# The Bridge ends the assignment. Recheck the station only after the
+		# activity has settled, avoiding a walk for every brief tool switch.
 		if float(state.remaining) <= 0.0:
-			live_sessions.presentation_finished(index, String(live_requests[index].key))
+			state.remaining = LIVE_STATION_RETRY_SECONDS
+			var activity := _live_station_key(index)
+			if observed.status == "working" and state.live_elapsed >= LIVE_STATION_RETRY_SECONDS \
+					and not _at_live_activity_station(index, activity):
+				var station: Dictionary = content.live_activity_stations.get(activity, {})
+				var target := ActorDestinations.first_free(path_graph, station.get("approaches", []),
+					_live_destination_reservations(index), index)
+				if target >= 0 and target != state.goal_id:
+					_start_live_route(index, target, false)
 		return
 	if state.phase == "live_react":
 		state.remaining = float(state.remaining) - delta
@@ -2866,6 +2918,8 @@ func _tick_resident(index: int, delta: float) -> void:
 			# A queued session may take the same slot synchronously on release.
 			if live_requests.has(index):
 				live_requests[index].unfinished_outing = unfinished
+				if _try_begin_live_transition(index):
+					return
 			if state.has("field_trail"):
 				state.action = "field_roam"
 				state.phase = "field_return"
@@ -6127,6 +6181,7 @@ func _remember_camera_zoom() -> void:
 	settings.camera_zoom = clampf(camera_controller.camera.zoom.x / camera_controller.full_zoom, 1.0, 3.0)
 	if is_instance_valid(settings_zoom):
 		settings_zoom.set_value_no_signal(settings.camera_zoom)
+		zoom_value.text = "%d%%" % roundi(settings_zoom.value * 100)
 	_persist_settings()
 
 
@@ -6142,15 +6197,19 @@ func _persist_settings() -> void:
 
 func _refresh_qwen_status() -> void:
 	settings_qwen.text = resident_qwen.label(settings.resident_qwen)
-	settings_qwen.tooltip_text = "이 Mac에서 주민별 성격과 마을 상황으로 외출, 동작, 만남, 모브의 행선지와 생물의 반응을 고릅니다.\n개인 동작 %d회 · 자세와 휴식 %d회 · 길 양보 %d회 · 관계 장면 %d회\n주민 선택 횟수에 포함됩니다. 작업 내용은 보내지 않습니다." % [resident_qwen.habit_accepted, resident_qwen.pose_accepted, resident_qwen.traffic_accepted, resident_qwen.encounter_accepted]
+	settings_qwen.tooltip_text = "개인 동작 %d회 · 자세와 휴식 %d회 · 길 양보 %d회\n관계 장면 %d회 · 랏코 이동 수단 %d회\n이 Mac에서 주민의 성격과 상황을 바탕으로 고릅니다. 작업 내용은 보내지 않습니다." % [
+		resident_qwen.habit_accepted, resident_qwen.pose_accepted, resident_qwen.traffic_accepted,
+		resident_qwen.encounter_accepted, resident_qwen.drive_accepted]
 
 
 func _toggle_settings() -> void:
 	settings_panel.visible = not settings_panel.visible
 	if settings_panel.visible:
 		settings_zoom.set_value_no_signal(float(settings.camera_zoom))
+		zoom_value.text = "%d%%" % roundi(settings_zoom.value * 100)
 		settings_audio.set_pressed_no_signal(bool(settings.audio_enabled))
 		settings_volume.set_value_no_signal(float(settings.audio_volume))
+		volume_value.text = "%d%%" % roundi(settings_volume.value * 100)
 		settings_connection.set_pressed_no_signal(bool(settings.connection_status_visible))
 		settings_quiet.set_pressed_no_signal(bool(settings.automatic_observation))
 		settings_qwen.set_pressed_no_signal(settings.resident_qwen)
@@ -6170,11 +6229,13 @@ func _environment_state() -> Dictionary:
 
 func _update_environment() -> void:
 	var current := _environment_state()
+	village_header.update_weather(current)
 	environment_tint.color = current.tint
 	if rain_layer.raining != bool(current.raining) or rain_layer.forced.is_empty():
 		rain_layer.force("rain" if current.raining else "clear")
-	environment_label.text = "%s · %s" % ["비" if current.raining else "맑음",
-		{"morning": "아침", "day": "낮", "evening": "저녁", "night": "밤"}.get(current.period, "낮")]
+	environment_label.text = {"morning": "아침", "day": "낮", "evening": "저녁", "night": "밤"}.get(current.period, "낮")
+	environment_label.tooltip_text = ("비" if current.raining else "맑음") + " · " + environment_label.text
+	environment_label.accessibility_name = environment_label.tooltip_text
 	var night: bool = current.period == "night"
 	if homes_at_night == night:
 		return
@@ -6530,52 +6591,56 @@ func _room_point(point: Vector2, source_size: Vector2) -> Vector2:
 	return (frame - source_size * scale) / 2.0 + point * scale
 
 
-func _build_ui() -> void:
-	hud.theme = Theme.new()
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		var skin := StyleBoxFlat.new()
-		skin.bg_color = Color({"normal":"fff9eefa","hover":"ffe4c0","pressed":"f7cb9b","disabled":"f3eee1cf","focus":"00000000"}[state])
-		skin.set_corner_radius_all(11)
-		skin.set_border_width_all(2 if state=="focus" else 1)
-		skin.border_color = Color("#b47c58") if state=="focus" else Color("#987358ad")
-		skin.shadow_size = 0 if state=="focus" else 2
-		skin.shadow_offset = Vector2(0,1)
-		skin.shadow_color = Color("#734b3922")
-		hud.theme.set_stylebox(state,"Button",skin)
-	for key in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color","font_disabled_color"]:
-		hud.theme.set_color(key,"Button",Color("#897969") if key=="font_disabled_color" else Color("#563d38"))
+func _panel_heading(column: VBoxContainer, title: String, key: String, close: Button) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 9)
+	var mark := TextureRect.new()
+	mark.texture = VillageUI.icon(key)
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	row.add_child(mark)
+	var heading := Label.new()
+	heading.text = title
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_theme_color_override("font_color", VillageUI.SAGE)
+	heading.add_theme_font_size_override("font_size", 20)
+	row.add_child(heading)
+	close.tooltip_text = title + " 닫기 · Esc"
+	close.accessibility_name = title + " 닫기"
+	close.custom_minimum_size = Vector2(72, 34)
+	VillageUI.button(close, "close")
+	row.add_child(close)
+	column.add_theme_constant_override("separation", 8)
+	column.add_child(row)
 
+
+func _setting_label(layout: VBoxContainer, title: String, readout: Label) -> void:
+	var row := HBoxContainer.new()
+	var caption := Label.new()
+	caption.text = title
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(caption)
+	readout.add_theme_color_override("font_color", VillageUI.SAGE)
+	row.add_child(readout)
+	layout.add_child(row)
+
+
+func _build_ui() -> void:
+	hud.theme = VillageUI.make_theme()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UI.add_child(hud)
 	var ui := hud
-	material_label.position = Vector2(30, 20)
-	material_label.size = Vector2(165, 36)
-	material_label.add_theme_font_size_override("font_size", 21)
-	material_label.add_theme_color_override("font_color", Color("#624c57"))
+	village_header.setup(ui)
 	ui.add_child(material_label)
-	album_label.position = Vector2(30, 58)
-	album_label.size = Vector2(126, 26)
-	album_label.add_theme_font_size_override("font_size", 17)
-	album_label.add_theme_color_override("font_color", Color("#736579"))
-	ui.add_child(album_label)
 	album_button.text = "앨범 보기"
-	album_button.position = Vector2(270, 56)
-	album_button.size = Vector2(190, 32)
 	album_button.pressed.connect(_toggle_album)
 	ui.add_child(album_button)
 	journal_button.text = "생활 일기"
-	journal_button.position = Vector2(470, 56)
-	journal_button.size = Vector2(110, 32)
 	journal_button.pressed.connect(_toggle_journal)
 	ui.add_child(journal_button)
 	album_panel.position = Vector2(30, 100)
 	album_panel.custom_minimum_size = Vector2(410, 610)
-	var album_style := StyleBoxFlat.new()
-	album_style.bg_color = Color("#fffaf0")
-	album_style.border_color = Color("#b99e88")
-	album_style.set_border_width_all(2)
-	album_style.set_corner_radius_all(10)
-	album_style.set_content_margin_all(18)
+	var album_style := VillageUI.panel()
+	album_style.set_content_margin_all(16)
 	album_panel.add_theme_stylebox_override("panel", album_style)
 	album_panel.visible = false
 	ui.add_child(album_panel)
@@ -6591,9 +6656,8 @@ func _build_ui() -> void:
 	var journal_layout := VBoxContainer.new()
 	journal_panel.add_child(journal_layout)
 	var close_journal := Button.new()
-	close_journal.text = "생활 일기 닫기"
 	close_journal.pressed.connect(func() -> void: journal_panel.visible = false)
-	journal_layout.add_child(close_journal)
+	_panel_heading(journal_layout, "생활 일기", "journal", close_journal)
 	journal_date_filter.item_selected.connect(func(_index: int) -> void: _refresh_journal_panel())
 	journal_layout.add_child(journal_date_filter)
 	var journal_scroll := ScrollContainer.new()
@@ -6612,25 +6676,23 @@ func _build_ui() -> void:
 		button.pressed.connect(func() -> void: place_prop(prop_id))
 		ui.add_child(button)
 		prop_buttons[prop_id] = button
-	decor_button.text = "소품 배치 관리"
-	decor_button.position = Vector2(30, 735)
-	decor_button.size = Vector2(170, 32)
+	decor_button.text = "소품"
+	decor_button.tooltip_text = "소품 가격과 배치 관리"
 	decor_button.pressed.connect(func() -> void:
 		decor_panel.visible = not decor_panel.visible
 		if decor_panel.visible:
 			decor_panel.move_to_front())
 	ui.add_child(decor_button)
 	decor_panel.position = Vector2(30, 410)
-	decor_panel.custom_minimum_size = Vector2(340, 175)
+	decor_panel.custom_minimum_size = Vector2(376, 192)
 	decor_panel.add_theme_stylebox_override("panel", album_style.duplicate())
 	decor_panel.visible = false
 	ui.add_child(decor_panel)
 	var decor_layout := VBoxContainer.new()
 	decor_panel.add_child(decor_layout)
 	var close_decor := Button.new()
-	close_decor.text = "배치 관리 닫기"
 	close_decor.pressed.connect(func() -> void: decor_panel.visible = false)
-	decor_layout.add_child(close_decor)
+	_panel_heading(decor_layout, "소품 배치", "decor", close_decor)
 	for definition: Dictionary in content.props:
 		var prop_id: String = String(definition.id)
 		var decor_row := HBoxContainer.new()
@@ -6641,17 +6703,19 @@ func _build_ui() -> void:
 				recover_prop(prop_id)
 			else:
 				place_prop(prop_id))
+		decor_row.add_theme_constant_override("separation", 8)
+		action.custom_minimum_size.y = 36
+		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		decor_row.add_child(action)
 		decor_actions[prop_id] = action
 		var move_action := Button.new()
 		move_action.pressed.connect(func() -> void: move_prop(prop_id))
+		move_action.custom_minimum_size.x = 96
 		decor_row.add_child(move_action)
 		decor_move_actions[prop_id] = move_action
-	var hint_style: StyleBoxFlat = album_style.duplicate()
-	hint_style.bg_color = Color("#fffaf0ed")
-	hint_style.set_content_margin_all(5)
-	hint_style.set_border_width_all(1)
-	for hint: Label in [restoration_label, garden_label]:
+	var hint_style := VillageUI.toolbar()
+	hint_style.set_content_margin_all(6)
+	for hint: Label in [restoration_label, garden_label, summary_label]:
 		hint.add_theme_stylebox_override("normal", hint_style)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -6662,8 +6726,6 @@ func _build_ui() -> void:
 	restoration_label.tooltip_text = "앨범에서 다음 장면 보기"
 	restoration_label.gui_input.connect(_open_next_memory)
 	ui.add_child(restoration_label)
-	restoration_button.position = Vector2(900, 105)
-	restoration_button.size = Vector2(235, 46)
 	restoration_button.add_theme_color_override("font_disabled_color", Color("#5c4c52"))
 	restoration_button.pressed.connect(func() -> void:
 		if restoration_stage >= content.restoration.stage_costs.size():
@@ -6671,14 +6733,10 @@ func _build_ui() -> void:
 		else:
 			restore_shared_shade())
 	ui.add_child(restoration_button)
-	summary_label.position = Vector2(900, 165)
-	summary_label.size = Vector2(510, 58)
 	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	summary_label.add_theme_font_size_override("font_size", 16)
 	summary_label.add_theme_color_override("font_color", Color("#736579"))
 	ui.add_child(summary_label)
-	live_queue_label.position = Vector2(270, 10)
-	live_queue_label.size = Vector2(420, 42)
 	live_queue_label.add_theme_font_size_override("font_size", 16)
 	live_queue_label.add_theme_color_override("font_color", Color("#624c57"))
 	live_queue_label.visible = false
@@ -6688,7 +6746,7 @@ func _build_ui() -> void:
 	live_attention_style.set_border_width_all(1)
 	live_attention_style.set_corner_radius_all(8)
 	live_attention_style.set_content_margin_all(0)
-	live_attention_style.set_expand_margin_all(5)
+	live_attention_style.set_expand_margin_all(0)
 	live_attention_button.flat = true
 	live_attention_button.visible = false
 	live_attention_button.tooltip_text = "응답이 필요한 실제 세션 열기"
@@ -6698,21 +6756,15 @@ func _build_ui() -> void:
 	live_queue_label.add_child(live_attention_button)
 	live_attention_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	live_sessions_button.text = "AI 세션 목록"
-	live_sessions_button.position = Vector2(590, 94)
-	live_sessions_button.size = Vector2(290, 32)
 	live_sessions_button.visible = false
 	live_sessions_button.pressed.connect(_open_live_sessions)
 	ui.add_child(live_sessions_button)
-	map_button.position = Vector2(590, 56)
-	map_button.size = Vector2(170, 32)
 	map_button.pressed.connect(func() -> void:
 		if map_mode == "full":
 			camera_controller.frame_area(CENTRAL_VIEW)
 		else:
 			set_map_mode("full"))
 	ui.add_child(map_button)
-	observation_button.position = Vector2(590, 132)
-	observation_button.size = Vector2(290, 32)
 	observation_button.pressed.connect(_toggle_observation_mode)
 	ui.add_child(observation_button)
 	garden_label.position = Vector2(30, 185)
@@ -6731,12 +6783,8 @@ func _build_ui() -> void:
 	shared_meal_button.pressed.connect(prepare_shared_meal)
 	ui.add_child(shared_meal_button)
 	live_detail_panel.position = Vector2(970, 85)
-	live_detail_panel.custom_minimum_size = Vector2(430, 700)
-	var detail_style := StyleBoxFlat.new()
-	detail_style.bg_color = Color("#fffaf0")
-	detail_style.border_color = Color("#b99e88")
-	detail_style.set_border_width_all(2)
-	detail_style.set_corner_radius_all(10)
+	live_detail_panel.custom_minimum_size = Vector2(464, 700)
+	var detail_style := VillageUI.panel()
 	detail_style.set_content_margin_all(16)
 	live_detail_panel.add_theme_stylebox_override("panel", detail_style)
 	live_detail_panel.visible = false
@@ -6744,25 +6792,9 @@ func _build_ui() -> void:
 	var detail_layout := VBoxContainer.new()
 	live_detail_panel.add_child(detail_layout)
 	var close_detail := Button.new()
-	close_detail.text = "닫기"
 	close_detail.pressed.connect(func() -> void: live_detail_panel.visible = false)
-	detail_layout.add_child(close_detail)
-	var field := StyleBoxFlat.new()
-	field.bg_color = Color("#f2eadc")
-	field.set_corner_radius_all(6)
-	field.set_content_margin_all(5)
-	live_session_search.add_theme_stylebox_override("normal", field)
-	live_session_search.add_theme_color_override("font_color", Color("#352f34"))
-	live_session_search.add_theme_color_override("font_placeholder_color", Color("#69594d"))
-	live_session_search.add_theme_color_override("caret_color", Color("#352f34"))
-	live_session_list.add_theme_stylebox_override("panel", field)
-	live_session_list.add_theme_color_override("font_color", Color("#352f34"))
-	live_session_list.add_theme_color_override("font_hovered_color", Color("#213c32"))
-	var current := field.duplicate() as StyleBoxFlat
-	current.bg_color = Color("#35594a")
-	for style: String in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
-		live_session_list.add_theme_stylebox_override(style, current)
-	live_session_list.add_theme_color_override("font_selected_color", Color("#fffaf2"))
+	_panel_heading(detail_layout, "AI 세션", "sessions", close_detail)
+	live_session_search.custom_minimum_size.y = 36
 	live_session_search.placeholder_text = "세션·프로젝트·작업 제목 검색"
 	live_session_search.clear_button_enabled = true
 	live_session_search.text_changed.connect(func(_value: String) -> void: _refresh_live_session_list())
@@ -6772,6 +6804,8 @@ func _build_ui() -> void:
 	for option in ["전체 제공자", "Claude", "Codex", "Orca"]:
 		live_provider_filter.add_item(option)
 	live_provider_filter.item_selected.connect(func(_index: int) -> void: _refresh_live_session_list())
+	live_provider_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	live_view_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter_row.add_child(live_provider_filter)
 	for option in ["전체 기록", "현재", "종료"]:
 		live_view_filter.add_item(option)
@@ -6787,6 +6821,7 @@ func _build_ui() -> void:
 	detail_layout.add_child(live_status_filter)
 	var navigation_row := HBoxContainer.new()
 	detail_layout.add_child(navigation_row)
+	navigation_row.add_theme_constant_override("separation", 5)
 	live_parent_button.text = "부모"
 	live_parent_button.pressed.connect(func() -> void: _select_related_session(true))
 	navigation_row.add_child(live_parent_button)
@@ -6829,9 +6864,12 @@ func _build_ui() -> void:
 		_refresh_live_detail())
 	detail_layout.add_child(live_history_more_button)
 	var detail_scroll := ScrollContainer.new()
-	detail_scroll.custom_minimum_size = Vector2(390, 315)
+	detail_layout.add_theme_constant_override("separation", 5)
+	detail_scroll.custom_minimum_size = Vector2(390, 244)
+	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail_layout.add_child(detail_scroll)
 	live_detail_contents.custom_minimum_size = Vector2(390, 0)
+	live_detail_contents.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	live_detail_contents.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	live_detail_contents.add_theme_font_size_override("font_size", 15)
 	live_detail_contents.add_theme_color_override("font_color", Color("#45343d"))
@@ -6866,68 +6904,100 @@ func _build_ui() -> void:
 	venue_image.add_child(elephant_dream)
 	elephant_dream.texture = visual_textures.get("nightmare_elephant")
 	elephant_dream.hide()
-	roster_button.text = "주민 관리"
-	roster_button.position = Vector2(770, 56)
-	roster_button.size = Vector2(112, 32)
+	roster_button.text = "주민"
+	roster_button.tooltip_text = "주민 관리"
 	ui.add_child(roster_button)
-	roster_panel.position = Vector2(600, 160)
-	roster_panel.custom_minimum_size = Vector2(290, 0)
+	roster_panel.position = Vector2(540, 126)
+	roster_panel.custom_minimum_size = Vector2(360, 0)
 	roster_panel.add_theme_stylebox_override("panel", album_style.duplicate())
 	ui.add_child(roster_panel)
 	roster_panel.hide()
 	var roster_layout := VBoxContainer.new()
 	roster_panel.add_child(roster_layout)
 	var close_roster := Button.new()
-	close_roster.text = "주민 관리 닫기"
 	close_roster.pressed.connect(roster_panel.hide)
-	roster_layout.add_child(close_roster)
+	_panel_heading(roster_layout, "주민 관리", "residents", close_roster)
 	roster_layout.add_child(roster_summary)
 	for id: String in roster_catalog:
 		var action := Button.new()
+		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		action.custom_minimum_size.y = 44
+		action.expand_icon = true
+		action.add_theme_constant_override("icon_max_width", 38)
 		action.pressed.connect(_toggle_roster_resident.bind(id))
 		roster_layout.add_child(action)
 		roster_actions[id] = action
 	roster_button.pressed.connect(func() -> void:
-		roster_panel.show()
+		roster_panel.visible = not roster_panel.visible
 		roster_panel.move_to_front()
 		_refresh_roster_controls())
 	add_child(environment_tint)
 	add_child(rain_layer)
-	environment_label.position = Vector2(675, 20)
-	environment_label.add_theme_color_override("font_color", Color("#624c57"))
-	for caption: Label in [environment_label, material_label, album_label, live_queue_label, summary_label]:
-		caption.add_theme_color_override("font_outline_color", Color("#fffaf0"))
-		caption.add_theme_constant_override("outline_size", 4)
+	environment_label.add_theme_font_size_override("font_size", 14)
+	environment_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	live_queue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	live_queue_label.clip_text = true
+	live_queue_label.add_theme_constant_override("line_spacing", 0)
+	live_queue_label.add_theme_stylebox_override("normal", village_header.session_strip)
+	for caption: Label in [environment_label, material_label, live_queue_label, summary_label]:
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		caption.add_theme_color_override("font_color", VillageUI.INK)
 	ui.add_child(environment_label)
 	_update_environment()
 	_build_settings_controls(ui, album_style)
+	var icons := {
+		album_button: "album", journal_button: "journal", roster_button: "residents",
+		map_button: "map", settings_button: "settings", decor_button: "decor",
+		live_sessions_button: "sessions", observation_button: "observe", restoration_button: "restore",
+		shared_meal_button: "meal", venue_panel.close_button: "close", guide.close_button: "close",
+	}
+	for control: Button in icons:
+		VillageUI.button(control, icons[control])
+	for control: Button in [album_button, journal_button, roster_button, settings_button, map_button]:
+		control.flat = true
+		control.add_theme_constant_override("h_separation", 7)
+	for control: Button in garden_buttons.values():
+		VillageUI.button(control, "garden")
+	var prop_icons := {"cushion": "cushion", "snack_basket": "basket", "tidy_basket": "tidy"}
+	for id: String in prop_buttons:
+		VillageUI.button(prop_buttons[id], prop_icons.get(id, "decor"))
+		VillageUI.button(decor_actions[id], prop_icons.get(id, "decor"))
+	for panel in [album_panel, journal_panel, roster_panel, decor_panel, settings_panel]:
+		panel.visibility_changed.connect(_show_utility_panel.bind(panel))
 	album_panel.move_to_front()
 
 
+func _show_utility_panel(opened: Control) -> void:
+	if not opened.visible:
+		return
+	for panel in [album_panel, journal_panel, roster_panel, decor_panel, settings_panel]:
+		if panel != opened:
+			panel.hide()
+	opened.move_to_front()
+
+
 func _build_settings_controls(ui: Node, panel_style: StyleBox) -> void:
-	settings_button.text = "설정"
-	settings_button.position = Vector2(770, 20)
-	settings_button.size = Vector2(112, 30)
+	settings_button.text = ""
+	settings_button.tooltip_text = "설정"
+	settings_button.accessibility_name = settings_button.tooltip_text
 	settings_button.pressed.connect(_toggle_settings)
 	ui.add_child(settings_button)
-	settings_panel.position = Vector2(600, 160)
-	settings_panel.custom_minimum_size = Vector2(290, 0)
+	settings_panel.position = Vector2(540, 135)
+	settings_panel.custom_minimum_size = Vector2(360, 0)
 	settings_panel.add_theme_stylebox_override("panel", panel_style.duplicate())
 	settings_panel.hide()
 	ui.add_child(settings_panel)
 	var layout := VBoxContainer.new()
 	settings_panel.add_child(layout)
 	var close := Button.new()
-	close.text = "설정 닫기"
 	close.pressed.connect(settings_panel.hide)
-	layout.add_child(close)
-	var zoom_label := Label.new()
-	zoom_label.text = "카메라 확대"
-	layout.add_child(zoom_label)
+	_panel_heading(layout, "설정", "settings", close)
+	_setting_label(layout, "카메라 확대", zoom_value)
 	settings_zoom.min_value = 1.0
 	settings_zoom.max_value = 3.0
 	settings_zoom.step = 0.05
 	settings_zoom.value_changed.connect(func(value: float) -> void:
+		zoom_value.text = "%d%%" % roundi(value * 100)
 		settings.camera_zoom = value
 		_apply_camera_zoom(value)
 		_persist_settings())
@@ -6938,12 +7008,11 @@ func _build_settings_controls(ui: Node, panel_style: StyleBox) -> void:
 		_apply_audio_settings()
 		_persist_settings())
 	layout.add_child(settings_audio)
-	var volume_label := Label.new()
-	volume_label.text = "음량"
-	layout.add_child(volume_label)
+	_setting_label(layout, "음량", volume_value)
 	settings_volume.max_value = 1.0
 	settings_volume.step = 0.05
 	settings_volume.value_changed.connect(func(value: float) -> void:
+		volume_value.text = "%d%%" % roundi(value * 100)
 		settings.audio_volume = value
 		_apply_audio_settings()
 		_persist_settings())
@@ -6995,39 +7064,26 @@ func _layout_hud() -> void:
 	var layout_size := COMPACT_HUD_SIZE if compact_hud else DESKTOP_HUD_SIZE
 	var hud_scale := minf(1.0, minf(viewport_size.x / layout_size.x, viewport_size.y / layout_size.y))
 	hud.scale = Vector2.ONE * hud_scale
-	var bottom_row := viewport_size.y / hud_scale - 50.0
+	var bottom_row := viewport_size.y / hud_scale - 58.0
 	var minimap: Control = camera_overlay.minimap
 	minimap.scale = hud.scale
 	var minimap_size := minimap.size * hud_scale
 	minimap.position = Vector2(viewport_size.x - minimap_size.x - 20.0 * hud_scale,
 		viewport_size.y - minimap_size.y - 20.0 if compact_hud else 15.0 * hud_scale)
 
-	material_label.position.y = 12.0 if compact_hud else 8.0
-	album_label.position.y = 47.0 if compact_hud else 44.0
-	album_button.position = Vector2(30, 76) if compact_hud else Vector2(200, 12)
-	journal_button.position = Vector2(230, 76) if compact_hud else Vector2(398, 12)
-	journal_button.size.x = 126.0 if compact_hud else 110.0
-	map_button.position = Vector2(366, 76) if compact_hud else Vector2(516, 12)
-	map_button.size.x = 156.0
-	roster_button.position = Vector2(532, 76) if compact_hud else Vector2(680, 12)
-	roster_button.size.x = 90.0 if compact_hud else 100.0
-	settings_button.position = Vector2(632, 76) if compact_hud else Vector2(788, 12)
-	settings_button.size = Vector2(70, 32) if compact_hud else Vector2(74, 32)
-	live_queue_label.position = Vector2(195, 12) if compact_hud else Vector2(875, 12)
-	live_queue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	live_queue_label.add_theme_font_size_override("font_size", 16 if compact_hud else 14)
-	live_queue_label.size = Vector2(360, 60) if compact_hud else Vector2(330, 48)
-	live_sessions_button.position = Vector2(30, 118) if compact_hud else Vector2(1090, bottom_row)
-	observation_button.position = Vector2(330, 118) if compact_hud else Vector2(790, bottom_row)
-	environment_label.position = Vector2(570, 12) if compact_hud else Vector2(158, 44)
-	restoration_button.position = Vector2(30 if compact_hud else 900, bottom_row - 57.0)
-	restoration_label.position = restoration_button.position - Vector2(0, 68)
-	restoration_label.size = Vector2(restoration_button.size.x, 62)
-	summary_label.position = Vector2(395, 302) if compact_hud else Vector2(900, 165)
-	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if compact_hud else TextServer.AUTOWRAP_OFF
-	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if compact_hud else HORIZONTAL_ALIGNMENT_RIGHT
-	summary_label.size = Vector2(305, 100) if compact_hud else Vector2(510, 85)
-	decor_button.position.y = bottom_row
+	village_header.layout(self, compact_hud)
+	var right := viewport_size.x / hud_scale - 18.0
+	decor_button.position = Vector2(16, bottom_row)
+	decor_button.size = Vector2(106, 42)
+	observation_button.position = Vector2(16, 128) if compact_hud else Vector2(right - 120, bottom_row)
+	observation_button.size = Vector2(120, 42)
+	live_sessions_button.position = Vector2(146, 128) if compact_hud else Vector2(right - 266, bottom_row)
+	live_sessions_button.size = Vector2(136, 42)
+	for button: Button in [decor_button, observation_button, live_sessions_button]:
+		button.add_theme_font_size_override("font_size", 20 if hud_scale < VillageHeader.TIGHT_SCALE else 17)
+	summary_label.position = Vector2(16, 365) if compact_hud else Vector2(right - 510, 148)
+	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary_label.size = Vector2(460, 96) if compact_hud else Vector2(510, 85)
 
 	for panel in hud_panel_origins:
 		_place_hud_panel(panel)
@@ -7072,8 +7128,10 @@ func _reset_view_settings() -> void:
 	_refresh_presentation_visibility()
 	_refresh_live_status()
 	settings_zoom.set_value_no_signal(float(settings.camera_zoom))
+	zoom_value.text = "%d%%" % roundi(settings_zoom.value * 100)
 	settings_audio.set_pressed_no_signal(bool(settings.audio_enabled))
 	settings_volume.set_value_no_signal(float(settings.audio_volume))
+	volume_value.text = "%d%%" % roundi(settings_volume.value * 100)
 	settings_connection.set_pressed_no_signal(bool(settings.connection_status_visible))
 	settings_quiet.set_pressed_no_signal(bool(settings.automatic_observation))
 	settings_qwen.set_pressed_no_signal(settings.resident_qwen)
@@ -7134,12 +7192,17 @@ func _refresh_roster_controls() -> void:
 		return
 	roster_summary.text = "상주 주민 %d명" % resident_nodes.size()
 	var present := {}
-	for state: Dictionary in resident_states:
-		present[state.id] = true
+	for index in resident_states.size():
+		present[resident_states[index].id] = resident_nodes[index]
 	var available: Array[String] = roster.available(_occupied_cast_ids())
 	var busy: bool = not pair_session.is_empty() or not live_sessions.snapshot().slots.is_empty()
 	for id: String in roster_actions:
 		var button: Button = roster_actions[id]
+		if present.has(id):
+			var frames: SpriteFrames = present[id].sprite.sprite_frames
+			button.icon = frames.get_frame_texture("idle_S", 0) if frames.has_animation("idle_S") else null
+		else:
+			button.icon = VillageUI.icon("residents")
 		var core_resident := id in ["chiikawa", "hachiware", "usagi"]
 		button.text = "%s · %s" % [roster_catalog[id].name,
 			"상주" if core_resident else "퇴거" if present.has(id) else "입주"]
@@ -7147,7 +7210,8 @@ func _refresh_roster_controls() -> void:
 
 
 func _refresh_ui() -> void:
-	map_button.text = "마을 중심 보기" if map_mode == "full" else "전체 지도 보기"
+	map_button.text = "마을 중심" if map_mode == "full" else "전체 지도"
+	map_button.tooltip_text = "마을 중심으로 이동" if map_mode == "full" else "전체 지도 열기"
 	map_button.disabled = save_read_only and map_mode != "full"
 	_refresh_roster_controls()
 	_refresh_progress_controls()
@@ -7247,13 +7311,27 @@ func _field_progress_hint() -> String:
 	return hint
 
 
+func _layout_shade_controls(unlocked: bool) -> void:
+	var right := get_viewport_rect().size.x / hud.scale.x - 18.0
+	var y := decor_button.position.y - (104 if compact_hud else 52)
+	var x := 16.0 if compact_hud else right - 264
+	restoration_button.position = Vector2(x, y)
+	restoration_button.size = Vector2(264 if unlocked else 42, 42)
+	if unlocked:
+		restoration_label.position = Vector2(x, y - 70)
+		restoration_label.size = Vector2(264, 62)
+	else:
+		restoration_label.position = Vector2(x + 48, y)
+		restoration_label.size = Vector2(216, 42)
+
+
 func _next_shade_hint() -> String:
 	for prop_id: String in content.restoration.required_props:
 		if placed_props.has(prop_id):
 			continue
 		var definition: Dictionary = prop_definitions[prop_id]
 		if recovered_props.has(prop_id):
-			return "%s 다시 놓기\n소품 배치 관리에서 무료예요" % definition.title
+			return "%s 다시 놓기\n소품 메뉴에서 무료로 놓을 수 있어요" % definition.title
 		if materials < int(definition.cost):
 			return "%s 재료 %d/%d개\n%s" % [definition.title, materials, int(definition.cost), _field_progress_hint()]
 		return "%s 놓기\n아래 소품 버튼을 눌러 보세요" % definition.title
@@ -7265,11 +7343,15 @@ func _next_shade_hint() -> String:
 
 func _refresh_progress_controls() -> void:
 	decor_button.visible = not observation_mode
-	material_label.text = "마을 재료  %d" % materials
-	album_label.text = "발견한 장면  %d" % discovered_scenes.size()
+	material_label.text = "재료 %d" % materials
+	album_button.tooltip_text = "발견한 장면 %d개" % discovered_scenes.size()
+	var previous_album := album_button.text
 	var unread_scenes := maxi(0, discovered_scenes.size() - album_seen_count)
 	album_button.text = "앨범 보기 · 새 장면 %d" % unread_scenes if unread_scenes > 0 else "앨범 보기"
-	journal_button.text = "생활 일기 · %d" % journal.entry_count()
+	journal_button.text = "일기"
+	journal_button.tooltip_text = "생활 일기 · 기록 %d개" % journal.entry_count()
+	if previous_album != album_button.text and not hud_panel_origins.is_empty():
+		village_header.layout(self, compact_hud)
 	if album_panel.visible:
 		_refresh_album()
 	if journal_panel.visible:
@@ -7280,17 +7362,21 @@ func _refresh_progress_controls() -> void:
 	for prop_id in prop_buttons:
 		var button: Button = prop_buttons[prop_id]
 		var definition: Dictionary = prop_definitions[prop_id]
-		button.visible = not placed_props.has(prop_id)
-		button.position = Vector2(30 + available_prop_index * 118, 164) if compact_hud else Vector2(215 + available_prop_index * 185, decor_button.position.y)
-		button.size.x = 110.0 if compact_hud else 175.0
+		var cost := 0 if recovered_props.has(prop_id) else int(definition.cost)
+		button.disabled = save_read_only or materials < cost
+		button.visible = not observation_mode and not button.disabled and not placed_props.has(prop_id)
+		var width := 151 if compact_hud else 167
+		var start := Vector2(16, decor_button.position.y - 52) if compact_hud else Vector2(132, decor_button.position.y)
+		button.position = start + Vector2(available_prop_index * (width + 9), 0)
+		button.size = Vector2(width, 42)
 		if button.visible:
 			available_prop_index += 1
-		button.text = "%s  %d" % [definition.title, 0 if recovered_props.has(prop_id) else definition.cost]
-		button.disabled = save_read_only or materials < (0 if recovered_props.has(prop_id) else int(definition.cost))
+		button.text = "%s · %s" % [definition.title, "무료" if cost == 0 else "재료 %d" % cost]
+		button.tooltip_text = "%s 놓기" % definition.title
 	for prop_id in decor_actions:
 		var action: Button = decor_actions[prop_id]
 		action.text = "%s · %s" % [prop_definitions[prop_id].title,
-			"회수" if placed_props.has(prop_id) else "다시 놓기 (무료)" if recovered_props.has(prop_id) else "구매·놓기"]
+			"회수" if placed_props.has(prop_id) else "다시 놓기 (무료)" if recovered_props.has(prop_id) else "재료 %d개로 놓기" % int(prop_definitions[prop_id].cost)]
 		action.disabled = save_read_only or (not placed_props.has(prop_id) and not recovered_props.has(prop_id) and materials < int(prop_definitions[prop_id].cost))
 		var move_action: Button = decor_move_actions[prop_id]
 		move_action.text = "원래 자리" if prop_placements.has(prop_id) else "다른 자리"
@@ -7314,17 +7400,22 @@ func _refresh_progress_controls() -> void:
 			restoration_label.text = "공동 그늘막 · %d/%d단계" % [restoration_stage, costs.size()]
 			restoration_button.text = "재료 %d개로 한 단계 복원" % cost
 		else:
-			restoration_label.text = _next_shade_hint()
-			restoration_button.text = "공동 그늘막 · 잠김"
+			var hint := _next_shade_hint()
+			restoration_label.text = hint.get_slice("\n", 0)
+			restoration_label.tooltip_text = hint + "\n앨범에서 다음 장면 보기"
+			restoration_button.text = ""
+			restoration_button.accessibility_name = "공동 그늘막 잠김"
 		restoration_button.disabled = save_read_only or not unlocked or materials < cost
-	restoration_button.tooltip_text = restoration_label.text
-	var garden_unlocked := _garden_unlocked()
-	var garden_top := 125 if available_prop_index == 0 else 185
-	if compact_hud:
-		garden_top += 39
+	if unlocked or lanterns_built:
+		restoration_label.tooltip_text = "앨범에서 다음 장면 보기"
+		restoration_button.accessibility_name = restoration_button.text
+		restoration_button.tooltip_text = restoration_label.text
 	else:
-		garden_top = int(decor_button.position.y) - 172
-	garden_label.position.y = garden_top
+		restoration_button.tooltip_text = "공동 그늘막 잠김 · " + restoration_label.text
+	_layout_shade_controls(unlocked or lanterns_built)
+	var garden_unlocked := _garden_unlocked()
+	var garden_top := 190 if compact_hud else int(decor_button.position.y) - 172
+	garden_label.position = Vector2(16, garden_top)
 	garden_label.visible = garden_unlocked
 	var garden_stage := IdleGardenRules.next_stage(garden_state, content.garden)
 	if garden_unlocked:
@@ -7344,21 +7435,23 @@ func _refresh_progress_controls() -> void:
 			garden_label.text = "공동 수풀 · %s 완성\n%s" % ["꽃" if garden_state.variant == "flower" else "열매", next_line]
 	for variant in garden_buttons:
 		var button: Button = garden_buttons[variant]
-		button.position.y = garden_top + 65
+		button.position = Vector2(16 if variant == "flower" else 198, garden_top + 65)
+		button.size.x = 173
 		button.visible = garden_unlocked
 		button.text = "%s 심기 · 재료 %d" % ["꽃" if variant == "flower" else "열매", int(content.garden.cost)]
 		button.disabled = save_read_only or not IdleGardenRules.can_plant(variant, materials, garden_state, garden_unlocked, content.garden)
-	shared_meal_button.position = Vector2(30, garden_top + 120)
+	shared_meal_button.position = Vector2(16, garden_top + 120)
 	shared_meal_button.visible = garden_unlocked and bool(garden_state.observed_scene) and not bool(garden_state.meal_served)
 	shared_meal_button.text = "공동 식탁 차리기 · 재료 %d" % int(content.garden.shared_meal_cost) if not garden_state.meal_prepared else "식탁을 차렸어요 · 함께 먹기 기다려요"
 	shared_meal_button.disabled = save_read_only or not IdleGardenRules.can_prepare_shared_meal(materials, garden_state, content.garden)
 	if observation_mode:
-		for control in [material_label, album_label, album_button, album_panel, journal_button, journal_panel, restoration_label,
+		for control in [material_label, album_button, album_panel, journal_button, journal_panel, restoration_label,
 				restoration_button, summary_label, garden_label, shared_meal_button]:
 			control.visible = false
 		for button in prop_buttons.values() + garden_buttons.values():
 			button.visible = false
-	observation_button.text = "꾸미기 보기 · H" if observation_mode else "관람 모드 · H"
+	observation_button.text = "꾸미기" if observation_mode else "관람"
+	observation_button.tooltip_text = "꾸미기 모드로 돌아가기 (H)" if observation_mode else "메뉴와 이름표를 접고 관람하기 (H)"
 
 
 func can_fold_controls() -> bool:
@@ -7378,12 +7471,13 @@ func _toggle_observation_mode() -> void:
 
 func set_observation_mode(enabled: bool) -> void:
 	observation_mode = enabled
+	village_header.layout(self, compact_hud)
 	if observation_mode:
 		decor_panel.hide()
 		album_panel.visible = false
 		journal_panel.visible = false
 	else:
-		for control in [material_label, album_label, album_button, journal_button, restoration_label]:
+		for control in [material_label, album_button, journal_button, restoration_label]:
 			control.visible = true
 	_refresh_ui()
 
@@ -7394,22 +7488,24 @@ func _live_visit_caption(current: Dictionary, key: String) -> String:
 		if visit.key != key:
 			continue
 		var resident: String = content.residents[index].name
-		var activity := "방문 준비 중"
+		var activity := "이동 준비 중"
 		if visit.phase == "releasing":
 			activity = "생활로 돌아가는 중"
 		elif not current.connected or current.awaiting_snapshot:
 			activity = "연결 확인 중"
-		elif visit.phase == "ready":
-			activity = "작업 상태 표시 중"
 		elif resident_states[index].phase in ["live_manager_travel", "live_manager"]:
 			activity = "노동 접수처 방문 중"
 		elif resident_states[index].phase == "live_travel":
 			activity = "업무 자리로 이동 중"
-		return "마을 방문 · %s · %s" % [resident, activity]
+		elif visit.phase == "ready":
+			activity = IdleLiveSessionRules.classify(current.records[key]).text
+		return "담당 · %s · %s" % [resident, activity]
 	var position: int = current.queue.find(key)
 	if position >= 0:
-		return "방문 대기 %d번째" % (position + 1)
-	return "마을 방문 없음 · 세션 기록만 표시"
+		return "배정 대기 · %d번째" % (position + 1)
+	if not IdleLiveSessionRules.parent_agent_id(current.records.get(key, {})).is_empty():
+		return "하위 세션 · 상위 세션의 작업을 돕습니다"
+	return "담당 주민 없음"
 
 
 func _live_state_caption(current: Dictionary, state: Dictionary, compact := false) -> String:
@@ -7419,8 +7515,10 @@ func _live_state_caption(current: Dictionary, state: Dictionary, compact := fals
 
 
 func _refresh_live_detail() -> void:
-	if live_sessions == null or (selected_session_key.is_empty() and
-			(live_detail_resident < 0 or live_detail_resident >= resident_nodes.size())):
+	if live_sessions == null:
+		return
+	if selected_session_key.is_empty() and (live_detail_resident < 0 or live_detail_resident >= resident_nodes.size()):
+		live_detail_contents.text = "세션을 선택하면 작업 기록이 여기에 표시됩니다." if live_session_list.item_count > 0 else "표시할 세션이 없습니다. 연결 상태와 필터를 확인해 주세요."
 		return
 	var follow_index := _selected_follow_index()
 	camera_follow_button.disabled = follow_index < 0
@@ -7591,7 +7689,7 @@ func _refresh_album() -> void:
 			guide.ticket.text = "아노코 의뢰 · 주민 따라가기"
 		elif not guide.ticket.text.begins_with("주민들이"):
 			guide.ticket.text = "아노코 토벌 의뢰"
-	var lines: Array[String] = ["마을 앨범 · 가상 생활 기록", ""]
+	var lines: Array[String] = ["마을 앨범 · 발견한 장면 %d개" % discovered_scenes.size(), ""]
 	if discovered_scenes.is_empty():
 		lines.append("아직 발견한 장면이 없어요.")
 	else:
@@ -8020,7 +8118,7 @@ func _set_attention_visible(needed: bool) -> void:
 	if needed:
 		live_queue_label.add_theme_stylebox_override("normal", live_attention_style)
 	else:
-		live_queue_label.remove_theme_stylebox_override("normal")
+		live_queue_label.add_theme_stylebox_override("normal", village_header.session_strip)
 
 
 func _open_pending_session() -> void:
@@ -8038,6 +8136,7 @@ func _open_pending_session() -> void:
 func _open_live_sessions() -> void:
 	live_detail_resident = -1
 	live_detail_panel.visible = true
+	live_detail_panel.move_to_front()
 	_refresh_live_session_list()
 	if selected_session_key.is_empty() and live_session_list.item_count > 0:
 		_select_live_session(0)
@@ -8079,7 +8178,12 @@ func _refresh_live_session_list() -> void:
 			var index := live_session_list.item_count
 			# Keep the live state visible even when the provider ID fills the row.
 			var caption := _live_state_caption(current, state, true)
-			live_session_list.add_item("%s · %s · %s" % [
+			var owner := "하위 세션 · " if not IdleLiveSessionRules.parent_agent_id(record).is_empty() else ""
+			for slot: int in current.slots:
+				if current.slots[slot].key == key and current.slots[slot].phase != "releasing":
+					owner = String(content.residents[slot].name) + " · "
+					break
+			live_session_list.add_item(owner + "%s · %s · %s" % [
 				String(record.get("provider", "")), caption, String(record.get("sessionId", ""))])
 			live_session_list.set_item_metadata(index, key)
 			if key == selected_session_key:

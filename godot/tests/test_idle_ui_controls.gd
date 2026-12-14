@@ -39,7 +39,8 @@ func _run() -> void:
 	village._toggle_settings()
 	village.settings_weather.select(2)
 	village.settings_weather.item_selected.emit(2)
-	_check(village._environment_state().raining and village.rain_layer.raining,
+	_check(village._environment_state().raining and village.rain_layer.raining
+		and village.village_header.weather.texture == village.VillageUI.icon("rain"),
 		"weather setting changes the environment and the rain layer")
 	village.settings_weather.select(1)
 	village.settings_weather.item_selected.emit(1)
@@ -48,7 +49,19 @@ func _run() -> void:
 	village.settings_zoom.value = 1.5
 	_check(village.settings_panel.is_visible_in_tree() and is_equal_approx(float(village.settings.camera_zoom), 1.5),
 		"settings control applies the camera zoom")
-	village._toggle_settings()
+	_check(village.zoom_value.text == "150%", "the zoom readout follows the camera slider")
+	village.settings_volume.value = 0.45
+	_check(village.volume_value.text == "45%", "the volume readout follows the audio slider")
+	village.roster_button.pressed.emit()
+	_check(village.roster_panel.visible and not village.settings_panel.visible,
+		"the resident list replaces settings")
+	village.roster_panel.hide()
+	village.set_observation_mode(true)
+	_check(not village.village_header.stats.visible and village.village_header.weather_plate.visible,
+		"observation keeps the weather without empty counters")
+	village.set_observation_mode(false)
+	_check(village.village_header.stats.visible and not village.village_header.weather_plate.visible,
+		"leaving observation restores the counters")
 	village.materials = 40
 	village._refresh_ui()
 	for prop_id in ["cushion", "snack_basket", "tidy_basket"]:

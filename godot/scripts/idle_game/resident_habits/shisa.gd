@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "shisa"
-	personality = "공부 자리에서 검정 책을 읽고 가게에서는 그릇을 닦고 라멘을 내요."
+	personality = "라멘 가게에서는 손님을 먼저 챙기고 그릇을 닦아요. 틈이 나면 검정 공부를 하고 쿠리만쥬가 한잔할 때 술 자격증을 물어봐요."
 	outing_style = "기운이 있을 때는 먼저 일거리를 찾아요. 일을 마치고 쉬고 싶으면 강가에 들러요."
 	traffic_style = "가게에서 손님을 맞을 때처럼 다가오는 주민에게 길을 내줘요. 차례를 기다리는 주민 옆에서는 서두르지 않아요."
 	cooldown = 125.0

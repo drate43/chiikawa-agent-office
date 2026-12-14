@@ -26,9 +26,8 @@ func reconcile(snapshot: Dictionary) -> Dictionary:
 		if not state.active:
 			continue
 		active_sessions += 1
-		var parent := String(record.get("parentAgentId", "")).strip_edges()
-		var agent := String(record.get("agentId", "")).strip_edges()
-		if parent.is_empty() or (not agent.is_empty() and parent == agent) or resident_keys.has(String(key)):
+		var parent := LiveRules.parent_agent_id(record)
+		if parent.is_empty() or resident_keys.has(String(key)):
 			continue
 		candidates[String(key)] = {"key": String(key), "provider": provider,
 			"parent_agent_id": parent, "status": String(state.status)}

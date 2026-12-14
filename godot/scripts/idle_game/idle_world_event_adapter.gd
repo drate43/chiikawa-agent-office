@@ -16,6 +16,8 @@ const TICKET_FORK_COLORS := {"chiikawa": Color("#e8a6bc"), "hachiware": Color("#
 const BASE_STEPS := ["face", "say", "clip", "wait", "hop", "shake"]
 const MAX_TICK_SECONDS := 0.25
 const WALK_TIMEOUT_MARGIN_SECONDS := 0.5
+const LOCAL_WALK_SECONDS := 5.0
+const MAX_CROSSING_DELAY := 4.0
 
 var _actors := {}
 var _graph: AStar2D
@@ -503,7 +505,13 @@ func _begin(command: Dictionary, event: Dictionary) -> String:
 				for point: Vector2 in paths[id]:
 					distance += previous.distance_to(point)
 					previous = point
-				seconds = maxf(seconds, distance / speed + WALK_TIMEOUT_MARGIN_SECONDS)
+				var walk_seconds := distance / speed
+				# On long trips reserve one second for passing per five extra seconds of walking.
+				# A blocked step cannot renew this allowance or acknowledge arrival.
+				var margin := WALK_TIMEOUT_MARGIN_SECONDS
+				if _step_guard.is_valid() and walk_seconds > LOCAL_WALK_SECONDS:
+					margin += minf(MAX_CROSSING_DELAY, (walk_seconds - LOCAL_WALK_SECONDS) / 5.0)
+				seconds = maxf(seconds, walk_seconds + margin)
 	_jobs[command.token] = {"kind": kind, "ids": ids.duplicate(), "elapsed": 0.0,
 		"seconds": seconds, "bases": bases, "paths": paths, "text": command.get("text", ""),
 		"speed": speed, "ticket_poses": ticket_poses}

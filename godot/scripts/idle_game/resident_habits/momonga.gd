@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "momonga"
-	personality = "누군가 지켜보면 볼을 감싸거나 머리를 쓰다듬어 달라고 다가가요."
+	personality = "관심받는 걸 좋아해요. 봐 주는 친구가 있으면 볼을 감싸고 쓰다듬어 달라고 해요. 카니를 보면 먼저 다가가요."
 	outing_style = "관심을 받고 싶을 때는 친구를 만나러 가요. 혼자라면 동쪽 길이나 들판을 돌아봐요."
 	traffic_style = "산책 친구가 다가오면 잠깐 멈춰 관심을 끌어요. 다른 주민들까지 모이면 빈 쪽으로 비켜요."
 	cooldown = 135.0

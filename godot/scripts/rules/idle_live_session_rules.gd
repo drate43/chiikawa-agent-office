@@ -58,6 +58,13 @@ static func classify(record: Dictionary) -> Dictionary:
 		"estimated": estimated, "test_result": test_result, "record": record.duplicate(true)}
 
 
+# The same identity check selects either a resident or a temporary role.
+static func parent_agent_id(record: Dictionary) -> String:
+	var parent: String = record.parentAgentId.strip_edges() if record.get("parentAgentId") is String else ""
+	var agent: String = record.agentId.strip_edges() if record.get("agentId") is String else ""
+	return parent if parent != agent else ""
+
+
 static func resident_badge(record: Dictionary, confirming: bool) -> String:
 	if record.is_empty():
 		return ""

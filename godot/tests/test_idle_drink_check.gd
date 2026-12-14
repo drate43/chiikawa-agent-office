@@ -2,7 +2,10 @@ extends "res://tests/test_idle_resident_habits_world.gd"
 
 
 class Fixture extends "res://scripts/idle_game/idle_local_qwen.gd":
-	func submit(id: String, context: Array, actions: Array[String], _partner: String, _prompt: String) -> void:
+	var question := ""
+
+	func submit(id: String, context: Array, actions: Array[String], _partner: String, prompt: String) -> void:
+		question = prompt
 		submitted += 1
 		_inflight = {"id": id, "seq": submitted, "context": context, "actions": actions,
 			"sent": Time.get_ticks_msec()}
@@ -105,6 +108,9 @@ func _pour(village: Node, index: int, choice: int) -> void:
 	_check(not actor.has_node("DrinkCheck") and (choice < 0 or village.resident_qwen._offers.has("drink_check")),
 		"the permit request waits until after the sip")
 	if choice >= 0:
+		var prompt: String = village.resident_qwen.question
+		_check(Catalog.profiles.kurimanju.personality in prompt and state.action in prompt
+			and cup.key in prompt and "alone" not in prompt, "the officer sees the current activity and character")
 		village.resident_qwen.reply(choice)
 	village.game_seconds = start + Rules.duration(cup) - 0.15
 	habits.tick(village)

@@ -111,7 +111,7 @@ func _visit(scenario: String) -> void:
 			village.game_seconds += 70.0
 			_check(village._urgent_destination(index) == "eat", "the resident has an urgent meal before release")
 		"queued":
-			village.live_sessions.preferences["codex:" + SECOND_SESSION] = index
+			village.live_sessions.configure(1)
 			_session(village, SECOND_SESSION, false)
 			_check(village.live_sessions.queue.has("codex:" + SECOND_SESSION), "second live session queues")
 

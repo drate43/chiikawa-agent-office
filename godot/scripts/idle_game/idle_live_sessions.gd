@@ -22,6 +22,8 @@ var connected := false
 var awaiting_snapshot := true
 var _snapshot_pending := {}
 var _snapshot_keys: Array[String] = []
+var _snapshot_waiting := {}
+var _orca_baseline: Array[String] = []
 var _snapshot_open := false
 var _new_connection_baseline := true
 var _grace_remaining := -1.0
@@ -31,6 +33,7 @@ func configure(count: int = 2, grace_seconds: float = 15.0) -> void:
 	slot_count = maxi(0, count)
 	disconnect_grace_seconds = maxf(0.0, grace_seconds)
 	set_process(false)
+	_drain_queue(queue.duplicate())
 
 
 func on_connection(value: bool) -> void:
@@ -44,6 +47,8 @@ func on_connection(value: bool) -> void:
 		_new_connection_baseline = true
 		records_changed.emit()
 		return # A socket alone is not evidence that a turn is still running.
+	_snapshot_waiting.clear()
+	_orca_baseline.clear()
 	_grace_remaining = disconnect_grace_seconds
 	for slot in slots.keys():
 		if slots[slot].phase != "releasing":
@@ -84,7 +89,6 @@ func on_session(record: Dictionary) -> void:
 		return
 	records[key] = record.duplicate(true)
 	if baseline:
-		records_changed.emit()
 		_snapshot_pending.erase(key)
 		if _snapshot_pending.is_empty():
 			_finish_snapshot()
@@ -99,26 +103,14 @@ func on_session(record: Dictionary) -> void:
 	if events.size() > HISTORY_LIMIT:
 		events.pop_front()
 	_history[key] = events
-	# The active resident has already presented this update. Queue only work
-	# that does not have a resident, or a new turn arriving during a release.
-	var state := Rules.classify(record)
-	var presented := _apply_record(key, state, previous)
 	var waiting := queue.duplicate()
-	if presented or not state.active:
-		waiting.erase(key)
-	else:
+	var state := Rules.classify(record)
+	if waiting.has(key):
 		var attention: bool = state.status in ["approval", "input"]
 		var was_attention: bool = Rules.classify(previous).status in ["approval", "input"]
-		# Keep FIFO position within each priority class, even on noisy tool streams.
-		if not waiting.has(key) or attention != was_attention:
+		if attention != was_attention:
 			waiting.erase(key)
-			if attention:
-				var index := 0
-				while index < waiting.size() and Rules.classify(records[waiting[index]]).status in ["approval", "input"]:
-					index += 1
-				waiting.insert(index, key)
-			else:
-				waiting.append(key)
+	_apply_record(key, state, waiting)
 	_drain_queue(waiting)
 	records_changed.emit()
 
@@ -143,25 +135,15 @@ func tick(delta: float) -> void:
 func actor_ready(slot: int, key: String) -> void:
 	if not slots.has(slot) or slots[slot].key != key or slots[slot].phase != "requested":
 		return
+	# Arrival is physical, even if the current work is still being reconfirmed.
+	slots[slot].phase = "ready"
 	if not connected or awaiting_snapshot:
 		return
 	var state := Rules.classify(records[key])
 	if not state.active:
 		_request_release(slot, state)
 		return
-	slots[slot].phase = "ready"
 	state_changed.emit(slot, key, state)
-
-
-# Ends only the presentation lease; the Provider record stays untouched.
-func presentation_finished(slot: int, key: String) -> void:
-	if not slots.has(slot) or slots[slot].key != key or slots[slot].phase == "releasing":
-		return
-	var state := Rules.classify(records[key])
-	state.gesture = "idle"
-	state.text = "생활로 돌아가요"
-	state.terminal = false
-	_request_release(slot, state)
 
 
 func actor_released(slot: int, key: String) -> void:
@@ -169,6 +151,7 @@ func actor_released(slot: int, key: String) -> void:
 		return
 	slots.erase(slot)
 	_drain_queue(queue.duplicate())
+	records_changed.emit()
 
 
 func snapshot() -> Dictionary:
@@ -185,37 +168,40 @@ func _finish_snapshot() -> void:
 	awaiting_snapshot = false
 	_new_connection_baseline = false
 	_grace_remaining = -1.0
-	for key in records.keys():
-		if records[key].get("provider") != "orca" and not _snapshot_keys.has(key):
+	var waiting := queue.duplicate()
+	for key in records:
+		if records[key].get("provider") == "orca":
+			continue # Orca sends its own authoritative worker list after this snapshot.
+		if not _snapshot_keys.has(key):
 			records[key]["connected"] = false
+		_apply_record(key, Rules.classify(records[key]), waiting, true)
+	_drain_queue(waiting)
 	records_changed.emit()
-	for slot in slots.keys():
-		var key: String = slots[slot].key
-		var state := Rules.classify(records[key])
-		if (records[key].get("provider") != "orca" and not _snapshot_keys.has(key)) or not state.active:
-			# Baseline terminal records are facts, never a replayed completion gesture.
-			state.gesture = "idle"
-			_request_release(slot, state)
-		elif slots[slot].phase != "releasing":
-			state_changed.emit(slot, key, state)
-	# Snapshots may retire a waiting key without generating a transition.
-	_drain_queue(queue.filter(func(key: String) -> bool: return Rules.classify(records[key]).active))
 
 
-func _apply_record(key: String, state: Dictionary, previous: Dictionary = {}) -> bool:
-	for slot in slots.keys():
-		if slots[slot].key != key:
+func _apply_record(key: String, state: Dictionary, waiting: Array[String], baseline := false) -> void:
+	# Child sessions have a separate temporary cast. Never occupy both rosters.
+	var child := not Rules.parent_agent_id(state.record).is_empty()
+	var needs_resident: bool = state.active and not child
+	_snapshot_waiting.erase(key)
+	for slot in slots:
+		if slots[slot].key != key or slots[slot].phase == "releasing":
 			continue
-		if slots[slot].phase == "releasing":
-			# An ordinary update of the same turn does not recall a returning resident.
-			return not queue.has(key) and state.status == "working" and Rules.classify(previous).status == "working" \
-				and state.record.get("lastEvent") != "turn_started" and previous.get("turnId") == state.record.get("turnId")
-		if not state.active:
-			_request_release(slot, state)
-		else:
+		waiting.erase(key)
+		if needs_resident:
 			state_changed.emit(slot, key, state)
-		return true
-	return false
+		else:
+			if baseline or child:
+				state.gesture = "idle"
+			_request_release(slot, state)
+		return
+	if not needs_resident:
+		waiting.erase(key)
+		return
+	if baseline:
+		_snapshot_waiting[key] = true
+	if not waiting.has(key):
+		waiting.append(key)
 
 
 func _request_release(slot: int, state: Dictionary) -> void:
@@ -247,16 +233,37 @@ func _set_queue(keys: Array[String]) -> void:
 func _drain_queue(waiting: Array[String]) -> void:
 	if not connected or awaiting_snapshot:
 		return
-	if slots.is_empty() and slot_count > 0 and not waiting.is_empty():
-		var key: String = waiting.pop_front()
+	if waiting.is_empty():
+		_set_queue(waiting)
+		return
+	# Preserve FIFO order within each class, including a whole incoming snapshot.
+	var priority: Array[String] = []
+	var ordinary: Array[String] = []
+	for key in waiting:
+		if Rules.classify(records[key]).status in ["approval", "input"]:
+			priority.append(key)
+		else:
+			ordinary.append(key)
+	var pending: Array[String] = []
+	for key in priority + ordinary:
+		# A new turn may arrive during its predecessor's reaction. The same
+		# key must wait for release even if another resident is currently free.
+		if slots.size() >= slot_count or slots.values().any(func(lease): return lease.key == key):
+			pending.append(key)
+			continue
 		var available := int(preferences.get(key, -1))
-		if available < 0 or available >= slot_count:
+		if available < 0 or available >= slot_count or slots.has(available):
 			available = _next_slot % slot_count
+			while slots.has(available):
+				available = (available + 1) % slot_count
 			_next_slot = (available + 1) % slot_count
 		slots[available] = {"key": key, "phase": "requested"}
 		preferences[key] = available
-		control_requested.emit(available, key, Rules.classify(records[key]))
-	_set_queue(waiting)
+		var state := Rules.classify(records[key])
+		state.snapshot = _snapshot_waiting.has(key)
+		_snapshot_waiting.erase(key)
+		control_requested.emit(available, key, state)
+	_set_queue(pending)
 
 
 func on_orca_baseline(record: Dictionary) -> void:
@@ -264,20 +271,22 @@ func on_orca_baseline(record: Dictionary) -> void:
 	if key.is_empty() or record.get("provider") != "orca":
 		return
 	records[key] = record.duplicate(true)
-	records_changed.emit()
-	_apply_record(key, Rules.classify(records[key]))
+	_orca_baseline.append(key)
 
 
 func on_orca_absent(keys: Array) -> void:
 	var waiting := queue.duplicate()
+	var changed := not _orca_baseline.is_empty()
+	for key in _orca_baseline:
+		_apply_record(key, Rules.classify(records[key]), waiting, true)
+	_orca_baseline.clear()
 	for key in records.keys():
 		if records[key].get("provider") != "orca" or keys.has(key) or not records[key].get("connected", true):
 			continue
 		records[key]["connected"] = false
 		records[key]["connectionStatus"] = "disconnected"
-		waiting.erase(key)
-		_apply_record(key, Rules.classify(records[key]))
+		_apply_record(key, Rules.classify(records[key]), waiting)
+		changed = true
+	if changed:
+		_drain_queue(waiting)
 		records_changed.emit()
-	_drain_queue(waiting)
-
-

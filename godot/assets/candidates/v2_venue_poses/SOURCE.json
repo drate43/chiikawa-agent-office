@@ -16,8 +16,8 @@
     "art/characters/kani/solo_3d_v2/motions.blend": "8ef001e07b8952a4e6d5bb5f3f4b0332c9ce1c4325c1ab0b14e44049b39609f5",
     "art/characters/kani/solo_3d_v2/ramen.blend": "80f7fc677ff0c7c792fe32162543dbf9feed59ee8c86aec1a6e266d3d21c1308",
     "art/characters/rakko/solo_3d_v2/motions.blend": "69f421b7d4eb86e922c08b65d7cd87c301a125869f9e43ea8aac0ebebb0a34cb",
-    "art/characters/kurimanju/solo_3d_v2/motions.blend": "5b01b88d6f9fbdee748fc360da99d30cdeffa1f0e46b86e99e8fc87f58dbb554",
-    "art/characters/kurimanju/solo_3d_v2/ramen.blend": "85197bf9a3c263a8d8840fdaa2b746e4d1fe106b50adf9c70a8cfeb02839ec52",
+    "art/characters/kurimanju/solo_3d_v2/motions.blend": "b1002b6b45aabb9b9fbece6c0ef2b005489f2314a2ffaed531c2c8f0feabf12c",
+    "art/characters/kurimanju/solo_3d_v2/ramen.blend": "ff0db227ed261d79ae6c437f54f99434d9231ba61495b1f8c8eb73955f7ec691",
     "art/characters/momonga/solo_3d_v2/motions.blend": "b0bfee3f0307823cda09cd037f1c056805159f47ff45d166bee196faf1a8bb91"
   },
   "sprites": [
@@ -399,77 +399,77 @@
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_context_sleeping_S.png",
       "frames": 8,
-      "sha256": "1a0c14b896b5d410dc5125236e978c9943a93909dd6a2a7492874ece54e2119e"
+      "sha256": "1e275bc91ce9dc7edc6bee62523488c555a54c869977d5f5e5b63b77d4414672"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_eating_S.png",
       "frames": 8,
-      "sha256": "26c9d045dc7f2ffc7fde110618aa4effe43b232e35f7e8a73146f5d5deab222c"
+      "sha256": "9697ed953c0829bc73d2116260a428d2130c5749daa27f79ea7b6daa3e516ddd"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_ramen_S.png",
       "frames": 8,
-      "sha256": "0ec660d94333396de20a2f86cead708a19b77d4a03ef22dfcefbd5644db26f66"
+      "sha256": "44de4f249073ae6f8fd73a44382e769bf702e0b1bf35f64424e4b06b85cded4f"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_shell_S.png",
       "frames": 8,
-      "sha256": "fc5c03b92e4b201b1171332039a9d0bf1e7b59aa852e97c6053974cd26fb2a41"
+      "sha256": "039a81c1d11428c751f9ea42c095f94b12d8b674212b55f012cd4c6947ba28b8"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_sip_S.png",
       "frames": 8,
-      "sha256": "a7fe43d5fef19ffabf4e55c11d22f1615e3c99b5e0bb5bfb149c88a948b14932"
+      "sha256": "5a7253d17e6309f94ded028ea3aef79082097030731441f94e963eeb41c850ee"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_kurimanju_v1_snack_S.png",
       "frames": 8,
-      "sha256": "2a2cc1cf46f6e299077c545f562cf3d57a14572dc743f7cf807ed8ae08fd65d9"
+      "sha256": "4d90d3200bc5396d7504a8b5cf92bd70f39de6ad25a343a3d3876867c9bdd23e"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/clip_studying_S.png",
       "frames": 8,
-      "sha256": "7a2d6a45bee3fd86210b6be92f6b86399b6b6d8a826726b2f4e6e59472bece50"
+      "sha256": "4af43241535cea7d766541de33845958dc56efe1adff60e4220ac227ae536c2b"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_E.png",
       "frames": 4,
-      "sha256": "47c4b5282ab21c918253aad189472900913c902982959bebdca761e54817b199"
+      "sha256": "dc34cb49ba74bee803873fcd93faea37e4aae2a1baf8042645083f59fca8e437"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_N.png",
       "frames": 4,
-      "sha256": "3defd840dea2dad02758c8f5b7fe67a78a76f94844c7bae3495bc4408b51f85a"
+      "sha256": "4a3d94f323c75eb2798c220434ab74a89e6cf2f3aa88b9dd4af4b543de7f3e94"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_NE.png",
       "frames": 4,
-      "sha256": "cb7505901cc35aba9370ff7bd27c05906925de0e61799615adab8a76c75fda93"
+      "sha256": "53e79868b28055ee08f75203c39bb54e380fa07eb3b225ed3154996d3a933f81"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_NW.png",
       "frames": 4,
-      "sha256": "71988162686f74423693873748236eb51441f88e334107a7a1a59720c6fa45d4"
+      "sha256": "4883ef9e65125c11e9441ce5cff8e2169db6619208957db3e1dfe7c32fa15699"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_S.png",
       "frames": 4,
-      "sha256": "35110bcdd171365006731a9ab79cecb78f46c1d3b6534f5813c52550bae34c7d"
+      "sha256": "b17cadbb01428d2fb929a6738aa8dfa6b725bb0804792f44a0478ce49672eadf"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_SE.png",
       "frames": 4,
-      "sha256": "4ba1dabb6dd19e8ebfce0ee439a1bd10d97a2799fea11d456dd1a4563e75a085"
+      "sha256": "226a45f51c16248ffe4c8fd283236833c5adeceaaaf6f211bb5136c2eb681cf2"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_SW.png",
       "frames": 4,
-      "sha256": "a0bccaec44576dca22f0691db177902e2285726e496c1d5d24911576c10970dd"
+      "sha256": "184512bf5cca6fd74390e807f4be69008a8a2747fb4763ceb7259b0b46703107"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/kurimanju/idle_W.png",
       "frames": 4,
-      "sha256": "abf8d3beddc57f451f35856711ebc7b19fffa8210936de775224988a79fafa69"
+      "sha256": "89d03a6c429090119d24106c8c01e189bd4b23a8dac06e9a2f29464f2225bfa3"
     },
     {
       "path": "res://assets/candidates/v2_venue_poses/momonga/clip_context_sleeping_S.png",

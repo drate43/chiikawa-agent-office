@@ -48,7 +48,7 @@ func _run() -> void:
 	village.live_sessions.on_connection(true)
 	village.live_sessions.on_snapshot([])
 	village.live_sessions.on_session({"key": "codex:detail-fixture", "provider": "codex",
-		"sessionId": "detail-fixture", "agentId": "worker-a", "parentAgentId": "parent-a",
+		"sessionId": "detail-fixture", "agentId": "worker-a",
 		"projectName": "sample-project", "eventSequence": 1, "lastEvent": "tool_started",
 		"lastEventAt": 1760000000000, "lifecycle": "running", "currentActivity": "testing",
 		"activitySource": {"confidence": "heuristic"}, "connected": true,
@@ -109,6 +109,25 @@ func _run() -> void:
 		"reset restores the full filtered session list")
 	village._step_live_selection(1)
 	_check(village.selected_session_key == "codex:detail-fixture", "keyboard stepping selects a visible session")
+	village.save_read_only = false
+	village.live_sessions.on_session({"key": "codex:detail-child", "provider": "codex",
+		"sessionId": "detail-child", "agentId": "worker-b", "parentAgentId": "detail-fixture",
+		"eventSequence": 1, "lastEvent": "tool_started", "lifecycle": "running",
+		"currentActivity": "researching", "connected": true})
+	village.tick_game(0.25)
+	village.live_session_search.text = "detail-child"
+	village._refresh_live_session_list()
+	village._select_live_session(0)
+	detail = village.live_detail_contents.text
+	_check("실제 세션 1개 진행" in village.live_queue_label.text and "하위 1건" in village.live_queue_label.text
+		and "하위 세션" in village.live_session_list.get_item_text(0),
+		"the HUD and session list distinguish a child from its active parent")
+	_check(village.selected_session_key == "codex:detail-child" and "하위 세션" in detail
+		and "부모: detail-fixture" in detail and "담당 · " + village.content.residents[0].name not in detail
+		and village.camera_follow_button.disabled, "a child opens its own details without borrowing the parent's follow target: " + detail.replace("\n", " | "))
+	_check(village.temporary_roles.slots.values().any(func(role): return role.key == "codex:detail-child")
+		and village.live_sessions.slots.size() == 1 and village.live_sessions.slots[0].key == "codex:detail-fixture"
+		and village.live_sessions.queue.is_empty(), "child roles never duplicate the parent's resident or join the resident queue")
 	village.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(save_path)

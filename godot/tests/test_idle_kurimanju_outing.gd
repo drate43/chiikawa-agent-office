@@ -73,10 +73,17 @@ func _run() -> void:
 	_check(seat.get("habit", {}).get("key") == "stump_snack" and not is_instance_valid(player._carry),
 		"the wrapped snack and silver can are in one seated pose")
 	if not seat.is_empty():
+		var contact: PackedInt32Array
 		for beat in 12:
 			world.game_seconds = seat.started + _beat_time(seat.habit, beat)
 			player.tick(world)
 			_check(seat.beat == beat and seat.cue.visible == (beat in [8, 9]), "stump sip timing")
+			var feet := _seated_feet(seat.pose.texture.get_image())
+			if beat == 0:
+				contact = feet
+			_check(feet.size() == 4 and feet[1] - feet[0] >= 8 and feet[3] - feet[2] >= 8,
+				"both feet extend over the front of the stump")
+			_check(feet == contact, "feet stay on the stump when the head tilts")
 		player.cancel("kurimanju")
 	for key in Outing.BITES:
 		var bite: Dictionary = Catalog.by_resident.kurimanju.filter(func(row): return row.key == key).front()
@@ -85,3 +92,18 @@ func _run() -> void:
 	_dispose(world)
 	print("KURIMANJU OUTING %d/%d" % [checks - failures, checks])
 	quit(0 if failures == 0 else 1)
+
+
+# At the front edge of the stump there must be two separate cream silhouettes.
+# Checking the rendered pose catches a foot hidden behind the torso or bark.
+func _seated_feet(frame: Image) -> PackedInt32Array:
+	var edges := PackedInt32Array()
+	var inside := false
+	var y := roundi(frame.get_height() * 0.74)
+	for x in frame.get_width():
+		var pixel := frame.get_pixel(x, y)
+		var foot := pixel.a > 0.8 and pixel.r > 0.9 and pixel.g > 0.84 and pixel.b > 0.68
+		if inside != foot:
+			edges.append(x)
+			inside = foot
+	return edges

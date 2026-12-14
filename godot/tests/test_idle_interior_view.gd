@@ -42,6 +42,13 @@ func _run() -> void:
 	viewport.add_child(world)
 	world.set_process(false)
 	world.set_physics_process(false)
+	# Only a rendered house should intercept a click at a resident's home coordinate.
+	for resident: Dictionary in world.content.residents:
+		_check(world._home_contains(resident, world._point(resident.home)) == resident.has("home_visual"),
+			"%s uses the visible home artwork" % resident.id)
+	for spot in [Vector2(900, 291), Vector2(907, 510), Vector2(1096, 665), Vector2(985, 144)]:
+		_click(viewport, viewport.canvas_transform * spot)
+		_check(not world.venue_panel.visible, "bare ground stays outdoors at %s" % spot)
 	var actor: Node2D = world.resident_nodes[0]
 	var state: Dictionary = world.resident_states[0]
 	world.environment_elapsed_offset = 560

@@ -12,7 +12,7 @@ GAITS = {
     'shisa':     (.302, .124, .071, .049, .211, (.602, -.275, .486)),
     'kani':      (.262, .091, .039, .026, .143, (.568, -.274, .459)),
     'rakko':     (.317, .161, .022, .035, .121, (.799, -.352, .471)),
-    'kurimanju': (.277, .153, .055, .036, .145, (.606, -.238, .455)),
+    'kurimanju': (.277, .090, .041, .027, .145, (.606, -.238, .455)),
     'momonga':   (.306, .139, .085, .054, .243, (.622, -.296, .501)),
 }
 
@@ -21,6 +21,7 @@ class Step:
     def __init__(self, character, i):
         self.span, self.clearance, roll, rise, arm, rest = GAITS[character]
         self.index = i
+        self.stance = .227 if character == "kurimanju" else .203
         phase = math.tau*i/8
         self.roll = roll * math.sin(phase)
         self.rise = rise * math.sin(phase)**2
@@ -43,7 +44,7 @@ class Step:
         foot = Matrix.Rotation(toe,4,'X') @ base
         axis = foot.to_3x3().row[2].copy()
         sole = min(axis.dot(v.co) for v in obj.data.vertices)
-        x = min(abs(base.translation.x),.203)
+        x = min(abs(base.translation.x),self.stance)
         foot.translation = (side*x, -.012-self.span*reach,
                             -sole + self.clearance*(0,0,0,0,0,.64,1,.55)[k])
         self.feet[side] = foot

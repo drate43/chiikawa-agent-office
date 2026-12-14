@@ -28,7 +28,7 @@ func _run() -> void:
 		second.key = "codex:second-outing"
 		second.sessionId = "second-outing"
 		if scenario == "queued":
-			village.live_sessions.preferences[second.key] = 0
+			village.live_sessions.configure(1)
 			village.live_sessions.on_session(second)
 		var materials := int(village.materials)
 		village.live_sessions.on_session(_record(2, "completed"))

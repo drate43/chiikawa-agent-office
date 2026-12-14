@@ -6,7 +6,7 @@ import bpy
 from mathutils import Vector, Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from render_personal import Actor, at, color, key, turn, pivot, can_transform, can_model
+from render_personal import Actor, at, color, turn, pivot, can_transform, can_model
 
 
 def cutout(parent, name, path, y, fill, a, edge=.012):
@@ -78,27 +78,79 @@ def supper(a):
         (.042,-.124),(-.094,-.081)],-.054,a.red,a,.009)
     a.line(biscuit, [(-.017,-.071,-.044),(.066,-.071,-.201)],.009,a.ink)
     crumb = a.group('Crumbs')
-    for x, z in ((-.173,1.01), (.195,1.073)):
+    for x, z in ((-.161,.969), (.175,.988)):
         a.oval(crumb,(x,-1.26,z),(.02,.016,.018),glaze,edge=.008)
+
+
+def seated_pose(a):
+    # Bind the seated feet to the seat, not to the leaning upper body. The
+    # open upper rim joins the belly and the outside rim clears the bark.
+    body = a.parts['Head, cheek and flank'][0][0].data.materials[0]
+    seam = a.group('Hip contact')
+    a.line(seam, [(x, -.365, z) for x,z in (
+        (-.555,.33),(-.475,.222),(-.34,.168),(-.198,.129),(0,.104),
+        (.194,.128),(.333,.167),(.464,.221),(.551,.319))],.015,a.ink,True)
+    legs = a.group('Seated feet')
+    legs.parent = None
+    for side in (-1, 1):
+        x = .068 + side*.231
+        z = .318 + side*.014
+        tilt = side*28 + 7
+        a.oval(legs, (x, -.638, z), (.111,.129,.148), body, rotation=tilt)
+        outline = at(x,-.727,z) @ turn(tilt)
+        arc = [outline @ Vector((.114*cos(t),0,.149*sin(t)))
+               for t in (2.65, 3.18, 3.72, 4.23, 4.72, 5.17, 5.72, 6.28, 6.68)]
+        a.line(legs, arc, .015, a.ink, True)
+    # Keep the glints inside the irises even when viewed at village scale.
+    eyes = a.group('Open eyes')
+    for side in (-1, 1):
+        x = side*.244
+        a.oval(eyes, (x,-.796,1.122), (.070,.025,.078), a.ink)
+        a.oval(eyes, (x-.009,-.824,1.145), (.024,.009,.020), a.paper)
+        a.line(eyes, [(x-.033,-.825,1.102),(x,-.827,1.093),(x+.033,-.825,1.103)],.009,a.paper,True)
+    chew = a.group('Chew')
+    for side in (-1, 1):
+        a.line(chew, [(0,-.849,1.0),(.019*side,-.848,.951),
+                      (.071*side,-.843,.943),(.100*side,-.838,.978)],.015,a.ink,True)
+    a.oval(chew,(0,-.85,.905),(.031,.014,.017),a.ink)
+    breath = a.group('Breath')
+    for side in (-1, 1):
+        for j in range(2):
+            x = (.028+.055*j)*side
+            z = 1.198-.020*j
+            a.line(breath,[(x,-.845,z),(x-side*(.004+.014*j),-.847,z-.041)],.012,a.ink)
+        a.line(breath,[(.024*side,-.85,1.092),(.023*side,-.85,1.065)],.011,a.ink)
+        a.line(breath,[(.062*side,-.85,1.064),(.092*side,-.85,1.079)],.011,a.ink)
+        a.line(breath,[(.079*side,-.85,1.035),(.116*side,-.85,1.04)],.011,a.ink)
+    a.oval(breath,(0,-.854,.878),(.089,.018,.119),a.ink)
+    for side in (-1, 1):
+        a.line(breath,[(0,-.88,.987),(.041*side,-.88,.954),
+                       (.079*side,-.88,.974),(.096*side,-.88,1.002)],.018,a.ink,True)
+    a.line(breath,[(-.05,-.883,.928),(0,-.883,.941),(.05,-.883,.928)],.012,a.paper,True)
+    tongue = color('Warm pink', (1,.32,.41))
+    for side in (-1, 1):
+        a.oval(breath,(side*.028,-.886,.867),(.028,.009,.033),tongue)
+    a.line(breath,[(-.034,-.883,.814),(0,-.883,.806),(.034,-.883,.814)],.011,a.paper,True)
+    a.line(breath,[(-.032,-.76,.727),(0,-.76,.717),(.032,-.76,.727)],.012,a.ink,True)
 
 
 def pose(a, i):
     a.stand(lean=(-2,-2,-1,-2,-3,-3,-4,-4,-2,-2,-2,-2)[i], hop=.184)
-    for foot, base in a.parts['Foot']:
-        side = 1 if base.translation.x > 0 else -1
-        key(foot, at(.152,-.323,.108+.061*side) @ base, a.frame)
+    a.show(('Foot','Eye','Lid','Exhale'), False)
     bite = (0,.49,1,.84,.135,0,0,0,0,0,0,0)[i]
     lift = (0,0,0,0,.1,.77,1,.44,0,0,0,0)[i]
     glass = at(-.067*(1-lift),0,-.027*(1-lift)) @ can_transform(lift)
-    food = at(.297-.207*bite, -1.185, .703+.107*bite) @ turn(-21-16*bite)
+    food = at(.343-.241*bite, -1.185, .667+.150*bite) @ turn(-21-16*bite)
     a.pose('Silver can',glass)
     a.pose('Rice cracker',food)
     a.pose('Whole end',food,i<3)
-    a.pose('Crumbs',at(),i in (3,4,5))
+    a.pose('Crumbs',at(),i in (3,4))
     a.hands(glass @ Vector((-.116,-1.164,.592)),food @ Vector((.128,-.143,-.067)),
         ((1,0,.19+.43*lift),(-.839,0,.23)))
-    a.show(('Smile','Lip'),i not in (8,9))
-    a.show(('Exhale',),i in (8,9))
+    a.show(('Smile','Lip'),i in (0,1,10,11))
+    a.pose('Chew', at(), 2 <= i <= 7)
+    ease = pivot((0,-.85,.98), Matrix.Diagonal((1,1,.86,1))) if i == 9 else at()
+    a.pose('Breath', ease, i in (8,9))
 
 
 def render(output, preview):
@@ -106,6 +158,7 @@ def render(output, preview):
     output.mkdir(exist_ok=True,parents=True)
     a = Actor('kurimanju')
     supper(a)
+    seated_pose(a)
     a.scene.timeline_markers.new('kurimanju_stump_S',frame=1)
     for i in range(12):
         a.frame = i+1

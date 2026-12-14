@@ -1,5 +1,7 @@
 extends Control
 
+const VillageUI := preload("res://scripts/idle_game/idle_ui_theme.gd")
+
 var controller: Node
 var hud: Control
 var minimap: Minimap
@@ -12,6 +14,7 @@ class Minimap extends Control:
 	const MapModes := preload("res://scripts/idle_game/idle_map_modes.gd")
 	var controller: Node
 	var worn_tracks: Array[Dictionary] = []
+	var frame := VillageUI.toolbar()
 
 	func _draw() -> void:
 		if controller == null:
@@ -19,6 +22,7 @@ class Minimap extends Control:
 		var bounds: Rect2 = controller.bounds
 		if not bounds.has_area():
 			return
+		draw_style_box(frame, Rect2(Vector2.ZERO, size).grow(5.0))
 		var ratio := size / bounds.size
 		draw_set_transform(-bounds.position * ratio, 0.0, ratio)
 		Terrain.draw_ground(self, _map_mode(), bounds, null, {}, {}, null, {}, worn_tracks)
@@ -81,6 +85,8 @@ class Minimap extends Control:
 func configure(camera_controller: Node, hud_root: Control = null) -> void:
 	controller = camera_controller
 	hud = hud_root
+	if hud != null:
+		theme = hud.theme
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	minimap = Minimap.new()
@@ -91,7 +97,7 @@ func configure(camera_controller: Node, hud_root: Control = null) -> void:
 	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(minimap)
 	minimap.add_child(map_controls)
-	map_controls.position = Vector2(4, 4)
+	map_controls.position = Vector2(5, 78)
 	map_controls.add_theme_constant_override("separation", 3)
 	var commands := [
 		["−", "지도 축소", func() -> void: _zoom_by_key(KEY_MINUS)],
@@ -101,8 +107,9 @@ func configure(camera_controller: Node, hud_root: Control = null) -> void:
 	for command: Array in commands:
 		var button := Button.new()
 		button.text = command[0]
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.tooltip_text = command[1]
-		button.custom_minimum_size = Vector2(28, 26)
+		button.custom_minimum_size = Vector2(30, 28)
 		button.pressed.connect(command[2])
 		map_controls.add_child(button)
 
@@ -127,7 +134,7 @@ func hud_rects() -> Array[Rect2]:
 		bounds.append(minimap.get_global_rect())
 	if hud != null:
 		for item in hud.get_children():
-			if item is Button or item is PanelContainer or (item is Label and not item.text.is_empty()):
+			if item is Button or item is Panel or item is PanelContainer or (item is Label and not item.text.is_empty()):
 				if item.is_visible_in_tree():
 					bounds.append(item.get_global_rect())
 	return bounds

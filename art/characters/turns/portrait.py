@@ -15,7 +15,7 @@ def portrait(c,head,parent,material):
     bm.from_mesh(mesh)
     # Subdivide the chestnut before cutting its two cap boundaries. The
     # profile inherits the finer surface, including the cheek and forehead.
-    cuts=3 if c=='kurimanju' else 1
+    cuts=4 if c=='kurimanju' else 1
     bmesh.ops.subdivide_edges(bm,edges=list(bm.edges),cuts=cuts,use_grid_fill=True,smooth=.45)
     if c in ('kurimanju','kani','hachiware'):
         # Cut the curved hairline through faces, instead of assigning whole rings to the band.
@@ -318,7 +318,7 @@ def portrait(c,head,parent,material):
             for v in bm.verts:
                 y,z=v.co.y,v.co.z
                 if y<=0:continue
-                v.co.y+=y*(.107*exp(-((z-.442)/.205)**2)-.022*exp(-((z-.922)/.149)**2))
+                v.co.y-=y*.022*exp(-((z-.922)/.149)**2)
         bm.to_mesh(side_head.data)
         bm.free()
         side_head.data.update()

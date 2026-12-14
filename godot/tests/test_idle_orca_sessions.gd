@@ -23,12 +23,15 @@ func _initialize() -> void:
 	adapter.on_snapshot([run], "connected")
 	check(sessions.records.size() == 2 and sessions.records["orca:child"].parentAgentId == "parent", "baseline and verified parent")
 	check(sessions.records["orca:parent"].provider == "orca" and sessions.records["orca:parent"].taskTitle == "", "provider and private title")
-	check(sessions.slots.is_empty(), "baseline does not replay")
+	check(sessions.slots.size() == 1 and sessions.slots.get(0, {}).get("key") == "orca:parent"
+		and sessions.queue.is_empty() and sessions.history_for("orca:parent").is_empty(),
+		"baseline assigns only the active parent without replaying history")
 	parent.workerState = "blocked"
 	parent["requiresAction"] = true
 	parent["attentionCategories"] = ["approval"]
 	adapter.on_snapshot([run], "connected")
-	check(sessions.slots.size() == 1 and sessions.records["orca:parent"].lastEvent == "approval", "confirmed approval creates visit")
+	check(sessions.slots.size() == 1 and sessions.slots.get(0, {}).get("key") == "orca:parent"
+		and sessions.records["orca:parent"].lastEvent == "approval", "confirmed approval keeps the same owner")
 	var seq: int = sessions.records["orca:parent"].eventSequence
 	adapter.on_snapshot([run], "connected")
 	check(sessions.records["orca:parent"].eventSequence == seq and sessions.history_for("orca:parent").size() == 1, "duplicate snapshot ignored")

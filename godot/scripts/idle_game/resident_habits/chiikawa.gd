@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "chiikawa"
-	personality = "틈틈이 문제집을 펴고, 친구를 만나면 수줍게 인사해요."
+	personality = "낯선 곳에서는 조심해요. 조용한 자리에서는 풀뽑기 검정을 공부하고, 하치와레와 우사기를 만나면 수줍게 다가가요."
 	outing_style = "일을 마치고 피곤하면 조용한 풀밭에서 쉬어요. 기운이 나면 가까운 산책길이나 친구와 함께할 일을 찾아요."
 	traffic_style = "마주 오는 친구가 있으면 수줍게 멈춰 먼저 보내요. 친구도 멈춰 있으면 살짝 옆으로 비켜요."
 	cooldown = 130.0

@@ -2,7 +2,7 @@ extends "res://tests/test_idle_armor_requests_world.gd"
 
 const Bridge := preload("res://scripts/live_agent_bridge.gd")
 const ACTIVE := "codex:blocked-terminal"
-const WAITING := "codex:after-terminal"
+const PARALLEL := "codex:parallel-terminal"
 const NEXT_RESIDENT := 2
 const BLOCKER := 1
 
@@ -46,7 +46,7 @@ func _setup_blocked_travel(village: Node) -> Dictionary:
 	village.game_seconds = 150.0
 	var bridge := _connect_fixture(village)
 	village.live_sessions.preferences[ACTIVE] = 0
-	village.live_sessions.preferences[WAITING] = NEXT_RESIDENT
+	village.live_sessions.preferences[PARALLEL] = NEXT_RESIDENT
 	village.manager_seen[ACTIVE] = "coding"
 	var actor: Node2D = village.resident_nodes[0]
 	var start: Vector2 = village.path_graph.get_point_position(11)
@@ -88,13 +88,13 @@ func _blocked_travel(event: String, lifecycle: String, cue: String) -> void:
 		and held_at.distance_to(first_target) >= 15.99,
 		"%s is still blocked by the actual occupied waypoint %s, at %s" % [lifecycle, first_target, held_at])
 
-	# Give the queued turn a different resident to verify that the first actor
-	# returns to their own life instead of silently taking the next assignment.
+	# A blocked route and its terminal reaction must not hold up a different resident.
 	village.resident_states[NEXT_RESIDENT].phase = "act"
-	bridge.session_update.emit(_record(WAITING, 1, "turn_started", "running"))
+	bridge.session_update.emit(_record(PARALLEL, 1, "turn_started", "running"))
 	var current: Dictionary = village.live_sessions.snapshot()
-	_check(current.queue == [WAITING] and current.slots.get(0, {}).get("key") == ACTIVE,
-		"another AI turn is queued behind the blocked visit")
+	_check(current.queue.is_empty() and current.slots.get(0, {}).get("key") == ACTIVE
+		and current.slots.get(NEXT_RESIDENT, {}).get("key") == PARALLEL,
+		"another AI turn gets its own resident while the first is blocked")
 	var resources := _virtual_facts(village)
 	bridge.session_update.emit(_record(ACTIVE, 2, event, lifecycle))
 	var reacted := false
@@ -118,9 +118,9 @@ func _blocked_travel(event: String, lifecycle: String, cue: String) -> void:
 	_check(not current.slots.has(0) and not village.live_requests.has(0)
 		and village.resident_states[0].action != "live" and blocker.position == first_target,
 		lifecycle + " releases the visual role and resumes routine despite the persistent blocker")
-	_check(current.slots.get(NEXT_RESIDENT, {}).get("key") == WAITING and current.queue.is_empty()
-		and village.live_requests.get(NEXT_RESIDENT, {}).get("key") == WAITING,
-		lifecycle + " allows the next actual queued turn to receive its resident")
+	_check(current.slots.get(NEXT_RESIDENT, {}).get("key") == PARALLEL and current.queue.is_empty()
+		and village.live_requests.get(NEXT_RESIDENT, {}).get("key") == PARALLEL,
+		lifecycle + " does not disturb another active assignment")
 	_check(current.records[ACTIVE].lifecycle == lifecycle and _virtual_facts(village) == resources,
 		lifecycle + " preserves Provider facts and leaves materials, album, restoration, garden, and diary unchanged")
 	print("IDLE LIVE BLOCKED %s: phase=%s at=%s target=%s slots=%s" % [

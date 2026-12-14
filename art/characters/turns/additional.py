@@ -168,7 +168,7 @@ def setup(c):
                 o.location.x=math.copysign(.25,o.location.x)
                 o.scale.x*=1.105
             if c=='kurimanju':
-                o.location.x=math.copysign(.211,o.location.x)
+                o.location.x=math.copysign(.227,o.location.x)
                 o.location.z=.119
         if n.startswith(('Cheek tuft','Cheek fur','Tail hair','Guard hair','Mane fold')):
             if o in tail:tail.remove(o)

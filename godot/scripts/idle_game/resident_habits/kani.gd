@@ -3,7 +3,7 @@ extends "res://scripts/idle_game/resident_habits/profile.gd"
 
 func _init() -> void:
 	id = "kani"
-	personality = "책을 펼치고 정리하다가 아끼는 책에 책갈피를 꽂아요."
+	personality = "헌책방에서는 손님에게 책을 보여주고, 한가하면 읽던 책에 책갈피를 꽂아요. 모몽가가 다가오면 책을 덮고 반겨요."
 	outing_style = "잠깐 여유가 나면 헌책방 근처에서 가볍게 산책해요. 산책 친구가 기다리면 만나러 가요."
 	traffic_style = "산책 친구가 오면 나란히 지나갈 자리를 내줘요. 여럿이 오면 잠깐 기다렸다가 움직여요."
 	cooldown = 115.0
