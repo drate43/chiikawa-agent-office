@@ -1,8 +1,41 @@
-# Chiikawa Agent Office
+# Chiikawa Agent Office V1
 
-Godot 4.7.2용 macOS 프로젝트입니다. Main Scene에는 치이카와·하치와레·우사기·모몽가·쿠리만쥬·랏코·시사·카니 8명을 배정할 수 있는 마을 PoC가 있으며, 기본 Live 모드에서는 실제 연결된 Claude Code·Codex 세션마다 캐릭터가 배정됩니다. 새 세션은 첫 작업 이벤트 전에도 나타나며, 대기 중에는 마을 길을 따라 주거지·산책길·강변·휴식 구역을 오갑니다. 작업이 재개되면 작업 구역으로 복귀하고, 연결이 끊기면 현재 위치에서 상태를 표시하며 재연결을 기다립니다. 세션 종료가 확인되면 퇴장합니다. `Mock 시뮬레이션` 모드에서는 테스트용 캐릭터를 모두 표시할 수 있습니다. Godot 에디터에는 **Canon Inspector** 워크스페이스가 있습니다.
+Claude Code와 Codex의 작업 상태를 치이카와 마을에서 볼 수 있는 macOS용 Godot 프로토타입입니다. 실제 세션이 연결되면 캐릭터가 마을에 나타납니다. 작업 중에는 작업 구역으로 이동하고, 대기 중에는 산책하거나 쉬며, 연결이 끊기면 재연결을 기다립니다.
 
-## 실행
+![Chiikawa Agent Office V1의 마을 전경](docs/images/captures/world/visual_cleanup_20261030/final_v2_overview.png)
+
+*V1 마을 실행 화면입니다.*
+
+## 빠른 시작
+
+macOS에서 Godot 4.7.2를 `godot` 명령으로 실행할 수 있도록 설치합니다. Live 모드에는 Node.js 24와 관찰할 Claude Code 또는 Codex CLI가 필요합니다.
+
+```bash
+git clone https://github.com/drate43/chiikawa-agent-office.git
+cd chiikawa-agent-office
+npm ci --prefix bridge
+./tools/launch_local.command
+```
+
+실행기는 로컬 Bridge와 V1 마을을 함께 엽니다. 연결할 AI 세션이 없다면 `godot --path ./godot`으로 마을을 열고 **Mock 시뮬레이션**을 선택해 캐릭터와 화면을 둘러볼 수 있습니다. `F1`은 조작 안내, `F`는 전체 지도, `H`는 패널 숨기기, `P`는 직접 산책하기입니다.
+
+## 주요 기능
+
+- **Live 모니터**에서 세션의 실행 상태와 조치 필요 여부를 확인합니다. 캐릭터가 배정된 세션을 선택하면 카메라가 해당 캐릭터로 이동합니다.
+- **마을 관람**에서 미니맵과 카메라로 마을을 둘러보거나, 직접 조작하는 산책 캐릭터로 이동할 수 있습니다.
+- **Canon Inspector**는 Godot 에디터에서 캐릭터 프레임과 후보 에셋을 검수하는 워크스페이스입니다.
+
+![에이전트 모니터와 마을이 표시된 V1 화면](docs/images/captures/ui/monitor/task78-monitor-900x600.png)
+
+## 기술 스택과 참고 저장소
+
+마을과 에디터 플러그인은 Godot 4.7의 GDScript로 구현했습니다. 로컬 Bridge는 Node.js 24에서 TypeScript로 실행하며, Godot과의 WebSocket 통신에 `ws`를 사용합니다. [Bridge 의존성](bridge/package.json), [ws 저장소](https://github.com/websockets/ws)
+
+README 구성을 조사할 때 Godot 오피스와 Bridge를 소개하는 [Agentic Corporation](https://github.com/pvella/agentic-corporation)과 에이전트 상태 및 연결 방법을 소개하는 [Star Office UI](https://github.com/ZHAOYAN-lab/star-office-ui/blob/master/README.en.md)를 참고했습니다.
+
+V1 마을은 기본 씬인 `main.tscn`에서 실행됩니다. 방치형 마을의 세션 연결은 [별도 MVP 문서](docs/IDLE_LIVE_SESSION_INTEGRATION.md)에서 확인할 수 있습니다. 에셋 검수와 릴리스 기준은 [에셋 아키텍처](docs/ASSET_ARCHITECTURE.md), 개발 상태는 [로드맵](docs/ROADMAP.md)을 참고해 주세요.
+
+## 실행 환경과 Bridge 설정
 
 ```bash
 godot -e --path ./godot
